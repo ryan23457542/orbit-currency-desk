@@ -93,7 +93,7 @@ let mode="manual",liveRate=null,manualRateReversed=false;
 for(const id of ["from","to"]){$(id).innerHTML=Object.entries(CUR).map(([c,n])=>'<option value="'+c+'">'+(FLAGS[c]||"🌐")+' '+c+' — '+n+'</option>').join("")}$("from").value="INR";$("to").value="MMK";
 function status(t,c=""){$("rateStatus").textContent=t;$("rateStatus").className="status "+c}
 function calc(){const r=mode==="manual"?Number($("manualRate").value):liveRate,a=Number($("amount").value)||0;if(!(r>0)){$("converted").textContent="—";$("rateLine").textContent="Rate unavailable";return}const result=mode==="manual"&&manualRateReversed?a/r:a*r;$("converted").textContent=fmt(result)+" "+$("to").value;$("rateLine").textContent=mode==="manual"?(manualRateReversed?$("from").value+" ÷ "+fmt(r)+" = "+$("to").value+" · reverse direction":"1 "+$("from").value+" = "+fmt(r)+" "+$("to").value):"1 "+$("from").value+" = "+fmt(r)+" "+$("to").value+" · "+mode}
-function setMode(m){mode=m;$("liveTab").classList.toggle("active",m==="live");$("manualTab").classList.toggle("active",m==="manual");$("manualBox").classList.toggle("hidden",m!=="manual");calc()}
+function setMode(m){mode=m;$("liveTab").classList.toggle("active",m==="live");$("manualTab").classList.toggle("active",m==="manual");$("manualBox").classList.toggle("hidden",m!=="manual");calc();calcWeight()}
 async function fetchRate(){
  liveRate=null;
  status("Live market feed is not connected yet. Official/reference FX rates are intentionally disabled. Use Manual rate until a verified market source is connected.","error");
