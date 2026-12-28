@@ -63,8 +63,8 @@ Minimum viewport matrix:
 
 For representative viewports, test:
 - DPR 1, 2, and 3 (image sharpness and icon assets; layout should remain based on CSS px).
-- 200% browser zoom and text enlargement.
-- 400% zoom / 320 CSS px reflow target.
+- 200% text enlargement without loss of content or functionality.
+- 320 CSS px reflow target, including high-density (up to DPR 4) rendering. For a 1280-physical-pixel viewport at 400% browser zoom, the resulting layout viewport is 320 CSS px; validate that CSS viewport rather than simulating 400% text-size enlargement.
 - Portrait and landscape.
 - Myanmar, English, and Hindi, including longest labels and result words.
 - Empty, normal, very long, invalid, and overflow calculator results.
