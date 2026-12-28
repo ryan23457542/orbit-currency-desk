@@ -11,13 +11,12 @@ function extractFunction(name, nextMarker, parameters, returnName) {
   return new Function(...parameters, html.slice(start, end) + "; return " + returnName + ";");
 }
 
-test("weight calculator derives both currencies from exactly one selected quote", () => {
+test("weight calculator derives both currencies from its own selected quote and rate", () => {
   const nodes = Object.fromEntries([
     "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
     "weightINR", "weightMMK", "weightMMKWords", "weightStatus"
   ].map((id) => [id, { value: "", textContent: "" }]));
   const get = (id) => nodes[id];
-  let fx = 55000;
   const convert = (amount, from, to, rateFrom, rateTo, rate) => {
     if (from === rateFrom && to === rateTo) return amount * rate;
     if (from === rateTo && to === rateFrom) return amount / rate;
@@ -25,14 +24,15 @@ test("weight calculator derives both currencies from exactly one selected quote"
   };
   const calcWeight = extractFunction(
     "calcWeight",
-    '\n["weightUnitPrice","weightGrams"]',
-    ["$", "getMmkPerInr", "convertByManualRate", "fmt", "mmkWords", "tr"],
+    '\n["weightUnitPrice","weightGrams","weightManualRate"]',
+    ["$", "convertByManualRate", "fmt", "mmkWords", "tr"],
     "calcWeight"
-  )(get, () => fx, convert, (n) => String(n), () => "", (key) => key);
+  )(get, convert, (n) => String(n), () => "", (key) => key);
 
   nodes.weightUnitPrice.value = "1000";
   nodes.weightGrams.value = "2";
   nodes.weightCurrency.value = "INR";
+  nodes.weightManualRate.value = "55000";
   calcWeight();
   assert.equal(nodes.weightINR.textContent, "2000 INR");
   assert.equal(nodes.weightMMK.textContent, "110000000 MMK");
@@ -42,23 +42,7 @@ test("weight calculator derives both currencies from exactly one selected quote"
   assert.equal(nodes.weightMMK.textContent, "2000 MMK");
   assert.equal(nodes.weightINR.textContent, String(2000 / 55000) + " INR");
 
-  nodes.weightGrams.value = "";
-  calcWeight();
-  assert.equal(nodes.weightINR.textContent, "—");
-  assert.equal(nodes.weightMMK.textContent, "—");
-
-  nodes.weightGrams.value = "0";
-  calcWeight();
-  assert.equal(nodes.weightMMK.textContent, "0 MMK");
-
-  nodes.weightGrams.value = "-1";
-  calcWeight();
-  assert.equal(nodes.weightINR.textContent, "—");
-  assert.equal(nodes.weightMMK.textContent, "—");
-
-  fx = null;
-  nodes.weightGrams.value = "2";
-  nodes.weightCurrency.value = "MMK";
+  nodes.weightManualRate.value = "";
   calcWeight();
   assert.equal(nodes.weightINR.textContent, "—");
   assert.equal(nodes.weightMMK.textContent, "2000 MMK");
@@ -67,6 +51,26 @@ test("weight calculator derives both currencies from exactly one selected quote"
   nodes.weightCurrency.value = "INR";
   calcWeight();
   assert.equal(nodes.weightINR.textContent, "2000 INR");
+  assert.equal(nodes.weightMMK.textContent, "—");
+
+  nodes.weightManualRate.value = "0";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "2000 INR");
+  assert.equal(nodes.weightMMK.textContent, "—");
+
+  nodes.weightManualRate.value = "55000";
+  nodes.weightGrams.value = "";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "—");
+  assert.equal(nodes.weightMMK.textContent, "—");
+
+  nodes.weightGrams.value = "0";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "0 INR");
+
+  nodes.weightGrams.value = "-1";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "—");
   assert.equal(nodes.weightMMK.textContent, "—");
 });
 
@@ -164,4 +168,15 @@ test("profit and loss distinguishes profit, loss and invalid zero rates", () => 
   assert.equal(calculate(0, 50, 10), null);
   assert.equal(calculate(50, 0, 10), null);
   assert.equal(calculate(50, 55, "  "), null);
+});
+
+test("weight calculator owns its manual rate and does not read currency converter state", () => {
+  const start = html.indexOf("function calcWeight()");
+  const end = html.indexOf('\n["weightUnitPrice","weightGrams","weightManualRate"]', start);
+  assert.ok(start >= 0 && end > start, "Weight calculation function not found");
+  const source = html.slice(start, end);
+  assert.match(source, /weightManualRate/);
+  assert.doesNotMatch(source, /getEffectivePairRate|manualRate|\$\("from"\)|\$\("to"\)/);
+  assert.match(html, /\["weightUnitPrice","weightGrams","weightManualRate"\]\.forEach/);
+  assert.match(html, /weightOwnRateLabel/);
 });
