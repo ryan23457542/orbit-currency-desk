@@ -133,7 +133,7 @@ test("saved history is rendered with text nodes, not persisted HTML", () => {
 test("local history and weight settings tolerate unavailable storage", () => {
   assert.match(html, /const read=\(\)=>\{try\{const value=JSON\.parse\(localStorage\.getItem\("orbit-rates"\)/);
   assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem/);
-  assert.match(html, /function write\(x\)/);
+  assert.match(html, /write=x=>\{try\{localStorage\.setItem\("orbit-rates"/);
 });
 
 test("service worker only removes ORBIT caches and scopes cached requests", () => {
