@@ -127,7 +127,7 @@ test("currency pair reversal preserves manual rate and reverses trade quote dire
 test("manual conversion handles both directions, same-currency values and invalid boundaries", () => {
   const convert = extractFunction(
     "convertByManualRate",
-    "\\nfunction calc()",
+    "\nfunction calc()",
     [],
     "convertByManualRate"
   )();
@@ -140,14 +140,14 @@ test("manual conversion handles both directions, same-currency values and invali
   assert.equal(convert(1, "INR", "MMK", "INR", "MMK", 0), null);
   assert.equal(convert(1, "INR", "MMK", "INR", "MMK", -1), null);
   assert.equal(convert("not-a-number", "INR", "MMK", "INR", "MMK", 55000), null);
-  assert.equal(convert(1e308, "INR", "MMK", "INR", "MMK", 1e308), Infinity);
+  assert.equal(convert(1e308, "INR", "MMK", "INR", "MMK", 1e308), null);
   assert.equal(convert(1, "USD", "MMK", "INR", "MMK", 55000), null);
 });
 
 test("profit and loss distinguishes profit, loss and invalid zero rates", () => {
   const calculate = extractFunction(
     "calculateProfitLoss",
-    "\\nfunction pl()",
+    "\nfunction pl()",
     [],
     "calculateProfitLoss"
   )();
