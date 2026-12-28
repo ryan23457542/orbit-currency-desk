@@ -61,6 +61,15 @@ test("weight calculator derives both currencies from exactly one selected quote"
   assert.equal(nodes.weightINR.textContent, "—");
   assert.equal(nodes.weightMMK.textContent, "—");
   assert.equal(nodes.weightStatus.textContent, "weightNeedFx");
+
+  fx = 55000;
+  nodes.weightCurrency.value = "INR";
+  nodes.weightUnitPrice.value = "1e308";
+  nodes.weightGrams.value = "1e308";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "—");
+  assert.equal(nodes.weightMMK.textContent, "—");
+  assert.equal(nodes.weightStatus.textContent, "weightInvalid");
 });
 
 test("profit and loss covers break-even, zero quantity, invalid values and overflow", () => {
@@ -157,4 +166,80 @@ test("profit and loss distinguishes profit, loss and invalid zero rates", () => 
   assert.equal(calculate(0, 50, 10), null);
   assert.equal(calculate(50, 0, 10), null);
   assert.equal(calculate(50, 55, "  "), null);
+});
+
+
+test("currency UI clears stale results for blank input and rejects overflow", () => {
+  const nodes = Object.fromEntries([
+    "amount", "from", "to", "manualRate", "converted", "convertedWords", "rateLine"
+  ].map((id) => [id, { value: "", textContent: "" }]));
+  const get = (id) => nodes[id];
+  let rate = 55;
+  const messages = [];
+  const calc = extractFunction(
+    "calc",
+    "\\nfunction setMode()",
+    ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "mmkWords", "tr", "status"],
+    "calc"
+  )(get, () => rate, (amount, from, to, rateFrom, rateTo, value) => {
+    const result = from === rateFrom && to === rateTo ? amount * value : null;
+    return Number.isFinite(result) ? result : null;
+  }, String, () => "", (key) => key, (...args) => messages.push(args));
+
+  nodes.amount.value = "100";
+  nodes.from.value = "INR";
+  nodes.to.value = "MMK";
+  nodes.manualRate.value = "55";
+  calc();
+  assert.equal(nodes.converted.textContent, "5500 MMK");
+  assert.equal(messages.at(-1)[0], "rateReady");
+
+  nodes.amount.value = "";
+  calc();
+  assert.equal(nodes.converted.textContent, "—");
+  assert.equal(nodes.convertedWords.textContent, "");
+  assert.equal(nodes.rateLine.textContent, "rateEnterAmount");
+
+  nodes.amount.value = "1e308";
+  rate = 1e308;
+  calc();
+  assert.equal(nodes.converted.textContent, "—");
+  assert.equal(nodes.convertedWords.textContent, "");
+  assert.equal(nodes.rateLine.textContent, "rateMissingPair");
+  assert.deepEqual(messages.at(-1), ["rateMissingPair", "error"]);
+});
+
+test("profit/loss UI clears stale output when fields are invalid or overflow", () => {
+  const nodes = Object.fromEntries([
+    "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plPercent", "spreadLine"
+  ].map((id) => [id, { value: "", textContent: "", className: "" }]));
+  const get = (id) => nodes[id];
+  const calculate = extractFunction(
+    "calculateProfitLoss",
+    "\\nfunction pl()",
+    [],
+    "calculateProfitLoss"
+  )();
+  const pl = extractFunction(
+    "pl",
+    '\\n["buyRate","sellRate","tradeAmount"]',
+    ["$", "calculateProfitLoss", "fmt", "tr"],
+    "pl"
+  )(get, calculate, String, (key) => key);
+
+  nodes.buyRate.value = "50";
+  nodes.sellRate.value = "55";
+  nodes.tradeAmount.value = "10";
+  nodes.to.value = "MMK";
+  pl();
+  assert.equal(nodes.plAmount.textContent, "+50 MMK");
+  assert.equal(nodes.plAmount.className, "amount positive");
+
+  nodes.sellRate.value = "1e308";
+  nodes.tradeAmount.value = "1e308";
+  pl();
+  assert.equal(nodes.plAmount.textContent, "—");
+  assert.equal(nodes.plAmount.className, "amount");
+  assert.equal(nodes.plPercent.textContent, "tradeEnterAmount");
+  assert.equal(nodes.spreadLine.textContent, "beforeFees");
 });
