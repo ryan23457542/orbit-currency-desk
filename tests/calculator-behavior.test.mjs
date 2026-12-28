@@ -11,13 +11,12 @@ function extractFunction(name, nextMarker, parameters, returnName) {
   return new Function(...parameters, html.slice(start, end) + "; return " + returnName + ";");
 }
 
-test("weight calculator derives both currencies from exactly one selected quote", () => {
+test("weight calculator derives both currencies from its own selected quote and rate", () => {
   const nodes = Object.fromEntries([
     "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
     "weightINR", "weightMMK", "weightMMKWords", "weightStatus"
   ].map((id) => [id, { value: "", textContent: "" }]));
   const get = (id) => nodes[id];
-  
   const convert = (amount, from, to, rateFrom, rateTo, rate) => {
     if (from === rateFrom && to === rateTo) return amount * rate;
     if (from === rateTo && to === rateFrom) return amount / rate;
@@ -25,7 +24,7 @@ test("weight calculator derives both currencies from exactly one selected quote"
   };
   const calcWeight = extractFunction(
     "calcWeight",
-    '\n["weightUnitPrice","weightGrams"]',
+    '\\n["weightUnitPrice","weightGrams","weightManualRate"]',
     ["$", "convertByManualRate", "fmt", "mmkWords", "tr"],
     "calcWeight"
   )(get, convert, (n) => String(n), () => "", (key) => key);
@@ -43,6 +42,23 @@ test("weight calculator derives both currencies from exactly one selected quote"
   assert.equal(nodes.weightMMK.textContent, "2000 MMK");
   assert.equal(nodes.weightINR.textContent, String(2000 / 55000) + " INR");
 
+  nodes.weightManualRate.value = "";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "—");
+  assert.equal(nodes.weightMMK.textContent, "2000 MMK");
+  assert.equal(nodes.weightStatus.textContent, "weightNeedFx");
+
+  nodes.weightCurrency.value = "INR";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "2000 INR");
+  assert.equal(nodes.weightMMK.textContent, "—");
+
+  nodes.weightManualRate.value = "0";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "2000 INR");
+  assert.equal(nodes.weightMMK.textContent, "—");
+
+  nodes.weightManualRate.value = "55000";
   nodes.weightGrams.value = "";
   calcWeight();
   assert.equal(nodes.weightINR.textContent, "—");
@@ -50,27 +66,11 @@ test("weight calculator derives both currencies from exactly one selected quote"
 
   nodes.weightGrams.value = "0";
   calcWeight();
-  assert.equal(nodes.weightMMK.textContent, "0 MMK");
+  assert.equal(nodes.weightINR.textContent, "0 INR");
 
   nodes.weightGrams.value = "-1";
   calcWeight();
   assert.equal(nodes.weightINR.textContent, "—");
-  assert.equal(nodes.weightMMK.textContent, "—");
-
-  fx = null;
-  nodes.weightGrams.value = "2";
-  nodes.weightCurrency.value = "MMK";
-  calcWeight();
-  assert.equal(nodes.weightINR.textContent, "—");
-  assert.equal(nodes.weightMMK.textContent, "2000 MMK");
-  assert.equal(nodes.weightStatus.textContent, "weightNeedFx");
-  nodes.weightManualRate.value = "0";
-  calcWeight();
-  assert.equal(nodes.weightMMK.textContent, "—");
-
-  nodes.weightCurrency.value = "INR";
-  calcWeight();
-  assert.equal(nodes.weightINR.textContent, "2000 INR");
   assert.equal(nodes.weightMMK.textContent, "—");
 });
 
