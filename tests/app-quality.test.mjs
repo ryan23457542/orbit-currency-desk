@@ -190,3 +190,19 @@ test("open browser tabs check for updates and reload when a new worker takes con
   assert.match(html, /navigator\.serviceWorker\.addEventListener\("controllerchange"/);
   assert.match(html, /window\.location\.reload\(\)/);
 });
+
+
+test("calculator inputs start blank and do not restore previous amounts", () => {
+  assert.match(html, /id="amount" type="number" min="0" step="any"/);
+  assert.match(html, /id="tradeAmount" type="number" min="0" step="any" placeholder=/);
+  assert.doesNotMatch(html, /id="amount"[^>]*value=/);
+  assert.doesNotMatch(html, /id="tradeAmount"[^>]*value=/);
+  assert.match(html, /function loadWeightSettings\(\)[\s\S]*?weightUnitPrice[\s\S]*?weightGrams/);
+  assert.match(html, /function saveWeightSettings\(\)\{\/\* Input values are intentionally not persisted\. \*\/\}/);
+});
+
+test("calculator fields recalculate on every input edit", () => {
+  assert.match(html, /\["amount","manualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input"/);
+  assert.match(html, /\["weightUnitPrice","weightGrams"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",calcWeight\)\)/);
+  assert.match(html, /\["buyRate","sellRate","tradeAmount"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",pl\)\)/);
+});
