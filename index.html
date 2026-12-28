@@ -162,7 +162,8 @@ function applyLanguage(){
  $("weightGrams").title=tr("measuredWeight");
 }
 $("languageToggle").onclick=()=>{language=language==="en"?"my":"en";localStorage.setItem("orbit-language",language);applyLanguage();calcWeight()};
-\nconst CUR={USD:"US Dollar",EUR:"Euro",GBP:"British Pound",INR:"Indian Rupee",MMK:"Myanmar Kyat",THB:"Thai Baht",CNY:"Chinese Yuan",SGD:"Singapore Dollar",JPY:"Japanese Yen",AUD:"Australian Dollar",CAD:"Canadian Dollar",CHF:"Swiss Franc",MYR:"Malaysian Ringgit",IDR:"Indonesian Rupiah",KRW:"South Korean Won",AED:"UAE Dirham",BDT:"Bangladeshi Taka",NPR:"Nepalese Rupee",PHP:"Philippine Peso",VND:"Vietnamese Dong",HKD:"Hong Kong Dollar",NZD:"New Zealand Dollar",SAR:"Saudi Riyal",PKR:"Pakistani Rupee",LKR:"Sri Lankan Rupee",BRL:"Brazilian Real",ZAR:"South African Rand",TRY:"Turkish Lira",RUB:"Russian Ruble",KWD:"Kuwaiti Dinar"};
+
+const CUR={USD:"US Dollar",EUR:"Euro",GBP:"British Pound",INR:"Indian Rupee",MMK:"Myanmar Kyat",THB:"Thai Baht",CNY:"Chinese Yuan",SGD:"Singapore Dollar",JPY:"Japanese Yen",AUD:"Australian Dollar",CAD:"Canadian Dollar",CHF:"Swiss Franc",MYR:"Malaysian Ringgit",IDR:"Indonesian Rupiah",KRW:"South Korean Won",AED:"UAE Dirham",BDT:"Bangladeshi Taka",NPR:"Nepalese Rupee",PHP:"Philippine Peso",VND:"Vietnamese Dong",HKD:"Hong Kong Dollar",NZD:"New Zealand Dollar",SAR:"Saudi Riyal",PKR:"Pakistani Rupee",LKR:"Sri Lankan Rupee",BRL:"Brazilian Real",ZAR:"South African Rand",TRY:"Turkish Lira",RUB:"Russian Ruble",KWD:"Kuwaiti Dinar"};
 const FLAGS={USD:"🇺🇸",EUR:"🇪🇺",GBP:"🇬🇧",INR:"🇮🇳",MMK:"🇲🇲",THB:"🇹🇭",CNY:"🇨🇳",SGD:"🇸🇬",JPY:"🇯🇵",AUD:"🇦🇺",CAD:"🇨🇦",CHF:"🇨🇭",MYR:"🇲🇾",IDR:"🇮🇩",KRW:"🇰🇷",AED:"🇦🇪",BDT:"🇧🇩",NPR:"🇳🇵",PHP:"🇵🇭",VND:"🇻🇳",HKD:"🇭🇰",NZD:"🇳🇿",SAR:"🇸🇦",PKR:"🇵🇰",LKR:"🇱🇰",BRL:"🇧🇷",ZAR:"🇿🇦",TRY:"🇹🇷",RUB:"🇷🇺",KWD:"🇰🇼"};
 const RATE_CACHE_KEY="orbit-live-rates-v1";
 const readRateCache=()=>{try{return JSON.parse(localStorage.getItem(RATE_CACHE_KEY)||"{}")}catch{return {}}};
