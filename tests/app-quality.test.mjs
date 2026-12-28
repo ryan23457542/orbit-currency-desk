@@ -45,6 +45,10 @@ test("all inline JavaScript parses without syntax errors", () => {
   for (const [index, script] of scripts.entries()) assert.doesNotThrow(() => new Function(script), "Inline script " + index + " has a syntax error");
 });
 
+test("service worker parses without syntax errors", () => {
+  assert.doesNotThrow(() => new Function(serviceWorker));
+});
+
 test("manual conversion multiplies forward and divides in reverse", () => {
   const start = html.indexOf("function convertByManualRate(");
   const end = html.indexOf("\nfunction calc()", start);
