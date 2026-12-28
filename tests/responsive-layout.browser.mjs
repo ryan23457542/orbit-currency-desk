@@ -130,15 +130,24 @@ test("loads all original mascot artwork and precaches it for offline use", async
   try {
     const imageResults = await page.evaluate(async () => {
       const images = [...document.querySelectorAll('img[src*="/assets/mascots/"], img[src^="assets/mascots/"]')];
-      for (const image of images) {
+      return await Promise.all(images.map(async image => {
         image.loading = "eager";
-        await image.decode();
-      }
-      return images.map(image => ({
-        src: new URL(image.getAttribute("src"), document.baseURI).pathname,
-        width: image.naturalWidth,
-        height: image.naturalHeight,
-        fallback: image.parentElement.classList.contains("mascot-image-fallback")
+        let decodeError = null;
+        try { await image.decode(); } catch (error) { decodeError = String(error); }
+        let response = null;
+        try {
+          const fetched = await fetch(image.currentSrc || image.src, { cache: "no-store" });
+          response = { status: fetched.status, contentType: fetched.headers.get("content-type"), bytes: (await fetched.arrayBuffer()).byteLength };
+        } catch (error) { response = { error: String(error) }; }
+        return {
+          src: new URL(image.getAttribute("src"), document.baseURI).pathname,
+          width: image.naturalWidth,
+          height: image.naturalHeight,
+          complete: image.complete,
+          decodeError,
+          response,
+          fallback: image.parentElement.classList.contains("mascot-image-fallback")
+        };
       }));
     });
     assert.equal(imageResults.length, 6, "expected dock, home and four original guide-card mascot images");
