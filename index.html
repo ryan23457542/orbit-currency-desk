@@ -200,7 +200,7 @@ $("saveRate").onclick=()=>{
 const WEIGHT_SETTINGS_KEY="orbit-weight-price-settings-v5";
 function getMmkPerInr(){const r=getEffectivePairRate();if(r===null)return null;const from=$("from").value,to=$("to").value;if(from==="INR"&&to==="MMK")return r;if(from==="MMK"&&to==="INR")return 1/r;return null}
 function loadWeightSettings(){ $("weightUnitPrice").value=""; $("weightGrams").value=""; $("weightCurrency").value="MMK"; try{localStorage.removeItem(WEIGHT_SETTINGS_KEY)}catch(error){console.warn("ORBIT could not clear legacy calculator inputs",error)} updateWeightCurrencyChoice(); }
-function saveWeightSettings(){/* Input values are intentionally not persisted. */}
+function saveWeightSettings(){try{localStorage.setItem(WEIGHT_SETTINGS_KEY,JSON.stringify({price:$("weightUnitPrice").value,currency:$("weightCurrency").value,grams:$("weightGrams").value}))}catch(error){console.warn("ORBIT could not save weight settings",error)}}
 function updateWeightCurrencyChoice(){
  $("weightUnitPrice").placeholder=tr("weightPricePlaceholder");
 }
@@ -222,7 +222,7 @@ function calcWeight(){
  $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";
  $("weightStatus").textContent=fx===null?tr("weightNeedFx"):!hasPrice?tr("weightEnterPrice"):!hasGrams?tr("weightEnterGrams"):tr("weightInvalid");
 }
-["weightUnitPrice","weightGrams"].forEach(id=>$(id).addEventListener("input",calcWeight));$("weightCurrency").addEventListener("change",()=>{updateWeightCurrencyChoice();calcWeight()});$("weightReset").onclick=()=>{$("weightUnitPrice").value="";$("weightGrams").value="";calcWeight();$("weightStatus").textContent=tr("weightResetDone")};
+["weightUnitPrice","weightGrams"].forEach(id=>$(id).addEventListener("input",()=>{saveWeightSettings();calcWeight()}));$("weightCurrency").addEventListener("change",()=>{updateWeightCurrencyChoice();saveWeightSettings();calcWeight()});$("weightReset").onclick=()=>{$("weightUnitPrice").value="";$("weightGrams").value="";saveWeightSettings();calcWeight();$("weightStatus").textContent=tr("weightResetDone")};
 loadWeightSettings();applyLanguage();
 let currentScreen=null;
 function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="history")render();window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
