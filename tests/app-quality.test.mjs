@@ -248,8 +248,6 @@ test("calculator inputs explain exactly what users should enter in each language
     ["amount", "amountPlaceholder"],
     ["manualRate", "manualRatePlaceholder"],
     ["weightManualRate", "weightOwnRatePlaceholder"],
-    ["weightUnitPrice", "weightPricePlaceholder"],
-    ["weightGrams", "weightGramsPlaceholder"],
     ["buyRate", "tradeBuyPlaceholder"],
     ["sellRate", "tradeSellPlaceholder"],
     ["tradeAmount", "tradeAmountPlaceholder"],
@@ -264,8 +262,8 @@ test("calculator inputs explain exactly what users should enter in each language
   assert.match(html, /function updateAmountPrompt\(\)/);
   assert.match(html, /updateAmountPrompt\(\)/);
   assert.doesNotMatch(html, /reverseRateLabel/);
-  assert.ok(html.includes('"weightPricePlaceholder":"၁ ကီလိုရောင်းဈေးထည့်ပါ"'));
-  assert.match(html, /"weightGramsPlaceholder":"သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ"/);
+  assert.match(html, /function updateWeightUnitCopy\(\)/);
+  assert.ok(html.includes('id="weightUnit"'));
   assert.match(html, /"tradeAmountPlaceholder":"ဝယ်ရောင်းမယ့် အရေအတွက်"/);
 });
 
@@ -358,7 +356,7 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   const dictionaryEnd = html.indexOf(";\nconst $=", dictionaryStart);
   const dictionary = JSON.parse(html.slice(dictionaryStart, dictionaryEnd));
   assert.match(html, /id="weightUnitPrice"[\s\S]*?id="weightCurrency"/);
-  assert.match(html, /id="weightGrams"[^>]*data-i18n-placeholder="weightGramsPlaceholder"/);
+  assert.ok(html.includes('id="weightUnit"'));
   assert.match(html, /weight-totals/);
   assert.match(html, /const total=price\*kilograms/);
   assert.match(html, /"unitPriceInput":"၁ ကီလိုရောင်းဈေး"/);
@@ -367,6 +365,9 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   const weightEnd = html.indexOf('<section class="screen" id="screen-trade">', weightStart);
   const weightMarkup = html.slice(weightStart, weightEnd);
   assert.doesNotMatch(weightMarkup, /၁ ဂရမ်|ဂရမ်ဖြင့်|ပေါက်ဈေးမပြောင်းပါ/);
-  assert.match(html, /"weightIntro":"[^"]*ကီလိုရောင်းဈေး[^"]*"/);
-  assert.match(html, /"weightHelp":"[^"]*ကီလိုရောင်းဈေး[^"]*"/);
+  assert.ok(html.includes('"weightUnitName_g":"ဂရမ် (g)"'));
+  assert.ok(html.includes('"weightPriceLabel":"၁ {unit} ရောင်းဈေး"'));
+  assert.ok(html.includes('"weightAmountLabel":"သင်ချိန်ထားသော {unit} အရေအတွက်"'));
+  assert.ok(html.includes('unit:$("weightUnit").value'));
+
 });
