@@ -45,9 +45,10 @@ test("all inline JavaScript parses without syntax errors", () => {
 });
 
 test("manual conversion multiplies forward and divides in reverse", () => {
-  const match = html.match(/function convertByManualRate\([^)]*\)\{[^}]*\}/);
-  assert.ok(match, "Manual conversion helper not found");
-  const convert = new Function(match[0] + "; return convertByManualRate;")();
+  const start = html.indexOf("function convertByManualRate(");
+  const end = html.indexOf("\nfunction calc()", start);
+  assert.ok(start >= 0 && end > start, "Manual conversion helper not found");
+  const convert = new Function(html.slice(start, end) + "; return convertByManualRate;")();
   assert.equal(convert(100, "INR", "MMK", "INR", "MMK", 55), 5500);
   assert.equal(convert(5500, "MMK", "INR", "INR", "MMK", 55), 100);
   assert.equal(convert(100, "USD", "MMK", "INR", "MMK", 55), null);
