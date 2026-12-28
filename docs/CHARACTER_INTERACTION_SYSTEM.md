@@ -393,3 +393,44 @@ Suggested event boundaries:
 Do not infer character availability from timers, network state, or background tasks. “Busy” is only a narrative hand-off. Do not send user-entered amounts, rates, history, or financial inputs to an external service for character dialogue. The character system should work offline and should not modify calculator values, saved rates, or history.
 
 Implement incrementally: first add character-message presentation and hand-off rules; then wire explicit screen events; finally add original artwork and subtle reactions. Keep all calculations and existing input behavior unchanged.
+
+
+## 15. Visual art direction: lightweight 2.5D floating mascots
+
+**Founder direction:** The mascots should look softly 3D and appear to float, but must not be implemented as full 3D models or a real-time 3D scene. Preserve the original four character designs and recognizable details exactly: Welcome's mint astronaut-like body and heart mark; Calculator Guide's blue square body, calculator panel and star accent; Success's mint-and-white hamster with coin motif; Help's teal rounded blob and expressive face.
+
+### Rendering approach
+
+- Use optimized, pre-rendered transparent PNG or WebP character illustrations with soft 3D-like shading, gentle highlights, rounded volume, subtle ambient shadow, and a small contact/hover shadow.
+- Do not ship GLB/GLTF models, meshes, skeletal rigs, WebGL/Three.js scenes, real-time lights, or a 3D rendering runtime.
+- Prefer WebP with PNG fallback only when transparency or browser support requires it. Keep each mascot as a separate asset so the UI can show the relevant character without loading a large sprite atlas.
+- Provide a small set of pre-rendered expressions/poses only if they materially improve communication. Do not create dozens of variants.
+- Crop and frame the existing character art consistently; do not stretch, recolor, reshape, or redesign the founder-selected characters.
+- Keep all dialogue as real localized UI text, never baked into the image.
+
+### Floating illusion
+
+Create the floating impression with restrained 2D composition:
+- a soft, low-opacity shadow below the character;
+- subtle highlights and layered shading baked into the illustration;
+- optional CSS transform animation using a very small vertical range (approximately 3–5 CSS px);
+- a slow, calm cycle (approximately 3–5 seconds), with no rotation or exaggerated bounce;
+- pause or remove motion when the character is off-screen, or when reduced motion is requested.
+
+The character must not move in a way that distracts from reading, obscure an input, or imply that the app is tracking the user's gaze or activity.
+
+### Performance and responsive rules
+
+- Set explicit width/height or aspect ratio to prevent layout shift.
+- Lazy-load character art below the fold; prioritize only first-viewport Welcome art.
+- Use responsive image sizes and appropriately compressed assets. Avoid loading a large full-resolution source on small screens.
+- Target a small compressed payload per character asset (ideally about 50–120 KB for common UI sizes, with visual quality checked before enforcing a hard limit).
+- Do not preload all four mascots on first launch. Load the active character when needed; cache locally for offline use after first successful load.
+- Keep a static still image as the default and fallback. Animation must never be required for comprehension.
+- Test memory, scroll smoothness, and image decode behavior on lower-end Android phones as well as desktop browsers.
+
+### Visual acceptance criteria
+
+The result should feel soft, friendly, dimensional, and lightly weightless—not like a flat emoji, but also not like a heavy 3D game. The original character silhouette, face, color identity, and signature props remain recognizable. The illustration should look good at small sizes and should not dominate the calculator.
+
+The founder-provided concept direction is a 2.5D illustration with soft volume and floating presentation. It is a visual reference only; production assets must be optimized individually and preserve the original character designs.
