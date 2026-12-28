@@ -1,4 +1,4 @@
-import test, { after } from "node:test";
+import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -19,7 +19,7 @@ const LANGUAGES = [
 ];
 let browser;
 
-test.before(async () => {
+before(async () => {
   browser = await chromium.launch({ headless: true });
 });
 
@@ -32,7 +32,7 @@ async function startApp(viewport, language) {
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  await page.goto(BASE_URL, { waitUntil: "networkidle" });
+  await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
   await page.locator(`[data-language="${language}"]`).click();
   await page.locator("#appShell.ready").waitFor();
   return { context, page, pageErrors };
