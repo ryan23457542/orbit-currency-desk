@@ -345,7 +345,7 @@ test("P/L UI displays break-even and zero-quantity results, and clears output fo
 
 test("Burmese amount words use Myanmar number units for MMK and English pronunciation for foreign currencies", () => {
   const start = html.indexOf("function englishNumberWords(");
-  const end = html.indexOf("\\nfunction getEffectivePairRate()", start);
+  const end = html.indexOf("\nfunction getEffectivePairRate()", start);
   assert.ok(start >= 0 && end > start, "Foreign currency amount-word helpers not found");
   const helpers = new Function("language", "mmkWords", html.slice(start, end) + "; return {englishNumberWords, amountWords};");
   const words = helpers("my", (amount) => Math.round(amount) + "ကျပ်");
@@ -358,9 +358,9 @@ test("Burmese amount words use Myanmar number units for MMK and English pronunci
 });
 
 test("foreign currency amount words are wired to converter, weight and profit/loss outputs", () => {
-  assert.match(html, /convertedWords\\"\\)\\.textContent=amountWords\\(result,to\\)/);
-  assert.match(html, /id=\\"weightINRWords\\"/);
-  assert.match(html, /weightINRWords\\"\\)\\.textContent=inr===null\\?\\"\\":amountWords\\(inr,\\"INR\\"\\)/);
-  assert.match(html, /id=\\"plWords\\"/);
-  assert.match(html, /plWords\\"\\)\\.textContent=amountWords\\(result.profit,to\\)/);
+  assert.ok(html.includes('$("convertedWords").textContent=amountWords(result,to)'));
+  assert.ok(html.includes('id="weightINRWords"'));
+  assert.ok(html.includes('$("weightINRWords").textContent=inr===null?"":amountWords(inr,"INR")'));
+  assert.ok(html.includes('id="plWords"'));
+  assert.ok(html.includes('$("plWords").textContent=amountWords(result.profit,to)'));
 });
