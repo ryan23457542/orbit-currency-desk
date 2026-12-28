@@ -209,18 +209,23 @@ function calcWeight(){
  const price=Number(priceRaw),grams=Number(gramsRaw),currency=$("weightCurrency").value;
  const hasPrice=priceRaw!==""&&Number.isFinite(price)&&price>=0,hasGrams=gramsRaw!==""&&Number.isFinite(grams)&&grams>=0;
  $("weightManualRate").textContent=fx===null?tr("weightNeedFx"):"1 INR = "+fmt(fx)+" MMK";
- if(hasPrice&&hasGrams&&fx!==null){
-  const total=price*grams;
-  const inr=currency==="INR"?total:convertByManualRate(total,"MMK","INR","INR","MMK",fx);
-  const mmk=currency==="MMK"?total:convertByManualRate(total,"INR","MMK","INR","MMK",fx);
-  if(inr===null||mmk===null||!Number.isFinite(inr)||!Number.isFinite(mmk)){
-   $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";$("weightStatus").textContent=tr("weightInvalid");return;
-  }
-  $("weightINR").textContent=fmt(inr)+" INR";$("weightMMK").textContent=fmt(mmk)+" MMK";
-  $("weightMMKWords").textContent=mmkWords(mmk,"MMK");$("weightStatus").textContent=tr("weightCalculatedStatus");return;
+ if(!hasPrice||!hasGrams){
+  $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";
+  $("weightStatus").textContent=!hasPrice?tr("weightEnterPrice"):!hasGrams?tr("weightEnterGrams"):tr("weightInvalid");return;
  }
- $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";
- $("weightStatus").textContent=fx===null?tr("weightNeedFx"):!hasPrice?tr("weightEnterPrice"):!hasGrams?tr("weightEnterGrams"):tr("weightInvalid");
+ const total=price*grams;
+ if(!Number.isFinite(total)){
+  $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";$("weightStatus").textContent=tr("weightInvalid");return;
+ }
+ const inr=currency==="INR"?total:(fx===null?null:convertByManualRate(total,"MMK","INR","INR","MMK",fx));
+ const mmk=currency==="MMK"?total:(fx===null?null:convertByManualRate(total,"INR","MMK","INR","MMK",fx));
+ if((fx!==null&&(inr===null||mmk===null))||(inr!==null&&!Number.isFinite(inr))||(mmk!==null&&!Number.isFinite(mmk))){
+  $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";$("weightStatus").textContent=tr("weightInvalid");return;
+ }
+ $("weightINR").textContent=inr===null?"—":fmt(inr)+" INR";
+ $("weightMMK").textContent=mmk===null?"—":fmt(mmk)+" MMK";
+ $("weightMMKWords").textContent=mmk===null?"":mmkWords(mmk,"MMK");
+ $("weightStatus").textContent=fx===null?tr("weightNeedFx"):tr("weightCalculatedStatus");
 }
 ["weightUnitPrice","weightGrams"].forEach(id=>$(id).addEventListener("input",()=>{saveWeightSettings();calcWeight()}));$("weightCurrency").addEventListener("change",()=>{updateWeightCurrencyChoice();saveWeightSettings();calcWeight()});$("weightReset").onclick=()=>{$("weightUnitPrice").value="";$("weightGrams").value="";saveWeightSettings();calcWeight();$("weightStatus").textContent=tr("weightResetDone")};
 loadWeightSettings();applyLanguage();
