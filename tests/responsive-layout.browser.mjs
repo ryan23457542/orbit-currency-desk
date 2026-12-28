@@ -146,7 +146,7 @@ test("captures review screenshots for the core screens in all supported language
 test("Myanmar calculator prompts, conversion, pair swap and currency picker work in the browser", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
-    await page.locator('[data-go="converter"]').first().click();
+    await page.locator('#appNav [data-go="converter"]').click();
     await page.locator("#screen-converter.active").waitFor();
     assert.equal(await page.locator("#screen-converter .converter-intro").textContent(),
       "သင်တွက်ချင်သည့် ငွေပမာဏကို ပထမအကွက်တွင်ထည့်ပါ။ ငွေပမာဏထည့်လိုက်တာနဲ့ ရလဒ်ကို အလိုအလျောက်တွက်ပေးပါမယ်။");
