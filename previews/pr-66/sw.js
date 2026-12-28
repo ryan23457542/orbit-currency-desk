@@ -1,4 +1,4 @@
-const BUILD_ID="__ORBIT_BUILD_ID__";
+const BUILD_ID="81117f973ec82692483fdfbfe9b06af013b5c31c";
 const CACHE_PREFIX="orbit-currency-desk-preview-pr-66-";
 const CACHE=CACHE_PREFIX+BUILD_ID;
 const APP_SHELL=["./","./index.html","./styles.css","./manifest.webmanifest","./icons/icon.svg"];
