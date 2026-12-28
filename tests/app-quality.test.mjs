@@ -208,15 +208,14 @@ test("calculator inputs start blank and do not restore previous amounts", () => 
 
 test("weight calculator restores only its saved quote currency and manual rate", () => {
   const start = html.indexOf("function loadWeightSettings()");
-  const end = html.indexOf("\\nfunction saveWeightSettings()", start);
+  const end = html.indexOf("\nfunction saveWeightSettings()", start);
   assert.ok(start >= 0 && end > start, "Weight settings loader not found");
   const loader = html.slice(start, end);
-  assert.match(loader, /saved\\.currency==="INR"\\|\\|saved\\.currency==="MMK"\\?saved\\.currency:"MMK"/);
-  assert.match(loader, /saved\\.rate/);
-  assert.match(loader, /weightUnitPrice\\)\\.value="";/);
-  assert.match(loader, /weightGrams\\)\\.value="";/);
+  assert.ok(loader.includes('saved.currency==="INR"||saved.currency==="MMK"?saved.currency:"MMK"'));
+  assert.ok(loader.includes('saved.rate'));
+  assert.ok(loader.includes('$("weightUnitPrice").value=""'));
+  assert.ok(loader.includes('$("weightGrams").value=""'));
 });
-
 test("calculator fields recalculate on every input edit", () => {
   assert.match(html, /\["amount","manualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input"/);
   assert.match(html, /\["weightUnitPrice","weightGrams","weightManualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",\(\)=>\{saveWeightSettings\(\);calcWeight\(\)\}\)\)/);
