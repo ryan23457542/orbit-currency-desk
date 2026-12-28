@@ -269,5 +269,21 @@ function csvSafeCell(value){
 }
 $("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(csvSafeCell).join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 render();setMode();calcWeight();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>{
+ const hadController=!!navigator.serviceWorker.controller;
+ let refreshing=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(hadController&&!refreshing){refreshing=true;window.location.reload()}
+ });
+ navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{
+  const checkForUpdate=()=>reg.update().catch(()=>{});
+  checkForUpdate();
+  window.setInterval(()=>{
+   if(document.visibilityState==="visible")checkForUpdate();
+  },30000);
+  document.addEventListener("visibilitychange",()=>{
+   if(document.visibilityState==="visible")checkForUpdate();
+  });
+ }).catch(()=>{});
+});
 </script></body></html>
