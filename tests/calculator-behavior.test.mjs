@@ -25,9 +25,9 @@ test("weight calculator derives both currencies from its own selected quote and 
   const calcWeight = extractFunction(
     "calcWeight",
     '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language"],
+    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult"],
     "calcWeight"
-  )(get, convert, (n) => String(n), () => "", () => "", (key) => key, "en");
+  )(get, convert, (n) => String(n), () => "", () => "", (key) => key, "en", () => {});
 
   nodes.weightUnitPrice.value = "1000";
   nodes.weightGrams.value = "2";
@@ -192,12 +192,12 @@ test("currency UI clears stale results for blank input and rejects overflow", ()
   const calc = extractFunction(
     "calc",
     "\nfunction setMode()",
-    ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "amountWords", "tr", "status", "manualRateReversed"],
+    ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "amountWords", "tr", "status", "manualRateReversed", "notifyCharacterResult"],
     "calc"
   )(get, () => rate, (amount, from, to, rateFrom, rateTo, value) => {
     const result = from === rateFrom && to === rateTo ? amount * value : null;
     return Number.isFinite(result) ? result : null;
-  }, String, () => "", (key) => key, (...args) => messages.push(args), false);
+  }, String, () => "", (key) => key, (...args) => messages.push(args), false, () => {});
 
   nodes.amount.value = "100";
   nodes.from.value = "INR";
@@ -236,9 +236,9 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
   const pl = extractFunction(
     "pl",
     "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
-    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr"],
+    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr", "notifyCharacterResult"],
     "pl"
-  )(get, calculate, String, () => "", (key) => key);
+  )(get, calculate, String, () => "", (key) => key, () => {});
 
   nodes.buyRate.value = "50";
   nodes.sellRate.value = "55";
@@ -275,7 +275,7 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
     '\n["weightUnitPrice","weightGrams","weightManualRate"]',
     ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language"],
     "calcWeight"
-  )(get, convert, String, () => "", () => "", (key) => key, "en");
+  )(get, convert, String, () => "", () => "", (key) => key, "en", () => {});
 
   nodes.weightCurrency.value = "INR";
   nodes.weightUnitPrice.value = "0";
