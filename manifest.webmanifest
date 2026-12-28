@@ -1,7 +1,7 @@
 {
   "name": "ORBIT Currency Desk",
   "short_name": "ORBIT Desk",
-  "description": "Offline-ready multi-currency converter with live and manual exchange rates.",
+  "description": "Friendly offline-first currency and weight calculator.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
