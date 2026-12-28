@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f5f8f7"><meta name="description" content="A friendly, offline-ready currency and weight calculator with manual exchange rates."><title>ORBIT Currency Desk</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"></head><body><div class="onboarding" id="onboarding"><div class="welcome-card"><div class="welcome-mascot">👋</div><div class="brand">◈ ORBIT</div><h2 id="welcomeTitle">Welcome to ORBIT · ORBIT မှ ကြိုဆိုပါတယ် · ORBIT में आपका स्वागत है</h2><p id="welcomePrompt">Choose a language · ဘာသာစကားရွေးပါ · भाषा चुनें</p><button type="button" class="language-choice" data-language="en">🇬🇧　English</button><button type="button" class="language-choice" data-language="my">🇲🇲　မြန်မာ</button><button type="button" class="language-choice" data-language="hi">🇮🇳　हिन्दी</button></div></div><div class="app-shell" id="appShell"><main>
+<header class="top"><div><div class="brand">◈ ORBIT Currency Desk</div><div class="muted" data-i18n="tagline">Public offline-first currency service</div></div><div class="top-tools"><button class="btn" id="languageToggle" type="button" aria-label="Change language">မြန်မာ</button><span class="tag" title="Web release 2.1">ORBIT · v2.1</span></div></header>
+<div class="character-dock" id="characterDock" aria-label="ORBIT character helper">
+ <section class="character-message" id="characterMessage" aria-live="polite" aria-atomic="true">
+  <div class="character-avatar-wrap"><span class="character-avatar" id="characterAvatar" aria-hidden="true">👋</span></div>
+  <div class="character-copy"><strong id="characterName">Welcome</strong><p id="characterText">Welcome! What would you like to work on today?</p></div>
+  <button class="character-close" id="characterClose" type="button" aria-label="Close helper">×</button>
+ </section>
+ <button class="character-reopen hidden" id="characterReopen" type="button">Need help?</button>
+</div>
+<section class="screen active" id="screen-home"><div class="home-hero"><div><h2 id="homeGreeting" data-i18n="homeGreeting">Your everyday money tools</h2><div class="muted" id="homeSubtitle" data-i18n="homeSubtitle">Simple, clear and ready whenever you need.</div></div><div class="home-mascot">😊</div></div><div class="home-actions"><button class="home-action" data-go="converter"><span>💱</span><strong id="homeConverter" data-i18n="homeConverter">Currency converter</strong><small id="homeConverterSub" data-i18n="homeConverterSub">Convert currencies</small></button><button class="home-action" data-go="weight"><span>⚖️</span><strong id="homeWeight" data-i18n="homeWeight">Weight calculator</strong><small id="homeWeightSub" data-i18n="homeWeightSub">Calculate by grams</small></button><button class="home-action" data-go="trade"><span>🧮</span><strong id="homeTrade" data-i18n="homeTrade">Buy / Sell</strong><small id="homeTradeSub" data-i18n="homeTradeSub">Profit and loss</small></button><button class="home-action" data-go="history"><span>🕘</span><strong id="homeHistory" data-i18n="homeHistory">History</strong><small id="homeHistorySub" data-i18n="homeHistorySub">Saved rates</small></button><button class="home-action" data-go="market"><span>📊</span><strong id="homeMarket" data-i18n="homeMarket">Market rates</strong><small id="homeMarketSub" data-i18n="homeMarketSub">Reference sources</small></button></div><div class="settings-card"><strong id="mascotTitle" data-i18n="guideTitle">Meet your ORBIT helpers</strong><div class="guide-grid"><div class="guide-item"><span class="guide-avatar">👋</span><span data-i18n="guideWelcome">Welcome</span></div><div class="guide-item"><span class="guide-avatar">🧮</span><span data-i18n="guideCalculator">Calculator</span></div><div class="guide-item"><span class="guide-avatar">🎉</span><span data-i18n="guideSuccess">Success</span></div><div class="guide-item"><span class="guide-avatar">💡</span><span data-i18n="guideHelp">Help</span></div></div></div></section><div class="grid">
+<section class="screen" id="screen-converter"><section class="card"><h2 data-i18n="converter">ငွေလဲပေါက်ဈေး သတ်မှတ်ရန်</h2><div class="muted converter-intro" data-i18n="converterIntro">Enter the rate you use. ORBIT will calculate the result for you.</div><div class="currency-pair"><div class="currency-field"><label data-i18n="from">From</label><button type="button" class="currency-trigger" id="fromPicker" aria-haspopup="dialog" aria-expanded="false" aria-label="Choose source currency" data-i18n-aria="chooseFrom"><span class="currency-code">INR</span><span class="currency-name">🇮🇳 Indian Rupee</span><span class="chevron">⌄</span></button><select id="from" aria-hidden="true" tabindex="-1"></select></div><button type="button" class="swap-button" id="swapCurrencies" aria-label="Swap currencies" data-i18n-aria="swapCurrencies" title="Swap From and To"><svg class="swap-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg></button><div class="currency-field"><label data-i18n="to">To</label><button type="button" class="currency-trigger" id="toPicker" aria-haspopup="dialog" aria-expanded="false" aria-label="Choose target currency" data-i18n-aria="chooseTo"><span class="currency-code">MMK</span><span class="currency-name">🇲🇲 Myanmar Kyat</span><span class="chevron">⌄</span></button><select id="to" aria-hidden="true" tabindex="-1"></select></div></div><label id="amountLabel" for="amount" data-i18n="amount">Amount</label><input id="amount" type="number" min="0" step="any" placeholder="Amount to convert" data-i18n-placeholder="amountPlaceholder"><div id="manualBox"><label id="manualRateLabel" for="manualRate">1 From = ? To</label><input id="manualRate" type="number" min="0" step="any" placeholder="Enter today's rate" data-i18n-placeholder="manualRatePlaceholder"></div><div class="result"><small data-i18n="convertedAmount">Converted amount</small><div class="amount-with-words"><div class="amount" id="converted" aria-live="polite">—</div><div class="amount-words" id="convertedWords"></div></div><div class="muted" id="rateLine" data-i18n="rateEnterManual">Enter a valid manual rate to begin</div></div><div class="actions"><button class="btn" id="saveRate" data-i18n="saveRate">Save manual rate</button></div><div class="status" id="rateStatus" aria-live="polite" data-i18n="rateEnterManual">Enter a valid manual rate to begin.</div></section></section>
+<section class="screen" id="screen-weight"><section class="card weight-workspace"><h2 class="weight-heading" data-i18n="weightCalc">အလေးချိန်နဲ့ ဈေးတွက်ရန်</h2><p class="weight-intro" id="weightIntro">၁ ကီလိုရောင်းဈေး၊ ချိန်ထားတဲ့ ကီလိုအရေအတွက်နဲ့ ဒီတွက်စက်အတွက် သီးသန့်ငွေလဲနှုန်းကို ထည့်ပါ။ ဥပမာ - ၁ ကီလိုကို ရူပီး ၁၀၀ နဲ့ ရောင်းတယ်ဆိုရင် ရောင်းဈေးမှာ ၁၀၀ ထည့်ပြီး အောက်မှာ ယနေ့ပေါက်ဈေးကို ထည့်ပါ။</p><div class="weight-unit-picker"><label for="weightUnit" data-i18n="weightUnitPrompt">Choose the weight type</label><select id="weightUnit"><option value="kg">kg</option><option value="g">g</option><option value="lb">lb</option><option value="oz">oz</option><option value="viss">ပိဿာ</option></select></div><div class="weight-manual-rate"><label for="weightManualRate" data-i18n="weightOwnRateLabel">၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ</label><input id="weightManualRate" type="number" min="0" step="any" inputmode="decimal" placeholder="ယနေ့ပေါက်ဈေးထည့်ပါ" data-i18n-placeholder="weightOwnRatePlaceholder"><small data-i18n="weightOwnRateHelp">ဒီငွေလဲနှုန်းကို အလေးချိန်တွက်စက်မှာပဲ သုံးပါတယ်။</small></div><div class="weight-input-group"><label class="weight-grams-label" id="weightUnitPriceLabel" for="weightUnitPrice">၁ ကီလိုရောင်းဈေး</label><div class="weight-price-control"><input id="weightUnitPrice" type="number" min="0" step="any" inputmode="decimal" placeholder="၁ ကီလိုရောင်းဈေးထည့်ပါ" data-i18n-placeholder="weightPricePlaceholder"><select id="weightCurrency" aria-label="Selling price currency" data-i18n-aria="priceCurrency"><option value="MMK">🇲🇲</option><option value="INR">🇮🇳</option></select></div></div><label class="weight-grams-label" id="weightAmountLabel" for="weightGrams">သင်ချိန်ထားသော ကီလိုအရေအတွက်</label><input id="weightGrams" type="number" min="0" step="any" inputmode="decimal" placeholder="သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ" data-i18n-placeholder="weightGramsPlaceholder"><div class="result weight-result"><small data-i18n="calculatedPrice">တွက်ချက်ပြီး စုစုပေါင်း</small><div class="weight-totals"><div class="weight-total-row"><small data-i18n="currencyINRLabel">🇮🇳 အိန္ဒိယရူပီး · INR</small><div class="amount" id="weightINR" aria-live="polite">—</div><div class="amount-words" id="weightINRWords"></div></div><div class="weight-total-row"><small data-i18n="currencyMMKLabel">🇲🇲 မြန်မာကျပ် · MMK</small><div class="amount" id="weightMMK" aria-live="polite">—</div><div class="amount-words" id="weightMMKWords"></div></div></div><div class="status" id="weightStatus" aria-live="polite">ရောင်းဈေး၊ အလေးချိန်နဲ့ ယနေ့ပေါက်ဈေးကို ထည့်ပါ။</div></div><div class="actions"><button class="btn" id="weightReset" data-i18n="reset">ပြန်စရန်</button></div><div class="foot" id="weightHelp">၁ ကီလိုရောင်းဈေးကို ရူပီး ဒါမှမဟုတ် မြန်မာကျပ် တစ်မျိုးတည်းနဲ့ ထည့်ပါ။</div></section></section><section class="screen" id="screen-trade"><section class="card"><h2 data-i18n="plCalc">Buy and sell · Profit or loss</h2><div class="muted" id="tradePairHint"></div><label id="buyRateLabel" for="buyRate" data-i18n="buyRate">Buy price</label><input id="buyRate" type="number" min="0" step="any" placeholder="Buy price per unit" data-i18n-placeholder="tradeBuyPlaceholder"><label id="sellRateLabel" for="sellRate" data-i18n="sellRate">Sell price</label><input id="sellRate" type="number" min="0" step="any" placeholder="Sell price per unit" data-i18n-placeholder="tradeSellPlaceholder"><label id="tradeAmountLabel" for="tradeAmount" data-i18n="baseAmount">Number of units</label><input id="tradeAmount" type="number" min="0" step="any" placeholder="Number of units" data-i18n-placeholder="tradeAmountPlaceholder"><div class="result"><small data-i18n="estimatedPL">Estimated P/L</small><div class="amount" id="plAmount" aria-live="polite">—</div><div class="amount-words" id="plWords"></div><div class="muted" id="plPercent" aria-live="polite">Enter buy and sell rates</div></div><div class="status" id="spreadLine" aria-live="polite">Before fees and taxes.</div></section></section>
+
+<section class="screen" id="screen-market"><section class="card wide" id="marketCompare"><h2 data-i18n="marketCompare">Myanmar Market Rate Comparison · USD / MMK</h2><div class="muted market-intro" data-i18n="marketIntro">View each source separately. Figures are references, not guaranteed counter prices.</div><div class="source-grid"><div class="source-card"><div class="source-head"><span class="source-name">Exchange Myanmar</span><span class="source-state" data-i18n="sourceUnavailable">Not connected</span></div><div class="source-rate"><strong data-i18n="sourceBuySell">Buy / sell information</strong><br><span data-i18n="sourceNotConnected">This source does not currently provide a verified public data feed.</span></div><a class="source-link" href="https://exchangemm.com/" target="_blank" rel="noopener noreferrer" data-i18n="sourceOpen">Open source details ↗</a></div><div class="source-card"><div class="source-head"><span class="source-name">ETCurrency</span><span class="source-state connected" data-i18n="sourceEmbedded">External widget</span></div><iframe class="source-frame" src="https://etcurrency.com/embed/usd-to-mmk-black-market?theme=dark" title="ETCurrency USD to MMK parallel market rate" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="source-link" href="https://etcurrency.com/usd-to-mmk-black-market" target="_blank" rel="noopener noreferrer" data-i18n="sourceOpen">Open source details ↗</a><div class="source-rate"><span data-i18n="sourceHourly">This source may refresh periodically. Check its page for the latest observation.</span></div></div></div><div class="compare-note"><span data-i18n="marketDisclaimer">Reference information only. Cash, bank and P2P rates can differ. ORBIT does not execute trades.</span></div></section>
+</section>
+<section class="screen" id="screen-history"><section class="card wide"><div class="row"><div><h2 class="history-heading" data-i18n="history">Saved rate history</h2><div class="muted" data-i18n="localStorage">Stored on this device.</div></div><button class="btn history-export" id="exportCsv" data-i18n="exportCsv">Export CSV</button></div><label for="historySearch" data-i18n="search">Search</label><input id="historySearch" placeholder="Search currency, pair or source" data-i18n-placeholder="historySearchPlaceholder"><div class="tablewrap"><table><thead><tr><th data-i18n="date">Date</th><th data-i18n="pair">Pair</th><th data-i18n="rate">Rate</th><th data-i18n="source">Source</th><th></th></tr></thead><tbody id="history"></tbody></table></div><div class="actions"><button class="btn danger" id="clearHistory" data-i18n="clearHistory">Clear history</button></div></section></section>
+<section class="screen" id="screen-settings"><section class="card"><h2 id="settingsTitle" data-i18n="settingsTitle">Settings</h2><div class="settings-card"><label id="languageLabel" for="settingsLanguage" data-i18n="languageLabel">App language</label><select id="settingsLanguage"><option value="en">English</option><option value="my">မြန်မာ</option><option value="hi">हिन्दी</option></select></div><div class="settings-card"><strong id="offlineTitle" data-i18n="offlineTitle">Works offline</strong><p class="muted" id="offlineCopy" data-i18n="offlineCopy">Your calculators and saved history work without internet.</p></div><div class="settings-card"><strong id="privacyTitle" data-i18n="privacyTitle">Your information</strong><p class="muted" id="privacyCopy" data-i18n="privacyCopy">Your rates and history stay on this device.</p></div></section></section></div><nav class="app-nav" id="appNav"><button class="nav-item active" data-go="home"><span class="nav-icon">⌂</span><span id="navHome" data-i18n="navHome">Home</span></button><button class="nav-item" data-go="converter"><span class="nav-icon">💱</span><span id="navConverter" data-i18n="navConverter">Convert</span></button><button class="nav-item" data-go="weight"><span class="nav-icon">⚖️</span><span id="navWeight" data-i18n="navWeight">Weight</span></button><button class="nav-item" data-go="history"><span class="nav-icon">🕘</span><span id="navHistory" data-i18n="navHistory">History</span></button><button class="nav-item" data-go="settings"><span class="nav-icon">⚙️</span><span id="navSettings" data-i18n="navSettings">Settings</span></button></nav></div><div class="picker-overlay hidden" id="currencyPicker" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pickerTitle"><div class="picker-sheet"><div class="sheet-grabber"></div><div class="sheet-heading"><h2 id="pickerTitle">Choose currency</h2><button type="button" class="sheet-close" id="closePicker" aria-label="Close" data-i18n-aria="close">×</button></div><div class="search-wrap"><span>⌕</span><input id="currencySearch" type="search" placeholder="Search currency or code" data-i18n-placeholder="currencySearchPlaceholder" autocomplete="off"></div><div class="currency-list" id="currencyList"></div></div></div><p class="foot" data-i18n="appFooter">Manual rates and history are stored on this device. External market information requires internet.</p>
+</main></div><script>
+/* Independent onboarding bridge: language selection must work even if the main app script has a later runtime error. */
+window.orbitPickLanguage=function(code){
+  if(!["en","my","hi"].includes(code))return false;
+  try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("ORBIT could not save language preference",error)}
+  document.documentElement.lang=code;
+  const onboarding=document.getElementById("onboarding");
+  const shell=document.getElementById("appShell");
+  const nav=document.getElementById("appNav");
+  if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}
+  if(shell)shell.classList.add("ready");
+  if(nav)nav.classList.add("ready");
+  document.querySelectorAll(".screen").forEach(screen=>screen.classList.remove("active"));
+  const home=document.getElementById("screen-home");
+  if(home)home.classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item.dataset.go==="home"));
+  try{if(typeof window.chooseLanguage==="function")window.chooseLanguage(code,true)}catch(error){console.error("ORBIT language initialization fallback",error)}
+  return true;
+};
+document.addEventListener("click",function(event){
+  const button=event.target&&event.target.closest?event.target.closest("[data-language]"):null;
+  if(!button)return;
+  event.preventDefault();
+  window.orbitPickLanguage(button.getAttribute("data-language"));
+},true);
+</script>
+<script>
+const I18N={"en":{"tagline":"Personal multi-currency rate calculator","weightUnitPrompt":"Choose the weight type","weightUnitName_kg":"kilogram (kg)","weightUnitName_g":"gram (g)","weightUnitName_lb":"pound (lb)","weightUnitName_oz":"ounce (oz)","weightUnitName_viss":"viss","weightIntro":"Choose the weight type. Then enter the selling price for 1 {unit} and the measured quantity in {unit}. ORBIT does not convert between units.","weightPriceLabel":"Selling price for 1 {unit}","weightPricePlaceholder":"Enter selling price for 1 kilogram","weightAmountLabel":"Measured weight ({unit})","weightAmountPlaceholder":"Enter the measured weight in {unit}","weightHelp":"Enter the selling price for 1 kg in one currency. The other currency total is calculated using this calculator's own INR / MMK rate.","weightEnterPrice":"Enter the selling price for 1 kilogram.","weightEnterGrams":"Enter the measured weight in kilograms.","converter":"Manual exchange-rate converter","from":"From","to":"To","amount":"Amount to convert","manualRate":"Today's rate","liveRate":"Live rate (unavailable)","marketRate":"Market / live","manualPrimary":"Primary · manual","marketUnavailable":"Unavailable · verified source not connected","convertedAmount":"Converted amount","getLive":"↻ Check live rate","saveRate":"Save rate","weightCalc":"Weight-based selling price","quoteBasis":"Quote basis (grams)","marketPrice":"Market price","priceCurrency":"Currency","inrGramPrice":"INR price per 1 gram","mmkGramPrice":"MMK price per 1 gram","measuredWeight":"Weight you measured (kilograms)","calculatedPrice":"Calculated total price","reset":"Reset calculator","plCalc":"Buy / Sell & Profit / Loss","buyRate":"Buy rate","sellRate":"Sell rate","baseAmount":"Amount (base currency)","estimatedPL":"Estimated P/L","marketCompare":"Myanmar Market Rate Comparison · USD / MMK","history":"Saved rate history","localStorage":"Stored locally in this browser.","search":"Search","exportCsv":"Export CSV","clearHistory":"Clear history","basisHelp":"Enter your selling price for one gram.","unitPrice":"Selling price per 1 gram","pricePer":"per","quoteRequired":"Enter a valid 1g price and measured weight.","needFx":"Set the Manual INR / MMK rate in the Currency Converter to calculate both currencies.","weightResetDone":"Calculator reset.","manualBasis":"Current exchange-rate basis","unitPriceInput":"Selling price per 1 kilogram","weightGramsPlaceholder":"Enter the measured weight in kilograms","homeGreeting":"Money tools, made simple","homeSubtitle":"Clear answers for everyday calculations.","homeConverter":"Currency converter","homeConverterSub":"Convert with your own rate","homeWeight":"Weight calculator","homeWeightSub":"Calculate a price by grams","homeTrade":"Buy and sell","homeTradeSub":"Estimate profit or loss","homeHistory":"Rate history","homeHistorySub":"Your saved rates","homeMarket":"Market references","homeMarketSub":"Check external sources","guideTitle":"Meet your ORBIT helpers","guideWelcome":"Welcome","guideCalculator":"Calculator","guideSuccess":"Success","guideHelp":"Help","settingsTitle":"Settings","languageLabel":"App language","offlineTitle":"Works offline","offlineCopy":"Your calculators and saved history work without internet. Live market information needs a connection.","privacyTitle":"Your information","privacyCopy":"Your rates and history stay on this device.","navHome":"Home","navConverter":"Convert","navWeight":"Weight","navHistory":"History","navSettings":"Settings","converterIntro":"Enter the rate you use. ORBIT will calculate the result for you.","manualRatePlaceholder":"Enter today's rate","amountPlaceholder":"Amount to convert","rateEnterManual":"Enter a valid manual rate to begin.","rateEnterAmount":"Enter an amount to calculate.","rateMissingPair":"A manual rate is not available for this currency pair.","rateSaved":"Your rate has been saved on this device.","rateNoValid":"Enter a valid rate before saving.","ratePairReversed":"Currency direction changed. Your original rate is kept; the calculation is reversed.","ratePairChanged":"New currency pair selected. Enter its manual rate to continue.","reverseDirection":"reverse direction","chooseFrom":"Choose source currency","chooseTo":"Choose target currency","swapCurrencies":"Swap currencies","currencySearchPlaceholder":"Search by currency name or code","noCurrencyFound":"No matching currency found","close":"Close","weightNeedFx":"Enter a valid manual INR / MMK rate in the Weight Calculator to show both currencies.","weightInvalid":"Check the price and weight values.","weightCalculatedStatus":"Calculated using your manual rate.","tradeBuyPlaceholder":"Purchase price for each unit","tradeSellPlaceholder":"Selling price for each unit","tradeAmountPlaceholder":"Number of units to trade","tradeEnterRates":"Enter valid buy and sell prices.","tradeEnterAmount":"Enter the number of units.","beforeFees":"before fees and taxes","spreadLabel":"Price difference","marketIntro":"View each source separately. Figures are references, not guaranteed counter prices.","sourceUnavailable":"Not connected","sourceNotConnected":"This source does not currently provide a verified public data feed.","sourceOpen":"Open source details","sourceEmbedded":"External widget","sourceHourly":"This source may refresh periodically. Check its page for the latest observation.","marketDisclaimer":"Reference information only. Cash, bank and P2P rates can differ. ORBIT does not execute trades.","sourceBuySell":"Buy / sell information","historyEmpty":"No saved rates yet.","historySearchPlaceholder":"Search currency, pair or source","clearHistoryConfirm":"Delete all saved rate history from this device?","delete":"Delete","date":"Date","pair":"Pair","rate":"Rate","source":"Source","changeLanguage":"Change language","appFooter":"Manual rates and history are stored on this device. External market information requires internet. Rates are for reference only; ORBIT does not exchange money.","currencyMMKOption":"🇲🇲 MMK · Myanmar kyat","currencyINROption":"🇮🇳 INR · Indian rupee","currencyINRLabel":"🇮🇳 India · INR","currencyMMKLabel":"🇲🇲 Myanmar · MMK","rateReady":"Your manual rate is ready. The result updates automatically.","storageUnavailable":"Could not save on this device. Check browser storage settings.","weightOwnRateLabel":"Today's exchange rate · 1 INR = ? MMK","weightOwnRatePlaceholder":"Enter today's rate","weightOwnRateHelp":"This rate is used only in the Weight Calculator.","amountINRPrompt":"Enter the amount in Indian rupees","amountMMKPrompt":"Enter the amount in Myanmar kyat","characterHome":"Welcome! What would you like to work on today?","characterConverter":"I’m Calculator Guide. Enter the amount first; the result updates when you add a valid rate.","characterWeight":"Choose a unit, then use that same unit for both price and quantity. ORBIT does not convert units.","characterTrade":"I’m Help, covering for Calculator Guide. Enter buy price, sell price and quantity. This is an estimate before fees and taxes.","characterHistory":"I’m Help. Saved rates stay on this device. Save a rate in the converter to see it here.","characterMarket":"I’m Help. These are reference sources, not guaranteed counter prices.","characterSettings":"I’m Help. Your language choice and saved rates are kept on this device.","characterMore":"Need help?","characterClose":"Close helper","characterWelcome":"Welcome","characterGuide":"Calculator Guide","characterHelp":"Help","characterSuccess":"Done! Your result uses the amount and rate you entered.","characterSuccessName":"Success"},"hi":{"tagline":"आसान मुद्रा कैलकुलेटर","weightUnitPrompt":"वजन की इकाई चुनें","weightUnitName_kg":"किलोग्राम (kg)","weightUnitName_g":"ग्राम (g)","weightUnitName_lb":"पाउंड (lb)","weightUnitName_oz":"औंस (oz)","weightUnitName_viss":"विस (viss)","weightIntro":"वजन की इकाई चुनें। फिर 1 {unit} का बिक्री मूल्य और उसी इकाई में मापा हुआ वजन दर्ज करें। इकाइयों के बीच रूपांतरण नहीं होगा।","weightPriceLabel":"1 {unit} का बिक्री मूल्य","weightPricePlaceholder":"1 किलोग्राम की बिक्री कीमत दर्ज करें","weightAmountLabel":"मापा हुआ वजन ({unit})","weightAmountPlaceholder":"वजन {unit} में दर्ज करें","weightHelp":"1 kg की बिक्री कीमत एक मुद्रा में दर्ज करें। दूसरी मुद्रा का कुल इस कैलकुलेटर की अपनी INR / MMK दर से निकलेगा।","weightEnterPrice":"1 किलोग्राम की बिक्री कीमत दर्ज करें।","weightEnterGrams":"मापा हुआ वजन किलोग्राम में दर्ज करें。","converter":"मुद्रा विनिमय कैलकुलेटर","from":"से","to":"में","amount":"बदलने के लिए राशि","manualRate":"आज का विनिमय भाव","convertedAmount":"परिवर्तित राशि","saveRate":"दर सहेजें","weightCalc":"वजन कैलकुलेटर","unitPrice":"1 ग्राम की कीमत","priceCurrency":"मुद्रा","measuredWeight":"आपका मापा हुआ वजन (किलोग्राम)","calculatedPrice":"कुल कीमत","reset":"रीसेट","plCalc":"खरीद / बिक्री और लाभ / हानि","buyRate":"खरीद दर","sellRate":"बिक्री दर","baseAmount":"राशि","estimatedPL":"अनुमानित लाभ / हानि","marketCompare":"बाजार दर तुलना","history":"दर इतिहास","localStorage":"इस डिवाइस में सहेजा गया।","search":"खोजें","exportCsv":"CSV निर्यात","clearHistory":"इतिहास मिटाएं","basisHelp":"एक ग्राम की बिक्री कीमत दर्ज करें।","quoteRequired":"मान्य कीमत और वजन दर्ज करें।","needFx":"दूसरी मुद्रा के लिए कन्वर्टर में INR / MMK मैनुअल दर सेट करें।","weightResetDone":"कैलकुलेटर रीसेट हुआ।","liveRate":"लाइव दर (उपलब्ध नहीं)","marketRate":"बाज़ार / लाइव","manualPrimary":"मुख्य · मैनुअल","marketUnavailable":"उपलब्ध नहीं · सत्यापित स्रोत जुड़ा नहीं है","getLive":"↻ लाइव दर देखें","quoteBasis":"कीमत का आधार (ग्राम)","marketPrice":"बाज़ार भाव","inrGramPrice":"1 ग्राम का मूल्य (INR)","mmkGramPrice":"1 ग्राम का मूल्य (MMK)","pricePer":"प्रति","manualBasis":"लागू विनिमय दर","unitPriceInput":"1 किलोग्राम की बिक्री कीमत","weightGramsPlaceholder":"मापा हुआ वजन किलोग्राम में दर्ज करें","homeGreeting":"पैसों की गणना अब आसान","homeSubtitle":"रोज़मर्रा की गणनाएँ साफ़ और सरल तरीके से करें।","homeConverter":"मुद्रा कन्वर्टर","homeConverterSub":"अपनी दर से मुद्रा बदलें","homeWeight":"वजन कैलकुलेटर","homeWeightSub":"ग्राम के हिसाब से कीमत","homeTrade":"खरीद / बिक्री","homeTradeSub":"लाभ या हानि का अनुमान","homeHistory":"दर का इतिहास","homeHistorySub":"आपकी सहेजी गई दरें","homeMarket":"बाज़ार संदर्भ","homeMarketSub":"बाहरी स्रोत देखें","guideTitle":"ORBIT के मददगार साथी","guideWelcome":"स्वागत","guideCalculator":"गणना","guideSuccess":"सफलता","guideHelp":"मदद","settingsTitle":"सेटिंग","languageLabel":"ऐप की भाषा","offlineTitle":"ऑफ़लाइन भी काम करता है","offlineCopy":"कैलकुलेटर और सहेजा गया इतिहास बिना इंटरनेट के काम करते हैं। लाइव बाज़ार जानकारी के लिए इंटरनेट चाहिए।","privacyTitle":"आपकी जानकारी","privacyCopy":"आपकी दरें और इतिहास इसी डिवाइस पर रहते हैं।","navHome":"होम","navConverter":"बदलें","navWeight":"वजन","navHistory":"इतिहास","navSettings":"सेटिंग","converterIntro":"अपनी इस्तेमाल की जाने वाली दर डालें। ORBIT बाकी गणना कर देगा।","manualRatePlaceholder":"आज का भाव दर्ज करें","amountPlaceholder":"बदलने के लिए राशि दर्ज करें","rateEnterManual":"शुरू करने के लिए सही मैनुअल दर दर्ज करें।","rateEnterAmount":"गणना के लिए राशि दर्ज करें।","rateMissingPair":"इस मुद्रा जोड़ी के लिए मैनुअल दर उपलब्ध नहीं है।","rateSaved":"दर इस डिवाइस पर सहेज दी गई है।","rateNoValid":"सहेजने से पहले सही दर दर्ज करें।","ratePairReversed":"मुद्रा की दिशा बदल गई है। मूल दर वही रहेगी और गणना उलटी दिशा में होगी।","ratePairChanged":"नई मुद्रा जोड़ी चुनी गई। आगे बढ़ने के लिए नई दर दर्ज करें।","reverseDirection":"उलटी दिशा","chooseFrom":"मूल मुद्रा चुनें","chooseTo":"लक्ष्य मुद्रा चुनें","swapCurrencies":"मुद्राएँ बदलें","currencySearchPlaceholder":"मुद्रा का नाम या कोड खोजें","noCurrencyFound":"कोई मेल खाती मुद्रा नहीं मिली","close":"बंद करें","weightNeedFx":"दोनों मुद्राओं का परिणाम देखने के लिए वज़न कैलकुलेटर में अपनी INR / MMK मैनुअल दर दर्ज करें।","weightInvalid":"कीमत और वजन की जाँच करें।","weightCalculatedStatus":"आपकी मैनुअल दर से गणना की गई।","tradeBuyPlaceholder":"हर इकाई का खरीद मूल्य","tradeSellPlaceholder":"हर इकाई का बिक्री मूल्य","tradeAmountPlaceholder":"लेन-देन की इकाइयों की संख्या","tradeEnterRates":"सही खरीद और बिक्री दर दर्ज करें।","tradeEnterAmount":"इकाइयों की संख्या दर्ज करें।","beforeFees":"शुल्क और कर से पहले","spreadLabel":"कीमत का अंतर","marketIntro":"हर स्रोत को अलग-अलग देखें। ये जानकारी केवल संदर्भ के लिए है।","sourceUnavailable":"कनेक्ट नहीं है","sourceNotConnected":"इस स्रोत से सत्यापित सार्वजनिक दर डेटा अभी उपलब्ध नहीं है।","sourceOpen":"स्रोत का विवरण खोलें","sourceEmbedded":"बाहरी विजेट","sourceHourly":"यह स्रोत समय-समय पर अपडेट हो सकता है। नवीनतम समय के लिए स्रोत देखें।","marketDisclaimer":"केवल संदर्भ के लिए। नकद, बैंक और P2P दरें अलग हो सकती हैं। ORBIT मुद्रा का लेन-देन नहीं करता।","sourceBuySell":"खरीद / बिक्री जानकारी","historyEmpty":"अभी कोई दर सहेजी नहीं गई है।","historySearchPlaceholder":"मुद्रा, जोड़ी या स्रोत खोजें","clearHistoryConfirm":"क्या इस डिवाइस से पूरा दर इतिहास मिटाना है?","delete":"मिटाएँ","date":"तारीख","pair":"जोड़ी","rate":"दर","source":"स्रोत","changeLanguage":"भाषा बदलें","appFooter":"मैनुअल दरें और इतिहास इसी डिवाइस पर सहेजे जाते हैं। बाहरी बाज़ार जानकारी के लिए इंटरनेट चाहिए। ORBIT मुद्रा का लेन-देन नहीं करता।","currencyMMKOption":"🇲🇲 MMK · म्यांमार क्यात","currencyINROption":"🇮🇳 INR · भारतीय रुपया","currencyINRLabel":"🇮🇳 भारत · INR","currencyMMKLabel":"🇲🇲 म्यांमार · MMK","rateReady":"मैनुअल दर तैयार है। परिणाम अपने आप अपडेट होगा।","storageUnavailable":"इस डिवाइस पर सहेजा नहीं जा सका। ब्राउज़र की स्टोरेज सेटिंग जाँचें।","weightOwnRateLabel":"आज की विनिमय दर · 1 INR = ? MMK","weightOwnRatePlaceholder":"आज की दर दर्ज करें","weightOwnRateHelp":"यह दर केवल वज़न कैलकुलेटर में उपयोग होगी।","amountINRPrompt":"भारतीय रुपये की राशि दर्ज करें","amountMMKPrompt":"म्यांमार क्याट की राशि दर्ज करें","characterHome":"स्वागत है! आज आप क्या गणना करना चाहेंगे?","characterConverter":"मैं Calculator Guide हूँ। पहले राशि दर्ज करें। सही दर डालने पर परिणाम अपने आप निकलेगा।","characterWeight":"एक इकाई चुनें और कीमत व मात्रा दोनों उसी इकाई में दर्ज करें। ORBIT इकाइयों को परिवर्तित नहीं करता।","characterTrade":"मैं Help हूँ और Calculator Guide की जगह मदद कर रहा हूँ। खरीद मूल्य, बिक्री मूल्य और मात्रा दर्ज करें। यह शुल्क और कर से पहले का अनुमान है।","characterHistory":"मैं Help हूँ। सहेजी गई दरें इसी डिवाइस पर रहती हैं। उन्हें यहाँ देखने के लिए कन्वर्टर में दर सेव करें।","characterMarket":"मैं Help हूँ। ये केवल संदर्भ स्रोत हैं, वास्तविक बिक्री दर की गारंटी नहीं।","characterSettings":"मैं Help हूँ। आपकी भाषा और सहेजी गई दरें इसी डिवाइस पर रखी जाती हैं।","characterMore":"और मदद","characterClose":"बंद करें","characterWelcome":"Welcome","characterGuide":"Calculator Guide","characterHelp":"Help","characterSuccess":"हो गया! परिणाम आपकी दर्ज की गई राशि और दर पर आधारित है।","characterSuccessName":"Success"},"my":{"tagline":"ငွေလဲနှုန်းနဲ့ ငွေတွက်စက်","weightUnitPrompt":"တွက်မယ့် အလေးချိန်အမျိုးအစားကို ရွေးပါ","weightUnitName_kg":"ကီလိုဂရမ် (kg)","weightUnitName_g":"ဂရမ် (g)","weightUnitName_lb":"ပေါင် (lb)","weightUnitName_oz":"အောင်စ (oz)","weightUnitName_viss":"ပိဿာ","weightIntro":"အလေးချိန်အမျိုးအစားကို ရွေးပါ။ ပြီးရင် ၁ {unit} ရောင်းဈေးနဲ့ ချိန်ထားတဲ့ {unit} အရေအတွက်ကို ထည့်ပါ။ ယူနစ်အချင်းချင်း ပြောင်းတွက်တာ မလုပ်ပါ။","weightPriceLabel":"၁ {unit} ရောင်းဈေး","weightPricePlaceholder":"၁ ကီလိုရောင်းဈေးထည့်ပါ","weightAmountLabel":"သင်ချိန်ထားသော {unit} အရေအတွက်","weightAmountPlaceholder":"သင်ချိန်ထားသော {unit} အရေအတွက်ကို ထည့်ပါ","weightHelp":"၁ ကီလိုရောင်းဈေးကို ရူပီး ဒါမှမဟုတ် မြန်မာကျပ် တစ်မျိုးတည်းနဲ့ ထည့်ပါ။ အခြားငွေကြေးနဲ့ စုစုပေါင်းကို ဒီတွက်စက်ရဲ့ သီးသန့်ငွေလဲနှုန်းနဲ့ တွက်ပေးပါမယ်။","weightEnterPrice":"၁ ကီလိုရောင်းဈေးကို ထည့်ပါ။","weightEnterGrams":"သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ။","converter":"ငွေလဲတွက်ရန်","from":"မှ","to":"သို့","amount":"ပြောင်းလဲတွက်ချက်လိုသော ငွေပမာဏ","manualRate":"ယနေ့ပေါက်ဈေး","liveRate":"ပြင်ပငွေလဲနှုန်း","marketRate":"ပြင်ပပေါက်ဈေး","manualPrimary":"အဓိကအသုံးပြုမည့်နှုန်း","marketUnavailable":"အတည်ပြုနိုင်သော Live ရင်းမြစ် မချိတ်ဆက်ရသေးပါ","convertedAmount":"ရလာမည့် ငွေပမာဏ","getLive":"↻ ပြင်ပနှုန်းရယူရန်","saveRate":"နှုန်းထား သိမ်းရန်","weightCalc":"အလေးချိန်နဲ့ ဈေးတွက်ရန်","quoteBasis":"ဈေးသတ်မှတ်ထားတဲ့ အလေးချိန် (ဂရမ်)","marketPrice":"ပြင်ပပေါက်ဈေး","priceCurrency":"ငွေကြေး","inrGramPrice":"၁ ဂရမ်ဈေး (INR)","mmkGramPrice":"၁ ဂရမ်ဈေး (MMK)","measuredWeight":"သင်ချိန်ထားသော ကီလိုအရေအတွက်","calculatedPrice":"စုစုပေါင်းဈေး","reset":"ပြန်စရန်","plCalc":"အဝယ်၊ အရောင်းနဲ့ အမြတ်၊ အရှုံး","buyRate":"အဝယ်နှုန်း","sellRate":"အရောင်းနှုန်း","baseAmount":"အရေအတွက်","estimatedPL":"အမြတ် / အရှုံး","marketCompare":"မြန်မာငွေလဲဈေး နှိုင်းယှဉ်ရန် · USD / MMK","history":"သိမ်းထားတဲ့ နှုန်းထားများ","localStorage":"ဒီဖုန်းထဲမှာ သိမ်းထားပါတယ်။","search":"ရှာဖွေရန်","exportCsv":"CSV ထုတ်ယူရန်","clearHistory":"မှတ်တမ်းအားလုံး ဖျက်ရန်","basisHelp":"၁ ဂရမ်အတွက် ကိုယ်ပိုင်ရောင်းဈေးကို ထည့်ပါ။","unitPrice":"၁ ဂရမ် ရောင်းဈေး","pricePer":"အတွက်","quoteRequired":"အလေးချိန်၊ ပေါက်ဈေးနှင့် ချိန်ထားသော ဂရမ်ကို မှန်ကန်စွာထည့်ပါ။","needFx":"အခြားငွေကြေးနဲ့ပါ တွက်ဖို့ ငွေလဲတွက်စက်မှာ INR / MMK နှုန်းထား ထည့်ပါ။","weightResetDone":"တွက်စက်ကို ပြန်စထားပါပြီ။","manualBasis":"အသုံးပြုမည့် ငွေလဲနှုန်း","unitPriceInput":"၁ ကီလိုရောင်းဈေး","weightGramsPlaceholder":"သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ","homeGreeting":"ငွေတွက်ရတာ ပိုလွယ်ကူစေဖို့","homeSubtitle":"လိုအပ်တဲ့ ငွေကြေးတွက်ချက်မှုတွေကို ဒီနေရာမှာ လုပ်နိုင်ပါတယ်။","homeConverter":"ငွေလဲတွက်စက်","homeConverterSub":"ယနေ့ပေါက်ဈေးနှင့်တွက်ကြည့်ရန်","homeWeight":"အလေးချိန်တွက်စက်","homeWeightSub":"ဥပမာ-ကီလိုဘယ်လောက်မှာ ဘယ်လောက်ရှိသလဲ","homeTrade":"အဝယ် / အရောင်း","homeTradeSub":"အမြတ်၊ အရှုံး ခန့်မှန်းရန်","homeHistory":"နှုန်းထားမှတ်တမ်း","homeHistorySub":"သိမ်းထားသော ပေါက်ဈေးများ","homeMarket":"ပြင်ပဈေးနှုန်းများ","homeMarketSub":"ရင်းမြစ်များကို ကြည့်ရန်","guideTitle":"ORBIT က ကူညီပေးမယ့်နေရာများ","guideWelcome":"ကြိုဆိုပါတယ်","guideCalculator":"တွက်ချက်ရန်","guideSuccess":"ရလဒ်","guideHelp":"အကူအညီ","settingsTitle":"ဆက်တင်များ","languageLabel":"အသုံးပြုမည့် ဘာသာစကား","offlineTitle":"အင်တာနက်မရှိလည်း သုံးနိုင်ပါတယ်","offlineCopy":"တွက်စက်တွေနဲ့ သိမ်းထားတဲ့မှတ်တမ်းတွေကို အင်တာနက်မလိုဘဲ သုံးနိုင်ပါတယ်။ ပြင်ပဈေးနှုန်းကြည့်ဖို့သာ အင်တာနက်လိုပါတယ်။","privacyTitle":"သင့်အချက်အလက်များ","privacyCopy":"သင့်နှုန်းထားနဲ့ မှတ်တမ်းတွေကို ဒီဖုန်းထဲမှာပဲ သိမ်းထားပါတယ်။","navHome":"ပင်မ","navConverter":"ငွေလဲ","navWeight":"အလေးချိန်","navHistory":"မှတ်တမ်း","navSettings":"ဆက်တင်","converterIntro":"သင်တွက်ချင်သည့် ငွေပမာဏကို ပထမအကွက်တွင်ထည့်ပါ။ ငွေပမာဏထည့်လိုက်တာနဲ့ ရလဒ်ကို အလိုအလျောက်တွက်ပေးပါမယ်။","manualRatePlaceholder":"ယနေ့ပေါက်ဈေးထည့်ပါ","amountPlaceholder":"တွက်မယ့် ငွေပမာဏကို ထည့်ပါ","rateEnterManual":"စတင်တွက်ဖို့ ငွေလဲနှုန်း ထည့်ပါ။","rateEnterAmount":"တွက်ဖို့ ငွေပမာဏ ထည့်ပါ။","rateMissingPair":"ဒီငွေကြေးအတွဲအတွက် နှုန်းထား မရှိသေးပါ။","rateSaved":"နှုန်းထားကို ဒီဖုန်းထဲမှာ သိမ်းပြီးပါပြီ။","rateNoValid":"သိမ်းဖို့ မှန်ကန်တဲ့ နှုန်းထားကို အရင်ထည့်ပါ။","ratePairReversed":"ငွေကြေးအတွဲကို ပြောင်းလိုက်ပါပြီ။ မူရင်းနှုန်းထားကို မပြောင်းဘဲ ပြောင်းပြန်တွက်ပေးပါမယ်။","ratePairChanged":"ငွေကြေးအတွဲအသစ်ကို ရွေးထားပါတယ်။ တွက်ဖို့ နှုန်းထားအသစ် ထည့်ပါ။","reverseDirection":"ပြောင်းပြန်တွက်ချက်မှု","chooseFrom":"ဘယ်ဘက်ငွေကြေးကို ရွေးပါ","chooseTo":"ညာဘက်ငွေကြေးကို ရွေးပါ","swapCurrencies":"ငွေကြေးအတွဲ ပြောင်းရန်","currencySearchPlaceholder":"ငွေကြေးအမည် ဒါမှမဟုတ် ကုဒ် ရှာပါ","noCurrencyFound":"ကိုက်ညီတဲ့ ငွေကြေး မတွေ့ပါ","close":"ပိတ်ရန်","weightNeedFx":"ငွေကြေးနှစ်မျိုးလုံးနဲ့ တွက်ဖို့ အလေးချိန်တွက်စက်ထဲမှာ INR / MMK နှုန်းထား ထည့်ပါ။","weightInvalid":"ရောင်းဈေးနဲ့ အလေးချိန်ကို ပြန်စစ်ပါ။","weightCalculatedStatus":"ထည့်ထားတဲ့ ဈေးနှုန်းအတိုင်း အလိုအလျောက်တွက်ပေးထားပါတယ်။","tradeBuyPlaceholder":"တစ်ယူနစ် ဝယ်ဈေး","tradeSellPlaceholder":"တစ်ယူနစ် ရောင်းဈေး","tradeAmountPlaceholder":"ဝယ်ရောင်းမယ့် အရေအတွက်","tradeEnterRates":"ဝယ်ဈေးနဲ့ ရောင်းဈေးကို မှန်ကန်စွာ ထည့်ပါ။","tradeEnterAmount":"ဝယ်ရောင်းမယ့် အရေအတွက် ထည့်ပါ။","beforeFees":"အခွန်နဲ့ အခြားအခကြေးငွေ မပါသေးပါ။","spreadLabel":"ဈေးနှုန်းကွာခြားချက်","marketIntro":"ရင်းမြစ်တစ်ခုချင်းစီရဲ့ ဈေးနှုန်းကို သီးခြားကြည့်နိုင်ပါတယ်။ ဒီဈေးနှုန်းတွေက ကိုးကားဖို့သာ ဖြစ်ပါတယ်။","sourceUnavailable":"မချိတ်ဆက်ရသေးပါ","sourceNotConnected":"ဒီရင်းမြစ်က အတည်ပြုထားတဲ့ ဈေးနှုန်းအချက်အလက် မပေးသေးပါ။","sourceOpen":"ရင်းမြစ်အချက်အလက် ကြည့်ရန်","sourceEmbedded":"ပြင်ပဝစ်ဂျက်","sourceHourly":"ဒီရင်းမြစ်ရဲ့ အချက်အလက်တွေကို အချိန်အလိုက် ပြန်လည်ပြင်ဆင်နိုင်ပါတယ်။ နောက်ဆုံးအချိန်ကို ရင်းမြစ်မှာ စစ်ဆေးပါ။","marketDisclaimer":"ဒီဈေးနှုန်းတွေက ကိုးကားဖို့သာ ဖြစ်ပါတယ်။ ငွေသား၊ ဘဏ်နဲ့ P2P ဈေးနှုန်းတွေ ကွာနိုင်ပါတယ်။ ORBIT က ငွေလဲပေးတာ မဟုတ်ပါ။","sourceBuySell":"အဝယ် / အရောင်း အချက်အလက်","historyEmpty":"သိမ်းထားတဲ့ နှုန်းထား မရှိသေးပါ။","historySearchPlaceholder":"ငွေကြေး၊ အတွဲ ဒါမှမဟုတ် ရင်းမြစ် ရှာပါ","clearHistoryConfirm":"ဒီဖုန်းထဲမှာ သိမ်းထားတဲ့ ငွေလဲနှုန်းမှတ်တမ်းအားလုံးကို ဖျက်မှာ သေချာပါသလား။","delete":"ဖျက်ရန်","date":"ရက်စွဲ","pair":"ငွေကြေးအတွဲ","rate":"နှုန်းထား","source":"ရင်းမြစ်","changeLanguage":"ဘာသာစကားပြောင်းရန်","appFooter":"သတ်မှတ်ထားတဲ့ နှုန်းထားနဲ့ မှတ်တမ်းတွေကို ဒီဖုန်းထဲမှာ သိမ်းထားပါတယ်။ ပြင်ပဈေးနှုန်းကြည့်ဖို့ အင်တာနက်လိုပါတယ်။ ORBIT က ငွေလဲပေးတာ မဟုတ်ပါ။","currencyMMKOption":"🇲🇲 မြန်မာကျပ် (MMK)","currencyINROption":"🇮🇳 အိန္ဒိယရူပီး (INR)","currencyINRLabel":"🇮🇳 အိန္ဒိယရူပီး · INR","currencyMMKLabel":"🇲🇲 မြန်မာကျပ် · MMK","rateReady":"ပေါက်ဈေးအဆင်သင့်ဖြစ်ပါပြီ။ ရလဒ်ကို အလိုအလျောက်တွက်ပေးနေပါတယ်။","storageUnavailable":"ဒီစက်ထဲမှာ မသိမ်းနိုင်ပါ။ Browser ရဲ့ storage setting ကို စစ်ဆေးပါ။","weightOwnRateLabel":"၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ","weightOwnRatePlaceholder":"ယနေ့ပေါက်ဈေးထည့်ပါ","weightOwnRateHelp":"ဒီငွေလဲနှုန်းကို အလေးချိန်တွက်စက်မှာပဲ သုံးပါတယ်။","amountINRPrompt":"ရူပီးငွေပမာဏ ထည့်ပါ","amountMMKPrompt":"မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ","characterHome":"ကြိုဆိုပါတယ်။ ဒီနေ့ ဘာကိုတွက်ကြည့်မလဲ။","characterConverter":"ကျွန်တော်က Calculator Guide ပါ။ ပထမဆုံး ငွေပမာဏထည့်ပါ။ ပေါက်ဈေးမှန်ကန်တာနဲ့ ရလဒ်ကို တွက်ပေးပါမယ်။","characterWeight":"အလေးချိန်ယူနစ်ကို ရွေးပြီး ရောင်းဈေးနဲ့ အလေးချိန်ကို အဲဒီယူနစ်တစ်မျိုးတည်းနဲ့ ထည့်ပါ။ ယူနစ်အချင်းချင်း ပြောင်းတွက်တာ မလုပ်ပါ။","characterTrade":"ကျွန်တော်က Help ပါ။ Calculator Guide အစား ကူညီပေးနေပါတယ်။ ဝယ်ဈေး၊ ရောင်းဈေးနဲ့ အရေအတွက်ကို ထည့်ပါ။ ဒီရလဒ်မှာ ဝန်ဆောင်ခနဲ့ အခွန် မပါသေးပါ။","characterHistory":"ကျွန်တော်က Help ပါ။ သိမ်းထားတဲ့ ပေါက်ဈေးတွေကို ဒီစက်ထဲမှာပဲ သိမ်းထားပါတယ်။ ဒီနေရာမှာကြည့်ဖို့ ငွေလဲတွက်စက်မှာ ပေါက်ဈေးကို Save လုပ်ပါ။","characterMarket":"ကျွန်တော်က Help ပါ။ ဒီနေရာက ဈေးနှုန်းတွေဟာ ကိုးကားရန်အတွက်သာ ဖြစ်ပြီး အမှန်တကယ်ရောင်းဝယ်ဈေးကို အာမမခံပါ။","characterSettings":"ကျွန်တော်က Help ပါ။ ဘာသာစကားရွေးချယ်မှုနဲ့ သိမ်းထားတဲ့ ပေါက်ဈေးတွေကို ဒီစက်ထဲမှာပဲ ထားပါတယ်။","characterMore":"အကူအညီ ထပ်ကြည့်ရန်","characterClose":"ပိတ်ရန်","characterWelcome":"ကြိုဆိုရေး","characterGuide":"တွက်ချက်မှုလမ်းညွှန်","characterHelp":"အကူအညီ","characterSuccess":"တွက်ချက်ပြီးပါပြီ။ သင်ထည့်ထားတဲ့ ငွေပမာဏနဲ့ ပေါက်ဈေးကို အသုံးပြုထားပါတယ်။","characterSuccessName":"အောင်မြင်မှု"}};
+const $=id=>document.getElementById(id);
+const characterResultShown=Object.create(null);
+function notifyCharacterResult(screen){
+ const active=document.querySelector("#screen-"+screen+".active");
+ if(!active||characterResultShown[screen])return;
+ characterResultShown[screen]=true;
+ showCharacter("success",true);
+}
+
+let language=(()=>{try{const saved=localStorage.getItem("orbit-language");return ["en","my","hi"].includes(saved)?saved:"en"}catch(error){return "en"}})();
+function tr(key){return I18N[language][key]||I18N.en[key]||key}
+function updateAmountPrompt(){const code=$("from").value;const key=code==="INR"?"amountINRPrompt":code==="MMK"?"amountMMKPrompt":null;if(key){const prompt=tr(key);$("amountLabel").textContent=prompt;$("amount").placeholder=prompt}else{$("amountLabel").textContent=tr("amount");$("amount").placeholder=tr("amountPlaceholder")}}
+function applyLanguage(){
+ document.documentElement.lang=language;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=tr(el.dataset.i18n)});
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{el.placeholder=tr(el.dataset.i18nPlaceholder)});
+ document.querySelectorAll("[data-i18n-aria]").forEach(el=>{el.setAttribute("aria-label",tr(el.dataset.i18nAria))});
+ $("weightHelp").textContent=tr("weightHelp");
+ updateAmountPrompt();
+ $("manualRateLabel").textContent=tr("manualRate");
+ $("weightUnitPrice").title=tr("basisHelp");$("weightGrams").title=tr("measuredWeight");
+ $("settingsLanguage").value=language;
+ $("languageToggle").textContent=language==="my"?"မြန်မာ":language==="hi"?"हिन्दी":"EN";
+ $("languageToggle").setAttribute("aria-label",tr("changeLanguage"));
+ updateWeightCurrencyChoice();updateWeightUnitCopy();updateCurrencyButtons();calc();calcWeight();updateTradeLabels();pl();
+}
+
+
+const CUR={USD:"US Dollar",EUR:"Euro",GBP:"British Pound",INR:"Indian Rupee",MMK:"Myanmar Kyat",THB:"Thai Baht",CNY:"Chinese Yuan",SGD:"Singapore Dollar",JPY:"Japanese Yen",AUD:"Australian Dollar",CAD:"Canadian Dollar",CHF:"Swiss Franc",MYR:"Malaysian Ringgit",IDR:"Indonesian Rupiah",KRW:"South Korean Won",AED:"UAE Dirham",BDT:"Bangladeshi Taka",NPR:"Nepalese Rupee",PHP:"Philippine Peso",VND:"Vietnamese Dong",HKD:"Hong Kong Dollar",NZD:"New Zealand Dollar",SAR:"Saudi Riyal",PKR:"Pakistani Rupee",LKR:"Sri Lankan Rupee",BRL:"Brazilian Real",ZAR:"South African Rand",TRY:"Turkish Lira",RUB:"Russian Ruble",KWD:"Kuwaiti Dinar"};
+const FLAGS={USD:"🇺🇸",EUR:"🇪🇺",GBP:"🇬🇧",INR:"🇮🇳",MMK:"🇲🇲",THB:"🇹🇭",CNY:"🇨🇳",SGD:"🇸🇬",JPY:"🇯🇵",AUD:"🇦🇺",CAD:"🇨🇦",CHF:"🇨🇭",MYR:"🇲🇾",IDR:"🇮🇩",KRW:"🇰🇷",AED:"🇦🇪",BDT:"🇧🇩",NPR:"🇳🇵",PHP:"🇵🇭",VND:"🇻🇳",HKD:"🇭🇰",NZD:"🇳🇿",SAR:"🇸🇦",PKR:"🇵🇰",LKR:"🇱🇰",BRL:"🇧🇷",ZAR:"🇿🇦",TRY:"🇹🇷",RUB:"🇷🇺",KWD:"🇰🇼"};
+const RATE_CACHE_KEY="orbit-live-rates-v1";
+const readRateCache=()=>{try{return JSON.parse(localStorage.getItem(RATE_CACHE_KEY)||"{}")}catch{return {}}};
+const saveRateCache=(base,data)=>{const all=readRateCache();all[base]={rates:data.rates,updatedAt:data.time_last_update_utc||new Date().toISOString(),savedAt:new Date().toISOString()};localStorage.setItem(RATE_CACHE_KEY,JSON.stringify(all))};
+const read=()=>{try{const value=JSON.parse(localStorage.getItem("orbit-rates")||"[]");return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"):[]}catch{return []}},write=x=>{try{localStorage.setItem("orbit-rates",JSON.stringify(Array.isArray(x)?x:[]));return true}catch(error){console.warn("ORBIT could not save local history",error);return false}},fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:7});
+let mode="manual",liveRate=null,manualRateReversed=false;
+for(const id of ["from","to"]){$(id).innerHTML=Object.entries(CUR).map(([c,n])=>'<option value="'+c+'">'+(FLAGS[c]||"🌐")+' '+c+' — '+n+'</option>').join("")}$("from").value="INR";$("to").value="MMK";
+function status(t,c=""){$("rateStatus").textContent=t;$("rateStatus").className="status "+c}
+function myanmarUnder100(n){const d=["","တစ်","နှစ်","သုံး","လေး","ငါး","ခြောက်","ခုနစ်","ရှစ်","ကိုး"];if(n<10)return d[n];const t=Math.floor(n/10),u=n%10,base=t===1?"ဆယ်":d[t]+"ဆယ်";return u?(t===1?"ဆယ့်"+d[u]:base+"့"+d[u]):base}function myanmarNumberWords(value){let n=Math.floor(Math.abs(Number(value)));if(!Number.isFinite(n))return "";if(n===0)return "သုည";const units=[{v:10000000,n:"ကုဋေ"},{v:100000,n:"သိန်း"},{v:10000,n:"သောင်း"},{v:1000,n:"ထောင်"},{v:100,n:"ရာ"}];let out="";for(const unit of units){if(n>=unit.v){const q=Math.floor(n/unit.v);out+=myanmarNumberWords(q)+unit.n;n%=unit.v}}if(n>0)out+=myanmarUnder100(n);return out}function mmkWords(amount,currency){return currency==="MMK"&&language==="my"&&Number.isFinite(Number(amount))?myanmarNumberWords(Math.round(Number(amount)))+"ကျပ်":""}
+const EN_NUMBER_WORDS={0:"zero",1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",16:"sixteen",17:"seventeen",18:"eighteen",19:"nineteen"};
+const EN_TENS_WORDS={2:"twenty",3:"thirty",4:"forty",5:"fifty",6:"sixty",7:"seventy",8:"eighty",9:"ninety"};
+const EN_SCALES=[["trillion",1000000000000],["billion",1000000000],["million",1000000],["thousand",1000]];
+const EN_TO_MY_PRONUNCIATION={zero:"ဇီးရိုး",one:"ဝမ်း",two:"တူး",three:"သရီး",four:"ဖော်",five:"ဖိုင်ဗ်",six:"ဆစ်ခ်စ်",seven:"ဆဲဗင်",eight:"အိတ်",nine:"နိုင်း",ten:"တဲန်",eleven:"အီလဲဗင်",twelve:"တွဲလ်ဗ်",thirteen:"သာတင်း",fourteen:"ဖော်တင်း",fifteen:"ဖစ်ဖ်တင်း",sixteen:"ဆစ်ခ်စ်တင်း",seventeen:"ဆဲဗင်တင်း",eighteen:"အိတ်တင်း",nineteen:"နိုင်းတင်း",twenty:"တွဲန်တီ",thirty:"သာတီ",forty:"ဖော်တီ",fifty:"ဖစ်ဖ်တီ",sixty:"ဆစ်ခ်စ်တီ",seventy:"ဆဲဗင်တီ",eighty:"အိတ်တီ",ninety:"နိုင်းတီ",hundred:"ဟန်ဒရက်",thousand:"သောင်ဇန်",million:"မီလျံ",billion:"ဘီလျံ",trillion:"ထရီလျံ",minus:"မိုင်နပ်စ်",point:"ပွိုင့်"};
+const CURRENCY_UNIT_PRONUNCIATION={INR:"ရူပီး",NPR:"ရူပီး",PKR:"ရူပီး",LKR:"ရူပီး",USD:"ဒေါ်လာ",CAD:"ကနေဒါ ဒေါ်လာ",AUD:"ဩစတြေးလျ ဒေါ်လာ",SGD:"စင်္ကာပူ ဒေါ်လာ",NZD:"နယူးဇီလန် ဒေါ်လာ",HKD:"ဟောင်ကောင် ဒေါ်လာ",EUR:"ယူရို",GBP:"ပေါင်",JPY:"ယန်း",CNY:"ယွမ်",THB:"ဘတ်",KRW:"ဝမ်",AED:"ဒါရမ်",SAR:"ရီယယ်",QAR:"ရီယယ်",BDT:"တာကာ",IDR:"ရူပီယာ",MYR:"ရင်းဂစ်",VND:"ဒေါင်",PHP:"ပီဆို",CHF:"ဆွစ်ဖရန့်",KWD:"ဒီနာ",BHD:"ဒီနာ",OMR:"ရီယယ်",ZAR:"ရန်း",TRY:"လီရာ",RUB:"ရူဘယ်",BRL:"ရီးယယ်"};
+function englishNumberWords(value){
+ let n=Math.floor(Math.abs(Number(value)));
+ if(!Number.isFinite(n)||n>999999999999999)return "";
+ if(n===0)return "zero";
+ const underThousand=x=>{
+  const words=[];
+  if(x>=100){words.push(EN_NUMBER_WORDS[Math.floor(x/100)],"hundred");x%=100}
+  if(x>=20){words.push(EN_TENS_WORDS[Math.floor(x/10)]);x%=10}
+  if(x>0)words.push(EN_NUMBER_WORDS[x]);
+  return words.join(" ");
+ };
+ const words=[];
+ for(const [name,scale] of EN_SCALES){if(n>=scale){const count=Math.floor(n/scale);words.push(underThousand(count),name);n%=scale}}
+ if(n>0)words.push(underThousand(n));
+ return words.join(" ");
+}
+function amountWords(amount,currency){
+ if(language!=="my"||!Number.isFinite(Number(amount)))return "";
+ if(currency==="MMK")return mmkWords(amount,currency);
+ const value=Number(amount),absolute=Math.abs(value);
+ if(absolute>999999999999999)return "";
+ const rounded=absolute.toFixed(7).replace(/0+$/,"").replace(/\.$/,"");
+ const parts=rounded.split(".");
+ const integerWords=englishNumberWords(Number(parts[0]));
+ if(!integerWords)return "";
+ const spoken=integerWords.split(" ").map(word=>EN_TO_MY_PRONUNCIATION[word]||word);
+ if(parts[1])spoken.push("point",...parts[1].split("").map(digit=>EN_NUMBER_WORDS[Number(digit)]));
+ if(value<0)spoken.unshift("minus");
+ const phonetic=spoken.map(word=>EN_TO_MY_PRONUNCIATION[word]||word).join(" ");
+ return phonetic+" "+(CURRENCY_UNIT_PRONUNCIATION[currency]||currency);
+}
+function getEffectivePairRate(){const r=Number($("manualRate").value);if(!(Number.isFinite(r)&&r>0))return null;return manualRateReversed?1/r:r}
+function convertByManualRate(amount,from,to,rateFrom,rateTo,rate){const value=Number(amount),factor=Number(rate);if(!Number.isFinite(value)||!Number.isFinite(factor)||factor<=0)return null;if(from===to)return value;let result=null;if(from===rateFrom&&to===rateTo)result=value*factor;else if(from===rateTo&&to===rateFrom)result=value/factor;if(result===null||!Number.isFinite(result))return null;return result}
+function calc(){
+ const rate=getEffectivePairRate(),rawAmount=$("amount").value,amount=rawAmount===""?null:Number(rawAmount),from=$("from").value,to=$("to").value;
+ if(rate===null||amount===null||!Number.isFinite(amount)||amount<0){
+  $("converted").textContent="—";$("convertedWords").textContent="";
+  $("rateLine").textContent=rate===null?tr("rateEnterManual"):tr("rateEnterAmount");status(rate===null?tr("rateEnterManual"):tr("rateEnterAmount"));return;
+ }
+ const result=convertByManualRate(amount,from,to,from,to,rate);
+ if(result===null){
+  $("converted").textContent="—";$("convertedWords").textContent="";$("rateLine").textContent=tr("rateMissingPair");status(tr("rateMissingPair"),"error");return;
+ }
+ $("converted").textContent=fmt(result)+" "+to;$("convertedWords").textContent=amountWords(result,to);
+ $("rateLine").textContent=manualRateReversed?from+" ÷ "+fmt(Number($("manualRate").value))+" = "+to+" · "+tr("reverseDirection"):"1 "+from+" = "+fmt(Number($("manualRate").value))+" "+to;status(tr("rateReady"),"ok");notifyCharacterResult("converter");
+}
+function setMode(){mode="manual";calc();calcWeight()}
+function render(){
+ const q=$("historySearch").value.trim().toLocaleLowerCase();
+ const items=read().map((item,index)=>({...item,index})).filter(item=>[item.from,item.to,item.source].some(value=>String(value??"").toLocaleLowerCase().includes(q))).reverse();
+ const body=$("history");
+ body.replaceChildren();
+ if(!items.length){
+  const row=document.createElement("tr"),cell=document.createElement("td");
+  cell.colSpan=5;cell.className="muted";cell.textContent=tr("historyEmpty");row.append(cell);body.append(row);return;
+ }
+ const locale=language==="my"?"my-MM":language==="hi"?"hi-IN":"en-IN";
+ for(const item of items){
+  const row=document.createElement("tr");
+  const dateCell=document.createElement("td");
+  const date=new Date(item.date);
+  dateCell.textContent=Number.isNaN(date.getTime())?"—":date.toLocaleString(locale);
+  const pairCell=document.createElement("td");pairCell.textContent=String(item.from??"")+" → "+String(item.to??"");
+  const rateCell=document.createElement("td");rateCell.textContent=Number.isFinite(Number(item.rate))?fmt(item.rate):"—";
+  const sourceCell=document.createElement("td");sourceCell.textContent=String(item.source??"");
+  const actionCell=document.createElement("td"),remove=document.createElement("button");
+  remove.type="button";remove.className="btn danger";remove.dataset.del=String(item.index);remove.textContent=tr("delete");
+  actionCell.append(remove);row.append(dateCell,pairCell,rateCell,sourceCell,actionCell);body.append(row);
+ }
+}
+
+let pickerTarget=null,pickerReturnFocus=null;
+function currencyName(code){if(language==="my"&&code==="MMK")return "မြန်မာကျပ်";if(language==="my"&&code==="INR")return "အိန္ဒိယရူပီး";try{return new Intl.DisplayNames([language],{type:"currency"}).of(code)||CUR[code]}catch{return CUR[code]}}
+function updateCurrencyButtons(){
+ for(const side of ["from","to"]){
+  const code=$(side).value,btn=$(side+"Picker"),flag=FLAGS[code]||"🌐";
+  btn.querySelector(".currency-code").textContent=code;
+  btn.querySelector(".currency-name").textContent=flag+" "+currencyName(code);
+ }
+}
+function renderCurrencyOptions(query=""){
+ const q=query.trim().toLowerCase();
+ const matches=Object.entries(CUR).filter(([code,name])=>(code+" "+name+" "+currencyName(code)).toLowerCase().includes(q));
+ $("currencyList").innerHTML=matches.length?matches.map(([code,name])=>'<button type="button" class="currency-option '+($(pickerTarget).value===code?"selected":"")+'" data-currency="'+code+'"><span class="option-flag">'+(FLAGS[code]||"🌐")+'</span><span class="option-copy"><strong>'+currencyName(code)+'</strong><small>'+code+'</small></span><span class="option-code">'+code+'</span></button>').join(""):'<div class="empty-search">'+tr("noCurrencyFound")+'</div>';
+}
+function openCurrencyPicker(side){
+ pickerTarget=side;
+ pickerReturnFocus=$(side+"Picker");
+ pickerReturnFocus.setAttribute("aria-expanded","true");
+ $("pickerTitle").textContent=side==="from"?tr("chooseFrom"):tr("chooseTo");
+ $("currencySearch").value="";renderCurrencyOptions();
+ $("currencyPicker").classList.remove("hidden");
+ $("currencyPicker").setAttribute("aria-hidden","false");
+ document.body.style.overflow="hidden";
+ $("currencySearch").focus();
+}
+function closeCurrencyPicker(){
+ $("currencyPicker").classList.add("hidden");
+ $("currencyPicker").setAttribute("aria-hidden","true");
+ document.body.style.overflow="";
+ if(pickerReturnFocus){
+  pickerReturnFocus.setAttribute("aria-expanded","false");
+  pickerReturnFocus.focus();
+ }
+ pickerReturnFocus=null;
+ pickerTarget=null;
+}
+$("fromPicker").onclick=()=>openCurrencyPicker("from");
+$("toPicker").onclick=()=>openCurrencyPicker("to");
+$("closePicker").onclick=closeCurrencyPicker;
+$("currencySearch").oninput=e=>renderCurrencyOptions(e.target.value);
+$("currencyList").onclick=e=>{
+ const option=e.target.closest("[data-currency]");
+ if(!option||!pickerTarget)return;
+ $(pickerTarget).value=option.dataset.currency;
+ handlePairChange();
+ updateCurrencyButtons();
+ closeCurrencyPicker();
+};
+$("currencyPicker").onclick=e=>{if(e.target===$("currencyPicker"))closeCurrencyPicker()};
+document.addEventListener("keydown",e=>{
+ const dialog=$("currencyPicker");
+ if(dialog.classList.contains("hidden"))return;
+ if(e.key==="Escape"){e.preventDefault();closeCurrencyPicker();return}
+ if(e.key!=="Tab")return;
+ const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
+ if(!focusable.length){e.preventDefault();return}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+$("swapCurrencies").onclick=()=>{
+ const from=$("from").value,to=$("to").value;
+ $("from").value=to;$("to").value=from;
+ handlePairChange();updateCurrencyButtons();
+};
+updateCurrencyButtons();
+
+let activePair={from:$("from").value,to:$("to").value};
+function handlePairChange(){
+ const next={from:$("from").value,to:$("to").value};
+ const reversed=next.from===activePair.to&&next.to===activePair.from;
+ const buy=Number($("buyRate").value),sell=Number($("sellRate").value);
+ if(reversed){
+  manualRateReversed=!manualRateReversed;
+  if(buy>0&&sell>0){$("buyRate").value=String(1/sell);$("sellRate").value=String(1/buy)}
+  else{$("buyRate").value="";$("sellRate").value=""}
+ }else{
+  manualRateReversed=false;$("manualRate").value="";$("buyRate").value="";$("sellRate").value="";
+ }
+ activePair=next;liveRate=null;updateAmountPrompt();$("manualRateLabel").textContent=tr("manualRate");
+ updateCurrencyButtons();updateTradeLabels();calc();pl();
+ status(reversed?tr("ratePairReversed"):tr("ratePairChanged"),reversed?"ok":"");
+}
+
+["amount","manualRate"].forEach(id=>$(id).addEventListener("input",calc));
+$("from").onchange=$("to").onchange=handlePairChange;
+$("saveRate").onclick=()=>{
+ const r=mode==="manual"?Number($("manualRate").value):liveRate;
+ if(!(r>0)){status(tr("rateNoValid"),"error");return}
+ const effectiveRate=mode==="manual"&&manualRateReversed?1/r:r;
+ const h=read();h.push({date:new Date().toISOString(),from:$("from").value,to:$("to").value,rate:effectiveRate,source:mode==="manual"?(manualRateReversed?"Manual (reverse)":"Manual"):"Live"});
+ if(!write(h.slice(-500))){status(tr("storageUnavailable"),"error");return}render();status(tr("rateSaved"),"ok");
+};
+const WEIGHT_SETTINGS_KEY="orbit-weight-price-settings-v6";
+function loadWeightSettings(){
+ let saved={};try{saved=JSON.parse(localStorage.getItem(WEIGHT_SETTINGS_KEY)||"{}")||{}}catch(error){console.warn("ORBIT could not read weight settings",error)}
+ $("weightUnitPrice").value="";$("weightGrams").value="";$("weightCurrency").value=saved.currency==="INR"||saved.currency==="MMK"?saved.currency:"MMK";$("weightUnit").value=["kg","g","lb","oz","viss"].includes(saved.unit)?saved.unit:"kg";
+ $("weightManualRate").value=typeof saved.rate==="string"?saved.rate:"";
+ updateWeightCurrencyChoice();
+}
+function saveWeightSettings(){try{localStorage.setItem(WEIGHT_SETTINGS_KEY,JSON.stringify({rate:$("weightManualRate").value,currency:$("weightCurrency").value,unit:$("weightUnit").value}))}catch(error){console.warn("ORBIT could not save weight settings",error)}}
+function updateWeightUnitCopy(){
+ const unit=$("weightUnit").value,unitName=tr("weightUnitName_"+unit),apply=key=>tr(key).replaceAll("{unit}",unitName);
+ $("weightUnitPriceLabel").textContent=apply("weightPriceLabel");$("weightUnitPrice").placeholder=apply("weightPricePlaceholder");
+ $("weightAmountLabel").textContent=apply("weightAmountLabel");$("weightGrams").placeholder=apply("weightAmountPlaceholder");
+ $("weightIntro").textContent=apply("weightIntro");$("weightHelp").textContent=apply("weightHelp");$("weightUnitPrice").title=apply("weightPriceLabel");$("weightGrams").title=apply("weightAmountLabel");
+ $("weightUnit").querySelectorAll("option").forEach(option=>{option.textContent=tr("weightUnitName_"+option.value)});
+}
+function updateWeightCurrencyChoice(){}
+function calcWeight(){
+ const rateRaw=$("weightManualRate").value,rate=Number(rateRaw),fx=rateRaw!==""&&Number.isFinite(rate)&&rate>0?rate:null;
+ const priceRaw=$("weightUnitPrice").value,kilogramsRaw=$("weightGrams").value;
+ const price=Number(priceRaw),kilograms=Number(kilogramsRaw),currency=$("weightCurrency").value;
+ const hasPrice=priceRaw!==""&&Number.isFinite(price)&&price>=0,hasGrams=kilogramsRaw!==""&&Number.isFinite(kilograms)&&kilograms>=0;
+ if(!hasPrice||!hasGrams){
+  $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightINRWords").textContent="";$("weightMMKWords").textContent="";
+  $("weightStatus").textContent=!hasPrice?tr("weightEnterPrice"):!hasGrams?tr("weightEnterGrams"):tr("weightInvalid");return;
+ }
+ const total=price*kilograms;
+ if(!Number.isFinite(total)){
+  $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";$("weightStatus").textContent=tr("weightInvalid");return;
+ }
+ const inr=currency==="INR"?total:(fx===null?null:convertByManualRate(total,"MMK","INR","INR","MMK",fx));
+ const mmk=currency==="MMK"?total:(fx===null?null:convertByManualRate(total,"INR","MMK","INR","MMK",fx));
+ if((fx!==null&&(inr===null||mmk===null))||(inr!==null&&!Number.isFinite(inr))||(mmk!==null&&!Number.isFinite(mmk))){
+  $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";$("weightStatus").textContent=tr("weightInvalid");return;
+ }
+ $("weightINR").textContent=inr===null?"—":fmt(inr)+(language==="my"?" အိန္ဒိယရူပီး (INR)":" INR");
+ $("weightINRWords").textContent=inr===null?"":amountWords(inr,"INR");
+ $("weightMMK").textContent=mmk===null?"—":fmt(mmk)+(language==="my"?" မြန်မာကျပ် (MMK)":" MMK");
+ $("weightMMKWords").textContent=mmk===null?"":amountWords(mmk,"MMK");
+ $("weightStatus").textContent=fx===null?tr("weightNeedFx"):tr("weightCalculatedStatus");notifyCharacterResult("weight");
+}
+["weightUnitPrice","weightGrams","weightManualRate"].forEach(id=>$(id).addEventListener("input",()=>{saveWeightSettings();calcWeight()}));
+$("weightCurrency").addEventListener("change",()=>{saveWeightSettings();calcWeight()});$("weightUnit").addEventListener("change",()=>{updateWeightUnitCopy();saveWeightSettings();calcWeight()});
+$("weightReset").onclick=()=>{$("weightUnitPrice").value="";$("weightGrams").value="";$("weightManualRate").value="";saveWeightSettings();calcWeight();$("weightStatus").textContent=tr("weightResetDone")};
+loadWeightSettings();applyLanguage();
+let currentScreen=null;
+const characterSeen=new Set();
+let characterCurrentScreen="home";
+const characterConfig={
+ home:{speaker:"welcome",icon:"👋",key:"characterHome"},
+ converter:{speaker:"guide",icon:"🧮",key:"characterConverter"},
+ weight:{speaker:"guide",icon:"🧮",key:"characterWeight"},
+ trade:{speaker:"help",icon:"💡",key:"characterTrade"},
+ success:{speaker:"success",icon:"🎉",key:"characterSuccess"},
+ history:{speaker:"help",icon:"💡",key:"characterHistory"},
+ market:{speaker:"help",icon:"💡",key:"characterMarket"},
+ settings:{speaker:"help",icon:"💡",key:"characterSettings"}
+};
+function refreshCharacterLanguage(){
+ const config=characterConfig[characterCurrentScreen]||characterConfig.home;
+ const nameKey=config.speaker==="welcome"?"characterWelcome":config.speaker==="guide"?"characterGuide":config.speaker==="success"?"characterSuccessName":"characterHelp";
+ $("characterName").textContent=tr(nameKey);
+ $("characterText").textContent=tr(config.key);
+ $("characterClose").setAttribute("aria-label",tr("characterClose"));
+ $("characterReopen").textContent=tr("characterMore");
+}
+function showCharacter(screen,force=false){
+ const config=characterConfig[screen];
+ if(!config)return;
+ characterCurrentScreen=screen;
+ if(!force&&characterSeen.has(screen))return;
+ characterSeen.add(screen);
+ $("characterAvatar").textContent=config.icon;
+ refreshCharacterLanguage();
+ $("characterMessage").classList.remove("hidden");
+ $("characterReopen").classList.add("hidden");
+}
+$("characterClose").addEventListener("click",()=>{
+ $("characterMessage").classList.add("hidden");
+ $("characterReopen").classList.remove("hidden");
+});
+$("characterReopen").addEventListener("click",()=>showCharacter(characterCurrentScreen,true));
+function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;showCharacter(name);if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
+function chooseLanguage(code,returnHome=true){if(!["en","my","hi"].includes(code))return;const previous=currentScreen;language=code;try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}try{refreshCharacterLanguage()}catch(error){console.error("Character language update failed",error)}goScreen(returnHome?"home":(previous||"home"));try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
+// Language buttons use the independent onboarding bridge above.
+document.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>goScreen(x.dataset.go));
+$("languageToggle").onclick=()=>goScreen("settings");
+$("settingsLanguage").onchange=e=>chooseLanguage(e.target.value,false);
+try{if(localStorage.getItem("orbit-onboarded")==="1"&&["en","my","hi"].includes(language))chooseLanguage(language);else{const ob=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(ob){ob.style.display="grid";ob.removeAttribute("aria-hidden")}if(shell)shell.classList.remove("ready");if(nav)nav.classList.remove("ready")}}catch(error){console.warn("ORBIT onboarding state could not be restored",error)}
+
+function updateTradeLabels(){
+ const from=$("from").value,to=$("to").value;
+ $("tradePairHint").textContent="1 "+from+" → "+to;
+ $("buyRateLabel").textContent=tr("buyRate")+" ("+to+" / "+from+")";
+ $("sellRateLabel").textContent=tr("sellRate")+" ("+to+" / "+from+")";
+ $("tradeAmountLabel").textContent=tr("baseAmount")+" ("+from+")";
+}
+function calculateProfitLoss(buy,sell,quantity){
+ const b=Number(buy),s=Number(sell),q=Number(quantity);
+ if(String(quantity).trim()===""||!Number.isFinite(b)||!Number.isFinite(s)||!Number.isFinite(q)||b<=0||s<=0||q<0)return null;
+ const spread=s-b,profit=spread*q,percent=spread/b*100;
+ if(!Number.isFinite(spread)||!Number.isFinite(profit)||!Number.isFinite(percent))return null;
+ return {profit,percent,spread};
+}
+function pl(){
+ const buyRaw=$("buyRate").value,sellRaw=$("sellRate").value,quantityRaw=$("tradeAmount").value;
+ const result=calculateProfitLoss(buyRaw,sellRaw,quantityRaw);
+ if(!result){
+  $("plAmount").textContent="—";$("plAmount").className="amount";$("plWords").textContent="";
+  $("plPercent").textContent=buyRaw===""||sellRaw===""?tr("tradeEnterRates"):tr("tradeEnterAmount");
+  $("spreadLine").textContent=tr("beforeFees");return;
+ }
+ const to=$("to").value;
+ $("plAmount").textContent=(result.profit>0?"+":"")+fmt(result.profit)+" "+to;
+ $("plAmount").className="amount "+(result.profit>=0?"positive":"negative");
+ $("plWords").textContent=amountWords(result.profit,to);
+ $("plPercent").textContent=result.percent.toFixed(2)+"% · "+tr("beforeFees");
+ $("spreadLine").textContent=tr("spreadLabel")+": "+fmt(result.spread)+" "+to;notifyCharacterResult("trade");
+}
+["buyRate","sellRate","tradeAmount"].forEach(id=>$(id).addEventListener("input",pl));
+$("history").onclick=e=>{const button=e.target.closest("[data-del]");if(!button)return;const index=Number(button.dataset.del);if(!Number.isInteger(index)||index<0)return;const history=read();if(index>=history.length)return;history.splice(index,1);write(history);render()};$("historySearch").oninput=render;$("clearHistory").onclick=()=>{if(confirm(tr("clearHistoryConfirm"))){write([]);render()}};
+function csvSafeCell(value){
+ const raw=String(value??"");
+ const safe=typeof value==="string"&&/^[\s]*[=+@\-\t\r]/.test(raw)?"'"+raw:raw;
+ return '"'+safe.replaceAll('"','""')+'"';
+}
+$("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(csvSafeCell).join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+render();setMode();calcWeight();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>{
+ const hadController=!!navigator.serviceWorker.controller;
+ let refreshing=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(hadController&&!refreshing){refreshing=true;window.location.reload()}
+ });
+ navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{
+  const checkForUpdate=()=>reg.update().catch(()=>{});
+  checkForUpdate();
+  window.setInterval(()=>{
+   if(document.visibilityState==="visible")checkForUpdate();
+  },30000);
+  document.addEventListener("visibilitychange",()=>{
+   if(document.visibilityState==="visible")checkForUpdate();
+  });
+ }).catch(()=>{});
+});
+</script></body></html>
