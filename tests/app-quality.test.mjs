@@ -201,7 +201,8 @@ test("calculator inputs start blank and do not restore previous amounts", () => 
   const loadStart = html.indexOf("function loadWeightSettings()");
   const loadEnd = html.indexOf("\nfunction saveWeightSettings()", loadStart);
   assert.ok(loadStart >= 0 && loadEnd > loadStart, "Weight settings loader not found");
-  assert.match(html.slice(loadStart, loadEnd), /saved\.rate/);\n  assert.doesNotMatch(html.slice(loadStart, loadEnd), /saved\.(?:price|grams)/);
+  assert.match(html.slice(loadStart, loadEnd), /saved\.rate/);
+  assert.doesNotMatch(html.slice(loadStart, loadEnd), /saved\.(?:price|grams)/);
   assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem\(WEIGHT_SETTINGS_KEY/);
 });
 
