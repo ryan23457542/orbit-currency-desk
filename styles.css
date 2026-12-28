@@ -77,7 +77,7 @@ input:focus,select:focus{border-color:#138777;outline:3px solid rgba(8,127,112,.
 .guide-item:nth-child(2) .guide-avatar{background:#edf2ff}
 .guide-item:nth-child(3) .guide-avatar{background:#fff4df}
 .guide-item:nth-child(4) .guide-avatar{background:#f3efff}
-.currency-pair{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);gap:8px;align-items:end;margin-top:10px}
+.currency-pair{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"from swap to";gap:8px;align-items:end;margin-top:10px}.currency-pair>.currency-field:first-child{grid-area:from}.currency-pair>.swap-button{grid-area:swap}.currency-pair>.currency-field:last-child{grid-area:to}
 .currency-field{min-width:0}
 .currency-field label{margin:5px 0 6px}
 .currency-field select{display:none}
@@ -85,7 +85,7 @@ input:focus,select:focus{border-color:#138777;outline:3px solid rgba(8,127,112,.
 .currency-code{font-size:18px;font-weight:850;letter-spacing:-.03em}
 .currency-name{overflow:hidden;color:var(--muted);font-size:10px;text-overflow:ellipsis;white-space:nowrap}
 .chevron{grid-column:2;grid-row:1/3;align-self:center;color:#70847e;font-size:20px}
-.swap-button{display:grid;place-items:center;width:44px;height:44px;margin-bottom:15px;border:1px solid #cfe5dc;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);font-size:20px}
+.swap-button{display:grid;place-items:center;width:44px;height:44px;margin-bottom:15px;border:1px solid #cfe5dc;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);transition:background .16s,border-color .16s,transform .16s}.swap-button:active{transform:scale(.94)}.swap-icon{display:block;width:25px;height:25px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #amount,#manualRate{font-size:19px;font-weight:750;font-variant-numeric:tabular-nums}
 #manualRate{background:#f1f8f5}
 #manualRateLabel{margin-top:12px}
