@@ -179,12 +179,12 @@ test("currency UI clears stale results for blank input and rejects overflow", ()
   const calc = extractFunction(
     "calc",
     "\nfunction setMode()",
-    ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "mmkWords", "tr", "status"],
+    ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "mmkWords", "tr", "status", "manualRateReversed"],
     "calc"
   )(get, () => rate, (amount, from, to, rateFrom, rateTo, value) => {
     const result = from === rateFrom && to === rateTo ? amount * value : null;
     return Number.isFinite(result) ? result : null;
-  }, String, () => "", (key) => key, (...args) => messages.push(args));
+  }, String, () => "", (key) => key, (...args) => messages.push(args), false);
 
   nodes.amount.value = "100";
   nodes.from.value = "INR";
@@ -222,7 +222,7 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
   )();
   const pl = extractFunction(
     "pl",
-    '\\n["buyRate","sellRate","tradeAmount"]',
+    "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
     ["$", "calculateProfitLoss", "fmt", "tr"],
     "pl"
   )(get, calculate, String, (key) => key);
