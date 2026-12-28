@@ -184,8 +184,16 @@ test("kilogram calculator presents its inputs and totals horizontally in Myanmar
     await page.locator('[data-go="weight"]').first().click();
     await page.locator("#screen-weight.active").waitFor();
     assert.equal(await page.locator("#weightManualRate").getAttribute("placeholder"), "ယနေ့ပေါက်ဈေးထည့်ပါ");
-    assert.equal(await page.locator("label[for='weightUnitPrice']").textContent(), "၁ ကီလိုရောင်းဈေး");
-    assert.equal(await page.locator("#weightGrams").getAttribute("placeholder"), "သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ");
+    assert.equal(await page.locator("#weightUnitPriceLabel").textContent(), "၁ ကီလိုဂရမ် (kg) ရောင်းဈေး");
+    assert.equal(await page.locator("#weightGrams").getAttribute("placeholder"), "သင်ချိန်ထားသော ကီလိုဂရမ် (kg) အရေအတွက်ကို ထည့်ပါ");
+    await page.locator("#weightUnit").selectOption("g");
+    assert.equal(await page.locator("#weightUnitPriceLabel").textContent(), "၁ ဂရမ် (g) ရောင်းဈေး");
+    assert.equal(await page.locator("#weightGrams").getAttribute("placeholder"), "သင်ချိန်ထားသော ဂရမ် (g) အရေအတွက်ကို ထည့်ပါ");
+    await page.locator("#weightUnitPrice").fill("0.1");
+    await page.locator("#weightGrams").fill("250");
+    await page.waitForFunction(() => document.querySelector("#weightINR").textContent.includes("25"));
+    await page.locator("#weightUnit").selectOption("kg");
+    assert.equal(await page.locator("#weightUnitPriceLabel").textContent(), "၁ ကီလိုဂရမ် (kg) ရောင်းဈေး");
     assert.equal(await page.locator("#weightCurrency option").count(), 2);
     await page.locator("#weightManualRate").fill("55");
     await page.locator("#weightUnitPrice").fill("100");
