@@ -22,7 +22,26 @@ function calc(){const r=mode==="manual"?Number($("manualRate").value):liveRate,a
 function setMode(m){mode=m;$("liveTab").classList.toggle("active",m==="live");$("manualTab").classList.toggle("active",m==="manual");$("manualBox").classList.toggle("hidden",m!=="manual");calc()}
 async function fetchRate(){const f=$("from").value,t=$("to").value;if(f===t){liveRate=1;status("Same currency: rate = 1","ok");calc();return}status("Fetching live rate…");$("refresh").disabled=true;try{const res=await fetch("https://open.er-api.com/v6/latest/"+encodeURIComponent(f),{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);const d=await res.json();if(d.result!=="success"||!(d.rates?.[t]>0))throw Error("Pair not available from provider");liveRate=d.rates[t];saveRateCache(f,d);status("Rate updated · "+(d.time_last_update_utc||""),"ok");calc()}catch(e){const cached=readRateCache()[f];if(cached&&cached.rates&&cached.rates[t]>0){liveRate=cached.rates[t];status("Offline · using saved rate from "+(cached.updatedAt||cached.savedAt||"previous update"),"ok");calc()}else{liveRate=null;status("No internet or saved rate for this pair. Connect once to download rates, or use Manual rate.","error");calc()}}finally{$("refresh").disabled=false}}
 function render(){const q=$("historySearch").value.toLowerCase(),items=read().map((x,i)=>({...x,i})).filter(x=>(x.from+" "+x.to+" "+x.source).toLowerCase().includes(q)).reverse();$("history").innerHTML=items.length?items.map(x=>'<tr><td>'+new Date(x.date).toLocaleString()+'</td><td>'+x.from+' → '+x.to+'</td><td>'+fmt(x.rate)+'</td><td>'+x.source+'</td><td><button class="btn danger" data-del="'+x.i+'">Delete</button></td></tr>').join(""):'<tr><td colspan="5" class="muted">No saved rates yet.</td></tr>'}
-$("liveTab").onclick=()=>setMode("live");$("manualTab").onclick=()=>setMode("manual");$("refresh").onclick=fetchRate;$("amount").oninput=$("manualRate").oninput=calc;$("from").onchange=$("to").onchange=()=>{liveRate=null;status("Pair changed. Fetch the live rate again.");calc()};
+let activePair={from:$("from").value,to:$("to").value};
+function handlePairChange(){
+ const next={from:$("from").value,to:$("to").value};
+ const reversed=next.from===activePair.to&&next.to===activePair.from;
+ const manual=Number($("manualRate").value),buy=Number($("buyRate").value),sell=Number($("sellRate").value);
+ if(reversed){
+  $("manualRate").value=manual>0?String(1/manual):"";
+  if(buy>0&&sell>0){$("buyRate").value=String(1/sell);$("sellRate").value=String(1/buy)}
+  else{$("buyRate").value="";$("sellRate").value=""}
+  status("Pair reversed: manual rate and buy/sell rates inverted for consistency.","ok");
+ }else{
+  $("manualRate").value="";$("buyRate").value="";$("sellRate").value="";
+  status("New currency pair: enter a new manual rate or fetch its live rate.");
+ }
+ activePair=next;liveRate=null;calc();pl();
+ if(mode==="live")fetchRate();
+}
+$("liveTab").onclick=()=>setMode("live");$("manualTab").onclick=()=>setMode("manual");$("refresh").onclick=fetchRate;
+$("amount").oninput=$("manualRate").oninput=calc;
+$("from").onchange=$("to").onchange=handlePairChange;
 $("saveRate").onclick=()=>{const r=mode==="manual"?Number($("manualRate").value):liveRate;if(!(r>0)){status("No valid rate to save.","error");return}const h=read();h.push({date:new Date().toISOString(),from:$("from").value,to:$("to").value,rate:r,source:mode==="manual"?"Manual":"Live"});write(h.slice(-500));render();status("Rate saved.","ok")};
 function pl(){const b=+$("buyRate").value,s=+$("sellRate").value,a=+$("tradeAmount").value||0;if(!(b>0&&s>=0)){$("plAmount").textContent="—";$("plPercent").textContent="Enter buy and sell rates";return}const p=(s-b)*a,pc=(s-b)/b*100;$("plAmount").textContent=(p>=0?"+":"")+fmt(p);$("plAmount").className="amount "+(p>=0?"positive":"negative");$("plPercent").textContent=pc.toFixed(2)+"% · before fees";$("spreadLine").textContent="Spread: "+fmt(s-b)}
 ["buyRate","sellRate","tradeAmount"].forEach(id=>$(id).oninput=pl);
