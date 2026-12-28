@@ -141,12 +141,12 @@ function handlePairChange(){
   manualRateReversed=!manualRateReversed;
   if(buy>0&&sell>0){$("buyRate").value=String(1/sell);$("sellRate").value=String(1/buy)}
   else{$("buyRate").value="";$("sellRate").value=""}
-  status(tr("ratePairReversed"),"ok");
  }else{
   manualRateReversed=false;$("manualRate").value="";$("buyRate").value="";$("sellRate").value="";
-  status(tr("ratePairChanged"));
  }
- activePair=next;liveRate=null;$("manualRateLabel").textContent=manualRateReversed?tr("reverseRateLabel"):"1 "+next.from+" = ? "+next.to;updateCurrencyButtons();updateTradeLabels();calc();calcWeight();pl();
+ activePair=next;liveRate=null;$("manualRateLabel").textContent=manualRateReversed?tr("reverseRateLabel"):"1 "+next.from+" = ? "+next.to;
+ updateCurrencyButtons();updateTradeLabels();calc();calcWeight();pl();
+ status(reversed?tr("ratePairReversed"):tr("ratePairChanged"),reversed?"ok":"");
 }
 
 $("amount").oninput=calc;$("manualRate").oninput=()=>{calc();calcWeight()};
