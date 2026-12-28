@@ -8,5 +8,5 @@ self.addEventListener("fetch",event=>{
   event.respondWith(fetch(request).then(response=>{
     if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy))}
     return response;
-  }).catch(()=>caches.match(request).then(hit=>hit||caches.match("./index.html")));
+  }).catch(()=>caches.match(request).then(hit=>hit||caches.match("./index.html"))));
 });
