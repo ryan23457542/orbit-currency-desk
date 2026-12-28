@@ -200,7 +200,7 @@ $("saveRate").onclick=()=>{
 const WEIGHT_SETTINGS_KEY="orbit-weight-price-settings-v6";
 function loadWeightSettings(){
  let saved={};try{saved=JSON.parse(localStorage.getItem(WEIGHT_SETTINGS_KEY)||"{}")||{}}catch(error){console.warn("ORBIT could not read weight settings",error)}
- $("weightUnitPrice").value="";$("weightGrams").value="";$("weightCurrency").value="MMK";
+ $("weightUnitPrice").value="";$("weightGrams").value="";$("weightCurrency").value=saved.currency==="INR"||saved.currency==="MMK"?saved.currency:"MMK";
  $("weightManualRate").value=typeof saved.rate==="string"?saved.rate:"";
  updateWeightCurrencyChoice();
 }
