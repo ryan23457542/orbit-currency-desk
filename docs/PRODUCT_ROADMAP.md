@@ -23,53 +23,31 @@ A feature belongs in ORBIT when it solves a real recurring task and can be made 
 - **Optional extras:** Notifications, motivational messages, and learning aids must never interrupt essential tasks or be enabled without clear user choice.
 - **Honest output:** Explain assumptions, units, date conventions, and calculation methods. Never invent missing data.
 
-## 3. Proposed feature roadmap
+## 3. Agreed initial feature scope
 
-### Foundation — protect and improve the current core
+The founder-aligned initial scope contains six tools grouped into three simple areas. This grouping is intended to keep navigation understandable; it does not mean the app has only three individual tools.
 
-Keep these tools reliable before broad expansion:
+### A. Money & Trade
+- Currency calculator for user-entered/custom exchange rates, with explicit direction and clear distinction from external market references.
+- Weight and price calculator with clear unit pricing and transparent totals.
+- Buy/Sell profit-and-loss calculator with visible quantities, units, and exclusions such as fees or taxes.
 
-- Multi-currency conversion with clear manual-rate direction.
-- Weight-based price calculation from one unit-price input.
-- Buy/sell profit-and-loss estimates with clear units and limitations.
-- Saved manual-rate history and transparent market-reference information.
-- Language selection, offline behavior, and privacy explanations.
+### B. Personal & Dates
+- Age calculator showing years, months, and days, with next-birthday information where useful; calculate locally and do not retain date of birth by default.
+- Calendar and practical date tools, beginning with a readable month view and simple date calculations. Clearly state date format and calendar system.
 
-### Everyday time and date — next utility group
+### C. Time
+- Clock showing local time and date, with an optional 12/24-hour preference.
+- Alarm, timers, and notifications are not automatically included in the initial clock scope.
 
-1. **Clock and time**
-   - Display the device's local time clearly.
-   - Optional 12-hour / 24-hour display preference.
-   - Show the current date and weekday alongside the time.
-   - Avoid adding alarm functionality until its reliability and permission behavior can be properly tested.
+Existing language selection, settings, offline support, saved rate history, and market references are supporting app capabilities.
 
-2. **Calendar and date tools**
-   - Clear month calendar with a simple way to move between months.
-   - Date difference: calculate the number of days between two dates.
-   - Add/subtract days from a date.
-   - Make date order and inclusive/exclusive counting explicit.
-   - Use the device's local time zone and explain any calendar-system limitations.
+### Later or deferred
+- Common unit conversion and elapsed-time tools may be considered after the initial scope is stable and community needs are validated.
+- Motivational notifications, daily quotes, reminders, alarm functionality, and complex scheduling are deferred.
+- Do not add new headline tools until the six agreed tools are coherent, accessible, translated, and regression-tested.
 
-3. **Age calculator**
-   - Enter date of birth and calculate completed years, months, and days.
-   - Show the next birthday and remaining days when meaningful.
-   - Explain the date convention used; handle leap-day birthdays consistently.
-   - Calculate locally without sending date of birth to a server.
-   - Do not retain date of birth after the task unless the user explicitly asks for a saved reminder feature.
-
-### Later everyday utilities — validate before building
-
-- Common unit converter (weight, length, temperature, volume) based on demonstrated community needs.
-- Simple elapsed-time / duration calculator.
-- Optional reminders for user-chosen events, only after permission, reliability, privacy, and offline behavior are defined.
-- Optional contextual glossary for terms used in the app.
-
-### Deferred / not in the initial scope
-
-- Motivational notifications and daily quotes.
-- Alarm clock and complex scheduling.
-- Broad productivity suites or feature-heavy dashboards.
-- Any feature that needs intrusive permissions without a clear, demonstrated benefit.
+See [Defined Feature Scope & UX Research Brief](PRODUCT_SCOPE_AND_UX_RESEARCH_BRIEF.md) for the detailed behavior boundaries, psychological/UX principles, app-wide audit checklist, and validation requirements.
 
 ## 4. Feature prioritization gate
 
