@@ -177,3 +177,26 @@ test("Myanmar calculator prompts, conversion, pair swap and currency picker work
     await context.close();
   }
 });
+
+test("kilogram calculator presents its inputs and totals horizontally in Myanmar", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    await page.locator('[data-go="weight"]').first().click();
+    await page.locator("#screen-weight.active").waitFor();
+    assert.equal(await page.locator("#weightManualRate").getAttribute("placeholder"), "ယနေ့ပေါက်ဈေးထည့်ပါ");
+    assert.equal(await page.locator("label[for='weightUnitPrice']").textContent(), "၁ ကီလိုရောင်းဈေး");
+    assert.equal(await page.locator("#weightGrams").getAttribute("placeholder"), "သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ");
+    assert.equal(await page.locator("#weightCurrency option").count(), 2);
+    await page.locator("#weightManualRate").fill("55");
+    await page.locator("#weightUnitPrice").fill("100");
+    await page.locator("#weightCurrency").selectOption("INR");
+    await page.locator("#weightGrams").fill("2.5");
+    await page.waitForFunction(() => document.querySelector("#weightINR").textContent.includes("250"));
+    await page.waitForFunction(() => document.querySelector("#weightMMK").textContent.includes("13,750"));
+    const totals = await page.locator(".weight-totals").evaluate(el => getComputedStyle(el).gridTemplateColumns);
+    assert.equal(totals.split(" ").length, 2);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
