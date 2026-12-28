@@ -198,7 +198,11 @@ test("calculator inputs start blank and do not restore previous amounts", () => 
   assert.doesNotMatch(html, /id="amount"[^>]*value=/);
   assert.doesNotMatch(html, /id="tradeAmount"[^>]*value=/);
   assert.match(html, /function loadWeightSettings\(\)[\s\S]*?weightUnitPrice[\s\S]*?weightGrams/);
-  assert.match(html, /function loadWeightSettings\(\)\{[^}]*localStorage\.removeItem\(WEIGHT_SETTINGS_KEY\)/);\n  assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem\(WEIGHT_SETTINGS_KEY/);
+  const loadStart = html.indexOf("function loadWeightSettings()");
+  const loadEnd = html.indexOf("\nfunction saveWeightSettings()", loadStart);
+  assert.ok(loadStart >= 0 && loadEnd > loadStart, "Weight settings loader not found");
+  assert.match(html.slice(loadStart, loadEnd), /localStorage\.removeItem\(WEIGHT_SETTINGS_KEY\)/);
+  assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem\(WEIGHT_SETTINGS_KEY/);
 });
 
 test("calculator fields recalculate on every input edit", () => {
