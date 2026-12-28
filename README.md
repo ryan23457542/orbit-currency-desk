@@ -25,7 +25,11 @@ An offline-ready multi-currency calculator with live reference rates and manual 
 - Installable Progressive Web App (PWA) with a commit-versioned offline app shell and automatic browser-tab update checks.
 - Android app wrapper using Capacitor, with a GitHub Actions workflow that builds one universal debug APK.
 
-## Web update behavior\n\nEvery successful GitHub Pages deployment stamps the service worker with that commit SHA. Open browser tabs check for a new worker every 30 seconds while visible and immediately when returning to the foreground. When the new worker is installed and takes control, an already-controlled tab reloads automatically so it displays the deployed version. Online requests bypass the browser HTTP cache; offline requests continue to use the local app cache. A deployment must finish before devices can receive it, and backgrounded mobile browsers may defer checks until they become active.\n\n## Offline behavior
+## Web update behavior
+
+Every successful GitHub Pages deployment stamps the service worker with that commit SHA. Open browser tabs check for a new worker every 30 seconds while visible and immediately when returning to the foreground. When the new worker is installed and takes control, an already-controlled tab reloads automatically so it displays the deployed version. Online requests bypass the browser HTTP cache; offline requests continue to use the local app cache. A deployment must finish before devices can receive it, and backgrounded mobile browsers may defer checks until they become active.
+
+## Offline behavior
 
 Open the app once while online so the app shell and desired currency rates can be cached. After that:
 - The app interface, manual conversion, saved history, and CSV export work offline.
