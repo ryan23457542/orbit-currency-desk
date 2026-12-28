@@ -65,9 +65,25 @@ for(const id of ["from","to"]){$(id).innerHTML=Object.entries(CUR).map(([c,n])=>
 function status(t,c=""){$("rateStatus").textContent=t;$("rateStatus").className="status "+c}
 function myanmarUnder100(n){const d=["","တစ်","နှစ်","သုံး","လေး","ငါး","ခြောက်","ခုနစ်","ရှစ်","ကိုး"];if(n<10)return d[n];const t=Math.floor(n/10),u=n%10,base=t===1?"ဆယ်":d[t]+"ဆယ်";return u?(t===1?"ဆယ့်"+d[u]:base+"့"+d[u]):base}function myanmarNumberWords(value){let n=Math.floor(Math.abs(Number(value)));if(!Number.isFinite(n))return "";if(n===0)return "သုည";const units=[{v:10000000,n:"ကုဋေ"},{v:100000,n:"သိန်း"},{v:10000,n:"သောင်း"},{v:1000,n:"ထောင်"},{v:100,n:"ရာ"}];let out="";for(const unit of units){if(n>=unit.v){const q=Math.floor(n/unit.v);out+=myanmarNumberWords(q)+unit.n;n%=unit.v}}if(n>0)out+=myanmarUnder100(n);return out}function mmkWords(amount,currency){return currency==="MMK"&&Number.isFinite(Number(amount))?myanmarNumberWords(Math.round(Number(amount)))+"ကျပ်":""}function getEffectivePairRate(){const r=Number($("manualRate").value);if(!(Number.isFinite(r)&&r>0))return null;return manualRateReversed?1/r:r}
 function convertByManualRate(amount,from,to,rateFrom,rateTo,rate){const value=Number(amount),factor=Number(rate);if(!Number.isFinite(value)||!Number.isFinite(factor)||factor<=0)return null;if(from===to)return value;if(from===rateFrom&&to===rateTo)return value*factor;if(from===rateTo&&to===rateFrom)return value/factor;return null}
-function calc(){const r=getEffectivePairRate(),a=$("amount").value===""?null:Number($("amount").value),from=$("from").value,to=$("to").value;if(r===null||a===null||!Number.isFinite(a)||a<0){$("converted").textContent="—";$("convertedWords").textContent="";$("rateLine").textContent=r===null?"Enter a valid Manual Rate to calculate.":"Enter a valid amount to calculate.";return}const result=convertByManualRate(a,from,to,from,to,r);if(result===null){$("converted").textContent="—";$("convertedWords").textContent="";$("rateLine").textContent="This currency pair has no valid Manual Rate.";return}$("converted").textContent=fmt(result)+" "+to;$("convertedWords").textContent=mmkWords(result,to);$("rateLine").textContent=manualRateReversed?from+" ÷ "+fmt(Number($("manualRate").value))+" = "+to+" · reverse direction":"1 "+from+" = "+fmt(Number($("manualRate").value))+" "+to;}
+function calc(){
+ const rate=getEffectivePairRate(),rawAmount=$("amount").value,amount=rawAmount===""?null:Number(rawAmount),from=$("from").value,to=$("to").value;
+ if(rate===null||amount===null||!Number.isFinite(amount)||amount<0){
+  $("converted").textContent="—";$("convertedWords").textContent="";
+  $("rateLine").textContent=rate===null?tr("rateEnterManual"):tr("rateEnterAmount");return;
+ }
+ const result=convertByManualRate(amount,from,to,from,to,rate);
+ if(result===null){
+  $("converted").textContent="—";$("convertedWords").textContent="";$("rateLine").textContent=tr("rateMissingPair");return;
+ }
+ $("converted").textContent=fmt(result)+" "+to;$("convertedWords").textContent=mmkWords(result,to);
+ $("rateLine").textContent=manualRateReversed?from+" ÷ "+fmt(Number($("manualRate").value))+" = "+to+" · "+tr("reverseDirection"):"1 "+from+" = "+fmt(Number($("manualRate").value))+" "+to;
+}
 function setMode(){mode="manual";calc();calcWeight()}
-function render(){const q=$("historySearch").value.toLowerCase(),items=read().map((x,i)=>({...x,i})).filter(x=>(x.from+" "+x.to+" "+x.source).toLowerCase().includes(q)).reverse();$("history").innerHTML=items.length?items.map(x=>'<tr><td>'+new Date(x.date).toLocaleString()+'</td><td>'+x.from+' → '+x.to+'</td><td>'+fmt(x.rate)+'</td><td>'+x.source+'</td><td><button class="btn danger" data-del="'+x.i+'">Delete</button></td></tr>').join(""):'<tr><td colspan="5" class="muted">No saved rates yet.</td></tr>'}
+function render(){
+ const q=$("historySearch").value.toLowerCase();
+ const items=read().map((x,i)=>({...x,i})).filter(x=>(x.from+" "+x.to+" "+x.source).toLowerCase().includes(q)).reverse();
+ $("history").innerHTML=items.length?items.map(x=>'<tr><td>'+new Date(x.date).toLocaleString(language==="my"?"my-MM":language==="hi"?"hi-IN":"en-IN")+'</td><td>'+x.from+' → '+x.to+'</td><td>'+fmt(x.rate)+'</td><td>'+x.source+'</td><td><button class="btn danger" data-del="'+x.i+'">'+tr("delete")+'</button></td></tr>').join(""):'<tr><td colspan="5" class="muted">'+tr("historyEmpty")+'</td></tr>';
+}
 
 let pickerTarget=null;
 function updateCurrencyButtons(){
@@ -80,16 +96,13 @@ function updateCurrencyButtons(){
 function renderCurrencyOptions(query=""){
  const q=query.trim().toLowerCase();
  const matches=Object.entries(CUR).filter(([code,name])=>(code+" "+name).toLowerCase().includes(q));
- $("currencyList").innerHTML=matches.length?matches.map(([code,name])=>'<button type="button" class="currency-option '+($(pickerTarget).value===code?"selected":"")+'" data-currency="'+code+'"><span class="option-flag">'+(FLAGS[code]||"🌐")+'</span><span class="option-copy"><strong>'+name+'</strong><small>'+code+'</small></span><span class="option-code">'+code+'</span></button>').join(""):'<div class="empty-search">No matching currency found</div>';
+ $("currencyList").innerHTML=matches.length?matches.map(([code,name])=>'<button type="button" class="currency-option '+($(pickerTarget).value===code?"selected":"")+'" data-currency="'+code+'"><span class="option-flag">'+(FLAGS[code]||"🌐")+'</span><span class="option-copy"><strong>'+name+'</strong><small>'+code+'</small></span><span class="option-code">'+code+'</span></button>').join(""):'<div class="empty-search">'+tr("noCurrencyFound")+'</div>';
 }
 function openCurrencyPicker(side){
  pickerTarget=side;
- $("pickerTitle").textContent=side==="from"?"Choose source currency":"Choose target currency";
- $("currencySearch").value="";
- renderCurrencyOptions();
- $("currencyPicker").classList.remove("hidden");
- document.body.style.overflow="hidden";
- $("currencySearch").focus();
+ $("pickerTitle").textContent=side==="from"?tr("chooseFrom"):tr("chooseTo");
+ $("currencySearch").value="";renderCurrencyOptions();
+ $("currencyPicker").classList.remove("hidden");document.body.style.overflow="hidden";$("currencySearch").focus();
 }
 function closeCurrencyPicker(){
  $("currencyPicker").classList.add("hidden");
@@ -121,32 +134,53 @@ let activePair={from:$("from").value,to:$("to").value};
 function handlePairChange(){
  const next={from:$("from").value,to:$("to").value};
  const reversed=next.from===activePair.to&&next.to===activePair.from;
- const manual=Number($("manualRate").value),buy=Number($("buyRate").value),sell=Number($("sellRate").value);
+ const buy=Number($("buyRate").value),sell=Number($("sellRate").value);
  if(reversed){
   manualRateReversed=!manualRateReversed;
-  $("manualRateLabel").textContent=manualRateReversed?(language==="my"?"နှုန်းထားမပြောင်းပါ · ပြောင်းပြန်တွက်ချက်မှု":"Rate unchanged · reverse conversion"):"1 "+next.from+" = ? "+next.to;
   if(buy>0&&sell>0){$("buyRate").value=String(1/sell);$("sellRate").value=String(1/buy)}
   else{$("buyRate").value="";$("sellRate").value=""}
-  status("Pair reversed: Manual Rate stays unchanged; conversion now divides by that rate.","ok");
+  status(tr("ratePairReversed"),"ok");
  }else{
-  manualRateReversed=false;
-  $("manualRateLabel").textContent="1 "+next.from+" = ? "+next.to;
-  $("manualRate").value="";$("buyRate").value="";$("sellRate").value="";
-  status("New currency pair: enter a new manual rate or fetch its live rate.");
+  manualRateReversed=false;$("manualRate").value="";$("buyRate").value="";$("sellRate").value="";
+  status(tr("ratePairChanged"));
  }
- activePair=next;liveRate=null;calc();calcWeight();pl();
-
+ activePair=next;liveRate=null;updateTradeLabels();calc();calcWeight();pl();
 }
 
 $("amount").oninput=calc;$("manualRate").oninput=()=>{calc();calcWeight()};
 $("from").onchange=$("to").onchange=handlePairChange;
-$("saveRate").onclick=()=>{const r=mode==="manual"?Number($("manualRate").value):liveRate;if(!(r>0)){status("No valid rate to save.","error");return}const effectiveRate=mode==="manual"&&manualRateReversed?1/r:r;const h=read();h.push({date:new Date().toISOString(),from:$("from").value,to:$("to").value,rate:effectiveRate,source:mode==="manual"?(manualRateReversed?"Manual (reverse)":"Manual"):"Live"});write(h.slice(-500));render();status("Rate saved.","ok")};
+$("saveRate").onclick=()=>{
+ const r=mode==="manual"?Number($("manualRate").value):liveRate;
+ if(!(r>0)){status(tr("rateNoValid"),"error");return}
+ const effectiveRate=mode==="manual"&&manualRateReversed?1/r:r;
+ const h=read();h.push({date:new Date().toISOString(),from:$("from").value,to:$("to").value,rate:effectiveRate,source:mode==="manual"?(manualRateReversed?"Manual (reverse)":"Manual"):"Live"});
+ write(h.slice(-500));render();status(tr("rateSaved"),"ok");
+};
 const WEIGHT_SETTINGS_KEY="orbit-weight-price-settings-v5";
 function getMmkPerInr(){const r=getEffectivePairRate();if(r===null)return null;const from=$("from").value,to=$("to").value;if(from==="INR"&&to==="MMK")return r;if(from==="MMK"&&to==="INR")return 1/r;return null}
 function loadWeightSettings(){try{const v=JSON.parse(localStorage.getItem(WEIGHT_SETTINGS_KEY)||"null")||{};$("weightUnitPrice").value=v.price??"";$("weightCurrency").value=v.currency||"MMK";$("weightGrams").value=v.grams??""}catch{}updateWeightCurrencyChoice()}
 function saveWeightSettings(){localStorage.setItem(WEIGHT_SETTINGS_KEY,JSON.stringify({price:$("weightUnitPrice").value,currency:$("weightCurrency").value,grams:$("weightGrams").value}))}
-function updateWeightCurrencyChoice(){const c=$("weightCurrency").value;$("weightUnitPrice").placeholder=c==="INR"?"₹ ရောင်းဈေးထည့်ပါ":"ကျပ် ရောင်းဈေးထည့်ပါ"}
-function calcWeight(){const fx=getMmkPerInr(),priceRaw=$("weightUnitPrice").value,gramsRaw=$("weightGrams").value,price=Number(priceRaw),grams=Number(gramsRaw),currency=$("weightCurrency").value,hasPrice=priceRaw!==""&&Number.isFinite(price)&&price>=0,hasGrams=gramsRaw!==""&&Number.isFinite(grams)&&grams>=0;$("weightManualRate").textContent=fx===null?"INR / MMK Manual Rate ကို Converter တွင် သတ်မှတ်ပါ":"1 INR = "+fmt(fx)+" MMK";if(hasPrice&&hasGrams&&fx!==null){const total=price*grams,inr=currency==="INR"?total:convertByManualRate(total,"MMK","INR","INR","MMK",fx),mmk=currency==="MMK"?total:convertByManualRate(total,"INR","MMK","INR","MMK",fx);if(inr===null||mmk===null||!Number.isFinite(inr)||!Number.isFinite(mmk)){$("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";$("weightStatus").textContent="Manual Rate ဖြင့် ပြောင်းလဲတွက်ချက်၍ မရပါ။";return}$("weightINR").textContent=fmt(inr)+" INR";$("weightMMK").textContent=fmt(mmk)+" MMK";$("weightMMKWords").textContent=mmkWords(mmk,"MMK");$("weightStatus").textContent=fmt(grams)+" g × "+fmt(price)+" "+currency+"/g · Manual Rate ဖြင့် အလိုအလျောက်တွက်ချက်ထားသည်။"}else{$("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";$("weightStatus").textContent=fx===null?"Converter တွင် INR / MMK Manual Rate ကို သတ်မှတ်ပါ။":(!hasPrice?"၁ ဂရမ် ရောင်းဈေးကို ထည့်ပါ။":(!hasGrams?"အလေးချိန်ကို ထည့်ပါ။":"တန်ဖိုးများကို စစ်ဆေးပါ။"))}}
+function updateWeightCurrencyChoice(){
+ $("weightUnitPrice").placeholder=tr("weightPricePlaceholder");
+}
+function calcWeight(){
+ const fx=getMmkPerInr(),priceRaw=$("weightUnitPrice").value,gramsRaw=$("weightGrams").value;
+ const price=Number(priceRaw),grams=Number(gramsRaw),currency=$("weightCurrency").value;
+ const hasPrice=priceRaw!==""&&Number.isFinite(price)&&price>=0,hasGrams=gramsRaw!==""&&Number.isFinite(grams)&&grams>=0;
+ $("weightManualRate").textContent=fx===null?tr("weightNeedFx"):"1 INR = "+fmt(fx)+" MMK";
+ if(hasPrice&&hasGrams&&fx!==null){
+  const total=price*grams;
+  const inr=currency==="INR"?total:convertByManualRate(total,"MMK","INR","INR","MMK",fx);
+  const mmk=currency==="MMK"?total:convertByManualRate(total,"INR","MMK","INR","MMK",fx);
+  if(inr===null||mmk===null||!Number.isFinite(inr)||!Number.isFinite(mmk)){
+   $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";$("weightStatus").textContent=tr("weightInvalid");return;
+  }
+  $("weightINR").textContent=fmt(inr)+" INR";$("weightMMK").textContent=fmt(mmk)+" MMK";
+  $("weightMMKWords").textContent=mmkWords(mmk,"MMK");$("weightStatus").textContent=tr("weightCalculatedStatus");return;
+ }
+ $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";
+ $("weightStatus").textContent=fx===null?tr("weightNeedFx"):!hasPrice?tr("weightEnterPrice"):!hasGrams?tr("weightEnterGrams"):tr("weightInvalid");
+}
 ["weightUnitPrice","weightGrams"].forEach(id=>$(id).addEventListener("input",()=>{saveWeightSettings();calcWeight()}));$("weightCurrency").addEventListener("change",()=>{updateWeightCurrencyChoice();saveWeightSettings();calcWeight()});$("weightReset").onclick=()=>{$("weightUnitPrice").value="";$("weightGrams").value="";saveWeightSettings();calcWeight();$("weightStatus").textContent=tr("weightResetDone")};
 loadWeightSettings();applyLanguage();
 let currentScreen=null;
@@ -158,9 +192,35 @@ $("languageToggle").onclick=()=>goScreen("settings");
 $("settingsLanguage").onchange=e=>chooseLanguage(e.target.value,false);
 try{if(localStorage.getItem("orbit-onboarded")==="1"&&["en","my","hi"].includes(language))chooseLanguage(language);else{const ob=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(ob){ob.style.display="grid";ob.removeAttribute("aria-hidden")}if(shell)shell.classList.remove("ready");if(nav)nav.classList.remove("ready")}}catch(error){console.warn("ORBIT onboarding state could not be restored",error)}
 
-function pl(){const b=+$("buyRate").value,s=+$("sellRate").value,a=+$("tradeAmount").value||0;if(!(b>0&&s>=0)){$("plAmount").textContent="—";$("plPercent").textContent="Enter buy and sell rates";return}const p=(s-b)*a,pc=(s-b)/b*100;$("plAmount").textContent=(p>=0?"+":"")+fmt(p);$("plAmount").className="amount "+(p>=0?"positive":"negative");$("plPercent").textContent=pc.toFixed(2)+"% · before fees";$("spreadLine").textContent="Spread: "+fmt(s-b)}
+function updateTradeLabels(){
+ const from=$("from").value,to=$("to").value;
+ $("tradePairHint").textContent="1 "+from+" → "+to;
+ $("buyRateLabel").textContent=tr("buyRate")+" ("+to+" / "+from+")";
+ $("sellRateLabel").textContent=tr("sellRate")+" ("+to+" / "+from+")";
+ $("tradeAmountLabel").textContent=tr("baseAmount")+" ("+from+")";
+}
+function calculateProfitLoss(buy,sell,quantity){
+ const b=Number(buy),s=Number(sell),q=Number(quantity);
+ if(!Number.isFinite(b)||!Number.isFinite(s)||!Number.isFinite(q)||b<=0||s<=0||q<0)return null;
+ const spread=s-b;
+ return {profit:spread*q,percent:spread/b*100,spread};
+}
+function pl(){
+ const buyRaw=$("buyRate").value,sellRaw=$("sellRate").value,quantityRaw=$("tradeAmount").value;
+ const result=calculateProfitLoss(buyRaw,sellRaw,quantityRaw);
+ if(!result){
+  $("plAmount").textContent="—";$("plAmount").className="amount";
+  $("plPercent").textContent=buyRaw===""||sellRaw===""?tr("tradeEnterRates"):tr("tradeEnterAmount");
+  $("spreadLine").textContent=tr("beforeFees");return;
+ }
+ const to=$("to").value;
+ $("plAmount").textContent=(result.profit>0?"+":"")+fmt(result.profit)+" "+to;
+ $("plAmount").className="amount "+(result.profit>=0?"positive":"negative");
+ $("plPercent").textContent=result.percent.toFixed(2)+"% · "+tr("beforeFees");
+ $("spreadLine").textContent=tr("spreadLabel")+": "+fmt(result.spread)+" "+to;
+}
 ["buyRate","sellRate","tradeAmount"].forEach(id=>$(id).oninput=pl);
-$("history").onclick=e=>{const i=e.target.dataset.del;if(i===undefined)return;const h=read();h.splice(+i,1);write(h);render()};$("historySearch").oninput=render;$("clearHistory").onclick=()=>{if(confirm("Delete all saved rate history?")){localStorage.removeItem("orbit-rates");render()}};
+$("history").onclick=e=>{const i=e.target.dataset.del;if(i===undefined)return;const h=read();h.splice(+i,1);write(h);render()};$("historySearch").oninput=render;$("clearHistory").onclick=()=>{if(confirm(tr("clearHistoryConfirm"))){localStorage.removeItem("orbit-rates");render()}};
 $("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();URL.revokeObjectURL(url)};
 render();setMode();calcWeight();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
