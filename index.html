@@ -243,10 +243,10 @@ function pl(){
 $("history").onclick=e=>{const button=e.target.closest("[data-del]");if(!button)return;const index=Number(button.dataset.del);if(!Number.isInteger(index)||index<0)return;const history=read();if(index>=history.length)return;history.splice(index,1);write(history);render()};$("historySearch").oninput=render;$("clearHistory").onclick=()=>{if(confirm(tr("clearHistoryConfirm"))){write([]);render()}};
 function csvSafeCell(value){
  const raw=String(value??"");
- const safe=typeof value==="string"&&/^[\\s]*[=+@\\-\\t\\r]/.test(raw)?"'"+raw:raw;
+ const safe=typeof value==="string"&&/^[\s]*[=+@\-\t\r]/.test(raw)?"'"+raw:raw;
  return '"'+safe.replaceAll('"','""')+'"';
 }
-$("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(csvSafeCell).join(",")).join("\\r\\n"),blob=new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(csvSafeCell).join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 render();setMode();calcWeight();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 </script></body></html>
