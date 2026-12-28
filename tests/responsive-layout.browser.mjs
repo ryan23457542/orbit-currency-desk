@@ -214,10 +214,13 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     await page.locator("#characterMessage").waitFor();
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-home");
     assert.equal(await page.locator("#characterName").textContent(), "ကြိုဆိုရေး");
     assert.match(await page.locator("#characterText").textContent(), /ဒီနေ့ ဘာကိုတွက်ကြည့်မလဲ/);
 
     await page.locator('[data-go="weight"]').first().click();
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-weight");
+    assert.equal(await page.locator("#characterDock").getAttribute("data-screen"), "weight");
     assert.equal(await page.locator("#characterName").textContent(), "တွက်ချက်မှုလမ်းညွှန်");
     assert.match(await page.locator("#characterText").textContent(), /ယူနစ်တစ်မျိုးတည်း/);
 
@@ -226,6 +229,7 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     assert.equal(await page.locator("#characterMessage").isVisible(), true);
 
     await page.locator('[data-go="settings"]').first().click();
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-settings");
     await page.locator("#settingsLanguage").selectOption("en");
     assert.equal(await page.locator("#characterName").textContent(), "Help");
     assert.match(await page.locator("#characterText").textContent(), /language choice and saved rates/);
