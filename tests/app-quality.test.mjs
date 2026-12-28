@@ -113,5 +113,5 @@ test("language shortcut is wired and the PWA caches its stylesheet", () => {
   assert.doesNotMatch(html, /<style>/i, "The old conflicting inline style stack remains");
   assert.doesNotMatch(html, /\sstyle="/i, "Inline layout styles should stay in the shared stylesheet");
   const markup = html.slice(0, html.indexOf("<script>"));
-  assert.doesNotMatch(markup, /\\\\n/, "Markup should not contain escaped newline text");
+  assert.doesNotMatch(markup, /\\n/, "Markup should not contain escaped newline text");
 });
