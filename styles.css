@@ -335,3 +335,12 @@ table{min-width:32rem}
 @media(prefers-reduced-transparency:reduce){
   .app-nav,.picker-overlay{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
 }
+
+/* Weight calculator: compact currency selector beside the kilogram quote and horizontal totals. */
+.weight-price-control{display:flex;align-items:stretch;gap:.5rem;min-width:0}
+.weight-price-control input{flex:1 1 auto;min-width:0}
+.weight-price-control select{flex:0 0 4.25rem;width:4.25rem;min-width:4.25rem;padding-inline:.5rem;text-align:center}
+.weight-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:.75rem}
+.weight-total-row{min-width:0;padding:.75rem;border:1px solid var(--line,#dce5e2);border-radius:1rem;background:var(--surface,#fff)}
+.weight-total-row .amount,.weight-total-row .amount-words{overflow-wrap:anywhere}
+@media(max-width:24rem){.weight-totals{grid-template-columns:minmax(0,1fr)}}
