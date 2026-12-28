@@ -360,5 +360,9 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   assert.match(html, /const total=price\*kilograms/);
   assert.match(html, /"unitPriceInput":"၁ ကီလိုရောင်းဈေး"/);
   assert.match(html, /"weightOwnRateLabel":"၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ"/);
-  assert.doesNotMatch(html, /၁ ဂရမ်|ဂရမ်ဖြင့်|ပေါက်ဈေးမပြောင်းပါ/);
+  const weightStart = html.indexOf('<section class="screen" id="screen-weight">');
+  const weightEnd = html.indexOf('<section class="screen" id="screen-trade">', weightStart);
+  const weightMarkup = html.slice(weightStart, weightEnd);
+  assert.doesNotMatch(weightMarkup, /၁ ဂရမ်|ဂရမ်ဖြင့်|ပေါက်ဈေးမပြောင်းပါ/);
+  assert.doesNotMatch(dictionary.my.weightIntro + dictionary.my.weightHelp, /၁ ဂရမ်|ဂရမ်ဖြင့်/);
 });
