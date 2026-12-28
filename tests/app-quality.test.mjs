@@ -272,6 +272,9 @@ test("calculator inputs explain exactly what users should enter in each language
 
 
 test("currency amount prompt follows the selected source currency", () => {
+  const dictionaryStart = html.indexOf("const I18N=") + 11;
+  const dictionaryEnd = html.indexOf(";\nconst $=", dictionaryStart);
+  const dictionary = JSON.parse(html.slice(dictionaryStart, dictionaryEnd));
   const start = html.indexOf("function updateAmountPrompt()");
   const end = html.indexOf("\nfunction applyLanguage()", start);
   assert.ok(start >= 0 && end > start, "Contextual amount prompt helper not found");
