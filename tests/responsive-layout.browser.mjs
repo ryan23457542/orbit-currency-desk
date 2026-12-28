@@ -208,3 +208,28 @@ test("kilogram calculator presents its inputs and totals horizontally in Myanmar
     await context.close();
   }
 });
+
+
+test("contextual character helpers hand off by screen, dismiss, reopen and localize", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    await page.locator("#characterMessage").waitFor();
+    assert.equal(await page.locator("#characterName").textContent(), "ကြိုဆိုရေး");
+    assert.match(await page.locator("#characterText").textContent(), /ဒီနေ့ ဘာကိုတွက်ကြည့်မလဲ/);
+
+    await page.locator('[data-go="weight"]').first().click();
+    assert.equal(await page.locator("#characterName").textContent(), "တွက်ချက်မှုလမ်းညွှန်");
+    assert.match(await page.locator("#characterText").textContent(), /ယူနစ်တစ်မျိုးတည်း/);
+
+    await page.locator("#characterClose").click();
+    await page.locator("#characterReopen").click();
+    assert.equal(await page.locator("#characterMessage").isVisible(), true);
+
+    await page.locator("#settingsLanguage").selectOption("en");
+    assert.equal(await page.locator("#characterName").textContent(), "Calculator Guide");
+    assert.match(await page.locator("#characterText").textContent(), /same unit/);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
