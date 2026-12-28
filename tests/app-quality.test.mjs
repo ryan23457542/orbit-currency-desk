@@ -277,3 +277,15 @@ test("currency pair stays side-by-side and uses a clear two-way horizontal swap 
   assert.match(styles, /\.currency-pair\{display:grid;grid-template-columns:minmax\(0,1fr\) 46px minmax\(0,1fr\);grid-template-rows:auto/);
   assert.match(styles, /\.swap-icon\{[^}]*stroke:currentColor/);
 });
+
+
+test("Myanmar currency names are spelled out in the picker, weight labels and totals", () => {
+  assert.match(html, /if\(language==="my"&&code==="MMK"\)return "မြန်မာကျပ်"/);
+  assert.match(html, /if\(language==="my"&&code==="INR"\)return "အိန္ဒိယရူပီး"/);
+  assert.match(html, /"currencyMMKOption":"🇲🇲 မြန်မာကျပ် \(MMK\)"/);
+  assert.match(html, /"currencyINROption":"🇮🇳 အိန္ဒိယရူပီး \(INR\)"/);
+  assert.match(html, /"currencyMMKLabel":"🇲🇲 မြန်မာကျပ် · MMK"/);
+  assert.match(html, /"currencyINRLabel":"🇮🇳 အိန္ဒိယရူပီး · INR"/);
+  assert.match(html, /language==="my"\?" မြန်မာကျပ် \(MMK\)":" MMK"/);
+  assert.match(html, /language==="my"\?" အိန္ဒိယရူပီး \(INR\)":" INR"/);
+});
