@@ -344,7 +344,7 @@ test("P/L UI displays break-even and zero-quantity results, and clears output fo
 
 
 test("Burmese amount words use Myanmar number units for MMK and English pronunciation for foreign currencies", () => {
-  const start = html.indexOf("function englishNumberWords(");
+  const start = html.indexOf("const EN_NUMBER_WORDS=");
   const end = html.indexOf("\nfunction getEffectivePairRate()", start);
   assert.ok(start >= 0 && end > start, "Foreign currency amount-word helpers not found");
   const helpers = new Function("language", "mmkWords", html.slice(start, end) + "; return {englishNumberWords, amountWords};");
