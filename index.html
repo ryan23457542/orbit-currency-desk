@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f5f8f7"><meta name="description" content="A friendly, offline-ready currency and weight calculator with manual exchange rates."><title>ORBIT Currency Desk</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"></head><body><div class="onboarding" id="onboarding"><div class="welcome-card"><div class="welcome-mascot">👋</div><div class="brand">◈ ORBIT</div><h2 id="welcomeTitle">Welcome to ORBIT · ORBIT မှ ကြိုဆိုပါတယ် · ORBIT में आपका स्वागत है</h2><p id="welcomePrompt">Choose a language · ဘာသာစကားရွေးပါ · भाषा चुनें</p><button type="button" class="language-choice" data-language="en">🇬🇧　English</button><button type="button" class="language-choice" data-language="my">🇲🇲　မြန်မာ</button><button type="button" class="language-choice" data-language="hi">🇮🇳　हिन्दी</button></div></div><div class="app-shell" id="appShell"><main>
 <header class="top"><div><div class="brand">◈ ORBIT Currency Desk</div><div class="muted" data-i18n="tagline">Public offline-first currency service</div></div><div class="top-tools"><button class="btn" id="languageToggle" type="button" aria-label="Change language">မြန်မာ</button><span class="tag" title="Web release 2.1">ORBIT · v2.1</span></div></header>
-<div class="character-dock" id="characterDock" aria-label="ORBIT character helper">
+<div class="character-dock" id="characterDock" data-screen="home" data-role="welcome" aria-label="ORBIT character helper">
  <section class="character-message" id="characterMessage" aria-live="polite" aria-atomic="true">
   <div class="character-avatar-wrap"><img class="character-avatar" id="characterAvatar" src="assets/mascots/welcome.webp" alt="" aria-hidden="true" decoding="async"></div>
   <div class="character-copy"><strong id="characterName">Welcome</strong><p id="characterText">Welcome! What would you like to work on today?</p></div>
@@ -328,6 +328,10 @@ function showCharacter(screen,force=false){
  const config=characterConfig[screen];
  if(!config)return;
  characterCurrentScreen=screen;
+ const destination=$("screen-"+screen);
+ if(destination)destination.insertBefore($("characterDock"),destination.firstChild);
+ $("characterDock").dataset.screen=screen;
+ $("characterDock").dataset.role=config.speaker;
  if(!force&&characterSeen.has(screen))return;
  characterSeen.add(screen);
  $("characterAvatar").parentElement.classList.remove("mascot-image-fallback");
