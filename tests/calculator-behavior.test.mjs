@@ -57,10 +57,17 @@ test("weight calculator derives both currencies from exactly one selected quote"
   assert.equal(nodes.weightMMK.textContent, "—");
 
   fx = null;
+  nodes.weightGrams.value = "2";
+  nodes.weightCurrency.value = "MMK";
   calcWeight();
   assert.equal(nodes.weightINR.textContent, "—");
-  assert.equal(nodes.weightMMK.textContent, "—");
+  assert.equal(nodes.weightMMK.textContent, "2000 MMK");
   assert.equal(nodes.weightStatus.textContent, "weightNeedFx");
+
+  nodes.weightCurrency.value = "INR";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "2000 INR");
+  assert.equal(nodes.weightMMK.textContent, "—");
 });
 
 test("profit and loss covers break-even, zero quantity, invalid values and overflow", () => {
