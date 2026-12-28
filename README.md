@@ -1,16 +1,25 @@
 # ORBIT Currency Desk
 
-A personal multi-currency calculator with live reference rates and manual rate entry.
+An offline-ready multi-currency calculator with live reference rates and manual rate entry.
 
 ## Features
 
-- Multi-currency conversion for 30 common currencies.
+- 30 currencies, including Indian Rupee (INR), with country/region flag emoji labels.
 - Live reference rates from the public [open.er-api.com](https://open.er-api.com/) endpoint.
+- Last successfully downloaded rates are saved locally and can be reused offline.
 - Manual rate override for locally observed bank, money-changer, or personal rates.
 - Buy/sell profit and loss estimate, before fees and taxes.
-- Saved rate history in browser Local Storage.
+- Saved rate history in browser/device Local Storage.
 - CSV export for backups.
-- Installable Progressive Web App (PWA) with an offline app shell.
+- Installable Progressive Web App (PWA) with a versioned offline app shell.
+- Android app wrapper using Capacitor, with a GitHub Actions workflow that builds one universal debug APK.
+
+## Offline behavior
+
+Open the app once while online so the app shell and desired currency rates can be cached. After that:
+- The app interface, manual conversion, saved history, and CSV export work offline.
+- Live mode falls back to the last downloaded rate for that currency pair and clearly labels it as saved/offline.
+- A currency pair never downloaded before cannot have a live rate while offline; enter a manual rate or connect once to fetch it.
 
 ## Run locally
 
@@ -22,25 +31,27 @@ python -m http.server 8000
 
 Open http://localhost:8000.
 
-## Deploy with GitHub Pages
+## Android APK
 
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch **main** and folder **/(root)**, then Save.
-4. Wait for the Pages deployment to finish. The site URL will appear on that settings page.
+The repository includes `capacitor.config.ts` and an Android build workflow.
 
-The app is static; no backend, account, or API key is required.
+1. Push changes to `main` or manually run **Actions → Build Android Universal APK → Run workflow**.
+2. Open the completed workflow run.
+3. Download the artifact named **ORBIT-Currency-Desk-Universal-APK**.
+4. Extract and install `app-debug.apk` on Android. It is a universal debug APK intended for testing and direct installation, not a Play Store release.
 
-## Install on a phone
+The generated APK uses the Android Gradle project's default ABI packaging (one APK, rather than separate ABI APKs). Device compatibility still depends on Android version and CPU ABI support in included native libraries.
 
-Open the deployed HTTPS site in a supported browser and choose **Install app** or **Add to Home screen** from the browser menu.
+## Install as a PWA
+
+Open the deployed HTTPS site in a supported browser and choose **Install app** or **Add to Home screen**.
 
 ## Data and privacy
 
-Manual rates and rate history stay in the current browser's Local Storage. They are not synchronized between devices. Use **Export CSV** to back up history. Clearing browser site data may remove locally stored information.
+Manual rates, cached live rates, and rate history stay on the current device/browser. They are not synchronized between devices. Use **Export CSV** to back up history. Clearing app/browser data may remove locally stored information.
 
 Live rates are indicative reference rates, not guaranteed bank or money-changer execution quotes. Availability and refresh frequency depend on the upstream provider and internet access. Compare actual fees, spreads, and settlement terms before exchanging money.
 
 ## Current scope
 
-This release is a client-side personal utility. It does not execute currency trades, hold funds, or provide financial advice.
+This is a client-side utility. It does not execute currency trades or hold funds.
