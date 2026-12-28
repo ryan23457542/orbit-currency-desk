@@ -1,7 +1,7 @@
-const BUILD_ID="81117f973ec82692483fdfbfe9b06af013b5c31c";
+const BUILD_ID="843df0da3377aab2df49be38467ef0909cf7f980";
 const CACHE_PREFIX="orbit-currency-desk-preview-pr-66-";
 const CACHE=CACHE_PREFIX+BUILD_ID;
-const APP_SHELL=["./","./index.html","./styles.css","./manifest.webmanifest","./icons/icon.svg"];
+const APP_SHELL=["./","./index.html","./styles.css","./manifest.webmanifest","./icons/icon.svg","./assets/mascots/welcome.webp","./assets/mascots/calculator-guide.webp","./assets/mascots/success.webp","./assets/mascots/help.webp"];
 const APP_SCOPE=new URL(self.registration.scope);
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));

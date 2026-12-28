@@ -64,7 +64,7 @@ input:focus,select:focus{border-color:#138777;outline:3px solid rgba(8,127,112,.
 .home-hero{display:flex;align-items:center;gap:12px;margin-bottom:13px;padding:17px;border:1px solid #d7ebe3;border-radius:20px;background:linear-gradient(125deg,#e7f5ef,#f5faf7)}
 .home-hero>div:first-child{flex:1;min-width:0}
 .home-hero h2{margin:0 0 4px;color:#164a47;font-size:1.25rem;line-height:1.3}
-.home-mascot{display:grid;place-items:center;flex:0 0 62px;width:62px;height:62px;border-radius:21px;background:#fff;font-size:2.1875rem;box-shadow:0 5px 15px rgba(8,127,112,.1)}
+.home-mascot{display:grid;place-items:center;flex:0 0 70px;width:70px;height:70px;border-radius:23px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eef8f3 78%);box-shadow:0 5px 15px rgba(8,127,112,.1)}.home-mascot img{width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(25,70,60,.16));animation:character-float 4.8s ease-in-out infinite}
 .home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .home-action{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;min-height:91px;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);text-align:left;box-shadow:0 4px 14px rgba(23,56,55,.035);transition:transform .14s,border-color .14s}
 .home-action>span{display:grid;place-items:center;width:32px;height:32px;margin-bottom:7px;border-radius:11px;background:var(--accent-soft);font-size:1.1875rem}
@@ -73,7 +73,7 @@ input:focus,select:focus{border-color:#138777;outline:3px solid rgba(8,127,112,.
 .settings-card{margin-top:11px;padding:13px;border:1px solid var(--line);border-radius:15px;background:#fbfcfc}
 .guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px}
 .guide-item{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:#536970;text-align:center;font-size:0.75rem;font-weight:650}
-.guide-avatar{display:grid;place-items:center;width:39px;height:39px;border-radius:14px;background:#eaf5f0;font-size:1.3125rem}
+.guide-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eaf5f0 75%);box-shadow:0 5px 12px rgba(25,90,76,.10),inset 0 1px 2px rgba(255,255,255,.95);overflow:visible}.guide-mascot{display:block;width:49px;height:49px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(25,70,60,.16));animation:character-float 4.6s ease-in-out infinite}
 .guide-item:nth-child(2) .guide-avatar{background:#edf2ff}
 .guide-item:nth-child(3) .guide-avatar{background:#fff4df}
 .guide-item:nth-child(4) .guide-avatar{background:#f3efff}
@@ -353,12 +353,12 @@ table{min-width:32rem}
 .character-dock{margin:0 0 12px;min-width:0}
 .character-message{display:flex;align-items:center;gap:11px;min-width:0;padding:11px 12px;border:1px solid #d9eae3;border-radius:17px;background:linear-gradient(135deg,#fff 0%,#f1f8f4 100%);box-shadow:0 7px 20px rgba(22,66,57,.07)}
 .character-avatar-wrap{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:17px;background:radial-gradient(circle at 35% 25%,#fff 0%,#e8f5ef 72%);box-shadow:0 7px 12px rgba(25,90,76,.12),inset 0 1px 2px rgba(255,255,255,.95)}
-.character-avatar{display:block;font-size:2rem;line-height:1;filter:drop-shadow(0 3px 2px rgba(25,70,60,.15));animation:character-float 4s ease-in-out infinite}
+.character-avatar{display:block;width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(25,70,60,.18));animation:character-float 4.6s ease-in-out infinite}
 .character-copy{flex:1;min-width:0}
 .character-copy strong{display:block;color:#1b514a;font-size:.8125rem;line-height:1.35}
 .character-copy p{margin:3px 0 0;color:#405d58;font-size:.8125rem;line-height:1.5;overflow-wrap:anywhere}
 .character-close{align-self:flex-start;flex:0 0 36px;width:36px;height:36px;border:0;border-radius:11px;background:#eaf3ef;color:#42635b;font-size:1.25rem}
 .character-reopen{min-height:40px;padding:7px 12px;border:1px solid #cfe5dc;border-radius:13px;background:#eff7f3;color:#17685d;font-size:.8125rem;font-weight:750}
 @keyframes character-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@media(prefers-reduced-motion:reduce){.character-avatar{animation:none}}
+@media(prefers-reduced-motion:reduce){.character-avatar,.guide-mascot,.home-mascot img{animation:none}}
 @media(max-width:360px){.character-message{gap:8px;padding:9px}.character-avatar-wrap{flex-basis:44px;width:44px;height:44px}.character-avatar{font-size:1.75rem}}
