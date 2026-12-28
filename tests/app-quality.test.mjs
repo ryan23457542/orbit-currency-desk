@@ -257,11 +257,11 @@ test("calculator inputs explain exactly what users should enter in each language
   ]) {
     assert.match(html, new RegExp('id="' + id + '"[^>]*data-i18n-placeholder="' + key + '"'));
   }
-  assert.match(html, /"amountPlaceholder":"ပြောင်းလဲတွက်ချက်လိုသော ငွေပမာဏကို ထည့်ပါ"/);
+  assert.match(html, /"amountPlaceholder":"တွက်မယ့် ငွေပမာဏကို ထည့်ပါ"/);
   assert.match(html, /"manualRatePlaceholder":"မူရင်းငွေကြေး ၁ ယူနစ်အတွက် နှုန်းထားထည့်ပါ"/);
   assert.ok(html.includes('"weightPricePlaceholder":"၁ ဂရမ်အတွက် ရောင်းဈေး (INR သို့မဟုတ် MMK)"'));
   assert.match(html, /"weightGramsPlaceholder":"ချိန်ထားသော အလေးချိန်ကို ဂရမ်ဖြင့် ထည့်ပါ"/);
-  assert.match(html, /"tradeAmountPlaceholder":"ဝယ်ရောင်းမည့် ယူနစ်အရေအတွက်"/);
+  assert.match(html, /"tradeAmountPlaceholder":"ဝယ်ရောင်းမယ့် အရေအတွက်"/);
 });
 
 
