@@ -314,7 +314,7 @@ test("P/L UI displays break-even and zero-quantity results, and clears output fo
   )();
   const pl = extractFunction(
     "pl",
-    "\n$("history").onclick",
+    "\n" + '$("buyRate").addEventListener',
     ["$", "calculateProfitLoss", "fmt", "tr"],
     "pl"
   )(get, calculate, String, (key) => key);
