@@ -228,6 +228,13 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     await page.locator("#settingsLanguage").selectOption("en");
     assert.equal(await page.locator("#characterName").textContent(), "Calculator Guide");
     assert.match(await page.locator("#characterText").textContent(), /same unit/);
+
+    await page.locator('[data-go="converter"]').first().click();
+    await page.locator("#amount").fill("100");
+    await page.locator("#manualRate").fill("55");
+    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
+    assert.equal(await page.locator("#characterName").textContent(), "Success");
+    assert.match(await page.locator("#characterText").textContent(), /result uses the amount and rate/);
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
