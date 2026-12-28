@@ -51,7 +51,7 @@ function applyLanguage(){
  $("settingsLanguage").value=language;
  $("languageToggle").textContent=language==="my"?"မြန်မာ":language==="hi"?"हिन्दी":"EN";
  $("languageToggle").setAttribute("aria-label",tr("changeLanguage"));
- updateWeightCurrencyChoice();updateTradeLabels();pl();
+ updateWeightCurrencyChoice();calc();calcWeight();updateTradeLabels();pl();
 }
 
 
