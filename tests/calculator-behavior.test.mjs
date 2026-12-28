@@ -178,7 +178,7 @@ test("currency UI clears stale results for blank input and rejects overflow", ()
   const messages = [];
   const calc = extractFunction(
     "calc",
-    "\\nfunction setMode()",
+    "\nfunction setMode()",
     ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "mmkWords", "tr", "status"],
     "calc"
   )(get, () => rate, (amount, from, to, rateFrom, rateTo, value) => {
@@ -216,7 +216,7 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
   const get = (id) => nodes[id];
   const calculate = extractFunction(
     "calculateProfitLoss",
-    "\\nfunction pl()",
+    "\nfunction pl()",
     [],
     "calculateProfitLoss"
   )();
