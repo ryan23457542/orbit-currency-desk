@@ -1,5 +1,6 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const BASE_URL = "http://127.0.0.1:4173/";
@@ -119,6 +120,24 @@ test("preserves 320 CSS-pixel reflow across high-density rendering", async t => 
           await context.close();
         }
       });
+    }
+  }
+});
+
+test("captures review screenshots for the core screens in all supported languages", async () => {
+  const outputDir = "artifacts/responsive";
+  await mkdir(outputDir, { recursive: true });
+  for (const language of LANGUAGES) {
+    const { context, page } = await startApp({ width: 390, height: 844 }, language.code);
+    try {
+      await page.screenshot({ path: `${outputDir}/${language.code}-home.png`, fullPage: true });
+      for (const screen of ["converter", "weight", "trade"]) {
+        await page.locator(`[data-go="${screen}"]`).first().click();
+        await page.locator(`#screen-${screen}.active`).waitFor();
+        await page.screenshot({ path: `${outputDir}/${language.code}-${screen}.png`, fullPage: true });
+      }
+    } finally {
+      await context.close();
     }
   }
 });
