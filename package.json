@@ -5,7 +5,8 @@
   "description": "Offline-ready multi-currency converter Android app",
   "scripts": {
     "android:add": "cap add android",
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "test": "node --test"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
