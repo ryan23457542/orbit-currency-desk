@@ -4,6 +4,12 @@
 
 An offline-ready multi-currency calculator with live reference rates and manual rate entry.
 
+## Product direction and design standards
+
+- [Founder’s Mission & Community Goal](docs/PRODUCT_MISSION.md) — who ORBIT serves and why it exists.
+- [Everyday Utility Product Roadmap](docs/PRODUCT_ROADMAP.md) — priorities for time, date, age, and later everyday tools.
+- [Human-Centered UX, Visual Design & Accessibility Standard](docs/UX_DESIGN_STANDARD.md) — evidence-informed rules for cognitive load, color, typography, layout, motion, accessibility, privacy, and usability testing.
+
 ## Features
 
 - 30 currencies, including Indian Rupee (INR), with country/region flag emoji labels.
