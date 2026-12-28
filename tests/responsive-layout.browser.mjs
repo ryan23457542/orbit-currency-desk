@@ -227,8 +227,8 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
 
     await page.locator('[data-go="settings"]').first().click();
     await page.locator("#settingsLanguage").selectOption("en");
-    assert.equal(await page.locator("#characterName").textContent(), "Calculator Guide");
-    assert.match(await page.locator("#characterText").textContent(), /same unit/);
+    assert.equal(await page.locator("#characterName").textContent(), "Help");
+    assert.match(await page.locator("#characterText").textContent(), /language choice and saved rates/);
 
     await page.locator('[data-go="converter"]').first().click();
     await page.locator("#amount").fill("100");
