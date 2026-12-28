@@ -202,7 +202,7 @@ function updateTradeLabels(){
 }
 function calculateProfitLoss(buy,sell,quantity){
  const b=Number(buy),s=Number(sell),q=Number(quantity);
- if(!Number.isFinite(b)||!Number.isFinite(s)||!Number.isFinite(q)||b<=0||s<=0||q<0)return null;
+ if(String(quantity).trim()===""||!Number.isFinite(b)||!Number.isFinite(s)||!Number.isFinite(q)||b<=0||s<=0||q<0)return null;
  const spread=s-b;
  return {profit:spread*q,percent:spread/b*100,spread};
 }
