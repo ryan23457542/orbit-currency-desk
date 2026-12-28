@@ -5,7 +5,9 @@ An offline-ready multi-currency calculator with live reference rates and manual 
 ## Features
 
 - 30 currencies, including Indian Rupee (INR), with country/region flag emoji labels.
-- Live reference rates from the public [open.er-api.com](https://open.er-api.com/) endpoint.
+- Manual-first multi-currency conversion; generic official/reference FX feed is intentionally not used as a substitute for local market quotes.
+- USD/MMK comparison panel with ETCurrency embedded widget and an Exchange Myanmar source status/link.
+- Exchange Myanmar automatic data integration is pending an authorized public feed or provider-approved access. The dashboard does not invent or scrape its quotes.
 - Last successfully downloaded rates are saved locally and can be reused offline.
 - Manual rate override for locally observed bank, money-changer, or personal rates.
 - Buy/sell profit and loss estimate, before fees and taxes.
@@ -18,7 +20,7 @@ An offline-ready multi-currency calculator with live reference rates and manual 
 
 Open the app once while online so the app shell and desired currency rates can be cached. After that:
 - The app interface, manual conversion, saved history, and CSV export work offline.
-- Live mode falls back to the last downloaded rate for that currency pair and clearly labels it as saved/offline.
+- Live market-source comparison is displayed separately from the manual converter. ETCurrency is embedded as a third-party informational widget; Exchange Myanmar remains marked unavailable until an authorized data feed is confirmed.
 - A currency pair never downloaded before cannot have a live rate while offline; enter a manual rate or connect once to fetch it.
 
 ## Run locally
@@ -50,7 +52,7 @@ Open the deployed HTTPS site in a supported browser and choose **Install app** o
 
 Manual rates, cached live rates, and rate history stay on the current device/browser. They are not synchronized between devices. Use **Export CSV** to back up history. Clearing app/browser data may remove locally stored information.
 
-Live rates are indicative reference rates, not guaranteed bank or money-changer execution quotes. Availability and refresh frequency depend on the upstream provider and internet access. Compare actual fees, spreads, and settlement terms before exchanging money.
+ETCurrency rates are indicative aggregated market observations and may reflect P2P / USDT data rather than physical USD cash quotes. Its widget documentation states hourly refresh and requires visible attribution. Exchange Myanmar data is not automatically imported until a provider-approved feed is available. Never treat differing cash and USDT channels as directly interchangeable. The dashboard is informational only and does not execute trades.
 
 ## Current scope
 
