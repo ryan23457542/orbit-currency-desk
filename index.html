@@ -60,7 +60,7 @@ const FLAGS={USD:"🇺🇸",EUR:"🇪🇺",GBP:"🇬🇧",INR:"🇮🇳",MMK:"�
 const RATE_CACHE_KEY="orbit-live-rates-v1";
 const readRateCache=()=>{try{return JSON.parse(localStorage.getItem(RATE_CACHE_KEY)||"{}")}catch{return {}}};
 const saveRateCache=(base,data)=>{const all=readRateCache();all[base]={rates:data.rates,updatedAt:data.time_last_update_utc||new Date().toISOString(),savedAt:new Date().toISOString()};localStorage.setItem(RATE_CACHE_KEY,JSON.stringify(all))};
-const read=()=>{try{return JSON.parse(localStorage.getItem("orbit-rates")||"[]")}catch{return []}},write=x=>localStorage.setItem("orbit-rates",JSON.stringify(x)),fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:7});
+const read=()=>{try{const value=JSON.parse(localStorage.getItem("orbit-rates")||"[]");return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"):[]}catch{return []}},write=x=>{try{localStorage.setItem("orbit-rates",JSON.stringify(Array.isArray(x)?x:[]));return true}catch(error){console.warn("ORBIT could not save local history",error);return false}},fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:7});
 let mode="manual",liveRate=null,manualRateReversed=false;
 for(const id of ["from","to"]){$(id).innerHTML=Object.entries(CUR).map(([c,n])=>'<option value="'+c+'">'+(FLAGS[c]||"🌐")+' '+c+' — '+n+'</option>').join("")}$("from").value="INR";$("to").value="MMK";
 function status(t,c=""){$("rateStatus").textContent=t;$("rateStatus").className="status "+c}
@@ -81,9 +81,27 @@ function calc(){
 }
 function setMode(){mode="manual";calc();calcWeight()}
 function render(){
- const q=$("historySearch").value.toLowerCase();
- const items=read().map((x,i)=>({...x,i})).filter(x=>(x.from+" "+x.to+" "+x.source).toLowerCase().includes(q)).reverse();
- $("history").innerHTML=items.length?items.map(x=>'<tr><td>'+new Date(x.date).toLocaleString(language==="my"?"my-MM":language==="hi"?"hi-IN":"en-IN")+'</td><td>'+x.from+' → '+x.to+'</td><td>'+fmt(x.rate)+'</td><td>'+x.source+'</td><td><button class="btn danger" data-del="'+x.i+'">'+tr("delete")+'</button></td></tr>').join(""):'<tr><td colspan="5" class="muted">'+tr("historyEmpty")+'</td></tr>';
+ const q=$("historySearch").value.trim().toLocaleLowerCase();
+ const items=read().map((item,index)=>({...item,index})).filter(item=>[item.from,item.to,item.source].some(value=>String(value??"").toLocaleLowerCase().includes(q))).reverse();
+ const body=$("history");
+ body.replaceChildren();
+ if(!items.length){
+  const row=document.createElement("tr"),cell=document.createElement("td");
+  cell.colSpan=5;cell.className="muted";cell.textContent=tr("historyEmpty");row.append(cell);body.append(row);return;
+ }
+ const locale=language==="my"?"my-MM":language==="hi"?"hi-IN":"en-IN";
+ for(const item of items){
+  const row=document.createElement("tr");
+  const dateCell=document.createElement("td");
+  const date=new Date(item.date);
+  dateCell.textContent=Number.isNaN(date.getTime())?"—":date.toLocaleString(locale);
+  const pairCell=document.createElement("td");pairCell.textContent=String(item.from??"")+" → "+String(item.to??"");
+  const rateCell=document.createElement("td");rateCell.textContent=Number.isFinite(Number(item.rate))?fmt(item.rate):"—";
+  const sourceCell=document.createElement("td");sourceCell.textContent=String(item.source??"");
+  const actionCell=document.createElement("td"),remove=document.createElement("button");
+  remove.type="button";remove.className="btn danger";remove.dataset.del=String(item.index);remove.textContent=tr("delete");
+  actionCell.append(remove);row.append(dateCell,pairCell,rateCell,sourceCell,actionCell);body.append(row);
+ }
 }
 
 let pickerTarget=null;
@@ -161,7 +179,7 @@ $("saveRate").onclick=()=>{
 const WEIGHT_SETTINGS_KEY="orbit-weight-price-settings-v5";
 function getMmkPerInr(){const r=getEffectivePairRate();if(r===null)return null;const from=$("from").value,to=$("to").value;if(from==="INR"&&to==="MMK")return r;if(from==="MMK"&&to==="INR")return 1/r;return null}
 function loadWeightSettings(){try{const v=JSON.parse(localStorage.getItem(WEIGHT_SETTINGS_KEY)||"null")||{};$("weightUnitPrice").value=v.price??"";$("weightCurrency").value=v.currency||"MMK";$("weightGrams").value=v.grams??""}catch{}updateWeightCurrencyChoice()}
-function saveWeightSettings(){localStorage.setItem(WEIGHT_SETTINGS_KEY,JSON.stringify({price:$("weightUnitPrice").value,currency:$("weightCurrency").value,grams:$("weightGrams").value}))}
+function saveWeightSettings(){try{localStorage.setItem(WEIGHT_SETTINGS_KEY,JSON.stringify({price:$("weightUnitPrice").value,currency:$("weightCurrency").value,grams:$("weightGrams").value}))}catch(error){console.warn("ORBIT could not save weight settings",error)}}
 function updateWeightCurrencyChoice(){
  $("weightUnitPrice").placeholder=tr("weightPricePlaceholder");
 }
@@ -222,7 +240,7 @@ function pl(){
  $("spreadLine").textContent=tr("spreadLabel")+": "+fmt(result.spread)+" "+to;
 }
 ["buyRate","sellRate","tradeAmount"].forEach(id=>$(id).oninput=pl);
-$("history").onclick=e=>{const i=e.target.dataset.del;if(i===undefined)return;const h=read();h.splice(+i,1);write(h);render()};$("historySearch").oninput=render;$("clearHistory").onclick=()=>{if(confirm(tr("clearHistoryConfirm"))){localStorage.removeItem("orbit-rates");render()}};
+$("history").onclick=e=>{const button=e.target.closest("[data-del]");if(!button)return;const index=Number(button.dataset.del);if(!Number.isInteger(index)||index<0)return;const history=read();if(index>=history.length)return;history.splice(index,1);write(history);render()};$("historySearch").oninput=render;$("clearHistory").onclick=()=>{if(confirm(tr("clearHistoryConfirm"))){localStorage.removeItem("orbit-rates");render()}};
 $("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();URL.revokeObjectURL(url)};
 render();setMode();calcWeight();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
