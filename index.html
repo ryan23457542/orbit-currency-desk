@@ -226,7 +226,7 @@ function applyLanguage(){
 
  $("weightHelp").textContent=tr("weightHelp");
  $("manualRateLabel").textContent=manualRateReversed?(language==="my"?"နှုန်းထားမပြောင်းပါ · ပြောင်းပြန်တွက်ချက်မှု":"Rate unchanged · reverse conversion"):"1 "+$("from").value+" = ? "+$("to").value;
- $("weightPrice").title=tr("basisHelp");
+ const weightPrice=$("weightUnitPrice");if(weightPrice)weightPrice.title=tr("basisHelp");
  $("weightGrams").title=tr("measuredWeight");
 }
 
@@ -329,7 +329,9 @@ function uiText(){const t=UI[language]||UI.en;const m={welcomeTitle:"welcome",we
 let currentScreen=null;
 function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="history")render();window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
 function chooseLanguage(code,returnHome=true){if(!["en","my","hi"].includes(code))return;const previous=currentScreen;language=code;try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage();uiText()}catch(error){console.error("Language UI update failed",error)}goScreen(returnHome?"home":(previous||"home"));try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
-// Language buttons use the independent onboarding bridge above.document.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>goScreen(x.dataset.go));$("settingsLanguage").onchange=e=>chooseLanguage(e.target.value,false);
+// Language buttons use the independent onboarding bridge above.
+document.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>goScreen(x.dataset.go));
+$("settingsLanguage").onchange=e=>chooseLanguage(e.target.value,false);
 try{if(localStorage.getItem("orbit-onboarded")==="1"&&["en","my","hi"].includes(language))chooseLanguage(language);else{const ob=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(ob){ob.style.display="grid";ob.removeAttribute("aria-hidden")}if(shell)shell.classList.remove("ready");if(nav)nav.classList.remove("ready")}}catch(error){console.warn("ORBIT onboarding state could not be restored",error)}
 
 function pl(){const b=+$("buyRate").value,s=+$("sellRate").value,a=+$("tradeAmount").value||0;if(!(b>0&&s>=0)){$("plAmount").textContent="—";$("plPercent").textContent="Enter buy and sell rates";return}const p=(s-b)*a,pc=(s-b)/b*100;$("plAmount").textContent=(p>=0?"+":"")+fmt(p);$("plAmount").className="amount "+(p>=0?"positive":"negative");$("plPercent").textContent=pc.toFixed(2)+"% · before fees";$("spreadLine").textContent="Spread: "+fmt(s-b)}
