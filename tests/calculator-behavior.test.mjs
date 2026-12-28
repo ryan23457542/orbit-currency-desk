@@ -76,5 +76,5 @@ test("profit and loss covers break-even, zero quantity, invalid values and overf
   assert.equal(calculate(0, 56, 1), null);
   assert.equal(calculate(55, 56, ""), null);
   assert.equal(calculate("not-a-rate", 56, 1), null);
-  assert.equal(calculate(1e308, 1e308, 1e308), null);
+  assert.equal(calculate(1, 1e308, 1e308), null);
 });
