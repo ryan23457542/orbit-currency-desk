@@ -272,7 +272,7 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
   };
   const calcWeight = extractFunction(
     "calcWeight",
-    "\nfunction updateTradeLabels()",
+    '\n["weightUnitPrice","weightGrams","weightManualRate"]',
     ["$", "convertByManualRate", "fmt", "mmkWords", "tr"],
     "calcWeight"
   )(get, convert, String, () => "", (key) => key);
