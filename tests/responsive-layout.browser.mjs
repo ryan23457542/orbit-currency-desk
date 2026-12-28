@@ -191,7 +191,7 @@ test("kilogram calculator presents its inputs and totals horizontally in Myanmar
     assert.equal(await page.locator("#weightGrams").getAttribute("placeholder"), "သင်ချိန်ထားသော ဂရမ် (g) အရေအတွက်ကို ထည့်ပါ");
     await page.locator("#weightUnitPrice").fill("0.1");
     await page.locator("#weightGrams").fill("250");
-    await page.waitForFunction(() => document.querySelector("#weightINR").textContent.includes("25"));
+    await page.waitForFunction(() => document.querySelector("#weightMMK").textContent.includes("25"));
     await page.locator("#weightUnit").selectOption("kg");
     assert.equal(await page.locator("#weightUnitPriceLabel").textContent(), "၁ ကီလိုဂရမ် (kg) ရောင်းဈေး");
     assert.equal(await page.locator("#weightCurrency option").count(), 2);
