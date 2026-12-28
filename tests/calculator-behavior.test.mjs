@@ -341,3 +341,26 @@ test("P/L UI displays break-even and zero-quantity results, and clears output fo
   assert.equal(nodes.plPercent.textContent, "tradeEnterAmount");
   assert.equal(nodes.spreadLine.textContent, "beforeFees");
 });
+
+
+test("Burmese amount words use Myanmar number units for MMK and English pronunciation for foreign currencies", () => {
+  const start = html.indexOf("function englishNumberWords(");
+  const end = html.indexOf("\\nfunction getEffectivePairRate()", start);
+  assert.ok(start >= 0 && end > start, "Foreign currency amount-word helpers not found");
+  const helpers = new Function("language", "mmkWords", html.slice(start, end) + "; return {englishNumberWords, amountWords};");
+  const words = helpers("my", (amount) => Math.round(amount) + "ကျပ်");
+  assert.equal(words.englishNumberWords(2000), "two thousand");
+  assert.equal(words.amountWords(2000, "INR"), "တူး သောင်ဇန်ဒ် ရူပီး");
+  assert.equal(words.amountWords(1500000, "INR"), "ဝမ်း မီလျံ ဖိုင်ဗ် ဟန်ဒရက် သောင်ဇန်ဒ် ရူပီး");
+  assert.equal(words.amountWords(2000, "MMK"), "2000ကျပ်");
+  assert.equal(words.amountWords(2000.5, "INR"), "တူး သောင်ဇန်ဒ် point ဖိုင်ဗ် ရူပီး");
+  assert.equal(words.amountWords(-25, "USD"), "မိုင်နပ်စ် တွဲန်တီ ဖိုင်ဗ် ဒေါ်လာ");
+});
+
+test("foreign currency amount words are wired to converter, weight and profit/loss outputs", () => {
+  assert.match(html, /convertedWords\\"\\)\\.textContent=amountWords\\(result,to\\)/);
+  assert.match(html, /id=\\"weightINRWords\\"/);
+  assert.match(html, /weightINRWords\\"\\)\\.textContent=inr===null\\?\\"\\":amountWords\\(inr,\\"INR\\"\\)/);
+  assert.match(html, /id=\\"plWords\\"/);
+  assert.match(html, /plWords\\"\\)\\.textContent=amountWords\\(result.profit,to\\)/);
+});
