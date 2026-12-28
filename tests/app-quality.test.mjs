@@ -64,6 +64,9 @@ test("profit and loss uses quote-currency spread and rejects blank quantity", ()
   assert.deepEqual(calculate(55, 56, 100), { profit: 100, percent: 100 / 55, spread: 1 });
   assert.deepEqual(calculate(56, 55, 100), { profit: -100, percent: -100 / 56, spread: -1 });
   assert.equal(calculate(55, 56, ""), null);
+  const reversed = calculate(1 / 56, 1 / 55, 100);
+  assert.ok(Math.abs(reversed.profit - (100 / 3080)) < 1e-12);
+  assert.ok(Math.abs(reversed.percent - (100 / 55)) < 1e-12);
 });
 
 test("every visible translation key exists in English, Myanmar and Hindi", () => {
