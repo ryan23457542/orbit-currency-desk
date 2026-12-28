@@ -122,3 +122,39 @@ test("currency pair reversal preserves manual rate and reverses trade quote dire
   assert.equal(unrelated.manualRateReversed, false);
   assert.equal(unrelated.liveRate, null);
 });
+
+
+test("manual conversion handles both directions, same-currency values and invalid boundaries", () => {
+  const convert = extractFunction(
+    "convertByManualRate",
+    "\\nfunction calc()",
+    [],
+    "convertByManualRate"
+  )();
+
+  assert.equal(convert(100, "INR", "MMK", "INR", "MMK", 55000), 5500000);
+  assert.equal(convert(5500000, "MMK", "INR", "INR", "MMK", 55000), 100);
+  assert.equal(convert(12.5, "INR", "INR", "INR", "MMK", 55000), 12.5);
+  assert.equal(convert(0, "INR", "MMK", "INR", "MMK", 55000), 0);
+  assert.equal(convert(-1, "INR", "MMK", "INR", "MMK", 55000), -55000);
+  assert.equal(convert(1, "INR", "MMK", "INR", "MMK", 0), null);
+  assert.equal(convert(1, "INR", "MMK", "INR", "MMK", -1), null);
+  assert.equal(convert("not-a-number", "INR", "MMK", "INR", "MMK", 55000), null);
+  assert.equal(convert(1e308, "INR", "MMK", "INR", "MMK", 1e308), Infinity);
+  assert.equal(convert(1, "USD", "MMK", "INR", "MMK", 55000), null);
+});
+
+test("profit and loss distinguishes profit, loss and invalid zero rates", () => {
+  const calculate = extractFunction(
+    "calculateProfitLoss",
+    "\\nfunction pl()",
+    [],
+    "calculateProfitLoss"
+  )();
+
+  assert.deepEqual(calculate(50, 55, 10), { profit: 50, percent: 10, spread: 5 });
+  assert.deepEqual(calculate(55, 50, 10), { profit: -50, percent: (-5 / 55) * 100, spread: -5 });
+  assert.equal(calculate(0, 50, 10), null);
+  assert.equal(calculate(50, 0, 10), null);
+  assert.equal(calculate(50, 55, "  "), null);
+});
