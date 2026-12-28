@@ -221,3 +221,23 @@ test("calculator fields recalculate on every input edit", () => {
   assert.match(html, /\["weightUnitPrice","weightGrams","weightManualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",\(\)=>\{saveWeightSettings\(\);calcWeight\(\)\}\)\)/);
   assert.match(html, /\["buyRate","sellRate","tradeAmount"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",pl\)\)/);
 });
+
+test("calculator event ownership prevents unrelated tools from recalculating weight", () => {
+  const currencyListener = html.match(/\["amount","manualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",([^)]*(?:\)[^;]*)?)\);/);
+  assert.ok(currencyListener, "Currency input listener not found");
+  assert.doesNotMatch(currencyListener[0], /calcWeight/);
+  const pairStart = html.indexOf("function handlePairChange()");
+  const pairEnd = html.indexOf('\n["amount","manualRate"]', pairStart);
+  assert.ok(pairStart >= 0 && pairEnd > pairStart, "Pair handler not found");
+  assert.doesNotMatch(html.slice(pairStart, pairEnd), /calcWeight/);
+});
+
+test("screen entry refreshes only the active calculator", () => {
+  const start = html.indexOf("function goScreen(name)");
+  const end = html.indexOf("\nfunction chooseLanguage", start);
+  assert.ok(start >= 0 && end > start, "Screen navigation function not found");
+  const source = html.slice(start, end);
+  assert.match(source, /name==="weight"\)calcWeight\(\)/);
+  assert.match(source, /name==="convert"\)calc\(\)/);
+  assert.match(source, /name==="trade"\)pl\(\)/);
+});
