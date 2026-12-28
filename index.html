@@ -91,7 +91,7 @@ function amountWords(amount,currency){
  if(currency==="MMK")return mmkWords(amount,currency);
  const value=Number(amount),absolute=Math.abs(value);
  if(absolute>999999999999999)return "";
- const rounded=absolute.toFixed(7).replace(/0+$/,"").replace(/\\.$/,"");
+ const rounded=absolute.toFixed(7).replace(/0+$/,"").replace(/\.$/,"");
  const parts=rounded.split(".");
  const integerWords=englishNumberWords(Number(parts[0]));
  if(!integerWords)return "";
@@ -100,7 +100,7 @@ function amountWords(amount,currency){
  if(value<0)spoken.unshift("minus");
  const phonetic=spoken.map(word=>EN_TO_MY_PRONUNCIATION[word]||word).join(" ");
  return phonetic+" "+(CURRENCY_UNIT_PRONUNCIATION[currency]||currency);
-}function getEffectivePairRate(){const r=Number($("manualRate").value);if(!(Number.isFinite(r)&&r>0))return null;return manualRateReversed?1/r:r}
+}\nfunction getEffectivePairRate(){const r=Number($("manualRate").value);if(!(Number.isFinite(r)&&r>0))return null;return manualRateReversed?1/r:r}
 function convertByManualRate(amount,from,to,rateFrom,rateTo,rate){const value=Number(amount),factor=Number(rate);if(!Number.isFinite(value)||!Number.isFinite(factor)||factor<=0)return null;if(from===to)return value;let result=null;if(from===rateFrom&&to===rateTo)result=value*factor;else if(from===rateTo&&to===rateFrom)result=value/factor;if(result===null||!Number.isFinite(result))return null;return result}
 function calc(){
  const rate=getEffectivePairRate(),rawAmount=$("amount").value,amount=rawAmount===""?null:Number(rawAmount),from=$("from").value,to=$("to").value;
