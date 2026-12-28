@@ -174,7 +174,7 @@ $("saveRate").onclick=()=>{
  if(!(r>0)){status(tr("rateNoValid"),"error");return}
  const effectiveRate=mode==="manual"&&manualRateReversed?1/r:r;
  const h=read();h.push({date:new Date().toISOString(),from:$("from").value,to:$("to").value,rate:effectiveRate,source:mode==="manual"?(manualRateReversed?"Manual (reverse)":"Manual"):"Live"});
- write(h.slice(-500));render();status(tr("rateSaved"),"ok");
+ if(!write(h.slice(-500))){status(tr("rateNoValid"),"error");return}render();status(tr("rateSaved"),"ok");
 };
 const WEIGHT_SETTINGS_KEY="orbit-weight-price-settings-v5";
 function getMmkPerInr(){const r=getEffectivePairRate();if(r===null)return null;const from=$("from").value,to=$("to").value;if(from==="INR"&&to==="MMK")return r;if(from==="MMK"&&to==="INR")return 1/r;return null}
@@ -240,7 +240,7 @@ function pl(){
  $("spreadLine").textContent=tr("spreadLabel")+": "+fmt(result.spread)+" "+to;
 }
 ["buyRate","sellRate","tradeAmount"].forEach(id=>$(id).oninput=pl);
-$("history").onclick=e=>{const button=e.target.closest("[data-del]");if(!button)return;const index=Number(button.dataset.del);if(!Number.isInteger(index)||index<0)return;const history=read();if(index>=history.length)return;history.splice(index,1);write(history);render()};$("historySearch").oninput=render;$("clearHistory").onclick=()=>{if(confirm(tr("clearHistoryConfirm"))){localStorage.removeItem("orbit-rates");render()}};
+$("history").onclick=e=>{const button=e.target.closest("[data-del]");if(!button)return;const index=Number(button.dataset.del);if(!Number.isInteger(index)||index<0)return;const history=read();if(index>=history.length)return;history.splice(index,1);write(history);render()};$("historySearch").oninput=render;$("clearHistory").onclick=()=>{if(confirm(tr("clearHistoryConfirm"))){write([]);render()}};
 $("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();URL.revokeObjectURL(url)};
 render();setMode();calcWeight();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
