@@ -25,9 +25,9 @@ test("weight calculator derives both currencies from its own selected quote and 
   const calcWeight = extractFunction(
     "calcWeight",
     '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "tr"],
+    ["$", "convertByManualRate", "fmt", "mmkWords", "tr", "language"],
     "calcWeight"
-  )(get, convert, (n) => String(n), () => "", (key) => key);
+  )(get, convert, (n) => String(n), () => "", (key) => key, "en");
 
   nodes.weightUnitPrice.value = "1000";
   nodes.weightGrams.value = "2";
@@ -273,9 +273,9 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
   const calcWeight = extractFunction(
     "calcWeight",
     '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "tr"],
+    ["$", "convertByManualRate", "fmt", "mmkWords", "tr", "language"],
     "calcWeight"
-  )(get, convert, String, () => "", (key) => key);
+  )(get, convert, String, () => "", (key) => key, "en");
 
   nodes.weightCurrency.value = "INR";
   nodes.weightUnitPrice.value = "0";
