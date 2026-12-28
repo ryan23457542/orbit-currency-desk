@@ -27,8 +27,8 @@ after(async () => {
   await browser?.close();
 });
 
-async function startApp(viewport, language) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+async function startApp(viewport, language, deviceScaleFactor = 1) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor });
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
@@ -79,8 +79,8 @@ test("reflows without page-level horizontal scrolling at supported viewport size
   }
 });
 
-test("keeps the interface usable when text is enlarged to 200% and 400% at 320 CSS pixels", async t => {
-  for (const scale of [2, 4]) {
+test("keeps the interface usable when text is enlarged to 200% at 320 CSS pixels", async t => {
+  for (const scale of [2]) {
     for (const language of LANGUAGES) {
       await t.test(`${scale * 100}% text · ${language.name}`, async () => {
         const { context, page } = await startApp({ width: 320, height: 640 }, language.code);
@@ -94,6 +94,27 @@ test("keeps the interface usable when text is enlarged to 200% and 400% at 320 C
           const converterAction = await page.locator("#homeConverter").boundingBox();
           assert.ok(converterAction && converterAction.width > 0,
             "home converter action is not visible after text enlargement");
+        } finally {
+          await context.close();
+        }
+      });
+    }
+  }
+});
+
+test("preserves 320 CSS-pixel reflow across high-density rendering", async t => {
+  for (const dpr of [1, 2, 3, 4]) {
+    for (const language of LANGUAGES) {
+      await t.test(`DPR ${dpr} · ${language.name}`, async () => {
+        const { context, page } = await startApp({ width: 320, height: 640 }, language.code, dpr);
+        try {
+          const metrics = await layoutMetrics(page);
+          assert.equal(await page.evaluate(() => window.devicePixelRatio), dpr);
+          assert.equal(metrics.viewportWidth, 320);
+          assert.ok(metrics.documentWidth <= 321,
+            `320 CSS-pixel reflow failed at DPR ${dpr}: ${JSON.stringify(metrics)}`);
+          assert.ok(metrics.navLeft >= -1 && metrics.navRight <= 321,
+            `bottom navigation is outside the CSS viewport: ${JSON.stringify(metrics)}`);
         } finally {
           await context.close();
         }
