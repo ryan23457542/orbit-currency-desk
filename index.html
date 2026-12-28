@@ -157,6 +157,8 @@ function applyLanguage(){
  document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(tr(key))el.textContent=tr(key)});
  $("languageToggle").textContent=language==="my"?"English":"မြန်မာ";
  $("weightHelp").textContent=tr("weightHelp");
+ $("marketRateLine").textContent=tr("marketUnavailable");$("marketRateState").textContent=language==="my"?"မရရှိသေး":"Unavailable";
+ $("manualRateLabel").textContent=manualRateReversed?(language==="my"?"နှုန်းထားမပြောင်းပါ · ပြောင်းပြန်တွက်ချက်မှု":"Rate unchanged · reverse conversion"):"1 "+$("from").value+" = ? "+$("to").value;
  $("weightPrice").title=tr("basisHelp");
  $("weightGrams").title=tr("measuredWeight");
 }
@@ -234,13 +236,13 @@ function handlePairChange(){
  const manual=Number($("manualRate").value),buy=Number($("buyRate").value),sell=Number($("sellRate").value);
  if(reversed){
   manualRateReversed=!manualRateReversed;
-  $("manualRateLabel").textContent=manualRateReversed?"Manual rate (unchanged; divide amount by this rate)":"Manual rate (1 "+next.from+" = ? "+next.to+")";
+  $("manualRateLabel").textContent=manualRateReversed?(language==="my"?"နှုန်းထားမပြောင်းပါ · ပြောင်းပြန်တွက်ချက်မှု":"Rate unchanged · reverse conversion"):"1 "+next.from+" = ? "+next.to;
   if(buy>0&&sell>0){$("buyRate").value=String(1/sell);$("sellRate").value=String(1/buy)}
   else{$("buyRate").value="";$("sellRate").value=""}
   status("Pair reversed: Manual Rate stays unchanged; conversion now divides by that rate.","ok");
  }else{
   manualRateReversed=false;
-  $("manualRateLabel").textContent="Manual rate (1 "+next.from+" = ? "+next.to+")";
+  $("manualRateLabel").textContent="1 "+next.from+" = ? "+next.to;
   $("manualRate").value="";$("buyRate").value="";$("sellRate").value="";
   status("New currency pair: enter a new manual rate or fetch its live rate.");
  }
