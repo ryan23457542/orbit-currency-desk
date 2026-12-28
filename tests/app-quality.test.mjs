@@ -190,3 +190,23 @@ test("open browser tabs check for updates and reload when a new worker takes con
   assert.match(html, /navigator\.serviceWorker\.addEventListener\("controllerchange"/);
   assert.match(html, /window\.location\.reload\(\)/);
 });
+
+
+test("calculator inputs start blank and do not restore previous amounts", () => {
+  assert.match(html, /id="amount" type="number" min="0" step="any"/);
+  assert.match(html, /id="tradeAmount" type="number" min="0" step="any" placeholder=/);
+  assert.doesNotMatch(html, /id="amount"[^>]*value=/);
+  assert.doesNotMatch(html, /id="tradeAmount"[^>]*value=/);
+  assert.match(html, /function loadWeightSettings\(\)[\s\S]*?weightUnitPrice[\s\S]*?weightGrams/);
+  const loadStart = html.indexOf("function loadWeightSettings()");
+  const loadEnd = html.indexOf("\nfunction saveWeightSettings()", loadStart);
+  assert.ok(loadStart >= 0 && loadEnd > loadStart, "Weight settings loader not found");
+  assert.match(html.slice(loadStart, loadEnd), /localStorage\.removeItem\(WEIGHT_SETTINGS_KEY\)/);
+  assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem\(WEIGHT_SETTINGS_KEY/);
+});
+
+test("calculator fields recalculate on every input edit", () => {
+  assert.match(html, /\["amount","manualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input"/);
+  assert.match(html, /\["weightUnitPrice","weightGrams"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",\(\)=>\{saveWeightSettings\(\);calcWeight\(\)\}\)\)/);
+  assert.match(html, /\["buyRate","sellRate","tradeAmount"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",pl\)\)/);
+});
