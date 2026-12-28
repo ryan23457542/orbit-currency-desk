@@ -69,6 +69,17 @@ test("profit and loss uses quote-currency spread and rejects blank quantity", ()
   assert.ok(Math.abs(reversed.percent - (100 / 55)) < 1e-12);
 });
 
+test("Myanmar number words are not shown in other language modes", () => {
+  const start = html.indexOf("function mmkWords(");
+  const end = html.indexOf("\nfunction getEffectivePairRate()", start);
+  assert.ok(start >= 0 && end > start, "MMK number-word helper not found");
+  const words = new Function("language", "myanmarNumberWords", html.slice(start, end) + "; return mmkWords;");
+  const myanmarWords = (value) => String(value) + "မြန်မာ";
+  assert.equal(words("my", myanmarWords)(1000, "MMK"), "1000မြန်မာကျပ်");
+  assert.equal(words("en", myanmarWords)(1000, "MMK"), "");
+  assert.equal(words("hi", myanmarWords)(1000, "MMK"), "");
+});
+
 test("every visible translation key exists in English, Myanmar and Hindi", () => {
   const start = html.indexOf("const I18N=") + 11;
   const end = html.indexOf(";\nconst $=", start);
