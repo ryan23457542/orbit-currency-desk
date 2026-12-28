@@ -1,5 +1,7 @@
 # ORBIT Currency Desk
 
+> **Why ORBIT exists:** to make everyday cross-border money and price calculations clearer for ordinary people who depend on daily trade between Myanmar and Moreh, while gently building practical digital and language confidence. Read the [Founder’s Mission & Community Goal](docs/PRODUCT_MISSION.md) for the project’s purpose, intended users, principles, and long-term direction.
+
 An offline-ready multi-currency calculator with live reference rates and manual rate entry.
 
 ## Features
