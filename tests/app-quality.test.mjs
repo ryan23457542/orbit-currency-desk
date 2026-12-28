@@ -193,7 +193,7 @@ test("open browser tabs check for updates and reload when a new worker takes con
 
 
 test("calculator inputs start blank and do not restore previous amounts", () => {
-  assert.match(html, /id="amount" type="number" min="0" step="any"/);
+  assert.match(html, /id="amount" type="number" min="0" step="any" placeholder="Amount to convert" data-i18n-placeholder="amountPlaceholder"/);
   assert.match(html, /id="tradeAmount" type="number" min="0" step="any" placeholder=/);
   assert.doesNotMatch(html, /id="amount"[^>]*value=/);
   assert.doesNotMatch(html, /id="tradeAmount"[^>]*value=/);
@@ -240,4 +240,26 @@ test("screen entry refreshes only the active calculator", () => {
   assert.match(source, /name==="weight"\)calcWeight\(\)/);
   assert.match(source, /name==="convert"\)calc\(\)/);
   assert.match(source, /name==="trade"\)pl\(\)/);
+});
+
+
+test("calculator inputs explain exactly what users should enter in each language", () => {
+  for (const [id, key] of [
+    ["amount", "amountPlaceholder"],
+    ["manualRate", "manualRatePlaceholder"],
+    ["weightManualRate", "weightOwnRatePlaceholder"],
+    ["weightUnitPrice", "weightPricePlaceholder"],
+    ["weightGrams", "weightGramsPlaceholder"],
+    ["buyRate", "tradeBuyPlaceholder"],
+    ["sellRate", "tradeSellPlaceholder"],
+    ["tradeAmount", "tradeAmountPlaceholder"],
+    ["currencySearch", "currencySearchPlaceholder"]
+  ]) {
+    assert.match(html, new RegExp('id="' + id + '"[^>]*data-i18n-placeholder="' + key + '"'));
+  }
+  assert.match(html, /"amountPlaceholder":"ပြောင်းလဲတွက်ချက်လိုသော ငွေပမာဏကို ထည့်ပါ"/);
+  assert.match(html, /"manualRatePlaceholder":"မူရင်းငွေကြေး ၁ ယူနစ်အတွက် နှုန်းထားထည့်ပါ"/);
+  assert.match(html, /"weightPricePlaceholder":"၁ ဂရမ်အတွက် ရောင်းဈေး (INR သို့မဟုတ် MMK)"/);
+  assert.match(html, /"weightGramsPlaceholder":"ချိန်ထားသော အလေးချိန်ကို ဂရမ်ဖြင့် ထည့်ပါ"/);
+  assert.match(html, /"tradeAmountPlaceholder":"ဝယ်ရောင်းမည့် ယူနစ်အရေအတွက်"/);
 });
