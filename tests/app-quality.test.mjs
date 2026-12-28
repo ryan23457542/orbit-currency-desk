@@ -238,7 +238,7 @@ test("screen entry refreshes only the active calculator", () => {
   assert.ok(start >= 0 && end > start, "Screen navigation function not found");
   const source = html.slice(start, end);
   assert.match(source, /name==="weight"\)calcWeight\(\)/);
-  assert.match(source, /name==="convert"\)calc\(\)/);
+  assert.match(source, /name==="converter"\)calc\(\)/);
   assert.match(source, /name==="trade"\)pl\(\)/);
 });
 
