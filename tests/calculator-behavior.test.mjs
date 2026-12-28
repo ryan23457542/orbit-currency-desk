@@ -102,14 +102,14 @@ test("currency pair reversal preserves manual rate and reverses trade quote dire
     assert.ok(start >= 0 && end > start, "Pair-change handler not found");
     const execute = new Function(
       "nodes", "$", "activePair", "manualRateReversed", "liveRate", "tr",
-      "updateCurrencyButtons", "updateTradeLabels", "calc", "calcWeight", "pl", "status",
+      "updateAmountPrompt", "updateCurrencyButtons", "updateTradeLabels", "calc", "calcWeight", "pl", "status",
       html.slice(start, end) + "; handlePairChange(); return {nodes, activePair, manualRateReversed, liveRate};"
     );
     nodes.from.value = next.from;
     nodes.to.value = next.to;
     return execute(
       nodes, get, { from: initial.from, to: initial.to }, false, 123,
-      (key) => key, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}
+      (key) => key, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}
     );
   };
 
