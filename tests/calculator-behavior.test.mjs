@@ -272,7 +272,7 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
   };
   const calcWeight = extractFunction(
     "calcWeight",
-    "\\nfunction updateTradeLabels()",
+    "\nfunction updateTradeLabels()",
     ["$", "convertByManualRate", "fmt", "mmkWords", "tr"],
     "calcWeight"
   )(get, convert, String, () => "", (key) => key);
@@ -308,13 +308,13 @@ test("P/L UI displays break-even and zero-quantity results, and clears output fo
   const get = (id) => nodes[id];
   const calculate = extractFunction(
     "calculateProfitLoss",
-    "\\nfunction pl()",
+    "\nfunction pl()",
     [],
     "calculateProfitLoss"
   )();
   const pl = extractFunction(
     "pl",
-    "\\n$("buyRate").addEventListener",
+    "\n$("history").onclick",
     ["$", "calculateProfitLoss", "fmt", "tr"],
     "pl"
   )(get, calculate, String, (key) => key);
