@@ -34,4 +34,4 @@ jobs:
           cat /tmp/orbit-http.log
           exit 1
       - name: Run responsive browser checks
-        run: node --test tests/responsive-layout.test.mjs
+        run: node --test tests/responsive-layout.browser.mjs
