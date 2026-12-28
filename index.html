@@ -121,6 +121,20 @@ th,td{border-bottom:1px solid #e7ecef}
 .grid>.card:nth-child(2) .actions .btn{width:100%}
 .grid>.card:nth-child(1),.grid>.card:nth-child(3),.grid>.card:nth-child(4),.grid>.card:nth-child(5){background:#fff}
 @media(max-width:680px){main{padding:16px 12px 38px}.card{padding:17px;border-radius:19px}.top{gap:8px}.brand{font-size:21px}.grid{gap:12px}.source-grid{grid-template-columns:1fr}}
+
+/* Guided workflow: exchange quote first, selling price second */
+.grid>.card:nth-child(1){order:-2}
+.grid>.card:nth-child(2){order:-1}
+.grid>.card:nth-child(1) #amount,
+.grid>.card:nth-child(1) #manualTab,
+.grid>.card:nth-child(1) #liveTab,
+.grid>.card:nth-child(1) .result,
+.grid>.card:nth-child(1) .actions{display:none!important}
+.grid>.card:nth-child(1) #manualBox{display:block!important;margin-top:8px}
+.grid>.card:nth-child(1) #manualRate{font-size:20px;font-weight:750}
+.grid>.card:nth-child(1) .currency-pair{max-width:430px}
+.grid>.card:nth-child(1) .currency-pair label{margin-top:8px}
+.grid>.card:nth-child(2) .muted:first-of-type{line-height:1.6}
 </style></head><body><main>
 <header class="top"><div><div class="brand">◈ ORBIT Currency Desk</div><div class="muted" data-i18n="tagline">Personal multi-currency rate calculator</div></div><div class="top-tools"><button class="btn" id="languageToggle" type="button" aria-label="Change language">မြန်မာ</button><span class="tag">PWA · v1.0</span></div></header>
 <div class="grid">
