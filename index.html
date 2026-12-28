@@ -61,7 +61,7 @@ function applyLanguage(){
  $("settingsLanguage").value=language;
  $("languageToggle").textContent=language==="my"?"မြန်မာ":language==="hi"?"हिन्दी":"EN";
  $("languageToggle").setAttribute("aria-label",tr("changeLanguage"));
- updateWeightCurrencyChoice();updateWeightUnitCopy();updateCurrencyButtons();calc();calcWeight();updateTradeLabels();pl();if(currentScreen)refreshCharacterLanguage();
+ updateWeightCurrencyChoice();updateWeightUnitCopy();updateCurrencyButtons();calc();calcWeight();updateTradeLabels();pl();
 }
 
 
@@ -325,7 +325,7 @@ $("characterClose").addEventListener("click",()=>{
 });
 $("characterReopen").addEventListener("click",()=>showCharacter(characterCurrentScreen,true));
 function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;showCharacter(name);if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
-function chooseLanguage(code,returnHome=true){if(!["en","my","hi"].includes(code))return;const previous=currentScreen;language=code;try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}goScreen(returnHome?"home":(previous||"home"));try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
+function chooseLanguage(code,returnHome=true){if(!["en","my","hi"].includes(code))return;const previous=currentScreen;language=code;try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}try{refreshCharacterLanguage()}catch(error){console.error("Character language update failed",error)}goScreen(returnHome?"home":(previous||"home"));try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
 // Language buttons use the independent onboarding bridge above.
 document.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>goScreen(x.dataset.go));
 $("languageToggle").onclick=()=>goScreen("settings");
