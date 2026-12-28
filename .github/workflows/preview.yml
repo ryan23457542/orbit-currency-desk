@@ -1,6 +1,6 @@
 name: ORBIT pull request browser preview
 on:
-  pull_request:
+  pull_request_target:
     branches: [main]
     types: [opened, synchronize, reopened]
 permissions:
@@ -19,9 +19,10 @@ jobs:
         with:
           ref: main
           path: site
-      - name: Checkout this pull request
+      - name: Checkout this pull request as static content only
         uses: actions/checkout@v4
         with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.event.pull_request.head.sha }}
           path: preview-source
       - name: Add isolated pull request preview
