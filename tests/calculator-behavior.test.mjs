@@ -15,7 +15,7 @@ test("weight calculator derives both currencies from its own selected quote and 
   const nodes = Object.fromEntries([
     "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
     "weightINR", "weightMMK", "weightMMKWords", "weightStatus"
-  ].map((id) => [id, { value: "", textContent: "" }]));
+  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   const convert = (amount, from, to, rateFrom, rateTo, rate) => {
     if (from === rateFrom && to === rateTo) return amount * rate;
@@ -185,7 +185,7 @@ test("weight calculator owns its manual rate and does not read currency converte
 test("currency UI clears stale results for blank input and rejects overflow", () => {
   const nodes = Object.fromEntries([
     "amount", "from", "to", "manualRate", "converted", "convertedWords", "rateLine"
-  ].map((id) => [id, { value: "", textContent: "" }]));
+  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   let rate = 55;
   const messages = [];
@@ -225,7 +225,7 @@ test("currency UI clears stale results for blank input and rejects overflow", ()
 test("profit/loss UI clears stale output when fields are invalid or overflow", () => {
   const nodes = Object.fromEntries([
     "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plPercent", "spreadLine"
-  ].map((id) => [id, { value: "", textContent: "", className: "" }]));
+   ].map((id) => [id, { value: "", textContent: "", className: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   const calculate = extractFunction(
     "calculateProfitLoss",
@@ -250,6 +250,91 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
 
   nodes.sellRate.value = "1e308";
   nodes.tradeAmount.value = "1e308";
+  pl();
+  assert.equal(nodes.plAmount.textContent, "—");
+  assert.equal(nodes.plAmount.className, "amount");
+  assert.equal(nodes.plPercent.textContent, "tradeEnterAmount");
+  assert.equal(nodes.spreadLine.textContent, "beforeFees");
+});
+
+test("weight UI accepts a zero quote, then clears stale totals on overflow and negative input", () => {
+  const nodes = Object.fromEntries([
+    "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
+    "weightINR", "weightMMK", "weightMMKWords", "weightStatus"
+  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
+  const get = (id) => nodes[id];
+  const convert = (amount, from, to, rateFrom, rateTo, rate) => {
+    const value = Number(amount), factor = Number(rate);
+    if (!Number.isFinite(value) || !Number.isFinite(factor) || factor <= 0) return null;
+    if (from === rateFrom && to === rateTo) return Number.isFinite(value * factor) ? value * factor : null;
+    if (from === rateTo && to === rateFrom) return Number.isFinite(value / factor) ? value / factor : null;
+    return null;
+  };
+  const calcWeight = extractFunction(
+    "calcWeight",
+    '\n["weightUnitPrice","weightGrams","weightManualRate"]',
+    ["$", "convertByManualRate", "fmt", "mmkWords", "tr"],
+    "calcWeight"
+  )(get, convert, String, () => "", (key) => key);
+
+  nodes.weightCurrency.value = "INR";
+  nodes.weightUnitPrice.value = "0";
+  nodes.weightGrams.value = "10";
+  nodes.weightManualRate.value = "55000";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "0 INR");
+  assert.equal(nodes.weightMMK.textContent, "0 MMK");
+
+  nodes.weightUnitPrice.value = "1e308";
+  nodes.weightGrams.value = "1e308";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "—");
+  assert.equal(nodes.weightMMK.textContent, "—");
+  assert.equal(nodes.weightMMKWords.textContent, "");
+  assert.equal(nodes.weightStatus.textContent, "weightInvalid");
+
+  nodes.weightUnitPrice.value = "-1";
+  nodes.weightGrams.value = "1";
+  calcWeight();
+  assert.equal(nodes.weightINR.textContent, "—");
+  assert.equal(nodes.weightMMK.textContent, "—");
+  assert.equal(nodes.weightStatus.textContent, "weightEnterPrice");
+});
+
+test("P/L UI displays break-even and zero-quantity results, and clears output for negative quantity", () => {
+  const nodes = Object.fromEntries([
+    "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plPercent", "spreadLine"
+  ].map((id) => [id, { value: "", textContent: "", className: "" }]));
+  const get = (id) => nodes[id];
+  const calculate = extractFunction(
+    "calculateProfitLoss",
+    "\nfunction pl()",
+    [],
+    "calculateProfitLoss"
+  )();
+  const pl = extractFunction(
+    "pl",
+    "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
+    ["$", "calculateProfitLoss", "fmt", "tr"],
+    "pl"
+  )(get, calculate, String, (key) => key);
+
+  nodes.buyRate.value = "50";
+  nodes.sellRate.value = "50";
+  nodes.tradeAmount.value = "10";
+  nodes.to.value = "MMK";
+  pl();
+  assert.equal(nodes.plAmount.textContent, "0 MMK");
+  assert.equal(nodes.plAmount.className, "amount positive");
+  assert.equal(nodes.plPercent.textContent, "0.00% · beforeFees");
+
+  nodes.sellRate.value = "55";
+  nodes.tradeAmount.value = "0";
+  pl();
+  assert.equal(nodes.plAmount.textContent, "0 MMK");
+  assert.equal(nodes.plPercent.textContent, "10.00% · beforeFees");
+
+  nodes.tradeAmount.value = "-1";
   pl();
   assert.equal(nodes.plAmount.textContent, "—");
   assert.equal(nodes.plAmount.className, "amount");
