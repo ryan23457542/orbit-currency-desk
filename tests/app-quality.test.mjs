@@ -264,8 +264,8 @@ test("calculator inputs explain exactly what users should enter in each language
   assert.match(html, /function updateAmountPrompt\(\)/);
   assert.match(html, /updateAmountPrompt\(\)/);
   assert.doesNotMatch(html, /reverseRateLabel/);
-  assert.ok(html.includes('"weightPricePlaceholder":"၁ ဂရမ်အတွက် ရောင်းဈေး (INR သို့မဟုတ် MMK)"'));
-  assert.match(html, /"weightGramsPlaceholder":"ချိန်ထားသော အလေးချိန်ကို ဂရမ်ဖြင့် ထည့်ပါ"/);
+  assert.ok(html.includes('"weightPricePlaceholder":"၁ ကီလိုရောင်းဈေးထည့်ပါ"'));
+  assert.match(html, /"weightGramsPlaceholder":"သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ"/);
   assert.match(html, /"tradeAmountPlaceholder":"ဝယ်ရောင်းမယ့် အရေအတွက်"/);
 });
 
@@ -351,4 +351,14 @@ test("Myanmar copy uses short everyday wording and preserves thousand pronunciat
   assert.equal(dictionary.my.rateEnterAmount, "တွက်ဖို့ ငွေပမာဏ ထည့်ပါ။");
   assert.match(html, /thousand:"သောင်ဇန်"/);
   assert.doesNotMatch(html, /thousand:"သောင်ဇန့်"/);
+});
+
+test("weight calculator uses kilogram pricing, an inline flag selector and side-by-side totals", () => {
+  assert.match(html, /id="weightUnitPrice"[\s\S]*?id="weightCurrency"/);
+  assert.match(html, /id="weightGrams"[^>]*data-i18n-placeholder="weightGramsPlaceholder"/);
+  assert.match(html, /weight-totals/);
+  assert.match(html, /const total=price\*kilograms/);
+  assert.match(html, /"unitPriceInput":"၁ ကီလိုရောင်းဈေး"/);
+  assert.match(html, /"weightOwnRateLabel":"၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ"/);
+  assert.doesNotMatch(html, /၁ ဂရမ်|ဂရမ်ဖြင့်|ပေါက်ဈေးမပြောင်းပါ/);
 });
