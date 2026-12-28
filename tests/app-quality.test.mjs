@@ -346,7 +346,7 @@ test("Myanmar copy uses short everyday wording and preserves thousand pronunciat
   const dictionary = JSON.parse(html.slice(start, end));
   assert.equal(dictionary.my.weightCalc, "အလေးချိန်နဲ့ ဈေးတွက်ရန်");
   assert.equal(dictionary.my.homeConverterSub, "ယနေ့ပေါက်ဈေးနှင့်တွက်ကြည့်ရန်");
-  assert.equal(dictionary.my.homeWeightSub, "ဥပမာ- ကီလိုဘယ်လောက်မှာ ဘယ်လောက်ရှိသလဲ");
+  assert.equal(dictionary.my.homeWeightSub, "ဥပမာ-ကီလိုဘယ်လောက်မှာ ဘယ်လောက်ရှိသလဲ");
   assert.equal(dictionary.my.converterIntro, "သင်တွက်ချင်သည့် ငွေပမာဏကို ပထမအကွက်တွင်ထည့်ပါ။ ငွေပမာဏထည့်လိုက်တာနဲ့ ရလဒ်ကို အလိုအလျောက်တွက်ပေးပါမယ်။");
   assert.equal(dictionary.my.rateEnterAmount, "တွက်ဖို့ ငွေပမာဏ ထည့်ပါ။");
   assert.match(html, /thousand:"သောင်ဇန်"/);
