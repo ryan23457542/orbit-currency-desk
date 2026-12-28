@@ -1,12 +1,37 @@
-const CACHE="orbit-currency-desk-v16";
+const CACHE="orbit-currency-desk-v17";
 const APP_SHELL=["./","./index.html","./styles.css","./manifest.webmanifest","./icons/icon.svg"];
-self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+const APP_SCOPE=new URL(self.registration.scope);
+self.addEventListener("install",event=>{
+ event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
+});
+self.addEventListener("activate",event=>{
+ event.waitUntil(caches.keys().then(keys=>Promise.all(
+  keys.filter(key=>key.startsWith("orbit-currency-desk-")&&key!==CACHE).map(key=>caches.delete(key))
+ )).then(()=>self.clients.claim()));
+});
 self.addEventListener("fetch",event=>{
-  const request=event.request,url=new URL(request.url);
-  if(request.method!=="GET"||url.origin!==self.location.origin)return;
-  event.respondWith(fetch(request).then(response=>{
-    if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy))}
-    return response;
-  }).catch(()=>caches.match(request).then(hit=>hit||caches.match("./index.html"))));
+ const request=event.request;
+ if(request.method!=="GET")return;
+ const url=new URL(request.url);
+ if(url.origin!==APP_SCOPE.origin||!url.pathname.startsWith(APP_SCOPE.pathname))return;
+ event.respondWith((async()=>{
+  try{
+   const response=await fetch(request);
+   if(response.ok&&response.type==="basic"){
+    const cache=await caches.open(CACHE);
+    await cache.put(request,response.clone());
+   }
+   return response;
+  }catch(error){
+   const cached=await caches.match(request);
+   if(cached)return cached;
+   if(request.mode==="navigate"){
+    const shell=await caches.match("./index.html");
+    if(shell)return shell;
+   }
+   return new Response("Offline: this resource is not available on this device.",{
+    status:503,statusText:"Service Unavailable",headers:{"Content-Type":"text/plain;charset=utf-8"}
+   });
+  }
+ })());
 });

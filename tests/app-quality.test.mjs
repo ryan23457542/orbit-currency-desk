@@ -118,3 +118,27 @@ test("language shortcut is wired and the PWA caches its stylesheet", () => {
   const markup = html.slice(0, html.indexOf("<script>"));
   assert.doesNotMatch(markup, /\\n/, "Markup should not contain escaped newline text");
 });
+
+
+test("saved history is rendered with text nodes, not persisted HTML", () => {
+  const start = html.indexOf("function render(){");
+  const end = html.indexOf("\n\nlet pickerTarget", start);
+  assert.ok(start >= 0 && end > start, "History renderer not found");
+  const renderer = html.slice(start, end);
+  assert.match(renderer, /createElement\("td"\)/);
+  assert.match(renderer, /textContent\s*=/);
+  assert.doesNotMatch(renderer, /\.innerHTML\s*=/);
+});
+
+test("local history and weight settings tolerate unavailable storage", () => {
+  assert.match(html, /const read=\(\)=>\{try\{const value=JSON\.parse\(localStorage\.getItem\("orbit-rates"\)/);
+  assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem/);
+  assert.match(html, /write=x=>\{try\{localStorage\.setItem\("orbit-rates"/);
+});
+
+test("service worker only removes ORBIT caches and scopes cached requests", () => {
+  assert.match(serviceWorker, /key\.startsWith\("orbit-currency-desk-"\)/);
+  assert.match(serviceWorker, /url\.origin!==APP_SCOPE\.origin\|\|!url\.pathname\.startsWith\(APP_SCOPE\.pathname\)/);
+  assert.match(serviceWorker, /request\.mode==="navigate"/);
+  assert.match(serviceWorker, /orbit-currency-desk-v17/);
+});
