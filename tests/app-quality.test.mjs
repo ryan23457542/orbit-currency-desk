@@ -355,7 +355,7 @@ test("Myanmar copy uses short everyday wording and preserves thousand pronunciat
 
 test("weight calculator uses kilogram pricing, an inline flag selector and side-by-side totals", () => {
   const dictionaryStart = html.indexOf("const I18N=") + 11;
-  const dictionaryEnd = html.indexOf(";\\nconst $=", dictionaryStart);
+  const dictionaryEnd = html.indexOf(";\nconst $=", dictionaryStart);
   const dictionary = JSON.parse(html.slice(dictionaryStart, dictionaryEnd));
   assert.match(html, /id="weightUnitPrice"[\s\S]*?id="weightCurrency"/);
   assert.match(html, /id="weightGrams"[^>]*data-i18n-placeholder="weightGramsPlaceholder"/);
