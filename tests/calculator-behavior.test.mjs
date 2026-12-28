@@ -14,7 +14,7 @@ function extractFunction(name, nextMarker, parameters, returnName) {
 test("weight calculator derives both currencies from its own selected quote and rate", () => {
   const nodes = Object.fromEntries([
     "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
-    "weightINR", "weightMMK", "weightMMKWords", "weightStatus"
+    "weightINR", "weightMMK", "weightINRWords", "weightMMKWords", "weightStatus"
   ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   const convert = (amount, from, to, rateFrom, rateTo, rate) => {
@@ -25,9 +25,9 @@ test("weight calculator derives both currencies from its own selected quote and 
   const calcWeight = extractFunction(
     "calcWeight",
     '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "tr", "language"],
+    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language"],
     "calcWeight"
-  )(get, convert, (n) => String(n), () => "", (key) => key, "en");
+  )(get, convert, (n) => String(n), () => "", () => "", (key) => key, "en");
 
   nodes.weightUnitPrice.value = "1000";
   nodes.weightGrams.value = "2";
@@ -192,12 +192,12 @@ test("currency UI clears stale results for blank input and rejects overflow", ()
   const calc = extractFunction(
     "calc",
     "\nfunction setMode()",
-    ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "mmkWords", "tr", "status", "manualRateReversed"],
+    ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "amountWords", "tr", "status", "manualRateReversed"],
     "calc"
   )(get, () => rate, (amount, from, to, rateFrom, rateTo, value) => {
     const result = from === rateFrom && to === rateTo ? amount * value : null;
     return Number.isFinite(result) ? result : null;
-  }, String, () => "", (key) => key, (...args) => messages.push(args), false);
+  }, String, () => "", () => "", (key) => key, (...args) => messages.push(args), false);
 
   nodes.amount.value = "100";
   nodes.from.value = "INR";
@@ -224,7 +224,7 @@ test("currency UI clears stale results for blank input and rejects overflow", ()
 
 test("profit/loss UI clears stale output when fields are invalid or overflow", () => {
   const nodes = Object.fromEntries([
-    "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plPercent", "spreadLine"
+    "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plWords", "plPercent", "spreadLine"
    ].map((id) => [id, { value: "", textContent: "", className: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   const calculate = extractFunction(
@@ -236,9 +236,9 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
   const pl = extractFunction(
     "pl",
     "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
-    ["$", "calculateProfitLoss", "fmt", "tr"],
+    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr"],
     "pl"
-  )(get, calculate, String, (key) => key);
+  )(get, calculate, String, () => "", (key) => key);
 
   nodes.buyRate.value = "50";
   nodes.sellRate.value = "55";
@@ -260,7 +260,7 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
 test("weight UI accepts a zero quote, then clears stale totals on overflow and negative input", () => {
   const nodes = Object.fromEntries([
     "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
-    "weightINR", "weightMMK", "weightMMKWords", "weightStatus"
+    "weightINR", "weightMMK", "weightINRWords", "weightMMKWords", "weightStatus"
   ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   const convert = (amount, from, to, rateFrom, rateTo, rate) => {
@@ -273,9 +273,9 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
   const calcWeight = extractFunction(
     "calcWeight",
     '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "tr", "language"],
+    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language"],
     "calcWeight"
-  )(get, convert, String, () => "", (key) => key, "en");
+  )(get, convert, String, () => "", () => "", (key) => key, "en");
 
   nodes.weightCurrency.value = "INR";
   nodes.weightUnitPrice.value = "0";
@@ -303,7 +303,7 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
 
 test("P/L UI displays break-even and zero-quantity results, and clears output for negative quantity", () => {
   const nodes = Object.fromEntries([
-    "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plPercent", "spreadLine"
+    "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plWords", "plPercent", "spreadLine"
   ].map((id) => [id, { value: "", textContent: "", className: "" }]));
   const get = (id) => nodes[id];
   const calculate = extractFunction(
@@ -315,9 +315,9 @@ test("P/L UI displays break-even and zero-quantity results, and clears output fo
   const pl = extractFunction(
     "pl",
     "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
-    ["$", "calculateProfitLoss", "fmt", "tr"],
+    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr"],
     "pl"
-  )(get, calculate, String, (key) => key);
+  )(get, calculate, String, () => "", (key) => key);
 
   nodes.buyRate.value = "50";
   nodes.sellRate.value = "50";
