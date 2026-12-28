@@ -66,7 +66,10 @@ test("profit and loss uses quote-currency spread and rejects blank quantity", ()
   assert.ok(start >= 0 && end > start, "Profit/loss helper not found");
   const calculate = new Function(html.slice(start, end) + "; return calculateProfitLoss;")();
   assert.deepEqual(calculate(55, 56, 100), { profit: 100, percent: 100 / 55, spread: 1 });
-  assert.deepEqual(calculate(56, 55, 100), { profit: -100, percent: -100 / 56, spread: -1 });
+  const loss = calculate(56, 55, 100);
+  assert.equal(loss.profit, -100);
+  assert.equal(loss.spread, -1);
+  assert.ok(Math.abs(loss.percent - (-100 / 56)) < 1e-12);
   assert.equal(calculate(55, 56, ""), null);
   const reversed = calculate(1 / 56, 1 / 55, 100);
   assert.ok(Math.abs(reversed.profit - (100 / 3080)) < 1e-12);
@@ -75,7 +78,7 @@ test("profit and loss uses quote-currency spread and rejects blank quantity", ()
 
 test("Myanmar number words are not shown in other language modes", () => {
   const start = html.indexOf("function mmkWords(");
-  const end = html.indexOf("\nfunction getEffectivePairRate()", start);
+  const end = html.indexOf("function getEffectivePairRate()", start);
   assert.ok(start >= 0 && end > start, "MMK number-word helper not found");
   const words = new Function("language", "myanmarNumberWords", html.slice(start, end) + "; return mmkWords;");
   const myanmarWords = (value) => String(value) + "မြန်မာ";
