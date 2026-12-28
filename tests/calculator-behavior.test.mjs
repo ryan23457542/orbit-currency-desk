@@ -364,3 +364,13 @@ test("foreign currency amount words are wired to converter, weight and profit/lo
   assert.ok(html.includes('id="plWords"'));
   assert.ok(html.includes('$("plWords").textContent=amountWords(result.profit,to)'));
 });
+
+test("weight total is calculated from a per-kilogram price and kilogram quantity", () => {
+  const start = html.indexOf("function calcWeight()");
+  const end = html.indexOf('\n["weightUnitPrice"', start);
+  assert.ok(start >= 0 && end > start, "Weight calculator function not found");
+  const source = html.slice(start, end);
+  assert.match(source, /const total=price\*kilograms/);
+  assert.match(source, /kilogramsRaw!==""/);
+  assert.doesNotMatch(source, /price\*grams/);
+});
