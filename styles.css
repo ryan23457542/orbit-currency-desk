@@ -186,57 +186,152 @@ tr:last-child td{border-bottom:0}
 }
 
 
-/* Responsive accessibility: preserve readable text; let layout reflow instead of shrinking content. */
-html{font-size:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{overflow-wrap:anywhere}
-main,.app-shell,.grid,.screen,.card,.result,.settings-card,.source-card{min-width:0}
-.card h2,.home-hero h2,.home-action strong,.home-action small,label,.muted,.foot,.status,.weight-intro,.compare-note,.source-rate,.guide-item{overflow-wrap:anywhere;hyphens:auto}
-.amount-with-words{align-items:flex-start}
-.amount-words{min-width:0;max-width:100%;text-align:left;overflow-wrap:anywhere}
-.currency-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
-.currency-trigger{min-width:0;height:auto;min-height:70px}
-.home-action{height:auto;min-width:0}
-.guide-item{min-width:0}
+
+/* Responsive and accessibility foundation.
+   Reflow content; do not reduce text to force it into a fixed layout. */
+html{
+  min-height:100%;
+  font-size:100%;
+  scroll-behavior:smooth;
+}
+body{
+  font-size:1rem;
+  line-height:1.5;
+  overflow-wrap:break-word;
+}
+main{
+  width:min(100%,48rem);
+  padding-inline:clamp(.75rem,2.5vw,1.25rem);
+}
+.app-shell,.screen,.card,.result,.settings-card,.source-card,
+.home-actions,.home-action,.currency-field,.weight-total-row,
+.amount-with-words,.amount-words{
+  min-width:0;
+}
+.card{
+  container-name:card;
+  container-type:inline-size;
+}
+.card h2{font-size:1.25rem;line-height:1.35}
+label{font-size:.875rem;line-height:1.45}
+.muted{font-size:.875rem;line-height:1.5}
+.status,.foot,.compare-note,.source-rate{overflow-wrap:anywhere}
+.home-actions{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));
+}
+.home-action{
+  height:auto;
+  min-height:5.5rem;
+  white-space:normal;
+}
+.home-action strong,.home-action small,.guide-item,
+.currency-name,.source-name,.source-state,.nav-item span{
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.guide-grid{
+  grid-template-columns:repeat(auto-fit,minmax(5rem,1fr));
+}
+.currency-name{
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  line-height:1.35;
+}
+.currency-trigger{
+  height:auto;
+  min-height:4.375rem;
+  align-items:center;
+}
+.currency-pair{min-width:0}
+.amount-with-words{
+  align-items:flex-start;
+  flex-wrap:wrap;
+}
+.amount-words{
+  flex:1 1 100%;
+  max-width:100%;
+  font-size:.875rem;
+  line-height:1.5;
+  text-align:start;
+  overflow-wrap:anywhere;
+}
 .row{flex-wrap:wrap}
-.row>*{flex:1 1 auto}
-.history-export{white-space:normal}
-.tablewrap{overscroll-behavior-x:contain}
-table{min-width:520px}
-.app-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
-.nav-item{height:auto;min-height:53px;white-space:normal;overflow-wrap:anywhere}
-.nav-item span:last-child{line-height:1.2}
-.picker-sheet,.currency-list{min-height:0}
-@media(max-width:420px){
-  main{padding-right:12px;padding-left:12px}
-  .card{padding:16px}
-  .currency-pair{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:5px}
-  .currency-trigger{padding:8px 7px}
-  .currency-name{font-size:11px}
-  .amount-with-words{display:flex;flex-direction:column;align-items:stretch}
-  .amount-with-words .amount{flex-basis:auto}
-  .amount-words{width:100%;font-size:13px}
-  .weight-total-row{align-items:flex-start;flex-wrap:wrap}
-  .weight-total-row>div{min-width:0}
-  .source-head{align-items:flex-start;flex-wrap:wrap}
+.row>*{min-width:0}
+.actions>*{max-width:100%;white-space:normal}
+.history-export{flex:0 1 auto;white-space:normal}
+.tablewrap{
+  max-width:100%;
+  overflow:auto;
+  overscroll-behavior-x:contain;
 }
-@media(max-width:360px){
-  main{padding-right:9px;padding-left:9px}
-  .card{padding:13px}
-  .currency-pair{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:3px}
-  .currency-trigger{min-height:76px;padding:7px 5px}
-  .currency-code{font-size:16px}
-  .swap-button{width:40px;height:40px}
-  .home-actions{grid-template-columns:minmax(0,1fr)}
-  .guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .top{align-items:flex-start;flex-wrap:wrap}
-  .top-tools{max-width:100%;flex-wrap:wrap}
-  .app-nav{width:calc(100% - 10px);padding:4px;gap:1px}
-  .nav-item{font-size:11px;padding:5px 0}
+table{min-width:32rem}
+.app-nav{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  max-width:48rem;
 }
-@media(min-width:700px){
-  main{width:min(100%,700px);padding-left:20px;padding-right:20px}
+.nav-item{
+  min-width:0;
+  min-height:3.25rem;
+  height:auto;
+  padding:.35rem .15rem;
+  white-space:normal;
+  font-size:.75rem;
+  line-height:1.25;
+}
+.nav-icon{font-size:1.2rem}
+.top{flex-wrap:wrap}
+.top>div:first-child{min-width:0;flex:1 1 12rem}
+.top-tools{flex-wrap:wrap}
+.tag{white-space:normal}
+.picker-sheet{
+  max-height: min(84dvh, 48rem);
+  overflow:hidden;
+}
+.currency-list{
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.language-choice,.btn,.nav-item,.currency-trigger,.swap-button,.sheet-close{
+  min-height:2.75rem;
+}
+@container card (max-width:24rem){
+  .currency-pair{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"from" "swap" "to";
+    align-items:stretch;
+  }
+  .currency-pair>.currency-field:first-child{grid-area:from}
+  .currency-pair>.swap-button{
+    grid-area:swap;
+    justify-self:center;
+    margin:0;
+  }
+  .currency-pair>.currency-field:last-child{grid-area:to}
+  .amount-with-words{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .amount-with-words .amount{flex:0 1 auto;width:100%}
+  .amount-words{width:100%;max-width:100%;text-align:start}
+}
+@media(max-width:24rem){
+  .home-hero{align-items:flex-start}
+  .home-mascot{flex:0 0 3.25rem;width:3.25rem;height:3.25rem}
+  .app-nav{width:calc(100% - 1rem);padding:.3rem;gap:.1rem}
+  .nav-item{padding:.35rem .1rem}
+}
+@media(min-width:48rem){
   .home-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
   .screen.active{animation:none}
+  *,*::before,*::after{transition-duration:.01ms!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  .app-nav,.picker-overlay{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
 }
