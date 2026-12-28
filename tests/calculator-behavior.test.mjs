@@ -197,7 +197,7 @@ test("currency UI clears stale results for blank input and rejects overflow", ()
   )(get, () => rate, (amount, from, to, rateFrom, rateTo, value) => {
     const result = from === rateFrom && to === rateTo ? amount * value : null;
     return Number.isFinite(result) ? result : null;
-  }, String, () => "", () => "", (key) => key, (...args) => messages.push(args), false);
+  }, String, () => "", (key) => key, (...args) => messages.push(args), false);
 
   nodes.amount.value = "100";
   nodes.from.value = "INR";
