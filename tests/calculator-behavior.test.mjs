@@ -225,7 +225,7 @@ test("currency UI clears stale results for blank input and rejects overflow", ()
 test("profit/loss UI clears stale output when fields are invalid or overflow", () => {
   const nodes = Object.fromEntries([
     "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plPercent", "spreadLine"
-  ].map((id) => [id, { value: "", textContent: "", className: "" }]));
+   ].map((id) => [id, { value: "", textContent: "", className: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   const calculate = extractFunction(
     "calculateProfitLoss",
@@ -314,7 +314,7 @@ test("P/L UI displays break-even and zero-quantity results, and clears output fo
   )();
   const pl = extractFunction(
     "pl",
-    "\n" + '$("buyRate").addEventListener',
+    "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
     ["$", "calculateProfitLoss", "fmt", "tr"],
     "pl"
   )(get, calculate, String, (key) => key);
