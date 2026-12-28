@@ -301,7 +301,7 @@ test("responsive styles preserve readable text and reflow narrow layouts", () =>
 });
 test("Myanmar copy uses short everyday wording and preserves thousand pronunciation", () => {
   const start = html.indexOf("const I18N=") + 11;
-  const end = html.indexOf(";\\nconst $=", start);
+  const end = html.indexOf(";\nconst $=", start);
   const dictionary = JSON.parse(html.slice(start, end));
   assert.equal(dictionary.my.weightCalc, "အလေးချိန်နဲ့ ဈေးတွက်ရန်");
   assert.equal(dictionary.my.rateEnterAmount, "တွက်ဖို့ ငွေပမာဏ ထည့်ပါ။");
