@@ -3,15 +3,45 @@
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#29394f;--muted:#9aabc0;--text:#edf4ff;--accent:#62d6b2;--danger:#ff8f9b}*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#111d30);color:var(--text);font:15px system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:24px 15px 50px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:20px}.brand{font-size:25px;font-weight:800}.muted,small{color:var(--muted)}.muted{font-size:12px}.tag{border:1px solid #28765f;color:var(--accent);padding:6px 10px;border-radius:30px;font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.card{background:#121d2ef2;border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.wide{grid-column:1/-1}h2{font-size:17px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:12px;margin:11px 0 5px}.row{display:flex;gap:9px;align-items:end}.row>*{flex:1;min-width:0}input,select,button{font:inherit}input,select{width:100%;background:#0c1625;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}button{cursor:pointer}.btn,.tabs button{border:1px solid var(--line);background:#17263a;color:var(--text);padding:9px 12px;border-radius:9px}.primary,.tabs .active{background:#174b42;border-color:#28765f}.danger{color:#ffb3bc}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.hidden{display:none}.result{margin-top:14px;padding:15px;background:#0d1b2b;border:1px solid #285144;border-radius:12px}.amount{font-size:clamp(23px,5vw,32px);font-weight:800;color:var(--accent);overflow-wrap:anywhere;margin:5px 0}.status{font-size:12px;color:var(--muted);margin-top:9px;min-height:18px}.ok,.positive{color:var(--accent)}.error,.negative{color:var(--danger)}.tablewrap{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted)}.foot{font-size:12px;color:var(--muted);line-height:1.6;margin-top:16px}@media(max-width:680px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.top{align-items:flex-start}.card{padding:14px}}
 
 .source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.source-card{background:#0d1b2b;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.source-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}.source-name{font-weight:750}.source-state{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:4px 8px;color:var(--muted)}.source-state.connected{border-color:#28765f;color:var(--accent)}.source-rate{font-size:13px;color:var(--muted);line-height:1.6}.source-frame{width:100%;height:190px;border:0;border-radius:9px;background:#fff}.source-link{display:inline-block;color:var(--accent);font-size:13px;margin-top:9px;text-decoration:none}.source-link:hover{text-decoration:underline}.compare-note{font-size:12px;line-height:1.55;color:var(--muted);margin-top:12px}@media(max-width:680px){.source-grid{grid-template-columns:1fr}}
+
+/* iOS-inspired interface */
+:root{color-scheme:dark;--bg:#080d18;--panel:rgba(24,34,53,.82);--line:rgba(151,171,201,.16);--muted:#9baac0;--text:#f5f7fc;--accent:#8bd8c5;--danger:#ff9da8}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;background:radial-gradient(ellipse at 12% -8%,#263b58 0%,transparent 43%),linear-gradient(160deg,#080d18 0%,#101827 58%,#0a1220 100%);letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+main{max-width:900px;padding:28px 18px 56px}
+.brand{font-size:27px;letter-spacing:-.045em}.tag{background:rgba(98,214,178,.08);backdrop-filter:blur(16px)}
+.grid{gap:16px}.card{background:rgba(20,30,47,.76);border:1px solid rgba(163,184,215,.13);border-radius:24px;padding:21px;box-shadow:0 12px 34px rgba(0,0,0,.16);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+h2{font-size:18px;letter-spacing:-.025em}
+input,select{border-radius:13px;background:rgba(8,16,29,.72);border-color:rgba(163,184,215,.18);min-height:46px}
+.btn,.tabs button{border-radius:13px;min-height:42px;background:rgba(43,58,81,.7);border-color:rgba(163,184,215,.14)}
+.primary,.tabs .active{background:#245b51;border-color:#347e70}
+.result{border-radius:18px;background:rgba(9,25,35,.75);border-color:rgba(105,191,166,.2)}
+.source-card{border-radius:18px;background:rgba(9,18,32,.62);border-color:rgba(163,184,215,.12)}
+.source-frame{border-radius:13px}
+.currency-pair{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);gap:9px;align-items:end}
+.currency-field{min-width:0}.currency-field label{margin:11px 0 7px}
+.currency-field select{display:none}
+.currency-trigger{width:100%;min-height:76px;border:1px solid rgba(163,184,215,.18);border-radius:17px;padding:10px 12px;background:rgba(8,16,29,.72);color:var(--text);text-align:left;display:grid;grid-template-columns:1fr auto;align-content:center;gap:4px 8px;transition:border-color .18s,background .18s}
+.currency-trigger:active{background:rgba(53,76,105,.55);transform:scale(.985)}
+.currency-code{font-size:19px;font-weight:750;letter-spacing:-.035em}.currency-name{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chevron{grid-column:2;grid-row:1/3;align-self:center;color:#aabbd2;font-size:20px}
+.swap-button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(139,216,197,.28);background:rgba(51,101,91,.24);color:#a5e4d4;font-size:22px;align-self:end;margin-bottom:16px;display:grid;place-items:center}
+.swap-button:active{transform:rotate(180deg) scale(.94);background:rgba(51,101,91,.5)}
+.picker-overlay{position:fixed;inset:0;z-index:50;background:rgba(1,5,12,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.picker-overlay.hidden{display:none}
+.picker-sheet{width:min(100%,560px);max-height:min(82dvh,760px);display:flex;flex-direction:column;background:#172337;border:1px solid rgba(185,204,230,.16);border-radius:27px 27px 20px 20px;padding:10px 16px 16px;box-shadow:0 22px 80px rgba(0,0,0,.5);animation:sheet-in .22s ease-out}
+@keyframes sheet-in{from{transform:translateY(24px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.sheet-grabber{width:38px;height:5px;border-radius:5px;background:#66758a;align-self:center;margin:1px 0 12px}
+.sheet-heading{display:flex;align-items:center;justify-content:space-between}.sheet-heading h2{margin:0 0 12px}.sheet-close{width:34px;height:34px;border:0;border-radius:50%;background:rgba(148,166,192,.14);color:#eaf0f9;font-size:24px;margin-bottom:10px}
+.search-wrap{display:flex;align-items:center;gap:9px;border:1px solid rgba(163,184,215,.17);border-radius:14px;background:rgba(5,12,23,.55);padding:0 12px;margin:4px 0 12px;color:#aebdd1}.search-wrap input{border:0;background:transparent;outline:none;box-shadow:none;min-height:46px;padding-left:0}.currency-list{overflow:auto;overscroll-behavior:contain;padding-bottom:8px}.currency-option{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:13px;background:transparent;color:var(--text);padding:11px 10px;text-align:left}.currency-option:active,.currency-option.selected{background:rgba(139,216,197,.12)}.option-flag{font-size:23px;width:32px;text-align:center}.option-copy{display:flex;flex-direction:column;gap:2px;min-width:0}.option-copy strong{font-size:14px}.option-copy small{font-size:12px;color:var(--muted)}.option-code{margin-left:auto;color:#a8b9cf;font-size:12px;font-weight:650}.empty-search{padding:25px 10px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:680px){main{padding:18px 12px 40px}.card{padding:17px;border-radius:21px}.currency-pair{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:6px}.currency-trigger{padding:9px 8px;min-height:72px}.currency-code{font-size:18px}.currency-name{font-size:10px}.swap-button{width:38px;height:38px;margin-bottom:17px}.picker-overlay{padding:0}.picker-sheet{width:100%;border-radius:26px 26px 0 0;max-height:86dvh;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
 </style></head><body><main>
 <header class="top"><div><div class="brand">◈ ORBIT Currency Desk</div><div class="muted">Personal multi-currency rate calculator</div></div><span class="tag">PWA · v1.0</span></header>
 <div class="grid">
-<section class="card"><h2>Currency Converter</h2><div class="row"><div><label>From</label><select id="from"></select></div><div><label>To</label><select id="to"></select></div></div><label>Amount</label><input id="amount" type="number" min="0" step="any" value="1"><div class="tabs"><button id="manualTab" class="active">Manual rate</button><button id="liveTab">Live market rate</button></div><div id="manualBox" class="hidden"><label>Manual rate (1 From = ? To)</label><input id="manualRate" type="number" min="0" step="any" placeholder="Enter rate"></div><div class="result"><small>Converted amount</small><div class="amount" id="converted">—</div><div class="muted" id="rateLine">Get a rate to begin</div></div><div class="actions"><button class="btn primary" id="refresh">↻ Get live rate</button><button class="btn" id="saveRate">Save rate</button></div><div class="status" id="rateStatus">Manual rate is the primary mode. Live market rates will appear only from a verified market source.</div></section>
+<section class="card"><h2>Currency Converter</h2><div class="currency-pair"><div class="currency-field"><label>From</label><button type="button" class="currency-trigger" id="fromPicker" aria-label="Choose source currency"><span class="currency-code">INR</span><span class="currency-name">🇮🇳 Indian Rupee</span><span class="chevron">⌄</span></button><select id="from" aria-hidden="true" tabindex="-1"></select></div><button type="button" class="swap-button" id="swapCurrencies" aria-label="Swap currencies" title="Swap From and To">⇅</button><div class="currency-field"><label>To</label><button type="button" class="currency-trigger" id="toPicker" aria-label="Choose target currency"><span class="currency-code">MMK</span><span class="currency-name">🇲🇲 Myanmar Kyat</span><span class="chevron">⌄</span></button><select id="to" aria-hidden="true" tabindex="-1"></select></div></div><label>Amount</label><input id="amount" type="number" min="0" step="any" value="1"><div class="tabs"><button id="manualTab" class="active">Manual rate</button><button id="liveTab">Live market rate</button></div><div id="manualBox" class="hidden"><label>Manual rate (1 From = ? To)</label><input id="manualRate" type="number" min="0" step="any" placeholder="Enter rate"></div><div class="result"><small>Converted amount</small><div class="amount" id="converted">—</div><div class="muted" id="rateLine">Get a rate to begin</div></div><div class="actions"><button class="btn primary" id="refresh">↻ Get live rate</button><button class="btn" id="saveRate">Save rate</button></div><div class="status" id="rateStatus">Manual rate is the primary mode. Live market rates will appear only from a verified market source.</div></section>
 <section class="card"><h2>Buy / Sell & Profit / Loss</h2><label>Buy rate</label><input id="buyRate" type="number" min="0" step="any" placeholder="Buy rate"><label>Sell rate</label><input id="sellRate" type="number" min="0" step="any" placeholder="Sell rate"><label>Amount (base currency)</label><input id="tradeAmount" type="number" min="0" step="any" value="1"><div class="result"><small>Estimated P/L</small><div class="amount" id="plAmount">—</div><div class="muted" id="plPercent">Enter buy and sell rates</div></div><div class="status" id="spreadLine">Before fees and taxes.</div></section>
 
 <section class="card wide" id="marketCompare"><h2>Myanmar Market Rate Comparison · USD / MMK</h2><div class="muted" style="margin:-7px 0 13px">Compare each source independently. Rates are not averaged or substituted.</div><div class="source-grid"><div class="source-card"><div class="source-head"><span class="source-name">Exchange Myanmar</span><span class="source-state">Feed unavailable</span></div><div class="source-rate"><strong>Buy / Sell</strong><br>Not connected — no public data API or embeddable feed has been verified yet.<br><br>We will display its actual quote and observation time only after an authorized feed or integration method is confirmed.</div><a class="source-link" href="https://exchangemm.com/" target="_blank" rel="noopener noreferrer">Open Exchange Myanmar ↗</a></div><div class="source-card"><div class="source-head"><span class="source-name">ETCurrency</span><span class="source-state connected">Embedded source</span></div><iframe class="source-frame" src="https://etcurrency.com/embed/usd-to-mmk-black-market?theme=dark" title="ETCurrency USD to MMK parallel market rate" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="source-link" href="https://etcurrency.com/usd-to-mmk-black-market" target="_blank" rel="noopener noreferrer">Open ETCurrency USD / MMK details ↗</a><div class="source-rate">ETCurrency widget refreshes hourly according to its documentation. Its parallel-market figures are indicative and may reflect P2P / USDT market data, not a guaranteed cash-counter quote.</div></div></div><div class="compare-note">Difference calculation is pending until both sources provide comparable, timestamped Buy / Sell data. Do not compare USDT P2P and physical USD cash as if they were identical. Informational display only; no exchange or order placement.</div></section>
 <section class="card wide"><div class="row"><div><h2 style="margin:0">Saved rate history</h2><div class="muted">Stored locally in this browser.</div></div><button class="btn" id="exportCsv" style="flex:0 0 auto">Export CSV</button></div><label>Search</label><input id="historySearch" placeholder="Search currency or source"><div class="tablewrap"><table><thead><tr><th>Date</th><th>Pair</th><th>Rate</th><th>Source</th><th></th></tr></thead><tbody id="history"></tbody></table></div><div class="actions"><button class="btn danger" id="clearHistory">Clear history</button></div></section>
-</div><p class="foot">Market-source comparison: ETCurrency is embedded with attribution; Exchange Myanmar remains unconnected pending an authorized data feed. Manual rates and history remain in this browser only. Rates are informational and may differ by cash / USDT channel, location, note condition and fees. No trades are executed.</p>
+</div><div class="picker-overlay hidden" id="currencyPicker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle"><div class="picker-sheet"><div class="sheet-grabber"></div><div class="sheet-heading"><h2 id="pickerTitle">Choose currency</h2><button type="button" class="sheet-close" id="closePicker" aria-label="Close">×</button></div><div class="search-wrap"><span>⌕</span><input id="currencySearch" type="search" placeholder="Search currency or code" autocomplete="off"></div><div class="currency-list" id="currencyList"></div></div></div><p class="foot">Market-source comparison: ETCurrency is embedded with attribution; Exchange Myanmar remains unconnected pending an authorized data feed. Manual rates and history remain in this browser only. Rates are informational and may differ by cash / USDT channel, location, note condition and fees. No trades are executed.</p>
 </main><script>
 const CUR={USD:"US Dollar",EUR:"Euro",GBP:"British Pound",INR:"Indian Rupee",MMK:"Myanmar Kyat",THB:"Thai Baht",CNY:"Chinese Yuan",SGD:"Singapore Dollar",JPY:"Japanese Yen",AUD:"Australian Dollar",CAD:"Canadian Dollar",CHF:"Swiss Franc",MYR:"Malaysian Ringgit",IDR:"Indonesian Rupiah",KRW:"South Korean Won",AED:"UAE Dirham",BDT:"Bangladeshi Taka",NPR:"Nepalese Rupee",PHP:"Philippine Peso",VND:"Vietnamese Dong",HKD:"Hong Kong Dollar",NZD:"New Zealand Dollar",SAR:"Saudi Riyal",PKR:"Pakistani Rupee",LKR:"Sri Lankan Rupee",BRL:"Brazilian Real",ZAR:"South African Rand",TRY:"Turkish Lira",RUB:"Russian Ruble",KWD:"Kuwaiti Dinar"};
 const FLAGS={USD:"🇺🇸",EUR:"🇪🇺",GBP:"🇬🇧",INR:"🇮🇳",MMK:"🇲🇲",THB:"🇹🇭",CNY:"🇨🇳",SGD:"🇸🇬",JPY:"🇯🇵",AUD:"🇦🇺",CAD:"🇨🇦",CHF:"🇨🇭",MYR:"🇲🇾",IDR:"🇮🇩",KRW:"🇰🇷",AED:"🇦🇪",BDT:"🇧🇩",NPR:"🇳🇵",PHP:"🇵🇭",VND:"🇻🇳",HKD:"🇭🇰",NZD:"🇳🇿",SAR:"🇸🇦",PKR:"🇵🇰",LKR:"🇱🇰",BRL:"🇧🇷",ZAR:"🇿🇦",TRY:"🇹🇷",RUB:"🇷🇺",KWD:"🇰🇼"};
@@ -20,7 +50,7 @@ const readRateCache=()=>{try{return JSON.parse(localStorage.getItem(RATE_CACHE_K
 const saveRateCache=(base,data)=>{const all=readRateCache();all[base]={rates:data.rates,updatedAt:data.time_last_update_utc||new Date().toISOString(),savedAt:new Date().toISOString()};localStorage.setItem(RATE_CACHE_KEY,JSON.stringify(all))};
 const $=id=>document.getElementById(id),read=()=>{try{return JSON.parse(localStorage.getItem("orbit-rates")||"[]")}catch{return []}},write=x=>localStorage.setItem("orbit-rates",JSON.stringify(x)),fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:7});
 let mode="manual",liveRate=null;
-for(const id of ["from","to"]){$(id).innerHTML=Object.entries(CUR).map(([c,n])=>'<option value="'+c+'">'+(FLAGS[c]||"🌐")+' '+c+' — '+n+'</option>').join("")}$("from").value="USD";$("to").value="INR";
+for(const id of ["from","to"]){$(id).innerHTML=Object.entries(CUR).map(([c,n])=>'<option value="'+c+'">'+(FLAGS[c]||"🌐")+' '+c+' — '+n+'</option>').join("")}$("from").value="INR";$("to").value="MMK";
 function status(t,c=""){$("rateStatus").textContent=t;$("rateStatus").className="status "+c}
 function calc(){const r=mode==="manual"?Number($("manualRate").value):liveRate,a=Number($("amount").value)||0;if(!(r>0)){$("converted").textContent="—";$("rateLine").textContent="Rate unavailable";return}$("converted").textContent=fmt(a*r)+" "+$("to").value;$("rateLine").textContent="1 "+$("from").value+" = "+fmt(r)+" "+$("to").value+" · "+mode}
 function setMode(m){mode=m;$("liveTab").classList.toggle("active",m==="live");$("manualTab").classList.toggle("active",m==="manual");$("manualBox").classList.toggle("hidden",m!=="manual");calc()}
@@ -30,6 +60,55 @@ async function fetchRate(){
  calc();
 }
 function render(){const q=$("historySearch").value.toLowerCase(),items=read().map((x,i)=>({...x,i})).filter(x=>(x.from+" "+x.to+" "+x.source).toLowerCase().includes(q)).reverse();$("history").innerHTML=items.length?items.map(x=>'<tr><td>'+new Date(x.date).toLocaleString()+'</td><td>'+x.from+' → '+x.to+'</td><td>'+fmt(x.rate)+'</td><td>'+x.source+'</td><td><button class="btn danger" data-del="'+x.i+'">Delete</button></td></tr>').join(""):'<tr><td colspan="5" class="muted">No saved rates yet.</td></tr>'}
+
+let pickerTarget=null;
+function updateCurrencyButtons(){
+ for(const side of ["from","to"]){
+  const code=$(side).value,btn=$(side+"Picker"),flag=FLAGS[code]||"🌐";
+  btn.querySelector(".currency-code").textContent=code;
+  btn.querySelector(".currency-name").textContent=flag+" "+CUR[code];
+ }
+}
+function renderCurrencyOptions(query=""){
+ const q=query.trim().toLowerCase();
+ const matches=Object.entries(CUR).filter(([code,name])=>(code+" "+name).toLowerCase().includes(q));
+ $("currencyList").innerHTML=matches.length?matches.map(([code,name])=>'<button type="button" class="currency-option '+($(pickerTarget).value===code?"selected":"")+'" data-currency="'+code+'"><span class="option-flag">'+(FLAGS[code]||"🌐")+'</span><span class="option-copy"><strong>'+name+'</strong><small>'+code+'</small></span><span class="option-code">'+code+'</span></button>').join(""):'<div class="empty-search">No matching currency found</div>';
+}
+function openCurrencyPicker(side){
+ pickerTarget=side;
+ $("pickerTitle").textContent=side==="from"?"Choose source currency":"Choose target currency";
+ $("currencySearch").value="";
+ renderCurrencyOptions();
+ $("currencyPicker").classList.remove("hidden");
+ document.body.style.overflow="hidden";
+ $("currencySearch").focus();
+}
+function closeCurrencyPicker(){
+ $("currencyPicker").classList.add("hidden");
+ document.body.style.overflow="";
+ pickerTarget=null;
+}
+$("fromPicker").onclick=()=>openCurrencyPicker("from");
+$("toPicker").onclick=()=>openCurrencyPicker("to");
+$("closePicker").onclick=closeCurrencyPicker;
+$("currencySearch").oninput=e=>renderCurrencyOptions(e.target.value);
+$("currencyList").onclick=e=>{
+ const option=e.target.closest("[data-currency]");
+ if(!option||!pickerTarget)return;
+ $(pickerTarget).value=option.dataset.currency;
+ handlePairChange();
+ updateCurrencyButtons();
+ closeCurrencyPicker();
+};
+$("currencyPicker").onclick=e=>{if(e.target===$("currencyPicker"))closeCurrencyPicker()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("currencyPicker").classList.contains("hidden"))closeCurrencyPicker()});
+$("swapCurrencies").onclick=()=>{
+ const from=$("from").value,to=$("to").value;
+ $("from").value=to;$("to").value=from;
+ handlePairChange();updateCurrencyButtons();
+};
+updateCurrencyButtons();
+
 let activePair={from:$("from").value,to:$("to").value};
 function handlePairChange(){
  const next={from:$("from").value,to:$("to").value};
