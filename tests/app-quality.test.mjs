@@ -82,6 +82,12 @@ test("every visible translation key exists in English, Myanmar and Hindi", () =>
   }
 });
 
+test("onboarding uses one delegated handler without forcing a screen visible", () => {
+  assert.equal([...html.matchAll(/data-language="/g)].length, 3);
+  assert.doesNotMatch(html, /onclick="orbitPickLanguage/);
+  assert.doesNotMatch(html, /screen-home[^>]*style=/);
+});
+
 test("language shortcut is wired and the PWA caches its stylesheet", () => {
   assert.match(html, /\$\("languageToggle"\)\.onclick=/);
   assert.match(html, /href="\.\/*styles\.css"/);
