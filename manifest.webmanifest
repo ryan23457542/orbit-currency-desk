@@ -1,12 +1,14 @@
 {
   "name": "ORBIT Currency Desk",
   "short_name": "ORBIT Desk",
-  "description": "Personal multi-currency converter with live and manual rates.",
+  "description": "Offline-ready multi-currency converter with live and manual exchange rates.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b1220",
   "theme_color": "#101827",
+  "categories": ["finance", "utilities"],
   "icons": [
     {
       "src": "./icons/icon.svg",
