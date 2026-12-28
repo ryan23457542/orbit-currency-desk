@@ -198,7 +198,7 @@ test("calculator inputs start blank and do not restore previous amounts", () => 
   assert.doesNotMatch(html, /id="amount"[^>]*value=/);
   assert.doesNotMatch(html, /id="tradeAmount"[^>]*value=/);
   assert.match(html, /function loadWeightSettings\(\)[\s\S]*?weightUnitPrice[\s\S]*?weightGrams/);
-  assert.match(html, /function saveWeightSettings\(\)\{\/\* Input values are intentionally not persisted\. \*\/\}/);
+  assert.match(html, /function loadWeightSettings\(\)\{[^}]*localStorage\.removeItem\(WEIGHT_SETTINGS_KEY\)/);\n  assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem\(WEIGHT_SETTINGS_KEY/);
 });
 
 test("calculator fields recalculate on every input edit", () => {
