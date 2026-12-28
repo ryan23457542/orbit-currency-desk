@@ -124,6 +124,59 @@ test("preserves 320 CSS-pixel reflow across high-density rendering", async t => 
   }
 });
 
+
+test("loads all original mascot artwork and precaches it for offline use", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    const imageResults = await page.evaluate(async () => {
+      const images = [...document.querySelectorAll('img[src*="/assets/mascots/"], img[src^="assets/mascots/"]')];
+      for (const image of images) {
+        image.loading = "eager";
+        await image.decode();
+      }
+      return images.map(image => ({
+        src: new URL(image.getAttribute("src"), document.baseURI).pathname,
+        width: image.naturalWidth,
+        height: image.naturalHeight,
+        fallback: image.parentElement.classList.contains("mascot-image-fallback")
+      }));
+    });
+    assert.equal(imageResults.length, 6, "expected dock, home and four original guide-card mascot images");
+    for (const image of imageResults) {
+      assert.ok(image.width > 0 && image.height > 0, `mascot did not decode: ${JSON.stringify(image)}`);
+      assert.equal(image.fallback, false, `mascot fallback appeared despite expected image: ${image.src}`);
+    }
+
+    const guideSources = await page.locator(".guide-mascot").evaluateAll(images =>
+      images.map(image => new URL(image.getAttribute("src"), document.baseURI).pathname.split("/").pop())
+    );
+    assert.deepEqual(guideSources, [
+      "welcome.webp", "calculator-guide.webp", "success.webp", "help.webp"
+    ], "the four static mascot role cards must retain their original artwork order");
+
+    const cachedMascots = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      const cacheNames = await caches.keys();
+      const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
+      if (!appCacheName) return [];
+      const cache = await caches.open(appCacheName);
+      return Promise.all(["welcome.webp", "calculator-guide.webp", "success.webp", "help.webp"].map(async file => {
+        const url = new URL(`assets/mascots/${file}`, registration.scope).href;
+        return { file, cached: Boolean(await cache.match(url)) };
+      }));
+    });
+    assert.deepEqual(cachedMascots, [
+      { file: "welcome.webp", cached: true },
+      { file: "calculator-guide.webp", cached: true },
+      { file: "success.webp", cached: true },
+      { file: "help.webp", cached: true }
+    ], "all four mascot assets must be present in the service-worker app-shell cache");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("captures review screenshots for the core screens in all supported languages", async () => {
   const outputDir = "artifacts/responsive";
   await mkdir(outputDir, { recursive: true });
