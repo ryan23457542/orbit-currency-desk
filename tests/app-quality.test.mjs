@@ -140,7 +140,9 @@ test("service worker only removes ORBIT caches and scopes cached requests", () =
   assert.match(serviceWorker, /key\.startsWith\("orbit-currency-desk-"\)/);
   assert.match(serviceWorker, /url\.origin!==APP_SCOPE\.origin\|\|!url\.pathname\.startsWith\(APP_SCOPE\.pathname\)/);
   assert.match(serviceWorker, /request\.mode==="navigate"/);
-  assert.match(serviceWorker, /__ORBIT_BUILD_ID__/);\n  assert.match(serviceWorker, /orbit-currency-desk-\"\+BUILD_ID/);\n  assert.match(serviceWorker, /fetch\(request,\{cache:\"no-store\"\}\)/);
+  assert.match(serviceWorker, /__ORBIT_BUILD_ID__/);
+  assert.match(serviceWorker, /orbit-currency-desk-"\\+BUILD_ID/);
+  assert.match(serviceWorker, /fetch\\(request,\\{cache:"no-store"\\}\\)/);
 });
 
 
