@@ -289,3 +289,22 @@ test("Myanmar currency names are spelled out in the picker, weight labels and to
   assert.match(html, /language==="my"\?" မြန်မာကျပ် \(MMK\)":" MMK"/);
   assert.match(html, /language==="my"\?" အိန္ဒိယရူပီး \(INR\)":" INR"/);
 });
+
+test("responsive styles preserve readable text and reflow narrow layouts", () => {
+  const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(styles, /text-size-adjust:100%/);
+  assert.match(styles, /\.amount-with-words\{display:flex;flex-direction:column/);
+  assert.match(styles, /@media\(max-width:360px\)/);
+  assert.match(styles, /\.home-actions\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(styles, /\.tablewrap\{overscroll-behavior-x:contain\}/);
+  assert.doesNotMatch(styles, /font-size:\s*\d+px\s*!important/);
+});
+test("Myanmar copy uses short everyday wording and preserves thousand pronunciation", () => {
+  const start = html.indexOf("const I18N=") + 11;
+  const end = html.indexOf(";\\nconst $=", start);
+  const dictionary = JSON.parse(html.slice(start, end));
+  assert.equal(dictionary.my.weightCalc, "အလေးချိန်နဲ့ ဈေးတွက်ရန်");
+  assert.equal(dictionary.my.rateEnterAmount, "တွက်ဖို့ ငွေပမာဏ ထည့်ပါ။");
+  assert.match(html, /thousand:"သောင်ဇန်"/);
+  assert.doesNotMatch(html, /thousand:"သောင်ဇန့်"/);
+});
