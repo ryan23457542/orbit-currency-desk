@@ -96,4 +96,5 @@ test("language shortcut is wired and the PWA caches its stylesheet", () => {
   assert.match(html, /href="\.\/*styles\.css"/);
   assert.match(serviceWorker, /"\.\/styles\.css"/);
   assert.doesNotMatch(html, /<style>/i, "The old conflicting inline style stack remains");
+  assert.doesNotMatch(html, /\sstyle="/i, "Inline layout styles should stay in the shared stylesheet");
 });
