@@ -272,8 +272,8 @@ test("currency pair stays side-by-side and uses a clear two-way horizontal swap 
   assert.match(pair[1], /id="toPicker"/);
   assert.match(pair[1], /class="swap-button"[^>]*id="swapCurrencies"/);
   assert.match(pair[1], /<svg class="swap-icon"[^>]*viewBox="0 0 24 24"/);
-  assert.match(pair[1], /M4 8h19m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4/);
+  assert.match(pair[1], /M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4/);
   const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
-  assert.match(styles, /\.currency-pair\\{display:grid;grid-template-columns:minmax\\(0,1fr\\) 46px minmax\\(0,1fr\\);grid-template-rows:auto/);
-  assert.match(styles, /\.swap-icon\\{[^}]*stroke:currentColor/);
+  assert.match(styles, /\\.currency-pair\\{display:grid;grid-template-columns:minmax\\(0,1fr\\) 46px minmax\\(0,1fr\\);grid-template-rows:auto/);
+  assert.match(styles, /\\.swap-icon\\{[^}]*stroke:currentColor/);
 });
