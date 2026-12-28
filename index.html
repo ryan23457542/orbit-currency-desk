@@ -104,7 +104,7 @@ function render(){
  }
 }
 
-let pickerTarget=null;
+let pickerTarget=null,pickerReturnFocus=null;
 function currencyName(code){try{return new Intl.DisplayNames([language],{type:"currency"}).of(code)||CUR[code]}catch{return CUR[code]}}
 function updateCurrencyButtons(){
  for(const side of ["from","to"]){
@@ -120,13 +120,24 @@ function renderCurrencyOptions(query=""){
 }
 function openCurrencyPicker(side){
  pickerTarget=side;
+ pickerReturnFocus=$(side+"Picker");
+ pickerReturnFocus.setAttribute("aria-expanded","true");
  $("pickerTitle").textContent=side==="from"?tr("chooseFrom"):tr("chooseTo");
  $("currencySearch").value="";renderCurrencyOptions();
- $("currencyPicker").classList.remove("hidden");document.body.style.overflow="hidden";$("currencySearch").focus();
+ $("currencyPicker").classList.remove("hidden");
+ $("currencyPicker").setAttribute("aria-hidden","false");
+ document.body.style.overflow="hidden";
+ $("currencySearch").focus();
 }
 function closeCurrencyPicker(){
  $("currencyPicker").classList.add("hidden");
+ $("currencyPicker").setAttribute("aria-hidden","true");
  document.body.style.overflow="";
+ if(pickerReturnFocus){
+  pickerReturnFocus.setAttribute("aria-expanded","false");
+  pickerReturnFocus.focus();
+ }
+ pickerReturnFocus=null;
  pickerTarget=null;
 }
 $("fromPicker").onclick=()=>openCurrencyPicker("from");
@@ -142,7 +153,17 @@ $("currencyList").onclick=e=>{
  closeCurrencyPicker();
 };
 $("currencyPicker").onclick=e=>{if(e.target===$("currencyPicker"))closeCurrencyPicker()};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("currencyPicker").classList.contains("hidden"))closeCurrencyPicker()});
+document.addEventListener("keydown",e=>{
+ const dialog=$("currencyPicker");
+ if(dialog.classList.contains("hidden"))return;
+ if(e.key==="Escape"){e.preventDefault();closeCurrencyPicker();return}
+ if(e.key!=="Tab")return;
+ const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
+ if(!focusable.length){e.preventDefault();return}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
 $("swapCurrencies").onclick=()=>{
  const from=$("from").value,to=$("to").value;
  $("from").value=to;$("to").value=from;
