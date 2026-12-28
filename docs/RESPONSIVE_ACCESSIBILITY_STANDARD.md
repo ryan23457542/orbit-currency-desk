@@ -84,7 +84,7 @@ For representative viewports, test:
 
 A passing static unit test is not proof of responsive quality. Before release:
 1. Run logic and accessibility regression tests.
-2. Run browser-based layout checks at the viewport/zoom matrix and assert no page-level horizontal overflow, clipped text, overlapping controls, or unreachable actions.
+2. Run browser-based layout checks at the viewport, 200% text-resize, and 320 CSS-pixel reflow matrix; assert no page-level horizontal overflow, clipped text, overlapping controls, or unreachable actions.
 3. Inspect screenshots for all three languages and key screens.
 4. Perform real-device checks on representative Android phones, including at least one small viewport and one device with enlarged system text/display settings.
 5. Record exact browser/device settings tested. Never claim universal device compatibility from one phone test.
