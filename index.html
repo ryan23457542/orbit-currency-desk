@@ -330,6 +330,8 @@ function showCharacter(screen,force=false){
  characterCurrentScreen=screen;
  if(!force&&characterSeen.has(screen))return;
  characterSeen.add(screen);
+ $("characterAvatar").parentElement.classList.remove("mascot-image-fallback");
+ $("characterAvatar").hidden=false;
  $("characterAvatar").src=config.image;
  refreshCharacterLanguage();
  $("characterMessage").classList.remove("hidden");
