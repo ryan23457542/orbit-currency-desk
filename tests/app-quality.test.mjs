@@ -271,7 +271,7 @@ test("calculator inputs explain exactly what users should enter in each language
 
 
 test("currency pair stays side-by-side and uses a clear two-way horizontal swap icon", () => {
-  const pair = html.match(/<div class="currency-pair">([\s\S]*?)<\/div><label for="amount"/);
+  const pair = html.match(/<div class="currency-pair">([\s\S]*?)<\/div><label(?: id="amountLabel")? for="amount"/);
   assert.ok(pair, "Currency pair control not found");
   assert.match(pair[1], /id="fromPicker"/);
   assert.match(pair[1], /id="toPicker"/);
