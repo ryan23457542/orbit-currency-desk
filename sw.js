@@ -1,4 +1,5 @@
-const CACHE="orbit-currency-desk-v17";
+const BUILD_ID="__ORBIT_BUILD_ID__";
+const CACHE="orbit-currency-desk-"+BUILD_ID;
 const APP_SHELL=["./","./index.html","./styles.css","./manifest.webmanifest","./icons/icon.svg"];
 const APP_SCOPE=new URL(self.registration.scope);
 self.addEventListener("install",event=>{
@@ -16,7 +17,8 @@ self.addEventListener("fetch",event=>{
  if(url.origin!==APP_SCOPE.origin||!url.pathname.startsWith(APP_SCOPE.pathname))return;
  event.respondWith((async()=>{
   try{
-   const response=await fetch(request);
+   // Bypass the browser HTTP cache so online visits receive the newest deployed file.
+   const response=await fetch(request,{cache:"no-store"});
    if(response.ok&&response.type==="basic"){
     const cache=await caches.open(CACHE);
     await cache.put(request,response.clone());

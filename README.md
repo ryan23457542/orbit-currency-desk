@@ -22,8 +22,12 @@ An offline-ready multi-currency calculator with live reference rates and manual 
 - Buy/sell profit and loss estimate, before fees and taxes.
 - Saved rate history in browser/device Local Storage.
 - CSV export for backups.
-- Installable Progressive Web App (PWA) with a versioned offline app shell.
+- Installable Progressive Web App (PWA) with a commit-versioned offline app shell and automatic browser-tab update checks.
 - Android app wrapper using Capacitor, with a GitHub Actions workflow that builds one universal debug APK.
+
+## Web update behavior
+
+Every successful GitHub Pages deployment stamps the service worker with that commit SHA. Open browser tabs check for a new worker every 30 seconds while visible and immediately when returning to the foreground. When the new worker is installed and takes control, an already-controlled tab reloads automatically so it displays the deployed version. Online requests bypass the browser HTTP cache; offline requests continue to use the local app cache. A deployment must finish before devices can receive it, and backgrounded mobile browsers may defer checks until they become active.
 
 ## Offline behavior
 
