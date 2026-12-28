@@ -275,9 +275,6 @@ test("currency amount prompt follows the selected source currency", () => {
   const start = html.indexOf("function updateAmountPrompt()");
   const end = html.indexOf("\nfunction applyLanguage()", start);
   assert.ok(start >= 0 && end > start, "Contextual amount prompt helper not found");
-  const dictionaryStart = html.indexOf("const I18N=") + 11;
-  const dictionaryEnd = html.indexOf(";\nconst $=", dictionaryStart);
-  const dictionary = JSON.parse(html.slice(dictionaryStart, dictionaryEnd));
   const nodes = {
     from: { value: "INR" },
     amountLabel: { textContent: "" },
@@ -367,5 +364,6 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   const weightEnd = html.indexOf('<section class="screen" id="screen-trade">', weightStart);
   const weightMarkup = html.slice(weightStart, weightEnd);
   assert.doesNotMatch(weightMarkup, /၁ ဂရမ်|ဂရမ်ဖြင့်|ပေါက်ဈေးမပြောင်းပါ/);
-  assert.doesNotMatch(dictionary.my.weightIntro + dictionary.my.weightHelp, /၁ ဂရမ်|ဂရမ်ဖြင့်/);
+  assert.match(html, /"weightIntro":"[^"]*ကီလိုရောင်းဈေး[^"]*"/);
+  assert.match(html, /"weightHelp":"[^"]*ကီလိုရောင်းဈေး[^"]*"/);
 });
