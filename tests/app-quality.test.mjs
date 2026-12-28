@@ -257,8 +257,13 @@ test("calculator inputs explain exactly what users should enter in each language
   ]) {
     assert.match(html, new RegExp('id="' + id + '"[^>]*data-i18n-placeholder="' + key + '"'));
   }
-  assert.match(html, /"amountPlaceholder":"တွက်မယ့် ငွေပမာဏကို ထည့်ပါ"/);
-  assert.match(html, /"manualRatePlaceholder":"မူရင်းငွေကြေး ၁ ယူနစ်အတွက် နှုန်းထားထည့်ပါ"/);
+  assert.match(html, /"amountINRPrompt":"ရူပီးငွေပမာဏ ထည့်ပါ"/);
+  assert.match(html, /"amountMMKPrompt":"မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ"/);
+  assert.match(html, /"manualRatePlaceholder":"ယနေ့ပေါက်ဈေးထည့်ပါ"/);
+  assert.match(html, /"manualRate":"ယနေ့ပေါက်ဈေး"/);
+  assert.match(html, /function updateAmountPrompt\(\)/);
+  assert.match(html, /updateAmountPrompt\(\)/);
+  assert.doesNotMatch(html, /reverseRateLabel/);
   assert.ok(html.includes('"weightPricePlaceholder":"၁ ဂရမ်အတွက် ရောင်းဈေး (INR သို့မဟုတ် MMK)"'));
   assert.match(html, /"weightGramsPlaceholder":"ချိန်ထားသော အလေးချိန်ကို ဂရမ်ဖြင့် ထည့်ပါ"/);
   assert.match(html, /"tradeAmountPlaceholder":"ဝယ်ရောင်းမယ့် အရေအတွက်"/);
@@ -307,6 +312,9 @@ test("Myanmar copy uses short everyday wording and preserves thousand pronunciat
   const end = html.indexOf(";\nconst $=", start);
   const dictionary = JSON.parse(html.slice(start, end));
   assert.equal(dictionary.my.weightCalc, "အလေးချိန်နဲ့ ဈေးတွက်ရန်");
+  assert.equal(dictionary.my.homeConverterSub, "ယနေ့ပေါက်ဈေးနှင့်တွက်ကြည့်ရန်");
+  assert.equal(dictionary.my.homeWeightSub, "ဥပမာ- ကီလိုဘယ်လောက်မှာ ဘယ်လောက်ရှိသလဲ");
+  assert.equal(dictionary.my.converterIntro, "သင်တွက်ချင်သည့် ငွေပမာဏကို ပထမအကွက်တွင်ထည့်ပါ။ ငွေပမာဏထည့်လိုက်တာနဲ့ ရလဒ်ကို အလိုအလျောက်တွက်ပေးပါမယ်။");
   assert.equal(dictionary.my.rateEnterAmount, "တွက်ဖို့ ငွေပမာဏ ထည့်ပါ။");
   assert.match(html, /thousand:"သောင်ဇန်"/);
   assert.doesNotMatch(html, /thousand:"သောင်ဇန့်"/);
