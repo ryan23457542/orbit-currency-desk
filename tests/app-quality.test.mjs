@@ -116,7 +116,7 @@ test("language shortcut is wired and the PWA caches its stylesheet", () => {
   assert.doesNotMatch(html, /<style>/i, "The old conflicting inline style stack remains");
   assert.doesNotMatch(html, /\sstyle="/i, "Inline layout styles should stay in the shared stylesheet");
   const markup = html.slice(0, html.indexOf("<script>"));
-  assert.doesNotMatch(markup, /\\n/, "Markup should not contain escaped newline text");
+  assert.doesNotMatch(markup, /\n/, "Markup should not contain escaped newline text");
 });
 
 
@@ -273,10 +273,10 @@ test("calculator inputs explain exactly what users should enter in each language
 
 test("currency amount prompt follows the selected source currency", () => {
   const start = html.indexOf("function updateAmountPrompt()");
-  const end = html.indexOf("\\nfunction applyLanguage()", start);
+  const end = html.indexOf("\nfunction applyLanguage()", start);
   assert.ok(start >= 0 && end > start, "Contextual amount prompt helper not found");
   const dictionaryStart = html.indexOf("const I18N=") + 11;
-  const dictionaryEnd = html.indexOf(";\\nconst $=", dictionaryStart);
+  const dictionaryEnd = html.indexOf(";\nconst $=", dictionaryStart);
   const dictionary = JSON.parse(html.slice(dictionaryStart, dictionaryEnd));
   const nodes = {
     from: { value: "INR" },
