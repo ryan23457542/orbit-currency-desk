@@ -15,7 +15,7 @@ test("weight calculator derives both currencies from its own selected quote and 
   const nodes = Object.fromEntries([
     "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
     "weightINR", "weightMMK", "weightMMKWords", "weightStatus"
-  ].map((id) => [id, { value: "", textContent: "" }]));
+  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   const convert = (amount, from, to, rateFrom, rateTo, rate) => {
     if (from === rateFrom && to === rateTo) return amount * rate;
@@ -185,7 +185,7 @@ test("weight calculator owns its manual rate and does not read currency converte
 test("currency UI clears stale results for blank input and rejects overflow", () => {
   const nodes = Object.fromEntries([
     "amount", "from", "to", "manualRate", "converted", "convertedWords", "rateLine"
-  ].map((id) => [id, { value: "", textContent: "" }]));
+  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   let rate = 55;
   const messages = [];
@@ -261,7 +261,7 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
   const nodes = Object.fromEntries([
     "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
     "weightINR", "weightMMK", "weightMMKWords", "weightStatus"
-  ].map((id) => [id, { value: "", textContent: "" }]));
+  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   const convert = (amount, from, to, rateFrom, rateTo, rate) => {
     const value = Number(amount), factor = Number(rate);
