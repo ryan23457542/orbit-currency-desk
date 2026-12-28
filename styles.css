@@ -184,3 +184,59 @@ tr:last-child td{border-bottom:0}
 @media(prefers-reduced-transparency:reduce){
   .app-nav,.picker-overlay{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
 }
+
+
+/* Responsive accessibility: preserve readable text; let layout reflow instead of shrinking content. */
+html{font-size:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-wrap:anywhere}
+main,.app-shell,.grid,.screen,.card,.result,.settings-card,.source-card{min-width:0}
+.card h2,.home-hero h2,.home-action strong,.home-action small,label,.muted,.foot,.status,.weight-intro,.compare-note,.source-rate,.guide-item{overflow-wrap:anywhere;hyphens:auto}
+.amount-with-words{align-items:flex-start}
+.amount-words{min-width:0;max-width:100%;text-align:left;overflow-wrap:anywhere}
+.currency-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.currency-trigger{min-width:0;height:auto;min-height:70px}
+.home-action{height:auto;min-width:0}
+.guide-item{min-width:0}
+.row{flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.history-export{white-space:normal}
+.tablewrap{overscroll-behavior-x:contain}
+table{min-width:520px}
+.app-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.nav-item{height:auto;min-height:53px;white-space:normal;overflow-wrap:anywhere}
+.nav-item span:last-child{line-height:1.2}
+.picker-sheet,.currency-list{min-height:0}
+@media(max-width:420px){
+  main{padding-right:12px;padding-left:12px}
+  .card{padding:16px}
+  .currency-pair{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:5px}
+  .currency-trigger{padding:8px 7px}
+  .currency-name{font-size:11px}
+  .amount-with-words{display:flex;flex-direction:column;align-items:stretch}
+  .amount-with-words .amount{flex-basis:auto}
+  .amount-words{width:100%;font-size:13px}
+  .weight-total-row{align-items:flex-start;flex-wrap:wrap}
+  .weight-total-row>div{min-width:0}
+  .source-head{align-items:flex-start;flex-wrap:wrap}
+}
+@media(max-width:360px){
+  main{padding-right:9px;padding-left:9px}
+  .card{padding:13px}
+  .currency-pair{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:3px}
+  .currency-trigger{min-height:76px;padding:7px 5px}
+  .currency-code{font-size:16px}
+  .swap-button{width:40px;height:40px}
+  .home-actions{grid-template-columns:minmax(0,1fr)}
+  .guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top{align-items:flex-start;flex-wrap:wrap}
+  .top-tools{max-width:100%;flex-wrap:wrap}
+  .app-nav{width:calc(100% - 10px);padding:4px;gap:1px}
+  .nav-item{font-size:11px;padding:5px 0}
+}
+@media(min-width:700px){
+  main{width:min(100%,700px);padding-left:20px;padding-right:20px}
+  .home-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+  .screen.active{animation:none}
+}
