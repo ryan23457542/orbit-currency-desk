@@ -1,5 +1,5 @@
-const CACHE="orbit-currency-desk-v15";
-const APP_SHELL=["./","./index.html","./manifest.webmanifest","./icons/icon.svg"];
+const CACHE="orbit-currency-desk-v16";
+const APP_SHELL=["./","./index.html","./styles.css","./manifest.webmanifest","./icons/icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
@@ -8,5 +8,5 @@ self.addEventListener("fetch",event=>{
   event.respondWith(fetch(request).then(response=>{
     if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy))}
     return response;
-  }).catch(()=>caches.match(request).then(hit=>hit||caches.match("./index.html")));
+  }).catch(()=>caches.match(request).then(hit=>hit||caches.match("./index.html"))));
 });

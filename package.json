@@ -1,8 +1,8 @@
 {
   "name": "orbit-currency-desk",
-  "version": "1.1.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "Offline-ready multi-currency converter Android app",
+  "description": "Friendly offline-first currency and weight calculator web app",
   "scripts": {
     "android:add": "cap add android",
     "android:sync": "cap sync android",

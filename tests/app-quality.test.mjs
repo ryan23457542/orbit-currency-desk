@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const expectedScreens = [
   "screen-home", "screen-converter", "screen-weight", "screen-trade",
   "screen-market", "screen-history", "screen-settings"
@@ -44,6 +45,10 @@ test("all inline JavaScript parses without syntax errors", () => {
   for (const [index, script] of scripts.entries()) assert.doesNotThrow(() => new Function(script), "Inline script " + index + " has a syntax error");
 });
 
+test("service worker parses without syntax errors", () => {
+  assert.doesNotThrow(() => new Function(serviceWorker));
+});
+
 test("manual conversion multiplies forward and divides in reverse", () => {
   const start = html.indexOf("function convertByManualRate(");
   const end = html.indexOf("\nfunction calc()", start);
@@ -53,4 +58,63 @@ test("manual conversion multiplies forward and divides in reverse", () => {
   assert.equal(convert(5500, "MMK", "INR", "INR", "MMK", 55), 100);
   assert.equal(convert(100, "USD", "MMK", "INR", "MMK", 55), null);
   assert.equal(convert(100, "INR", "MMK", "INR", "MMK", 0), null);
+});
+
+test("profit and loss uses quote-currency spread and rejects blank quantity", () => {
+  const start = html.indexOf("function calculateProfitLoss(");
+  const end = html.indexOf("\nfunction pl()", start);
+  assert.ok(start >= 0 && end > start, "Profit/loss helper not found");
+  const calculate = new Function(html.slice(start, end) + "; return calculateProfitLoss;")();
+  assert.deepEqual(calculate(55, 56, 100), { profit: 100, percent: 100 / 55, spread: 1 });
+  const loss = calculate(56, 55, 100);
+  assert.equal(loss.profit, -100);
+  assert.equal(loss.spread, -1);
+  assert.ok(Math.abs(loss.percent - (-100 / 56)) < 1e-12);
+  assert.equal(calculate(55, 56, ""), null);
+  const reversed = calculate(1 / 56, 1 / 55, 100);
+  assert.ok(Math.abs(reversed.profit - (100 / 3080)) < 1e-12);
+  assert.ok(Math.abs(reversed.percent - (100 / 55)) < 1e-12);
+});
+
+test("Myanmar number words are not shown in other language modes", () => {
+  const start = html.indexOf("function mmkWords(");
+  const end = html.indexOf("function getEffectivePairRate()", start);
+  assert.ok(start >= 0 && end > start, "MMK number-word helper not found");
+  const words = new Function("language", "myanmarNumberWords", html.slice(start, end) + "; return mmkWords;");
+  const myanmarWords = (value) => String(value) + "မြန်မာ";
+  assert.equal(words("my", myanmarWords)(1000, "MMK"), "1000မြန်မာကျပ်");
+  assert.equal(words("en", myanmarWords)(1000, "MMK"), "");
+  assert.equal(words("hi", myanmarWords)(1000, "MMK"), "");
+});
+
+test("every visible translation key exists in English, Myanmar and Hindi", () => {
+  const start = html.indexOf("const I18N=") + 11;
+  const end = html.indexOf(";\nconst $=", start);
+  assert.ok(start >= 11 && end > start, "Translation dictionary not found");
+  const dictionary = JSON.parse(html.slice(start, end));
+  const keys = [
+    ...[...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/data-i18n-placeholder="([^"]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/data-i18n-aria="([^"]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/\btr\("([^"]+)"\)/g)].map((m) => m[1])
+  ];
+  for (const language of ["en", "my", "hi"]) {
+    for (const key of keys) assert.ok(dictionary[language]?.[key], "Missing " + language + " translation: " + key);
+  }
+});
+
+test("onboarding uses one delegated handler without forcing a screen visible", () => {
+  assert.equal([...html.matchAll(/data-language="/g)].length, 3);
+  assert.doesNotMatch(html, /onclick="orbitPickLanguage/);
+  assert.doesNotMatch(html, /screen-home[^>]*style=/);
+});
+
+test("language shortcut is wired and the PWA caches its stylesheet", () => {
+  assert.match(html, /\$\("languageToggle"\)\.onclick=/);
+  assert.match(html, /href="\.\/*styles\.css"/);
+  assert.match(serviceWorker, /"\.\/styles\.css"/);
+  assert.doesNotMatch(html, /<style>/i, "The old conflicting inline style stack remains");
+  assert.doesNotMatch(html, /\sstyle="/i, "Inline layout styles should stay in the shared stylesheet");
+  const markup = html.slice(0, html.indexOf("<script>"));
+  assert.doesNotMatch(markup, /\\n/, "Markup should not contain escaped newline text");
 });
