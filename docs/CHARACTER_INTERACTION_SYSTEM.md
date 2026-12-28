@@ -1,6 +1,6 @@
 # ORBIT Character Interaction & Entertainment Design
 
-**Status:** Design specification plus first browser-preview implementation. The contextual helper UI and basic screen-based speaker selection are implemented on the active PR branch; original mascot artwork, character gallery, and optional “Why this result?” explanations remain pending.  
+**Status:** Design specification plus browser-preview implementation. The contextual assistant now moves into the active screen container, changes its entrance direction by screen, and uses a restrained CSS 2.5D presentation with reduced-motion support. Original artwork integration and the four static role cards are retained; character gallery and optional “Why this result?” explanations remain pending.  
 **Scope:** Existing four character roles, their placement, contextual dialogue, lightweight entertainment, accessibility, and behavioral guardrails.  
 **Languages:** English, Myanmar, Hindi.  
 **Implementation note:** The current repository contains emoji stand-ins for the four roles, not the original selected character artwork. This specification preserves the four roles and defines replaceable artwork slots; it does not invent replacement character designs.
@@ -410,11 +410,11 @@ Do not infer character availability from timers, network state, or background ta
 
 ### Floating illusion
 
-Create the floating impression with restrained 2D composition:
+The active-screen assistant implementation uses a restrained CSS composition:
 - a soft, low-opacity shadow below the character;
 - subtle highlights and layered shading baked into the illustration;
-- optional CSS transform animation using a very small vertical range (approximately 3–5 CSS px);
-- a slow, calm cycle (approximately 3–5 seconds), with no rotation or exaggerated bounce;
+- CSS perspective and a slight 3D transform for the active assistant only, plus a very small vertical range (approximately 3–5 CSS px);
+- a slow, calm cycle (approximately 3–5 seconds), with subtle depth rotation only and no exaggerated bounce;
 - pause or remove motion when the character is off-screen, or when reduced motion is requested.
 
 The character must not move in a way that distracts from reading, obscure an input, or imply that the app is tracking the user's gaze or activity.
@@ -434,3 +434,13 @@ The character must not move in a way that distracts from reading, obscure an inp
 The result should feel soft, friendly, dimensional, and lightly weightless—not like a flat emoji, but also not like a heavy 3D game. The original character silhouette, face, color identity, and signature props remain recognizable. The illustration should look good at small sizes and should not dominate the calculator.
 
 The founder-provided concept direction is a 2.5D illustration with soft volume and floating presentation. It is a visual reference only; production assets must be optimized individually and preserve the original character designs.
+
+
+## 16. Active-screen assistant placement implementation
+
+- The assistant dock is moved into the currently active screen container, rather than remaining in one fixed global position above every screen. This keeps the character close to the task it is explaining while preserving normal document flow.
+- Screen transitions select a restrained entrance direction: converter/weight from the left, trade/market from the right, history/settings from above, and Home/success with a soft fade-and-rise.
+- The avatar uses CSS perspective, a small Z translation, soft drop shadow, and a low-opacity animated contact shadow. No WebGL, canvas, external animation library, or full 3D model is used.
+- The four square character overview cards remain a separate static section and are not modified by the assistant placement behavior.
+- Reduced-motion preference disables all assistant/avatar motion and shadow animation.
+- Browser regression coverage checks that the assistant moves into Home, Weight, and Settings containers as navigation changes.
