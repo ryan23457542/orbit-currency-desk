@@ -24,7 +24,7 @@ test("weight calculator derives both currencies from its own selected quote and 
   };
   const calcWeight = extractFunction(
     "calcWeight",
-    '\\n["weightUnitPrice","weightGrams","weightManualRate"]',
+    '\n["weightUnitPrice","weightGrams","weightManualRate"]',
     ["$", "convertByManualRate", "fmt", "mmkWords", "tr"],
     "calcWeight"
   )(get, convert, (n) => String(n), () => "", (key) => key);
