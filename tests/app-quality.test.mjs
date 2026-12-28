@@ -206,6 +206,17 @@ test("calculator inputs start blank and do not restore previous amounts", () => 
   assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem\(WEIGHT_SETTINGS_KEY/);
 });
 
+test("weight calculator restores only its saved quote currency and manual rate", () => {
+  const start = html.indexOf("function loadWeightSettings()");
+  const end = html.indexOf("\\nfunction saveWeightSettings()", start);
+  assert.ok(start >= 0 && end > start, "Weight settings loader not found");
+  const loader = html.slice(start, end);
+  assert.match(loader, /saved\\.currency==="INR"\\|\\|saved\\.currency==="MMK"\\?saved\\.currency:"MMK"/);
+  assert.match(loader, /saved\\.rate/);
+  assert.match(loader, /weightUnitPrice\\)\\.value="";/);
+  assert.match(loader, /weightGrams\\)\\.value="";/);
+});
+
 test("calculator fields recalculate on every input edit", () => {
   assert.match(html, /\["amount","manualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input"/);
   assert.match(html, /\["weightUnitPrice","weightGrams","weightManualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",\(\)=>\{saveWeightSettings\(\);calcWeight\(\)\}\)\)/);
