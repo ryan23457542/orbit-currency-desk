@@ -350,10 +350,10 @@ test("Burmese amount words use Myanmar number units for MMK and English pronunci
   const helpers = new Function("language", "mmkWords", html.slice(start, end) + "; return {englishNumberWords, amountWords};");
   const words = helpers("my", (amount) => Math.round(amount) + "ကျပ်");
   assert.equal(words.englishNumberWords(2000), "two thousand");
-  assert.equal(words.amountWords(2000, "INR"), "တူး သောင်ဇန်ဒ် ရူပီး");
-  assert.equal(words.amountWords(1500000, "INR"), "ဝမ်း မီလျံ ဖိုင်ဗ် ဟန်ဒရက် သောင်ဇန်ဒ် ရူပီး");
+  assert.equal(words.amountWords(2000, "INR"), "တူး သောင်ဇန့် ရူပီး");
+  assert.equal(words.amountWords(1500000, "INR"), "ဝမ်း မီလျံ ဖိုင်ဗ် ဟန်ဒရက် သောင်ဇန့် ရူပီး");
   assert.equal(words.amountWords(2000, "MMK"), "2000ကျပ်");
-  assert.equal(words.amountWords(2000.5, "INR"), "တူး သောင်ဇန်ဒ် ပွိုင့် ဖိုင်ဗ် ရူပီး");
+  assert.equal(words.amountWords(2000.5, "INR"), "တူး သောင်ဇန့် ပွိုင့် ဖိုင်ဗ် ရူပီး");
   assert.equal(words.amountWords(-25, "USD"), "မိုင်နပ်စ် တွဲန်တီ ဖိုင်ဗ် ဒေါ်လာ");
 });
 
