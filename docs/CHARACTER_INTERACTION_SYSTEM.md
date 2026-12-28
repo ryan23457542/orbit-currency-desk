@@ -219,3 +219,177 @@ Do not use session length, repeated visits, character taps, or animation views a
 6. Validate screenshots and physical devices in all three languages before release.
 
 **Review gate:** Do not substitute new artwork for the founder's previously selected character images. The current source contains only emoji stand-ins; attach or point to the original four illustrations before the final visual integration.
+
+
+## 10. Character team, hand-offs, and temporary coverage
+
+The four mascots form one coordinated support team. Their jobs are stable, but the character speaking at a particular moment may change. A character can introduce another specialist, explain that the specialist is occupied, and temporarily deliver the essential help without pretending to be that specialist.
+
+### Team identity and hand-off rules
+
+- **Welcome Mascot:** the host. Introduces the app, welcomes the user, and can make a friendly hand-off to any teammate.
+- **Calculator Guide:** the calculation specialist. Owns explanations of fields, units, rates, formulas, and result interpretation.
+- **Success Mascot:** the progress reporter. Confirms a completed task and can relay a short Guide explanation when the Guide is unavailable.
+- **Help Mascot:** the recovery specialist. Explains missing information, errors, unavailable features, and safe next steps. Can relay a Guide explanation when needed, but must not make up technical details.
+
+A hand-off is a short social cue, not a story scene. Use at most two short sentences before the actual instruction. The instruction must remain visible and understandable if the user skips the character introduction.
+
+### Example: Guide is temporarily unavailable
+
+- EN: “Calculator Guide is helping elsewhere right now. I’m Welcome, and I’ll show you the steps.”
+- MY: “Calculator Guide က အခု တခြားနေရာမှာ ကူညီပေးနေပါတယ်။ ကျွန်တော်က Welcome ပါ။ သူ့အစား ဒီအဆင့်တွေကို ရှင်းပြပေးမယ်နော်။”
+- HI: “Calculator Guide अभी कहीं और मदद कर रहा है। मैं Welcome हूँ। मैं आपको ये चरण समझा देता हूँ।”
+
+Then show the exact instruction:
+- MY: “အလေးချိန်အမျိုးအစားကို အရင်ရွေးပါ။ ပြီးရင် ရောင်းဈေးနဲ့ အလေးချိန်ကို အဲဒီယူနစ်တစ်မျိုးတည်းနဲ့ ထည့်ပါ။”
+
+The proxy must not claim “I am Calculator Guide”. It explicitly says it is Welcome, helping on the Guide's behalf.
+
+### Example: Help takes over an explanation
+
+- EN: “The Guide is busy with another calculation. I’m Help. I can still explain what this message means.”
+- MY: “Guide က အခု တခြားတွက်ချက်မှုတစ်ခုမှာ ကူညီနေပါတယ်။ ကျွန်တော်က Help ပါ။ ဒီစာသားက ဘာကိုဆိုလိုတာလဲ ရှင်းပြပေးနိုင်ပါတယ်။”
+- HI: “Guide अभी दूसरी गणना में मदद कर रहा है। मैं Help हूँ। मैं इस संदेश का अर्थ समझा सकता हूँ।”
+
+### Example: Success relays a next step
+
+- EN: “Calculator Guide asked me to pass this along: your result uses the rate you entered.”
+- MY: “Calculator Guide က ဒီအချက်လေး ပြောပေးဖို့ မှာထားပါတယ်။ ရလဒ်က သင်ထည့်ထားတဲ့ ပေါက်ဈေးကို အသုံးပြုပြီး တွက်ထားတာပါ။”
+- HI: “Calculator Guide ने यह बताने को कहा है: आपका परिणाम आपके दर्ज किए गए रेट से निकाला गया है।”
+
+“Busy” is a lightweight fictional interaction cue, not a claim of real background work or a queue. The interface selects a suitable speaker from the current UI state and configured character availability. Never delay or block help while waiting for a character.
+
+### Hand-off template
+
+1. **Identity:** “I’m [current character].”
+2. **Context:** “[specialist] is helping elsewhere / I’m passing along [specialist]'s tip.”
+3. **Useful help:** one clear instruction, explanation, or next step.
+4. **Control:** optional “Show more” / “Close”; never force the user through dialogue.
+
+Do not repeat the introduction on every field or calculation. Show it once per screen visit or when the user explicitly requests help. If dismissed, keep it dismissed for that visit.
+
+## 11. Contextual character selection matrix
+
+| App situation | Primary speaker | Optional proxy | What the character should do |
+|---|---|---|---|
+| First launch / language selection | Welcome | None | Welcome and explain language choice |
+| Home, first visit | Welcome | None | Invite the user to choose a tool |
+| Home, returning visit | None by default | Welcome on request | Keep the workspace quiet |
+| Converter first visit | Calculator Guide | Welcome or Help | Explain amount field and rate direction |
+| Converter invalid/missing input | Help | Welcome | Identify exact missing field and recovery |
+| Converter valid result transition | Success | Calculator Guide | Confirm result and entered-rate basis |
+| Weight unit selection | Calculator Guide | Welcome | Explain same-unit pricing and no conversion |
+| Weight missing price / quantity / FX | Help | Success | Explain only the missing value |
+| Weight valid result transition | Success | Calculator Guide | State price-per-selected-unit × quantity |
+| P/L first visit | Calculator Guide | Welcome | Explain buy, sell, quantity, and estimate caveat |
+| P/L invalid input | Help | Welcome | Identify which value needs correction |
+| P/L valid result transition | Success | Calculator Guide | Explain estimate, excluding fees/taxes |
+| History empty | Help | Welcome | Explain how to save a rate |
+| History clear confirmation | No mascot | None | Keep confirmation neutral and unpressured |
+| Market source unavailable | Help | None | State source is unavailable; no invented data |
+| Settings explanation | Help | Welcome | Explain the requested setting only |
+| Offline state | Help on request | Any role as proxy | Explain core tools still work offline; identify online-only items accurately |
+
+Select one speaker per message. Never display multiple competing character speech bubbles at once.
+
+## 12. Sample micro-interactions across ORBIT
+
+### First visit to the converter
+
+Welcome (one time):
+- MY: “ငွေလဲတွက်စက်ကို စသုံးကြည့်ရအောင်။”
+- EN: “Let’s try the currency converter.”
+- HI: “आइए मुद्रा परिवर्तक का उपयोग करें।”
+
+Guide:
+- MY: “တွက်ချင်တဲ့ ငွေပမာဏကို ပထမအကွက်မှာ ထည့်ပါ။”
+- EN: “Enter the amount you want to convert in the first field.”
+- HI: “जिस राशि को बदलना है, उसे पहले खाने में दर्ज करें।”
+
+After valid values, Success appears once:
+- MY: “ရလဒ်ရပါပြီ။ ဒီတွက်ချက်မှုက သင်သတ်မှတ်ထားတဲ့ ပေါက်ဈေးအတိုင်းပါ။”
+- EN: “Your result is ready. It uses the rate you selected.”
+- HI: “परिणाम तैयार है। यह आपके चुने हुए रेट पर आधारित है।”
+
+### User selects gram (g) in Weight Calculator
+
+Guide:
+- MY: “အခု ဂရမ်နဲ့တွက်မှာပါ။ ရောင်းဈေးနဲ့ အလေးချိန်ကို ဂရမ်ယူနစ်တူတူနဲ့ ထည့်ပါ။”
+- EN: “You’ve selected grams. Enter both the unit price and quantity in grams.”
+- HI: “आपने ग्राम चुना है। कीमत और मात्रा, दोनों ग्राम में दर्ज करें।”
+
+If a proxy speaks:
+- MY: “Calculator Guide က အခု တခြားသူကို ကူညီနေပါတယ်။ ကျွန်တော်က Welcome ပါ။ ဂရမ်နဲ့တွက်မယ်ဆိုရင် ဈေးနဲ့အလေးချိန် နှစ်ခုလုံးကို ဂရမ်နဲ့ပဲ ထည့်ရပါမယ်။”
+- EN: “Calculator Guide is helping elsewhere. I’m Welcome. For a gram calculation, enter both price and quantity in grams.”
+- HI: “Calculator Guide अभी किसी और की मदद कर रहा है। मैं Welcome हूँ। ग्राम की गणना के लिए कीमत और मात्रा, दोनों ग्राम में दर्ज करें।”
+
+### Invalid rate
+
+Help:
+- MY: “ဒီပေါက်ဈေးကို အသုံးပြုလို့မရသေးပါဘူး။ သုညထက်များတဲ့ ဂဏန်းတစ်ခု ထည့်ကြည့်ပါ။”
+- EN: “This rate can’t be used yet. Try entering a number greater than zero.”
+- HI: “यह दर अभी उपयोग नहीं की जा सकती। शून्य से अधिक संख्या दर्ज करें।”
+
+Avoid blaming language such as “You entered it wrong.”
+
+### Empty History
+
+Help:
+- MY: “သိမ်းထားတဲ့ ပေါက်ဈေး မရှိသေးပါဘူး။ နောက်မှပြန်ကြည့်ချင်တဲ့ ပေါက်ဈေးကို Save လုပ်ထားနိုင်ပါတယ်။”
+- EN: “There are no saved rates yet. Save a rate if you want to find it here later.”
+- HI: “अभी कोई दर सेव नहीं है। बाद में देखने के लिए किसी दर को सेव करें।”
+
+### User asks what the result means
+
+Guide or a clearly identified proxy:
+- MY: “ဒီရလဒ်က သင်ထည့်ထားတဲ့ ငွေပမာဏနဲ့ ပေါက်ဈေးကို အသုံးပြုပြီး တွက်ထားတာပါ။ ပေါက်ဈေးပြောင်းရင် ရလဒ်လည်း ပြောင်းပါမယ်။”
+- EN: “This result is calculated from your amount and the rate you entered. If the rate changes, the result changes too.”
+- HI: “यह परिणाम आपकी राशि और दर्ज की गई दर से निकला है। दर बदलने पर परिणाम भी बदल जाएगा।”
+
+## 13. Psychology-informed interaction rationale
+
+- **Cognitive load:** one speaker, one main instruction, one next action. Avoid simultaneous speech bubbles and long explanations.
+- **Scaffolding:** give the smallest useful hint first; reveal a worked explanation only when requested or when an unfamiliar step is encountered.
+- **Autonomy:** make help dismissible, optional, and reopenable. Never force a tutorial before tool use.
+- **Competence:** explain why a value is needed and what the result means, not merely which button to press.
+- **Error recovery:** describe the issue and a practical correction without blame, shame, or alarming animation.
+- **Social warmth without deception:** use introductions and hand-offs as playful fiction, while making the speaking character's identity clear. Never claim real-world feelings, memory, attention, or off-screen activity.
+- **Predictability:** keep role/personality consistent so users learn whom to ask for which help.
+- **Progressive disclosure:** keep routine screens quiet; show richer explanations only when useful.
+
+These are design hypotheses to validate with task observation, not claims that mascots alone improve mental health, learning, or retention.
+
+## 14. Technical behavior model
+
+Keep character presentation independent from calculator logic. The calculator remains the source of truth; the character layer only observes explicit UI events and presents localized help.
+
+Suggested message data shape:
+
+```js
+{
+  role: "guide",
+  speaker: "welcome",
+  messageKey: "weight.sameUnit.proxy",
+  screen: "weight",
+  trigger: "firstVisit",
+  dismissible: true
+}
+```
+
+- `role` identifies whose responsibility the message represents.
+- `speaker` identifies which mascot is visibly speaking. They can differ during an explicit hand-off.
+- `messageKey` resolves through the English/Myanmar/Hindi localization dictionary.
+- `screen` and `trigger` tie the message to an actual interface state.
+- `dismissible` controls whether the user can close the message.
+
+Suggested event boundaries:
+- `screen:firstVisit`
+- `help:requested`
+- `input:validationFailed` (after blur or explicit attempt, not every keystroke)
+- `calculation:becameValid` (only incomplete → valid transition)
+- `feature:unavailable`
+- `history:empty`
+
+Do not infer character availability from timers, network state, or background tasks. “Busy” is only a narrative hand-off. Do not send user-entered amounts, rates, history, or financial inputs to an external service for character dialogue. The character system should work offline and should not modify calculator values, saved rates, or history.
+
+Implement incrementally: first add character-message presentation and hand-off rules; then wire explicit screen events; finally add original artwork and subtle reactions. Keep all calculations and existing input behavior unchanged.
