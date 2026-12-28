@@ -290,13 +290,15 @@ test("Myanmar currency names are spelled out in the picker, weight labels and to
   assert.match(html, /language==="my"\?" အိန္ဒိယရူပီး \(INR\)":" INR"/);
 });
 
-test("responsive styles preserve readable text and reflow narrow layouts", () => {
+test("responsive styles follow reflow and preserve text sizing", () => {
   const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
-  assert.match(styles, /text-size-adjust:100%/);
-  assert.match(styles, /\.amount-with-words\{display:flex;flex-direction:column/);
-  assert.match(styles, /@media\(max-width:360px\)/);
-  assert.match(styles, /\.home-actions\{grid-template-columns:minmax\(0,1fr\)\}/);
-  assert.match(styles, /\.tablewrap\{overscroll-behavior-x:contain\}/);
+  assert.match(styles, /font-size:100%/);
+  assert.match(styles, /container-type:inline-size/);
+  assert.match(styles, /@container card/);
+  assert.match(styles, /grid-template-columns:repeat\(auto-fit,minmax/);
+  assert.match(styles, /max-height: min\(84dvh, 48rem\)/);
+  assert.match(styles, /overscroll-behavior-x:contain/);
+  assert.doesNotMatch(styles, /@media\(max-width:360px\)[\s\S]*?font-size:\s*\d+px/);
   assert.doesNotMatch(styles, /font-size:\s*\d+px\s*!important/);
 });
 test("Myanmar copy uses short everyday wording and preserves thousand pronunciation", () => {
