@@ -263,3 +263,17 @@ test("calculator inputs explain exactly what users should enter in each language
   assert.match(html, /"weightGramsPlaceholder":"ချိန်ထားသော အလေးချိန်ကို ဂရမ်ဖြင့် ထည့်ပါ"/);
   assert.match(html, /"tradeAmountPlaceholder":"ဝယ်ရောင်းမည့် ယူနစ်အရေအတွက်"/);
 });
+
+
+test("currency pair stays side-by-side and uses a clear two-way horizontal swap icon", () => {
+  const pair = html.match(/<div class="currency-pair">([\\s\\S]*?)<\\/div><label for="amount"/);
+  assert.ok(pair, "Currency pair control not found");
+  assert.match(pair[1], /id="fromPicker"/);
+  assert.match(pair[1], /id="toPicker"/);
+  assert.match(pair[1], /class="swap-button"[^>]*id="swapCurrencies"/);
+  assert.match(pair[1], /<svg class="swap-icon"[^>]*viewBox="0 0 24 24"/);
+  assert.match(pair[1], /M4 8h19m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4/);
+  const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(styles, /\.currency-pair\\{display:grid;grid-template-columns:minmax\\(0,1fr\\) 46px minmax\\(0,1fr\\);grid-template-rows:auto/);
+  assert.match(styles, /\.swap-icon\\{[^}]*stroke:currentColor/);
+});
