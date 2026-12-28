@@ -296,6 +296,13 @@ function calcWeight(){
 $("weightCurrency").addEventListener("change",()=>{saveWeightSettings();calcWeight()});$("weightUnit").addEventListener("change",()=>{updateWeightUnitCopy();saveWeightSettings();calcWeight()});
 $("weightReset").onclick=()=>{$("weightUnitPrice").value="";$("weightGrams").value="";$("weightManualRate").value="";saveWeightSettings();calcWeight();$("weightStatus").textContent=tr("weightResetDone")};
 loadWeightSettings();applyLanguage();
+document.addEventListener("error",event=>{
+ const image=event.target;
+ if(!(image instanceof HTMLImageElement)||!image.src.includes("/assets/mascots/"))return;
+ const holder=image.parentElement;
+ if(holder)holder.classList.add("mascot-image-fallback");
+ image.hidden=true;
+},true);
 let currentScreen=null;
 const characterSeen=new Set();
 let characterCurrentScreen="home";
