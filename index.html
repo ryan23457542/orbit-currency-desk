@@ -122,15 +122,11 @@ th,td{border-bottom:1px solid #e7ecef}
 .grid>.card:nth-child(1),.grid>.card:nth-child(3),.grid>.card:nth-child(4),.grid>.card:nth-child(5){background:#fff}
 @media(max-width:680px){main{padding:16px 12px 38px}.card{padding:17px;border-radius:19px}.top{gap:8px}.brand{font-size:21px}.grid{gap:12px}.source-grid{grid-template-columns:1fr}}
 
-/* Guided workflow: exchange quote first, selling price second */
+/* Guided workflow: keep the complete converter available before the weight calculator.
+   Manual and Live modes, amount, result and save actions must remain visible. */
 .grid>.card:nth-child(1){order:-2}
 .grid>.card:nth-child(2){order:-1}
-.grid>.card:nth-child(1) #amount,
-.grid>.card:nth-child(1) #manualTab,
-.grid>.card:nth-child(1) #liveTab,
-.grid>.card:nth-child(1) .result,
-.grid>.card:nth-child(1) .actions{display:none!important}
-.grid>.card:nth-child(1) #manualBox{display:block!important;margin-top:8px}
+.grid>.card:nth-child(1) #manualBox{margin-top:8px}
 .grid>.card:nth-child(1) #manualRate{font-size:20px;font-weight:750}
 .grid>.card:nth-child(1) .currency-pair{max-width:430px}
 .grid>.card:nth-child(1) .currency-pair label{margin-top:8px}
@@ -291,5 +287,5 @@ function pl(){const b=+$("buyRate").value,s=+$("sellRate").value,a=+$("tradeAmou
 $("history").onclick=e=>{const i=e.target.dataset.del;if(i===undefined)return;const h=read();h.splice(+i,1);write(h);render()};$("historySearch").oninput=render;$("clearHistory").onclick=()=>{if(confirm("Delete all saved rate history?")){localStorage.removeItem("orbit-rates");render()}};
 $("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n"),blob=new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();URL.revokeObjectURL(url)};
 render();setMode("manual");calcWeight();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=7",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 </script></body></html>
