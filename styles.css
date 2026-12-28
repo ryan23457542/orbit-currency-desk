@@ -362,3 +362,10 @@ table{min-width:32rem}
 @keyframes character-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.character-avatar,.guide-mascot,.home-mascot img{animation:none}}
 @media(max-width:360px){.character-message{gap:8px;padding:9px}.character-avatar-wrap{flex-basis:44px;width:44px;height:44px}.character-avatar{font-size:1.75rem}}
+
+/* Keep a visible, lightweight placeholder when a mascot file cannot be loaded. */
+.mascot-image-fallback{position:relative;isolation:isolate}
+.mascot-image-fallback>img{display:none!important}
+.mascot-image-fallback::after{content:"O";display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:38% 48% 42% 50%;background:radial-gradient(circle at 32% 25%,#fff 0%,#c9eee1 42%,#75c9b2 100%);color:#176b5c;font-size:1.15rem;font-weight:800;line-height:1;box-shadow:0 4px 10px rgba(25,90,76,.18),inset 0 1px 2px rgba(255,255,255,.9)}
+.character-avatar-wrap.mascot-image-fallback::after{width:2.5rem;height:2.5rem}
+.home-mascot.mascot-image-fallback::after{width:2.8rem;height:2.8rem}
