@@ -203,6 +203,6 @@ test("calculator inputs start blank and do not restore previous amounts", () => 
 
 test("calculator fields recalculate on every input edit", () => {
   assert.match(html, /\["amount","manualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input"/);
-  assert.match(html, /\["weightUnitPrice","weightGrams"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",calcWeight\)\)/);
+  assert.match(html, /\["weightUnitPrice","weightGrams"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",\(\)=>\{saveWeightSettings\(\);calcWeight\(\)\}\)\)/);
   assert.match(html, /\["buyRate","sellRate","tradeAmount"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",pl\)\)/);
 });
