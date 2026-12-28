@@ -47,7 +47,11 @@ async function layoutMetrics(page) {
       bodyWidth: document.body.scrollWidth,
       navLeft: navRect.left,
       navRight: navRect.right,
-      activeScreenCount: document.querySelectorAll(".screen.active").length
+      activeScreenCount: document.querySelectorAll(".screen.active").length,
+      overflowingElements: [...document.querySelectorAll("body *")].map(el => {
+        const rect = el.getBoundingClientRect();
+        return { tag: el.tagName, id: el.id, className: typeof el.className === "string" ? el.className : "", text: (el.textContent || "").trim().slice(0, 50), left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) };
+      }).filter(item => item.width > 0 && (item.left < -1 || item.right > window.innerWidth + 1)).slice(0, 12)
     };
   });
 }
