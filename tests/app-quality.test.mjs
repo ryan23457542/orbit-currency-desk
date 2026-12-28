@@ -74,7 +74,8 @@ test("every visible translation key exists in English, Myanmar and Hindi", () =>
   const keys = [
     ...[...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]),
     ...[...html.matchAll(/data-i18n-placeholder="([^"]+)"/g)].map((m) => m[1]),
-    ...[...html.matchAll(/data-i18n-aria="([^"]+)"/g)].map((m) => m[1])
+    ...[...html.matchAll(/data-i18n-aria="([^"]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/\btr\("([^"]+)"\)/g)].map((m) => m[1])
   ];
   for (const language of ["en", "my", "hi"]) {
     for (const key of keys) assert.ok(dictionary[language]?.[key], "Missing " + language + " translation: " + key);
