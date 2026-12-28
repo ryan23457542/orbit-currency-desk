@@ -242,7 +242,7 @@ function handlePairChange(){
   status("New currency pair: enter a new manual rate or fetch its live rate.");
  }
  activePair=next;liveRate=null;calc();calcWeight();pl();
- if(mode==="live")fetchRate();
+
 }
 
 $("amount").oninput=calc;$("manualRate").oninput=()=>{calc();calcWeight()};
