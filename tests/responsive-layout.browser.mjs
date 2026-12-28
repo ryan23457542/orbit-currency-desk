@@ -230,7 +230,7 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     assert.equal(await page.locator("#characterName").textContent(), "Help");
     assert.match(await page.locator("#characterText").textContent(), /language choice and saved rates/);
 
-    await page.locator('[data-go="converter"]').first().click();
+    await page.locator('#appNav [data-go="converter"]').click();
     await page.locator("#amount").fill("100");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
