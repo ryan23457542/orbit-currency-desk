@@ -78,3 +78,47 @@ test("profit and loss covers break-even, zero quantity, invalid values and overf
   assert.equal(calculate("not-a-rate", 56, 1), null);
   assert.equal(calculate(1, 1e308, 1e308), null);
 });
+
+
+test("currency pair reversal preserves manual rate and reverses trade quote direction", () => {
+  const run = (initial, next) => {
+    const nodes = Object.fromEntries([
+      "from", "to", "buyRate", "sellRate", "manualRate", "manualRateLabel"
+    ].map((id) => [id, { value: initial[id] ?? "", textContent: "" }]));
+    const get = (id) => nodes[id];
+    const start = html.indexOf("function handlePairChange()");
+    const end = html.indexOf('\n["amount","manualRate"]', start);
+    assert.ok(start >= 0 && end > start, "Pair-change handler not found");
+    const execute = new Function(
+      "$", "activePair", "manualRateReversed", "liveRate", "tr",
+      "updateCurrencyButtons", "updateTradeLabels", "calc", "calcWeight", "pl", "status",
+      html.slice(start, end) + "; handlePairChange(); return {nodes, activePair, manualRateReversed, liveRate};"
+    );
+    nodes.from.value = next.from;
+    nodes.to.value = next.to;
+    return execute(
+      get, { from: initial.from, to: initial.to }, false, 123,
+      (key) => key, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}
+    );
+  };
+
+  const reversed = run(
+    { from: "INR", to: "MMK", manualRate: "55", buyRate: "55", sellRate: "56" },
+    { from: "MMK", to: "INR" }
+  );
+  assert.equal(reversed.nodes.manualRate.value, "55");
+  assert.equal(reversed.manualRateReversed, true);
+  assert.equal(Number(reversed.nodes.buyRate.value), 1 / 56);
+  assert.equal(Number(reversed.nodes.sellRate.value), 1 / 55);
+  assert.equal(reversed.liveRate, null);
+
+  const unrelated = run(
+    { from: "INR", to: "MMK", manualRate: "55", buyRate: "55", sellRate: "56" },
+    { from: "USD", to: "MMK" }
+  );
+  assert.equal(unrelated.nodes.manualRate.value, "");
+  assert.equal(unrelated.nodes.buyRate.value, "");
+  assert.equal(unrelated.nodes.sellRate.value, "");
+  assert.equal(unrelated.manualRateReversed, false);
+  assert.equal(unrelated.liveRate, null);
+});
