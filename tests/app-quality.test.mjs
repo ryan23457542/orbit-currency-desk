@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const expectedScreens = [
   "screen-home", "screen-converter", "screen-weight", "screen-trade",
   "screen-market", "screen-history", "screen-settings"
@@ -53,4 +54,36 @@ test("manual conversion multiplies forward and divides in reverse", () => {
   assert.equal(convert(5500, "MMK", "INR", "INR", "MMK", 55), 100);
   assert.equal(convert(100, "USD", "MMK", "INR", "MMK", 55), null);
   assert.equal(convert(100, "INR", "MMK", "INR", "MMK", 0), null);
+});
+
+test("profit and loss uses quote-currency spread and rejects blank quantity", () => {
+  const start = html.indexOf("function calculateProfitLoss(");
+  const end = html.indexOf("\nfunction pl()", start);
+  assert.ok(start >= 0 && end > start, "Profit/loss helper not found");
+  const calculate = new Function(html.slice(start, end) + "; return calculateProfitLoss;")();
+  assert.deepEqual(calculate(55, 56, 100), { profit: 100, percent: 100 / 55, spread: 1 });
+  assert.deepEqual(calculate(56, 55, 100), { profit: -100, percent: -100 / 56, spread: -1 });
+  assert.equal(calculate(55, 56, ""), null);
+});
+
+test("every visible translation key exists in English, Myanmar and Hindi", () => {
+  const start = html.indexOf("const I18N=") + 11;
+  const end = html.indexOf(";\nconst $=", start);
+  assert.ok(start >= 11 && end > start, "Translation dictionary not found");
+  const dictionary = JSON.parse(html.slice(start, end));
+  const keys = [
+    ...[...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/data-i18n-placeholder="([^"]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/data-i18n-aria="([^"]+)"/g)].map((m) => m[1])
+  ];
+  for (const language of ["en", "my", "hi"]) {
+    for (const key of keys) assert.ok(dictionary[language]?.[key], "Missing " + language + " translation: " + key);
+  }
+});
+
+test("language shortcut is wired and the PWA caches its stylesheet", () => {
+  assert.match(html, /\$\("languageToggle"\)\.onclick=/);
+  assert.match(html, /href="\.\/*styles\.css"/);
+  assert.match(serviceWorker, /"\.\/styles\.css"/);
+  assert.doesNotMatch(html, /<style>/i, "The old conflicting inline style stack remains");
 });
