@@ -270,6 +270,39 @@ test("calculator inputs explain exactly what users should enter in each language
 });
 
 
+
+test("currency amount prompt follows the selected source currency", () => {
+  const start = html.indexOf("function updateAmountPrompt()");
+  const end = html.indexOf("\\nfunction applyLanguage()", start);
+  assert.ok(start >= 0 && end > start, "Contextual amount prompt helper not found");
+  const dictionaryStart = html.indexOf("const I18N=") + 11;
+  const dictionaryEnd = html.indexOf(";\\nconst $=", dictionaryStart);
+  const dictionary = JSON.parse(html.slice(dictionaryStart, dictionaryEnd));
+  const nodes = {
+    from: { value: "INR" },
+    amountLabel: { textContent: "" },
+    amount: { placeholder: "" }
+  };
+  const update = new Function("$", "tr", html.slice(start, end) + "; return updateAmountPrompt;")(
+    (id) => nodes[id],
+    (key) => dictionary.my[key]
+  );
+
+  update();
+  assert.equal(nodes.amountLabel.textContent, "ရူပီးငွေပမာဏ ထည့်ပါ");
+  assert.equal(nodes.amount.placeholder, "ရူပီးငွေပမာဏ ထည့်ပါ");
+
+  nodes.from.value = "MMK";
+  update();
+  assert.equal(nodes.amountLabel.textContent, "မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ");
+  assert.equal(nodes.amount.placeholder, "မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ");
+
+  nodes.from.value = "USD";
+  update();
+  assert.equal(nodes.amountLabel.textContent, dictionary.my.amount);
+  assert.equal(nodes.amount.placeholder, dictionary.my.amountPlaceholder);
+});
+
 test("currency pair stays side-by-side and uses a clear two-way horizontal swap icon", () => {
   const pair = html.match(/<div class="currency-pair">([\s\S]*?)<\/div><label(?: id="amountLabel")? for="amount"/);
   assert.ok(pair, "Currency pair control not found");
