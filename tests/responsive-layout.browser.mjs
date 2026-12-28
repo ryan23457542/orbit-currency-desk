@@ -132,6 +132,7 @@ test("captures review screenshots for the core screens in all supported language
     try {
       await page.screenshot({ path: `${outputDir}/${language.code}-home.png`, fullPage: true });
       for (const screen of ["converter", "weight", "trade"]) {
+        await page.locator('#appNav [data-go="home"]').click();
         await page.locator(`[data-go="${screen}"]`).first().click();
         await page.locator(`#screen-${screen}.active`).waitFor();
         await page.screenshot({ path: `${outputDir}/${language.code}-${screen}.png`, fullPage: true });
