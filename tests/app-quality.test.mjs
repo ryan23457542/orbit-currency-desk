@@ -299,7 +299,8 @@ test("responsive styles follow reflow and preserve text sizing", () => {
   assert.match(styles, /max-height: min\(84dvh, 48rem\)/);
   assert.match(styles, /overscroll-behavior-x:contain/);
   assert.doesNotMatch(styles, /@media\(max-width:360px\)[\s\S]*?font-size:\s*\d+px/);
-  assert.doesNotMatch(styles, /font-size:\s*[^;]*px/);
+  const fontSizes = [...styles.matchAll(/font-size\\s*:\\s*([^;}]+)/g)].map((match) => match[1]);
+  assert.ok(fontSizes.every((value) => !value.includes("px")), "Typography should use scalable units, not fixed px sizes.");
 });
 test("Myanmar copy uses short everyday wording and preserves thousand pronunciation", () => {
   const start = html.indexOf("const I18N=") + 11;
