@@ -299,7 +299,7 @@ test("responsive styles follow reflow and preserve text sizing", () => {
   assert.match(styles, /max-height: min\(84dvh, 48rem\)/);
   assert.match(styles, /overscroll-behavior-x:contain/);
   assert.doesNotMatch(styles, /@media\(max-width:360px\)[\s\S]*?font-size:\s*\d+px/);
-  assert.doesNotMatch(styles, /font-size:\s*\d+px\s*!important/);
+  assert.doesNotMatch(styles, /font-size:\s*[^;]*px/);
 });
 test("Myanmar copy uses short everyday wording and preserves thousand pronunciation", () => {
   const start = html.indexOf("const I18N=") + 11;
