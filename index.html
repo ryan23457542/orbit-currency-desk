@@ -76,6 +76,7 @@ th{color:#8e8e93}
 <header class="top"><div><div class="brand">◈ ORBIT Currency Desk</div><div class="muted">Personal multi-currency rate calculator</div></div><span class="tag">PWA · v1.0</span></header>
 <div class="grid">
 <section class="card"><h2>Currency Converter</h2><div class="currency-pair"><div class="currency-field"><label>From</label><button type="button" class="currency-trigger" id="fromPicker" aria-label="Choose source currency"><span class="currency-code">INR</span><span class="currency-name">🇮🇳 Indian Rupee</span><span class="chevron">⌄</span></button><select id="from" aria-hidden="true" tabindex="-1"></select></div><button type="button" class="swap-button" id="swapCurrencies" aria-label="Swap currencies" title="Swap From and To">⇅</button><div class="currency-field"><label>To</label><button type="button" class="currency-trigger" id="toPicker" aria-label="Choose target currency"><span class="currency-code">MMK</span><span class="currency-name">🇲🇲 Myanmar Kyat</span><span class="chevron">⌄</span></button><select id="to" aria-hidden="true" tabindex="-1"></select></div></div><label>Amount</label><input id="amount" type="number" min="0" step="any" value="1"><div class="tabs"><button id="manualTab" class="active">Manual rate</button><button id="liveTab">Live market rate</button></div><div id="manualBox" class="hidden"><label id="manualRateLabel">Manual rate (1 From = ? To)</label><input id="manualRate" type="number" min="0" step="any" placeholder="Enter rate"></div><div class="result"><small>Converted amount</small><div class="amount" id="converted">—</div><div class="muted" id="rateLine">Get a rate to begin</div></div><div class="actions"><button class="btn primary" id="refresh">↻ Get live rate</button><button class="btn" id="saveRate">Save rate</button></div><div class="status" id="rateStatus">Manual rate is the primary mode. Live market rates will appear only from a verified market source.</div></section>
+<section class="card"><h2>Weight Price Calculator</h2><div class="muted">Set a market quote per chosen weight, then enter the measured grams.</div><div class="row"><div><label>Quote basis (grams)</label><input id="weightBasis" type="number" min="0.000001" step="any" value="10"></div><div><label>Market price</label><input id="weightPrice" type="number" min="0" step="any" placeholder="Enter price"></div></div><label>Price currency</label><select id="weightCurrency"><option value="INR">🇮🇳 INR · Indian Rupee</option><option value="MMK">🇲🇲 MMK · Myanmar Kyat</option></select><label>Measured weight (grams)</label><input id="weightGrams" type="number" min="0" step="any" placeholder="Enter grams"><div class="result"><small>Calculated price · <span id="weightPrimaryCode">INR</span></small><div class="amount" id="weightPrimary">—</div><small id="weightSecondaryLabel">Equivalent in MMK</small><div class="amount" id="weightSecondary">—</div><div class="status" id="weightStatus">Enter a quote and weight to calculate.</div></div><div class="actions"><button class="btn" id="weightReset">Reset calculator</button></div><div class="foot">The secondary currency uses the current Manual INR / MMK rate in the Currency Converter. Select the INR / MMK pair there to enable the equivalent amount.</div></section>
 <section class="card"><h2>Buy / Sell & Profit / Loss</h2><label>Buy rate</label><input id="buyRate" type="number" min="0" step="any" placeholder="Buy rate"><label>Sell rate</label><input id="sellRate" type="number" min="0" step="any" placeholder="Sell rate"><label>Amount (base currency)</label><input id="tradeAmount" type="number" min="0" step="any" value="1"><div class="result"><small>Estimated P/L</small><div class="amount" id="plAmount">—</div><div class="muted" id="plPercent">Enter buy and sell rates</div></div><div class="status" id="spreadLine">Before fees and taxes.</div></section>
 
 <section class="card wide" id="marketCompare"><h2>Myanmar Market Rate Comparison · USD / MMK</h2><div class="muted" style="margin:-7px 0 13px">Compare each source independently. Rates are not averaged or substituted.</div><div class="source-grid"><div class="source-card"><div class="source-head"><span class="source-name">Exchange Myanmar</span><span class="source-state">Feed unavailable</span></div><div class="source-rate"><strong>Buy / Sell</strong><br>Not connected — no public data API or embeddable feed has been verified yet.<br><br>We will display its actual quote and observation time only after an authorized feed or integration method is confirmed.</div><a class="source-link" href="https://exchangemm.com/" target="_blank" rel="noopener noreferrer">Open Exchange Myanmar ↗</a></div><div class="source-card"><div class="source-head"><span class="source-name">ETCurrency</span><span class="source-state connected">Embedded source</span></div><iframe class="source-frame" src="https://etcurrency.com/embed/usd-to-mmk-black-market?theme=dark" title="ETCurrency USD to MMK parallel market rate" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="source-link" href="https://etcurrency.com/usd-to-mmk-black-market" target="_blank" rel="noopener noreferrer">Open ETCurrency USD / MMK details ↗</a><div class="source-rate">ETCurrency widget refreshes hourly according to its documentation. Its parallel-market figures are indicative and may reflect P2P / USDT market data, not a guaranteed cash-counter quote.</div></div></div><div class="compare-note">Difference calculation is pending until both sources provide comparable, timestamped Buy / Sell data. Do not compare USDT P2P and physical USD cash as if they were identical. Informational display only; no exchange or order placement.</div></section>
@@ -92,7 +93,7 @@ let mode="manual",liveRate=null,manualRateReversed=false;
 for(const id of ["from","to"]){$(id).innerHTML=Object.entries(CUR).map(([c,n])=>'<option value="'+c+'">'+(FLAGS[c]||"🌐")+' '+c+' — '+n+'</option>').join("")}$("from").value="INR";$("to").value="MMK";
 function status(t,c=""){$("rateStatus").textContent=t;$("rateStatus").className="status "+c}
 function calc(){const r=mode==="manual"?Number($("manualRate").value):liveRate,a=Number($("amount").value)||0;if(!(r>0)){$("converted").textContent="—";$("rateLine").textContent="Rate unavailable";return}const result=mode==="manual"&&manualRateReversed?a/r:a*r;$("converted").textContent=fmt(result)+" "+$("to").value;$("rateLine").textContent=mode==="manual"?(manualRateReversed?$("from").value+" ÷ "+fmt(r)+" = "+$("to").value+" · reverse direction":"1 "+$("from").value+" = "+fmt(r)+" "+$("to").value):"1 "+$("from").value+" = "+fmt(r)+" "+$("to").value+" · "+mode}
-function setMode(m){mode=m;$("liveTab").classList.toggle("active",m==="live");$("manualTab").classList.toggle("active",m==="manual");$("manualBox").classList.toggle("hidden",m!=="manual");calc()}
+function setMode(m){mode=m;$("liveTab").classList.toggle("active",m==="live");$("manualTab").classList.toggle("active",m==="manual");$("manualBox").classList.toggle("hidden",m!=="manual");calc();calcWeight()}
 async function fetchRate(){
  liveRate=null;
  status("Live market feed is not connected yet. Official/reference FX rates are intentionally disabled. Use Manual rate until a verified market source is connected.","error");
@@ -165,17 +166,50 @@ function handlePairChange(){
   $("manualRate").value="";$("buyRate").value="";$("sellRate").value="";
   status("New currency pair: enter a new manual rate or fetch its live rate.");
  }
- activePair=next;liveRate=null;calc();pl();
+ activePair=next;liveRate=null;calc();calcWeight();pl();
  if(mode==="live")fetchRate();
 }
 $("liveTab").onclick=()=>setMode("live");$("manualTab").onclick=()=>setMode("manual");$("refresh").onclick=fetchRate;
-$("amount").oninput=$("manualRate").oninput=calc;
+$("amount").oninput=calc;$("manualRate").oninput=()=>{calc();calcWeight()};
 $("from").onchange=$("to").onchange=handlePairChange;
 $("saveRate").onclick=()=>{const r=mode==="manual"?Number($("manualRate").value):liveRate;if(!(r>0)){status("No valid rate to save.","error");return}const effectiveRate=mode==="manual"&&manualRateReversed?1/r:r;const h=read();h.push({date:new Date().toISOString(),from:$("from").value,to:$("to").value,rate:effectiveRate,source:mode==="manual"?(manualRateReversed?"Manual (reverse)":"Manual"):"Live"});write(h.slice(-500));render();status("Rate saved.","ok")};
+const WEIGHT_SETTINGS_KEY="orbit-weight-price-settings-v1";
+function loadWeightSettings(){try{const v=JSON.parse(localStorage.getItem(WEIGHT_SETTINGS_KEY)||"{}");if(v.basis)$("weightBasis").value=v.basis;if(v.price!==undefined)$("weightPrice").value=v.price;if(v.currency)$("weightCurrency").value=v.currency}catch{}}
+function saveWeightSettings(){localStorage.setItem(WEIGHT_SETTINGS_KEY,JSON.stringify({basis:$("weightBasis").value,price:$("weightPrice").value,currency:$("weightCurrency").value}))}
+function getMmkPerInr(){
+ const from=$("from").value,to=$("to").value,r=Number($("manualRate").value);
+ if(!(r>0)||mode!=="manual")return null;
+ if(from==="INR"&&to==="MMK")return manualRateReversed?1/r:r;
+ if(from==="MMK"&&to==="INR")return manualRateReversed?r:1/r;
+ return null;
+}
+function calcWeight(){
+ const basis=Number($("weightBasis").value),price=Number($("weightPrice").value),grams=Number($("weightGrams").value),currency=$("weightCurrency").value;
+ $("weightPrimaryCode").textContent=currency;
+ $("weightSecondaryLabel").textContent="Equivalent in "+(currency==="INR"?"MMK":"INR");
+ if(!(basis>0)||!(price>=0)||!(grams>=0)||$("weightPrice").value===""||$("weightGrams").value===""){
+  $("weightPrimary").textContent="—";$("weightSecondary").textContent="—";$("weightStatus").textContent="Enter a valid quote basis, market price and measured weight.";return;
+ }
+ const total=grams/basis*price;
+ $("weightPrimary").textContent=fmt(total)+" "+currency;
+ const fx=getMmkPerInr();
+ if(fx){
+  const other=currency==="INR"?total*fx:total/fx;
+  $("weightSecondary").textContent=fmt(other)+" "+(currency==="INR"?"MMK":"INR");
+  $("weightStatus").textContent=grams+" g · "+fmt(price)+" "+currency+" per "+fmt(basis)+" g · converted using current Manual INR / MMK rate.";
+ }else{
+  $("weightSecondary").textContent="—";
+  $("weightStatus").textContent=grams+" g · "+fmt(price)+" "+currency+" per "+fmt(basis)+" g. Set a Manual INR / MMK rate in Currency Converter to show the equivalent.";
+ }
+}
+["weightBasis","weightPrice","weightCurrency"].forEach(id=>$(id).addEventListener("input",()=>{saveWeightSettings();calcWeight()}));
+$("weightGrams").addEventListener("input",calcWeight);
+$("weightReset").onclick=()=>{$("weightBasis").value="10";$("weightPrice").value="";$("weightGrams").value="";$("weightCurrency").value="INR";saveWeightSettings();calcWeight()};
+loadWeightSettings();
 function pl(){const b=+$("buyRate").value,s=+$("sellRate").value,a=+$("tradeAmount").value||0;if(!(b>0&&s>=0)){$("plAmount").textContent="—";$("plPercent").textContent="Enter buy and sell rates";return}const p=(s-b)*a,pc=(s-b)/b*100;$("plAmount").textContent=(p>=0?"+":"")+fmt(p);$("plAmount").className="amount "+(p>=0?"positive":"negative");$("plPercent").textContent=pc.toFixed(2)+"% · before fees";$("spreadLine").textContent="Spread: "+fmt(s-b)}
 ["buyRate","sellRate","tradeAmount"].forEach(id=>$(id).oninput=pl);
 $("history").onclick=e=>{const i=e.target.dataset.del;if(i===undefined)return;const h=read();h.splice(+i,1);write(h);render()};$("historySearch").oninput=render;$("clearHistory").onclick=()=>{if(confirm("Delete all saved rate history?")){localStorage.removeItem("orbit-rates");render()}};
 $("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n"),blob=new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();URL.revokeObjectURL(url)};
-render();setMode("live");
+render();setMode("live");calcWeight();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script></body></html>
