@@ -160,3 +160,15 @@ test("CSV export neutralizes spreadsheet formulas in untrusted text cells", () =
 test("CSV export delays object URL revocation after triggering download", () => {
   assert.match(html, /setTimeout\(\(\)=>URL\.revokeObjectURL\(url\),1000\)/);
 });
+
+
+test("currency picker exposes dialog state and restores keyboard focus", () => {
+  assert.match(html, /id="currencyPicker" aria-hidden="true" role="dialog" aria-modal="true"/);
+  assert.match(html, /id="fromPicker" aria-haspopup="dialog" aria-expanded="false"/);
+  assert.match(html, /id="toPicker" aria-haspopup="dialog" aria-expanded="false"/);
+  assert.match(html, /pickerReturnFocus=\$\(side\+"Picker"\)/);
+  assert.match(html, /pickerReturnFocus\.focus\(\)/);
+  assert.match(html, /if\(e\.key==="Escape"\).*?closeCurrencyPicker\(\)/s);
+  assert.match(html, /if\(e\.shiftKey&&document\.activeElement===first\)/);
+  assert.match(html, /else if\(!e\.shiftKey&&document\.activeElement===last\)/);
+});
