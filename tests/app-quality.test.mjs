@@ -140,7 +140,7 @@ test("service worker only removes ORBIT caches and scopes cached requests", () =
   assert.match(serviceWorker, /key\.startsWith\("orbit-currency-desk-"\)/);
   assert.match(serviceWorker, /url\.origin!==APP_SCOPE\.origin\|\|!url\.pathname\.startsWith\(APP_SCOPE\.pathname\)/);
   assert.match(serviceWorker, /request\.mode==="navigate"/);
-  assert.match(serviceWorker, /orbit-currency-desk-v17/);
+  assert.match(serviceWorker, /__ORBIT_BUILD_ID__/);\n  assert.match(serviceWorker, /orbit-currency-desk-\"\+BUILD_ID/);\n  assert.match(serviceWorker, /fetch\(request,\{cache:\"no-store\"\}\)/);
 });
 
 
@@ -171,4 +171,20 @@ test("currency picker exposes dialog state and restores keyboard focus", () => {
   assert.match(html, /if\(e\.key==="Escape"\).*?closeCurrencyPicker\(\)/s);
   assert.match(html, /if\(e\.shiftKey&&document\.activeElement===first\)/);
   assert.match(html, /else if\(!e\.shiftKey&&document\.activeElement===last\)/);
+});
+
+test("deployed service worker is stamped with the commit and Pages build", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
+  assert.match(workflow, /Stamp the service worker with this commit/);
+  assert.match(workflow, /__ORBIT_BUILD_ID__/);
+  assert.match(workflow, /GITHUB_SHA/);
+});
+
+test("open browser tabs check for updates and reload when a new worker takes control", () => {
+  assert.match(html, /navigator\.serviceWorker\.register\("\.\/sw\.js",\{updateViaCache:"none"\}\)/);
+  assert.match(html, /window\.setInterval\(\(\)=>\{/);
+  assert.match(html, /checkForUpdate\(\)/);
+  assert.match(html, /document\.addEventListener\("visibilitychange"/);
+  assert.match(html, /navigator\.serviceWorker\.addEventListener\("controllerchange"/);
+  assert.match(html, /window\.location\.reload\(\)/);
 });
