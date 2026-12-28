@@ -201,12 +201,12 @@ test("calculator inputs start blank and do not restore previous amounts", () => 
   const loadStart = html.indexOf("function loadWeightSettings()");
   const loadEnd = html.indexOf("\nfunction saveWeightSettings()", loadStart);
   assert.ok(loadStart >= 0 && loadEnd > loadStart, "Weight settings loader not found");
-  assert.match(html.slice(loadStart, loadEnd), /localStorage\.removeItem\(WEIGHT_SETTINGS_KEY\)/);
+  assert.match(html.slice(loadStart, loadEnd), /saved\.rate/);\n  assert.doesNotMatch(html.slice(loadStart, loadEnd), /saved\.(?:price|grams)/);
   assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem\(WEIGHT_SETTINGS_KEY/);
 });
 
 test("calculator fields recalculate on every input edit", () => {
   assert.match(html, /\["amount","manualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input"/);
-  assert.match(html, /\["weightUnitPrice","weightGrams"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",\(\)=>\{saveWeightSettings\(\);calcWeight\(\)\}\)\)/);
+  assert.match(html, /\["weightUnitPrice","weightGrams","weightManualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",\(\)=>\{saveWeightSettings\(\);calcWeight\(\)\}\)\)/);
   assert.match(html, /\["buyRate","sellRate","tradeAmount"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",pl\)\)/);
 });
