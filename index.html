@@ -367,8 +367,9 @@ function showCharacter(screen,force=false){
  const config=characterConfig[screen];
  if(!config)return;
  characterCurrentScreen=screen;
- const destination=$("screen-"+screen);
- if(destination)destination.insertBefore($("characterDock"),destination.firstChild);
+ // The floating companion is the single conversational surface. Keep the legacy
+ // in-flow dock hidden so two character message cards never compete for attention.
+ $("characterDock").hidden=true;
  $("characterDock").dataset.screen=screen;
  $("characterDock").dataset.role=config.speaker;
  characterSeen.add(screen);
@@ -399,33 +400,46 @@ $("characterReopen").addEventListener("click",()=>showCharacter(characterCurrent
 const companionLayer=$("virtualCompanion"),companionTrigger=$("virtualCompanionTrigger");
 let companionPoint=null,companionDrag=null,companionRoamTimer=null,companionSuppressClick=false;
 function companionBounds(){
- const rect=companionTrigger.getBoundingClientRect(),width=rect.width||92,height=rect.height||122;
- return {width,height,maxX:Math.max(8,innerWidth-width-8),maxY:Math.max(8,innerHeight-height-96)};
+ const rect=companionTrigger.getBoundingClientRect(),viewport=window.visualViewport,width=rect.width||92,height=rect.height||122;
+ const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
+ return {width,height,maxX:Math.max(8,viewWidth-width-8),maxY:Math.max(8,viewHeight-height-96)};
 }
 function companionSafe(x,y){
  const b=companionBounds();
  if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
- return [[.2,.2],[.8,.2],[.5,.8]].every(([rx,ry])=>
-  !document.elementsFromPoint(x+b.width*rx,y+b.height*ry)
-   .filter(node=>!companionLayer.contains(node))
-   .some(node=>node.closest&&node.closest("input,select,textarea,button,a,[role=button],.nav-item,.home-action")));
+ const candidate={left:x,top:y,right:x+b.width,bottom:y+b.height};
+ const controls=[...document.querySelectorAll("input,select,textarea,button,a,[role=button],.nav-item,.home-action")]
+  .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length);
+ if(controls.some(node=>{
+  const r=node.getBoundingClientRect();
+  return candidate.left<r.right&&candidate.right>r.left&&candidate.top<r.bottom&&candidate.bottom>r.top;
+ }))return false;
+ return true;
 }
 function setCompanionPoint(x,y){
  const b=companionBounds();
  companionPoint={x:Math.max(8,Math.min(b.maxX,x)),y:Math.max(8,Math.min(b.maxY,y))};
  companionTrigger.style.left=companionPoint.x+"px";
  companionTrigger.style.top=companionPoint.y+"px";
- const card=$("virtualCompanionCard"),cardWidth=Math.min(270,innerWidth-36);
- card.style.left=Math.max(12,Math.min(innerWidth-cardWidth-12,companionPoint.x+b.width-cardWidth))+"px";
- card.style.top=Math.max(8,companionPoint.y-150)+"px";
+ const card=$("virtualCompanionCard"),viewport=window.visualViewport,viewWidth=viewport?.width||innerWidth,viewTop=viewport?.offsetTop||0,viewHeight=viewport?.height||innerHeight,cardWidth=Math.min(270,viewWidth-28),cardHeight=card.offsetHeight||112;
+ const left=Math.max(8,Math.min(viewWidth-cardWidth-8,companionPoint.x+b.width-cardWidth));
+ const above=companionPoint.y-cardHeight-12,below=companionPoint.y+b.height+12;
+ const top=above>=viewTop+8?above:Math.min(below,viewTop+viewHeight-cardHeight-8);
+ card.style.left=(left+(viewport?.offsetLeft||0))+"px";
+ card.style.top=Math.max(viewTop+8,top)+"px";
 }
 function findCompanionSpot(){
- const b=companionBounds();
- for(let i=0;i<28;i++){
-  const x=12+Math.random()*Math.max(1,b.maxX-24),y=18+Math.random()*Math.max(1,b.maxY-36);
-  if(companionSafe(x,y))return {x,y};
+ const b=companionBounds(),candidates=[];
+ // Try roomy corners first, then scan the visible viewport deterministically.
+ for(const [x,y] of [[b.maxX,b.maxY],[b.maxX,12],[12,b.maxY],[12,12],[Math.round(b.maxX/2),12],[Math.round(b.maxX/2),b.maxY]]){
+  candidates.push({x,y});
  }
- return companionPoint||{x:b.maxX,y:b.maxY};
+ for(let y=12;y<=b.maxY;y+=24)for(let x=12;x<=b.maxX;x+=24)candidates.push({x,y});
+ const current=companionPoint;
+ candidates.sort((a,b2)=>current?Math.hypot(b2.x-current.x,b2.y-current.y)-Math.hypot(a.x-current.x,a.y-current.y):0);
+ for(const point of candidates)if(companionSafe(point.x,point.y))return point;
+ // If the viewport has no free slot, retain the last known position instead of covering a control.
+ return current||{x:b.maxX,y:b.maxY};
 }
 function scheduleCompanionRoam(){
  clearTimeout(companionRoamTimer);
@@ -473,12 +487,28 @@ companionTrigger.addEventListener("keydown",event=>{
 });
 window.addEventListener("resize",()=>{if(companionPoint)setCompanionPoint(companionPoint.x,companionPoint.y)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleCompanionRoam();else clearTimeout(companionRoamTimer)});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",()=>{if(companionPoint)setCompanionPoint(companionPoint.x,companionPoint.y)});
 startCompanionRoaming();
 // Interaction awareness is local to the active screen; no keystrokes or personal data are stored.
 const companionInteractionCopy={
- en:{focus:"I’m here beside you. I can explain this step whenever you need.",thinking:"Let me work through this with you.",result:"I’ve worked it out. Here’s your result; you can review the steps any time."},
- my:{focus:"ဒီအဆင့်မှာ လိုအပ်ရင် ဘေးနားကနေ ကူညီရှင်းပြပေးမယ်နော်။",thinking:"ဒီတွက်ချက်မှုကို အတူတူ စဉ်းစားကြည့်ရအောင်။",result:"တွက်ချက်ပြီးပါပြီ။ ရလဒ်ကို ကြည့်နိုင်သလို အဆင့်တွေကိုလည်း ပြန်ရှင်းပြပေးနိုင်ပါတယ်။"},
- hi:{focus:"मैं यहीं पास हूँ। ज़रूरत हो तो इस चरण को समझा सकता हूँ।",thinking:"आइए, इसे साथ मिलकर समझते हैं।",result:"गणना पूरी हुई। आप परिणाम देख सकते हैं और चाहें तो चरणों को समझ सकते हैं।"}
+ en:{
+  welcome:{focus:"Hi, I’m Orbi. What would you like to work on?",listening:"I’m following along. Take your time.",thinking:"Let’s take this one step at a time.",result:"That’s ready. You’re all set."},
+  guide:{focus:"I’m Milo. Enter an amount and I’ll help with the calculation.",listening:"I’m watching this step with you.",thinking:"Hmm… let me work through the numbers.",result:"Nora has the result ready for you."},
+  success:{focus:"I’m Nora. I’ll help you check the result.",listening:"Almost there. I’m following along.",thinking:"Let’s check that result carefully.",result:"All done! Here’s your result."},
+  help:{focus:"I’m Tiko. I can show you where to go next.",listening:"I’m right here if you need a hand.",thinking:"Let’s make this clearer, one step at a time.",result:"There we go. You can continue whenever you’re ready."}
+ },
+ my:{
+  welcome:{focus:"မင်္ဂလာပါ။ ကျွန်တော် Orbi ပါ။ ဘာလုပ်ကြည့်ချင်လဲ။",listening:"အေးအေးဆေးဆေး လုပ်ပါနော်။ Orbi စောင့်ကြည့်ပေးနေပါတယ်။",thinking:"တစ်ဆင့်ချင်း အတူတူ လုပ်ကြည့်ရအောင်။",result:"အဆင်သင့်ဖြစ်ပါပြီနော်။"},
+  guide:{focus:"Milo ပါ။ ငွေပမာဏလေး ထည့်ပေးရင် တွက်ချက်ပေးမယ်နော်။",listening:"ထည့်နေတဲ့အဆင့်လေးကို Milo လိုက်ကြည့်ပေးနေပါတယ်။",thinking:"ဟုတ်ကဲ့… ကိန်းဂဏန်းလေးတွေ စစ်ပြီး တွက်ကြည့်နေပါတယ်။",result:"Nora က ရလဒ်လေးကို အသင့်ပြင်ပေးထားပါပြီ။"},
+  success:{focus:"Nora ပါ။ ရလဒ်လေးကို အတူစစ်ကြည့်ရအောင်နော်။",listening:"ရလဒ်ရဖို့ နီးလာပါပြီနော်။",thinking:"မှန်ကန်မှုရှိမရှိ သေချာစစ်ကြည့်နေပါတယ်။",result:"Nora ပါ။ တွက်ချက်ပြီးပါပြီနော်။ ဒီမှာ ရလဒ်လေးပါ။"},
+  help:{focus:"Tiko ပါ။ နောက်တစ်ဆင့် ဘယ်လိုလုပ်ရမလဲ ကူညီပြပေးမယ်နော်။",listening:"လိုအပ်ရင် Tiko ဒီနားမှာရှိပါတယ်နော်။",thinking:"နားလည်လွယ်အောင် တစ်ဆင့်ချင်း ရှင်းပြကြည့်ရအောင်။",result:"ဒီလိုပါပဲနော်။ အဆင်ပြေတဲ့အချိန် ဆက်လုပ်နိုင်ပါတယ်။"}
+ },
+ hi:{
+  welcome:{focus:"नमस्ते, मैं Orbi हूँ। आज क्या करना चाहेंगे?",listening:"आराम से करें, मैं साथ हूँ।",thinking:"आइए, इसे एक-एक कदम करके करते हैं।",result:"तैयार है। आप आगे बढ़ सकते हैं।"},
+  guide:{focus:"मैं Milo हूँ। राशि भरें, मैं हिसाब में मदद करूँगा।",listening:"मैं इस चरण को ध्यान से देख रहा हूँ।",thinking:"हम्म… मैं संख्याएँ जाँचकर हिसाब कर रहा हूँ।",result:"Nora ने आपका परिणाम तैयार कर दिया है।"},
+  success:{focus:"मैं Nora हूँ। आइए परिणाम को साथ में जाँचें।",listening:"बस होने ही वाला है।",thinking:"मैं परिणाम को ध्यान से जाँच रही हूँ।",result:"हो गया! यह रहा आपका परिणाम।"},
+  help:{focus:"मैं Tiko हूँ। अगला कदम ढूँढने में मदद करूँगा।",listening:"ज़रूरत हो तो मैं यहीं हूँ।",thinking:"आइए, इसे आसान चरणों में समझते हैं।",result:"बस इतना ही। तैयार हों तो आगे बढ़ें।"}
+ }
 };
 let companionInteractionTimer=null;
 function companionReact(target,phase){
@@ -488,21 +518,22 @@ function companionReact(target,phase){
  if(!config)return;
  const names={welcome:"Orbi",guide:"Milo",success:"Nora",help:"Tiko"};
  const avatar=$("virtualCompanionAvatar"),language=document.documentElement.lang==="my"?"my":document.documentElement.lang==="hi"?"hi":"en";
- const copy=companionInteractionCopy[language];
- const role=["converter","weight","trade","age","calendar","datetime"].includes(screenName)?"guide":config.speaker;
+ const baseRole=["converter","weight","trade","age","calendar","datetime"].includes(screenName)?"guide":config.speaker;
+ const role=phase==="result"?"success":baseRole;
+ const copy=companionInteractionCopy[language][baseRole];
  const image=role==="guide"?"assets/characters/calculator-guide-full.svg":role==="success"?"assets/characters/success-full.svg":role==="welcome"?"assets/characters/welcome-full.svg":"assets/characters/help-full.svg";
  $("virtualCompanion").dataset.role=role;
- $("virtualCompanion").dataset.action=phase==="input"?"thinking":phase==="result"?"result":"explaining";
+ $("virtualCompanion").dataset.action=phase==="input"?"thinking":phase==="result"?"result":phase==="focus"?"listening":"explaining";
  $("virtualCompanionName").textContent=names[role];
- $("virtualCompanionText").textContent=phase==="input"?copy.thinking:phase==="result"?copy.result:copy.focus;
+ $("virtualCompanionText").textContent=phase==="input"?copy.thinking:phase==="result"?companionInteractionCopy[language].success.result:phase==="focus"?copy.listening:copy.focus;
  if(avatar.getAttribute("src")!==image)avatar.src=image;
  const rect=target.getBoundingClientRect(),bounds=companionBounds();
  const right={x:rect.right+12,y:rect.top+(rect.height-bounds.height)/2};
  const left={x:rect.left-bounds.width-12,y:rect.top+(rect.height-bounds.height)/2};
  const spot=companionSafe(right.x,right.y)?right:companionSafe(left.x,left.y)?left:findCompanionSpot();
- setCompanionPoint(spot.x,spot.y);
  const card=$("virtualCompanionCard");
  card.classList.remove("hidden");
+ setCompanionPoint(spot.x,spot.y);
  companionTrigger.setAttribute("aria-expanded","true");
  clearTimeout(companionInteractionTimer);
  companionInteractionTimer=setTimeout(()=>{

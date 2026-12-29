@@ -467,3 +467,26 @@ html[lang="my"] .nav-item{line-height:1.45}
 html[lang="my"] :is(.datetime-label,.datetime-zone-label,.datetime-date,.datetime-zone,.calendar-weekday,.calendar-note,.calendar-month-controls strong,.calendar-difference h3,.calculation-explanation summary,.calculation-explanation p,.weight-total-row small){line-height:1.75}
 html[lang="my"] .calendar-weekday{display:grid;place-items:center;min-height:44px;padding:6px 2px;overflow-wrap:anywhere}
 html[lang="my"] .calendar-month-button{min-height:44px;padding-block:10px;line-height:1.55}
+
+
+/* Distinct companion body language: each character has a recognizable idle and response rhythm. */
+.virtual-companion-trigger img{transform-origin:50% 82%}
+.virtual-companion[data-role="welcome"] .virtual-companion-trigger img{animation:companion-orbi-idle 3.6s ease-in-out infinite}
+.virtual-companion[data-role="guide"] .virtual-companion-trigger img{animation:companion-milo-idle 3.1s ease-in-out infinite}
+.virtual-companion[data-role="success"] .virtual-companion-trigger img{animation:companion-nora-idle 2.8s ease-in-out infinite}
+.virtual-companion[data-role="help"] .virtual-companion-trigger img{animation:companion-tiko-idle 3.9s ease-in-out infinite}
+.virtual-companion[data-action="listening"] .virtual-companion-trigger img{animation:companion-listen 1.5s ease-in-out infinite}
+.virtual-companion[data-action="thinking"] .virtual-companion-trigger img{animation:companion-think 1.25s ease-in-out infinite}
+.virtual-companion[data-action="explaining"] .virtual-companion-trigger img{animation:companion-speak 1.05s ease-in-out infinite}
+.virtual-companion[data-role="success"][data-action="result"] .virtual-companion-trigger img{animation:companion-celebrate .72s cubic-bezier(.2,.8,.25,1) 2}
+@keyframes companion-orbi-idle{0%,100%{transform:translate3d(0,0,18px) rotateY(-6deg) rotateZ(-1deg)}50%{transform:translate3d(0,-7px,22px) rotateY(7deg) rotateZ(1deg)}}
+@keyframes companion-milo-idle{0%,100%{transform:translate3d(0,0,18px) rotateY(-5deg) rotateX(2deg)}35%{transform:translate3d(1px,-4px,22px) rotateY(5deg) rotateX(-4deg)}70%{transform:translate3d(-1px,-2px,20px) rotateY(-2deg) rotateX(1deg)}}
+@keyframes companion-nora-idle{0%,100%{transform:translate3d(0,0,18px) rotateY(-4deg) scale(1)}50%{transform:translate3d(0,-9px,24px) rotateY(5deg) scale(1.015)}}
+@keyframes companion-tiko-idle{0%,100%{transform:translate3d(0,0,18px) rotateY(7deg) rotateZ(1deg)}30%{transform:translate3d(0,-5px,21px) rotateY(-8deg) rotateZ(-1deg)}65%{transform:translate3d(0,-2px,19px) rotateY(4deg) rotateZ(1deg)}}
+@keyframes companion-listen{0%,100%{transform:translate3d(0,0,18px) rotateY(-8deg) rotateX(1deg)}50%{transform:translate3d(-3px,-4px,24px) rotateY(-17deg) rotateX(-5deg)}}
+@keyframes companion-think{0%,100%{transform:translate3d(0,0,18px) rotateY(-5deg) rotateX(2deg)}50%{transform:translate3d(2px,-8px,25px) rotateY(13deg) rotateX(-8deg)}}
+@keyframes companion-speak{0%,100%{transform:translate3d(0,0,18px) rotateY(-5deg) scale(1)}35%{transform:translate3d(0,-4px,22px) rotateY(5deg) scale(1.018)}70%{transform:translate3d(0,-1px,20px) rotateY(-3deg) scale(1)}}
+@keyframes companion-celebrate{0%,100%{transform:translate3d(0,0,18px) rotateZ(0) scale(1)}35%{transform:translate3d(0,-17px,28px) rotateZ(-5deg) scale(1.055)}65%{transform:translate3d(0,-9px,24px) rotateZ(5deg) scale(1.035)}}
+@media(max-width:420px){.virtual-companion-card{width:min(260px,calc(100vw - 24px));padding:11px 12px}.virtual-companion-card p{font-size:.9rem;line-height:1.65}}
+@media(max-height:620px){.virtual-companion-trigger{transform:scale(.86);transform-origin:bottom right}.virtual-companion-card{max-height:34vh;overflow:auto}}
+@media(prefers-reduced-motion:reduce){.virtual-companion[data-role] .virtual-companion-trigger img{animation:none!important;transform:none!important}}
