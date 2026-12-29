@@ -80,6 +80,21 @@ test("reflows without page-level horizontal scrolling at supported viewport size
   }
 });
 
+test("home tool layout uses compact multi-column cards on phone and tablet widths", async () => {
+  for (const width of [360, 390, 430, 600]) {
+    const { context, page } = await startApp({ width, height: 844 }, "my");
+    try {
+      const columns = await page.locator(".home-actions").evaluate(element =>
+        getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length
+      );
+      assert.ok(columns >= 2, `home tools should show at least two columns at ${width}px; got ${columns}`);
+      assert.equal(await page.locator(".home-action").count(), 5);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 test("keeps the interface usable when text is enlarged to 200% at 320 CSS pixels", async t => {
   for (const scale of [2]) {
     for (const language of LANGUAGES) {
