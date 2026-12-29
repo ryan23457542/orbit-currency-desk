@@ -239,6 +239,15 @@ test("reference rig maps the four exact source characters without claiming unfin
   }
 });
 
+test("Orbi occlusion underlay plan keeps flattened-part animation behind an explicit visual approval gate", () => {
+  const plan = readFileSync(new URL("../assets/characters/reference/orbi-occlusion-underlay-plan.md", import.meta.url), "utf8");
+  assert.match(plan, /Production readiness remains false/);
+  assert.match(plan, /previous generic inpainting experiment produced visible dark\/gray artifacts and is rejected/i);
+  assert.match(plan, /visually indistinguishable from the original source/i);
+  assert.match(plan, /automated geometry tests alone are insufficient/i);
+  assert.match(plan, /Live companion UI: unchanged/);
+});
+
 test("animation states have reduced-motion fallbacks and valid sequencing references", () => {
   for (const name of stateNames) {
     assert.ok(states.states[name], "Missing state: " + name);
