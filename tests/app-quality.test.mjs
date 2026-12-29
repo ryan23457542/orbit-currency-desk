@@ -392,3 +392,24 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   assert.ok(html.includes('unit:$("weightUnit").value'));
 
 });
+
+
+test("every visible form control has a persistent accessible name", () => {
+  const labels = new Set([...html.matchAll(/<label\\b[^>]*\\bfor="([^"]+)"/gi)].map(match => match[1]));
+  const controls = [...html.matchAll(/<(input|select|textarea)\\b[^>]*>/gi)].map(match => match[0]);
+  const missing = controls.filter(tag => {
+    if (/\\baria-hidden="true"/i.test(tag) || /\\btabindex="-1"/i.test(tag)) return false;
+    const id = tag.match(/\\bid="([^"]+)"/i)?.[1];
+    return !(id && labels.has(id)) && !/\\baria-label="[^"]+"/i.test(tag) && !/\\baria-labelledby="[^"]+"/i.test(tag);
+  });
+  assert.deepEqual(missing, [], "Visible form controls need an associated label or accessible name");
+  assert.match(html, /id="currencySearch"[^>]*aria-label="Search by currency name or code"[^>]*data-i18n-aria="currencySearchPlaceholder"/);
+});
+
+test("important calculator outputs expose polite status announcements", () => {
+  for (const id of ["converted", "weightINR", "weightMMK", "plAmount", "ageOutput", "calendarDifferenceOutput"]) {
+    const element = html.match(new RegExp('<[^>]+\\bid="' + id + '"[^>]*>'));
+    assert.ok(element, "Missing result element: " + id);
+    assert.match(element[0], /aria-live="polite"/, id + " should announce updated results");
+  }
+});
