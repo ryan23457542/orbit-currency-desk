@@ -273,9 +273,9 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
   const calcWeight = extractFunction(
     "calcWeight",
     '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult"],
+    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult", "hideWeightExplanation"],
     "calcWeight"
-  )(get, convert, String, () => "", () => "", (key) => key, "en", () => {});
+  )(get, convert, String, () => "", () => "", (key) => key, "en", () => {}, () => {});
 
   nodes.weightCurrency.value = "INR";
   nodes.weightUnitPrice.value = "0";
