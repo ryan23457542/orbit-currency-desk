@@ -8,7 +8,8 @@ const manifest = JSON.parse(readFileSync(new URL("../assets/characters/reference
 function extractObject(source, pattern, label) {
   const match = source.match(pattern);
   assert.ok(match, label + " declaration must exist");
-  return JSON.parse(match[1]);
+  const jsonCompatible = match[1].replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g, '$1"$2"$3');
+  return JSON.parse(jsonCompatible);
 }
 
 test("browser cropper source dimensions match the canonical rig manifest", () => {
@@ -26,7 +27,8 @@ test("browser cropper source dimensions match the canonical rig manifest", () =>
 test("browser cropper uses the four exact manifest pixel rectangles", () => {
   const match = html.match(/const crops = (\[[\s\S]*?\]);/);
   assert.ok(match, "crop rectangle list must exist");
-  const cropperCrops = JSON.parse(match[1]);
+  const jsonCompatible = match[1].replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g, '$1"$2"$3');
+  const cropperCrops = JSON.parse(jsonCompatible);
   const expectedCrops = Object.entries(manifest.sourceCropPixels).map(([name, crop]) => ({
     name,
     x: crop.x,
