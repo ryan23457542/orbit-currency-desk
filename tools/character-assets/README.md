@@ -10,7 +10,7 @@ Open the [Google Colab notebook](https://colab.research.google.com/github/ryan23
 2. Upload only the original `assets/characters/Orbi/Orbi.webp` runtime image.
 3. Review the transparent PNG at full size.
 4. If edges/details are wrong, repair the mask in GIMP before approval.
-5. Export the lossless WebP only after manual review.
+5. The current Orbi draft has been visually approved by the user. Re-run the approval and export cells to create and verify the lossless WebP in the Colab session.
 
 ## Tools
 
@@ -29,4 +29,4 @@ Open the [Google Colab notebook](https://colab.research.google.com/github/ryan23
 - Pilot Orbi first. Do not batch-process Milo, Nora or Tiko until Orbi passes review.
 - Passing notebook cells is not proof of visual quality. A human review is required before any production PR.
 
-The notebook deliberately blocks WebP delivery export until the reviewer changes the approval flag after manual inspection.
+The notebook records the user's approval of the current Orbi pilot draft. The export cell verifies dimensions and real alpha transparency; it leaves the output in the Colab session and does not force a download.
