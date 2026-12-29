@@ -476,9 +476,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleCo
 startCompanionRoaming();
 // Interaction awareness is local to the active screen; no keystrokes or personal data are stored.
 const companionInteractionCopy={
- en:{focus:"I’m here beside you. I can explain this step whenever you need.",thinking:"Let me work through this with you."},
- my:{focus:"ဒီအဆင့်မှာ လိုအပ်ရင် ဘေးနားကနေ ကူညီရှင်းပြပေးမယ်နော်။",thinking:"ဒီတွက်ချက်မှုကို အတူတူ စဉ်းစားကြည့်ရအောင်။"},
- hi:{focus:"मैं यहीं पास हूँ। ज़रूरत हो तो इस चरण को समझा सकता हूँ।",thinking:"आइए, इसे साथ मिलकर समझते हैं।"}
+ en:{focus:"I’m here beside you. I can explain this step whenever you need.",thinking:"Let me work through this with you.",result:"I’ve worked it out. Here’s your result; you can review the steps any time."},
+ my:{focus:"ဒီအဆင့်မှာ လိုအပ်ရင် ဘေးနားကနေ ကူညီရှင်းပြပေးမယ်နော်။",thinking:"ဒီတွက်ချက်မှုကို အတူတူ စဉ်းစားကြည့်ရအောင်။",result:"တွက်ချက်ပြီးပါပြီ။ ရလဒ်ကို ကြည့်နိုင်သလို အဆင့်တွေကိုလည်း ပြန်ရှင်းပြပေးနိုင်ပါတယ်။"},
+ hi:{focus:"मैं यहीं पास हूँ। ज़रूरत हो तो इस चरण को समझा सकता हूँ।",thinking:"आइए, इसे साथ मिलकर समझते हैं।",result:"गणना पूरी हुई। आप परिणाम देख सकते हैं और चाहें तो चरणों को समझ सकते हैं।"}
 };
 let companionInteractionTimer=null;
 function companionReact(target,phase){
@@ -492,9 +492,9 @@ function companionReact(target,phase){
  const role=["converter","weight","trade","age","calendar","datetime"].includes(screenName)?"guide":config.speaker;
  const image=role==="guide"?"assets/characters/calculator-guide-full.svg":role==="success"?"assets/characters/success-full.svg":role==="welcome"?"assets/characters/welcome-full.svg":"assets/characters/help-full.svg";
  $("virtualCompanion").dataset.role=role;
- $("virtualCompanion").dataset.action=phase==="input"?"thinking":"explaining";
+ $("virtualCompanion").dataset.action=phase==="input"?"thinking":phase==="result"?"result":"explaining";
  $("virtualCompanionName").textContent=names[role];
- $("virtualCompanionText").textContent=phase==="input"?copy.thinking:copy.focus;
+ $("virtualCompanionText").textContent=phase==="input"?copy.thinking:phase==="result"?copy.result:copy.focus;
  if(avatar.getAttribute("src")!==image)avatar.src=image;
  const rect=target.getBoundingClientRect(),bounds=companionBounds();
  const right={x:rect.right+12,y:rect.top+(rect.height-bounds.height)/2};
@@ -525,6 +525,17 @@ document.addEventListener("input",event=>{
 document.addEventListener("change",event=>{
  const target=event.target;
  if(target.matches("input,select,textarea")&&target.closest(".screen"))companionReact(target,"input");
+});
+const companionResultIds=["converted","weightINR","weightMMK","plAmount","plPercent","ageOutput","calendarDifferenceOutput"];
+const companionResultObserver=new MutationObserver(records=>{
+ const changed=records.map(record=>record.target).find(node=>node.textContent.trim()&&node.textContent.trim()!=="—");
+ if(!changed)return;
+ const screen=changed.closest(".screen");
+ if(screen&&screen.classList.contains("active"))companionReact(changed,"result");
+});
+companionResultIds.forEach(id=>{
+ const node=$(id);
+ if(node)companionResultObserver.observe(node,{childList:true,characterData:true,subtree:true});
 });
 function closeVirtualCompanion(){
  const card=$("virtualCompanionCard"),trigger=$("virtualCompanionTrigger");
