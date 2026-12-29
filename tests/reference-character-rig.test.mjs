@@ -57,6 +57,13 @@ test("Orbi facial authoring polygons are simple and do not overlap each other", 
   const entries = Object.entries(masks);
   for (const [name, mask] of entries) {
     assert.ok(polygonIsSimple(mask.polygon), name + " polygon must not self-intersect");
+    assert.equal(new Set(mask.polygon.map(([x, y]) => x + "," + y)).size, mask.polygon.length,
+      name + " polygon must not repeat vertices");
+    const twiceArea = mask.polygon.reduce((sum, point, index) => {
+      const next = mask.polygon[(index + 1) % mask.polygon.length];
+      return sum + point[0] * next[1] - next[0] * point[1];
+    }, 0);
+    assert.ok(Math.abs(twiceArea) > 100, name + " polygon must have meaningful non-zero area");
   }
   for (let i = 0; i < entries.length; i++) {
     for (let j = i + 1; j < entries.length; j++) {
