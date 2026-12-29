@@ -402,7 +402,7 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
   try {
     await page.locator("#characterMessage").waitFor();
     assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-home");
-    assert.equal(await page.locator("#characterName").textContent(), "ကြိုဆိုရေး");
+    assert.equal(await page.locator("#characterName").textContent(), "Orbi");
     assert.match(await page.locator("#characterText").textContent(), /ဒီနေ့ ဘာကိုတွက်ကြည့်မလဲ/);
     assert.equal(await page.locator("#characterAvatar").evaluate(img => img.complete && img.naturalWidth > 0), true);
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-soft/);
@@ -411,7 +411,7 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     await page.locator('[data-go="weight"]').first().click();
     assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-weight");
     assert.equal(await page.locator("#characterDock").getAttribute("data-screen"), "weight");
-    assert.equal(await page.locator("#characterName").textContent(), "တွက်ချက်မှုလမ်းညွှန်");
+    assert.equal(await page.locator("#characterName").textContent(), "Milo");
     assert.match(await page.locator("#characterText").textContent(), /ယူနစ်တစ်မျိုးတည်း/);
     assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-left/);
@@ -638,6 +638,24 @@ test("local date and time utility displays the device clock in all languages", a
   }
 });
 
+
+test("virtual companion follows focused and edited fields with a helpful calculator role", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    await page.locator('[data-go="converter"]').first().click();
+    const amount = page.locator("#amount");
+    await amount.focus();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").classList.contains("hidden") === false);
+    assert.equal(await page.locator("#virtualCompanionName").textContent(), "Milo");
+    assert.match(await page.locator("#virtualCompanionText").textContent(), /ကူညီရှင်းပြ/);
+    await amount.fill("100");
+    assert.match(await page.locator("#virtualCompanionText").textContent(), /အတူတူ စဉ်းစား/);
+    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"), "thinking");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
 
 test("virtual companion can be dragged without blocking calculator inputs", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
