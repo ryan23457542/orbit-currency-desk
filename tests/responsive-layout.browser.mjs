@@ -216,6 +216,38 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
   }
 });
 
+
+test("floating companion uses one dialogue surface with role-specific Burmese copy and motion", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 360, height: 740 }, "my");
+  try {
+    await page.locator('#appNav [data-go="converter"]').click();
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true,
+      "the old in-flow message dock must stay hidden to avoid duplicate assistant cards");
+    const trigger=page.locator("#virtualCompanionTrigger"),card=page.locator("#virtualCompanionCard");
+    await page.locator("#amount").focus();
+    await card.waitFor({state:"visible"});
+    assert.equal(await page.locator("#virtualCompanionName").textContent(),"Milo");
+    assert.match(await page.locator("#virtualCompanionText").textContent(),/Milo ပါ/);
+    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"listening");
+    const listeningAnimation=await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName);
+    assert.equal(listeningAnimation,"companion-listen");
+    await page.locator("#amount").fill("100");
+    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"thinking");
+    const thinkingAnimation=await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName);
+    assert.equal(thinkingAnimation,"companion-think");
+    await page.locator("#manualRate").fill("55");
+    await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("5,500"));
+    await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.role==="success"&&document.querySelector("#virtualCompanion").dataset.action==="result");
+    assert.equal(await page.locator("#virtualCompanionName").textContent(),"Nora");
+    assert.match(await page.locator("#virtualCompanionText").textContent(),/Nora/);
+    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"companion-celebrate");
+    const cardRect=await card.boundingBox(),viewport=page.viewportSize();
+    assert.ok(cardRect.x>=0&&cardRect.x+cardRect.width<=viewport.width+1,
+      "speech card should remain within narrow phone width");
+    assert.deepEqual(pageErrors,[]);
+  } finally { await context.close(); }
+});
+
 test("loads all original mascot artwork and precaches it for offline use", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
