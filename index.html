@@ -461,11 +461,21 @@ function calculateAgeParts(birthValue,asOfValue){
  if(!birthValue||!asOfValue)return null;
  const birth=new Date(birthValue+"T00:00:00Z"),asOf=new Date(asOfValue+"T00:00:00Z");
  if(!Number.isFinite(birth.getTime())||!Number.isFinite(asOf.getTime())||birth>asOf)return null;
- let years=asOf.getUTCFullYear()-birth.getUTCFullYear();
- let months=asOf.getUTCMonth()-birth.getUTCMonth();
- let days=asOf.getUTCDate()-birth.getUTCDate();
- if(days<0){months--;days+=new Date(Date.UTC(asOf.getUTCFullYear(),asOf.getUTCMonth(),0)).getUTCDate();}
- if(months<0){years--;months+=12;}
+ const birthYear=birth.getUTCFullYear(),birthMonth=birth.getUTCMonth(),birthDay=birth.getUTCDate();
+ const asOfYear=asOf.getUTCFullYear(),asOfMonth=asOf.getUTCMonth(),asOfTime=asOf.getTime();
+ const daysInMonth=(year,month)=>new Date(Date.UTC(year,month+1,0)).getUTCDate();
+ let years=asOfYear-birthYear;
+ const anniversaryDay=Math.min(birthDay,daysInMonth(birthYear+years,birthMonth));
+ if(Date.UTC(birthYear+years,birthMonth,anniversaryDay)>asOfTime)years--;
+ let months=(asOfYear-(birthYear+years))*12+asOfMonth-birthMonth;
+ const monthAnchor=offset=>{
+  const index=birthYear*12+birthMonth+years*12+offset;
+  const year=Math.floor(index/12),month=index-year*12;
+  return Date.UTC(year,month,Math.min(birthDay,daysInMonth(year,month)));
+ };
+ let anchor=monthAnchor(months);
+ if(anchor>asOfTime){months--;anchor=monthAnchor(months);}
+ const days=Math.round((asOfTime-anchor)/86400000);
  return {years,months,days};
 }
 function refreshAge(){
