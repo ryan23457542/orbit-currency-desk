@@ -755,3 +755,25 @@ test("keeps saved history visible and reports storage failures for delete and cl
     await context.close();
   }
 });
+
+test("deleting a filtered history row removes the matching original record only", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    const records = [
+      { date: "2026-12-27T10:00:00.000Z", from: "USD", to: "MMK", rate: 55, source: "Manual" },
+      { date: "2026-12-28T10:00:00.000Z", from: "INR", to: "MMK", rate: 56, source: "Manual" },
+      { date: "2026-12-29T10:00:00.000Z", from: "EUR", to: "MMK", rate: 57, source: "Manual" }
+    ];
+    await page.evaluate(records => localStorage.setItem("orbit-rates", JSON.stringify(records)), records);
+    await page.locator('#appNav [data-go="history"]').click();
+    await page.locator("#historySearch").fill("INR");
+    assert.equal(await page.locator("#history tr").count(), 1);
+    assert.match(await page.locator("#history tr").textContent(), /INR/);
+    await page.locator("#history [data-del]").click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("orbit-rates")));
+    assert.deepEqual(saved.map(item => item.from), ["USD", "EUR"]);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
