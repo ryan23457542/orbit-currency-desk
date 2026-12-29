@@ -274,7 +274,7 @@ test("loads all original mascot artwork and precaches it for offline use", async
     for (const character of characterResults) {
       assert.ok(character.ok && character.width > 0 && character.height > character.width * 0.7,
         `full-body character failed to load: ${JSON.stringify(character)}`);
-      assert.match(character.type, /image\\/svg\\+xml/);
+      assert.match(character.type, /image\/svg\+xml/);
     }
     const cachedCharacters = await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
