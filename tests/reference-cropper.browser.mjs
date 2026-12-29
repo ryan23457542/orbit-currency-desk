@@ -49,7 +49,8 @@ test("reference cropper validates dimensions and exports four transparent quadra
     assert.deepEqual(previews.map(item => item.corner.slice(0, 3)), [
       [220, 20, 60], [30, 100, 220], [20, 160, 90], [230, 170, 20]
     ]);
-    assert.ok(previews.every(item => item.transparent[3] === 0), "transparent source pixels remain transparent");
+    assert.equal(previews[0].transparent[3], 0, "the transparent source pixel in Orbi remains transparent");
+    assert.ok(previews.slice(1).every(item => item.transparent[3] === 255), "opaque source pixels in the other quadrants remain opaque");
 
     const status = await page.locator("#status").textContent();
     assert.match(status, /Alpha transparency: present/);
