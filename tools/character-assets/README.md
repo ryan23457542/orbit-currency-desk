@@ -9,7 +9,7 @@ Open the [Google Colab notebook](https://colab.research.google.com/github/ryan23
 1. Open the notebook.
 2. Choose **Runtime → Run all** (or **Run all** at the top).
 3. Wait for the install and background-removal step to finish.
-4. Compare the original with the transparent draft shown over a checkerboard background.
+4. Scroll down through the three vertically stacked previews: original, checkerboard transparency, and white-background edge/halo check. The layout is designed to avoid horizontal scrolling on phone screens.
 
 No upload, download, or individual cell selection is needed.
 
