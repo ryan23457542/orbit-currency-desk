@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "states": {
+    "idle": {
+      "motion": "whole-body-float",
+      "durationMs": 3200,
+      "reducedMotion": "static"
+    },
+    "blink": {
+      "motion": "eye-layer-swap",
+      "durationMs": 180,
+      "reducedMotion": "static"
+    },
+    "talk": {
+      "motion": "mouth-shape-cycle",
+      "durationMs": 260,
+      "reducedMotion": "static"
+    },
+    "wave": {
+      "motion": "arm-pivot",
+      "durationMs": 900,
+      "reducedMotion": "static"
+    },
+    "celebrate": {
+      "motion": "body-bounce-and-arm-raise",
+      "durationMs": 720,
+      "reducedMotion": "static"
+    }
+  },
+  "sequencing": {
+    "talkMayOverlap": [
+      "idle"
+    ],
+    "blinkMayOverlap": [
+      "idle",
+      "talk"
+    ],
+    "waveMayOverlap": [
+      "idle"
+    ],
+    "celebrateMayOverlap": [
+      "idle"
+    ],
+    "priority": [
+      "celebrate",
+      "wave",
+      "talk",
+      "blink",
+      "idle"
+    ]
+  },
+  "guardrails": {
+    "pauseWhenDocumentHidden": true,
+    "pauseWhenReducedMotion": true,
+    "noAutoplayAudio": true
+  }
+}
