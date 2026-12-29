@@ -395,7 +395,7 @@ table{min-width:32rem}
 @keyframes virtual-companion-explain{0%,100%{transform:translate3d(0,0,18px) rotateY(-7deg) rotateX(3deg)}50%{transform:translate3d(0,-8px,24px) rotateY(10deg) rotateX(1deg)}}
 .virtual-companion-aura{position:absolute;left:24%;right:24%;bottom:4%;height:9%;border-radius:50%;background:rgba(28,117,92,.22);filter:blur(8px);transform:translateZ(-5px)}
 .virtual-companion-pulse{display:none}
-.virtual-companion-card{pointer-events:auto;position:absolute;width:min(270px,calc(100vw - 36px));padding:13px 14px;border:1px solid #cfe6da;border-radius:18px;background:rgba(250,255,252,.98);box-shadow:0 12px 30px rgba(22,66,57,.18);transform-origin:bottom right;animation:virtual-companion-pop .2s ease-out both}
+.virtual-companion-card{pointer-events:none;position:absolute;width:min(270px,calc(100vw - 36px));padding:13px 14px;border:1px solid #cfe6da;border-radius:18px;background:rgba(250,255,252,.98);box-shadow:0 12px 30px rgba(22,66,57,.18);transform-origin:bottom right;animation:virtual-companion-pop .2s ease-out both}
 .virtual-companion-card.hidden{display:none}
 .virtual-companion-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#174f43}
 .virtual-companion-card-head button{width:30px;height:30px;border:0;border-radius:50%;background:#e8f4ee;color:#174f43}
