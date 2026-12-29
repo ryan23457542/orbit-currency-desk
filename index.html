@@ -396,7 +396,7 @@ $("characterClose").addEventListener("click",()=>{
  $("characterReopen").classList.remove("hidden");
 });
 $("characterReopen").addEventListener("click",()=>showCharacter(characterCurrentScreen,true));
-const companionTrigger=$("virtualCompanionTrigger");
+const companionLayer=$("virtualCompanion"),companionTrigger=$("virtualCompanionTrigger");
 let companionPoint=null,companionDrag=null,companionRoamTimer=null,companionSuppressClick=false;
 function companionBounds(){
  const rect=companionTrigger.getBoundingClientRect(),width=rect.width||92,height=rect.height||122;
@@ -406,8 +406,9 @@ function companionSafe(x,y){
  const b=companionBounds();
  if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
  return [[.2,.2],[.8,.2],[.5,.8]].every(([rx,ry])=>
-  !document.elementsFromPoint(x+b.width*rx,y+b.height*ry).some(node=>
-   !companionTrigger.contains(node)&&node.closest&&node.closest("input,select,textarea,button,a,[role=button],.nav-item,.home-action")));
+  !document.elementsFromPoint(x+b.width*rx,y+b.height*ry)
+   .filter(node=>!companionLayer.contains(node))
+   .some(node=>node.closest&&node.closest("input,select,textarea,button,a,[role=button],.nav-item,.home-action")));
 }
 function setCompanionPoint(x,y){
  const b=companionBounds();
@@ -473,6 +474,58 @@ companionTrigger.addEventListener("keydown",event=>{
 window.addEventListener("resize",()=>{if(companionPoint)setCompanionPoint(companionPoint.x,companionPoint.y)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleCompanionRoam();else clearTimeout(companionRoamTimer)});
 startCompanionRoaming();
+// Interaction awareness is local to the active screen; no keystrokes or personal data are stored.
+const companionInteractionCopy={
+ en:{focus:"I’m here beside you. I can explain this step whenever you need.",thinking:"Let me work through this with you."},
+ my:{focus:"ဒီအဆင့်မှာ လိုအပ်ရင် ဘေးနားကနေ ကူညီရှင်းပြပေးမယ်နော်။",thinking:"ဒီတွက်ချက်မှုကို အတူတူ စဉ်းစားကြည့်ရအောင်။"},
+ hi:{focus:"I’m here beside you. I can explain this step whenever you need.",thinking:"Let me work through this with you."}
+};
+let companionInteractionTimer=null;
+function companionReact(target,phase){
+ const screen=target.closest(".screen");
+ if(!screen||!screen.id.startsWith("screen-"))return;
+ const screenName=screen.id.slice(7),config=characterConfig[screenName];
+ if(!config)return;
+ const names={welcome:"Orbi",guide:"Milo",success:"Nora",help:"Tiko"};
+ const avatar=$("virtualCompanionAvatar"),language=document.documentElement.lang==="my"?"my":document.documentElement.lang==="hi"?"hi":"en";
+ const copy=companionInteractionCopy[language];
+ const role=["converter","weight","trade","age","calendar","datetime"].includes(screenName)?"guide":config.speaker;
+ const image=role==="guide"?"assets/characters/calculator-guide-full.svg":role==="success"?"assets/characters/success-full.svg":role==="welcome"?"assets/characters/welcome-full.svg":"assets/characters/help-full.svg";
+ $("virtualCompanion").dataset.role=role;
+ $("virtualCompanion").dataset.action=phase==="input"?"thinking":"explaining";
+ $("virtualCompanionName").textContent=names[role];
+ $("virtualCompanionText").textContent=phase==="input"?copy.thinking:copy.focus;
+ if(avatar.getAttribute("src")!==image)avatar.src=image;
+ const rect=target.getBoundingClientRect(),bounds=companionBounds();
+ const right={x:rect.right+12,y:rect.top+(rect.height-bounds.height)/2};
+ const left={x:rect.left-bounds.width-12,y:rect.top+(rect.height-bounds.height)/2};
+ const spot=companionSafe(right.x,right.y)?right:companionSafe(left.x,left.y)?left:findCompanionSpot();
+ setCompanionPoint(spot.x,spot.y);
+ const card=$("virtualCompanionCard");
+ card.classList.remove("hidden");
+ companionTrigger.setAttribute("aria-expanded","true");
+ clearTimeout(companionInteractionTimer);
+ companionInteractionTimer=setTimeout(()=>{
+  if(!companionDrag&&document.activeElement!==target){
+   card.classList.add("hidden");
+   companionTrigger.setAttribute("aria-expanded","false");
+   delete $("virtualCompanion").dataset.action;
+   scheduleCompanionRoam();
+  }
+ },3600);
+}
+document.addEventListener("focusin",event=>{
+ const target=event.target;
+ if(target.matches("input,select,textarea")&&target.closest(".screen"))companionReact(target,"focus");
+});
+document.addEventListener("input",event=>{
+ const target=event.target;
+ if(target.matches("input,select,textarea")&&target.closest(".screen"))companionReact(target,"input");
+});
+document.addEventListener("change",event=>{
+ const target=event.target;
+ if(target.matches("input,select,textarea")&&target.closest(".screen"))companionReact(target,"input");
+});
 function closeVirtualCompanion(){
  const card=$("virtualCompanionCard"),trigger=$("virtualCompanionTrigger");
  if(card.classList.contains("hidden"))return;
