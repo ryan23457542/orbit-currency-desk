@@ -648,9 +648,9 @@ test("virtual companion follows focused and edited fields with a helpful calcula
     await amount.focus();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").classList.contains("hidden") === false);
     assert.equal(await page.locator("#virtualCompanionName").textContent(), "Milo");
-    assert.match(await page.locator("#virtualCompanionText").textContent(), /ကူညီရှင်းပြ/);
+    assert.match(await page.locator("#virtualCompanionText").textContent(), /လိုက်ကြည့်ပေးနေပါတယ်/);
     await amount.fill("100");
-    assert.match(await page.locator("#virtualCompanionText").textContent(), /အတူတူ စဉ်းစား/);
+    assert.match(await page.locator("#virtualCompanionText").textContent(), /ကိန်းဂဏန်းလေးတွေ စစ်ပြီး တွက်ကြည့်နေပါတယ်/);
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"), "thinking");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
