@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORBIT mascot reference cropper</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}
+body{max-width:760px;margin:2rem auto;padding:0 1rem}
+h1{font-size:1.5rem}p{max-width:68ch}
+label,button{font:inherit}
+button{padding:.65rem 1rem;margin:.35rem;border:1px solid currentColor;border-radius:.6rem;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+#preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-top:1rem}
+figure{margin:0;padding:.5rem;border:1px solid #8886;border-radius:.7rem}
+canvas{display:block;width:100%;height:auto;background: repeating-conic-gradient(#8883 0% 25%,transparent 0% 50%) 0 0/16px 16px}
+figcaption{font-weight:600;margin:.4rem 0}
+#status{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>ORBIT mascot reference cropper</h1>
+<p>Select the original 1212 × 1297 transparent PNG. This tool makes lossless pixel-coordinate quadrant crops only; it does not redraw, recolor, trim, or retouch the artwork.</p>
+<p><label>Source PNG <input id="source" type="file" accept="image/png"></label></p>
+<p id="status" role="status" aria-live="polite">Waiting for source image.</p>
+<div id="preview"></div>
+<script>
+(() => {
+  "use strict";
+  const EXPECTED = { width: 1212, height: 1297 };
+  const crops = [
+    { name: "orbi", label: "Orbi", x: 0, y: 0, width: 606, height: 648 },
+    { name: "milo", label: "Milo", x: 606, y: 0, width: 606, height: 648 },
+    { name: "nora", label: "Nora", x: 0, y: 648, width: 606, height: 649 },
+    { name: "tiko", label: "Tiko", x: 606, y: 648, width: 606, height: 649 }
+  ];
+  const input = document.querySelector("#source");
+  const status = document.querySelector("#status");
+  const preview = document.querySelector("#preview");
+
+  function download(canvas, name) {
+    canvas.toBlob(blob => {
+      if (!blob) {
+        status.textContent = "PNG export failed for " + name + ".";
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name + ".png";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, "image/png");
+  }
+
+  input.addEventListener("change", async () => {
+    preview.replaceChildren();
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (file.type !== "image/png") {
+      status.textContent = "Please choose a PNG file.";
+      return;
+    }
+    const image = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+        image.src = objectUrl;
+      });
+      if (image.naturalWidth !== EXPECTED.width || image.naturalHeight !== EXPECTED.height) {
+        status.textContent = "Wrong dimensions: " + image.naturalWidth + " × " + image.naturalHeight +
+          ". Expected exactly " + EXPECTED.width + " × " + EXPECTED.height + ".";
+        return;
+      }
+      const sourceCanvas = document.createElement("canvas");
+      sourceCanvas.width = EXPECTED.width;
+      sourceCanvas.height = EXPECTED.height;
+      const sourceContext = sourceCanvas.getContext("2d", { willReadFrequently: true });
+      sourceContext.drawImage(image, 0, 0);
+      const pixels = sourceContext.getImageData(0, 0, EXPECTED.width, EXPECTED.height).data;
+      let transparent = false;
+      for (let i = 3; i < pixels.length; i += 4) {
+        if (pixels[i] < 255) { transparent = true; break; }
+      }
+      for (const crop of crops) {
+        const canvas = document.createElement("canvas");
+        canvas.width = crop.width;
+        canvas.height = crop.height;
+        canvas.getContext("2d").drawImage(
+          sourceCanvas,
+          crop.x, crop.y, crop.width, crop.height,
+          0, 0, crop.width, crop.height
+        );
+        const figure = document.createElement("figure");
+        const caption = document.createElement("figcaption");
+        caption.textContent = crop.label + " — " + crop.width + " × " + crop.height;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Download " + crop.name + ".png";
+        button.addEventListener("click", () => download(canvas, crop.name));
+        figure.append(canvas, caption, button);
+        preview.append(figure);
+      }
+      status.textContent = "Verified exact source dimensions. Alpha transparency: " +
+        (transparent ? "present" : "none") +
+        ". Four quadrant previews are ready. Crops preserve the source pixel coordinates.";
+    } catch {
+      status.textContent = "The selected image could not be decoded as a PNG.";
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  });
+})();
+</script>
+</body>
+</html>
