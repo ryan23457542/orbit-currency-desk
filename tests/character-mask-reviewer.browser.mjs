@@ -38,6 +38,9 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
       name: "sam2-mask.png", mimeType: "image/png", buffer: Buffer.from(sam2Png, "base64")
     });
     await page.waitForFunction(() => /loaded and overlaid in green/.test(document.querySelector("#sam2Status").textContent));
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /Foreground pixels: 400/);
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /Coverage: 0\.10%/);
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /8-connected components: 1/);
     const overlayPixel = await page.locator("#view").evaluate(el => {
       const p = el.getContext("2d").getImageData(15, 15, 1, 1).data;
       return [p[0], p[1], p[2]];
