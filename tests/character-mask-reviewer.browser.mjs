@@ -27,6 +27,30 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
     await page.locator("#src").setInputFiles({
       name: "orbi-fixture.png", mimeType: "image/png", buffer: Buffer.from(png, "base64")
     });
+
+    const sam2Png = await page.evaluate(() => {
+      const c = document.createElement("canvas"); c.width = 606; c.height = 648;
+      const x = c.getContext("2d"); x.fillStyle = "black"; x.fillRect(0, 0, 606, 648);
+      x.fillStyle = "white"; x.fillRect(10, 10, 20, 20);
+      return c.toDataURL("image/png").split(",")[1];
+    });
+    await page.locator("#sam2").setInputFiles({
+      name: "sam2-mask.png", mimeType: "image/png", buffer: Buffer.from(sam2Png, "base64")
+    });
+    await page.waitForFunction(() => /loaded and overlaid in green/.test(document.querySelector("#sam2Status").textContent));
+    const overlayPixel = await page.locator("#view").evaluate(el => {
+      const p = el.getContext("2d").getImageData(15, 15, 1, 1).data;
+      return [p[0], p[1], p[2]];
+    });
+    assert.ok(overlayPixel[1] > overlayPixel[0], "SAM2 foreground is tinted green over the exact crop");
+    const wrongSam2 = await page.evaluate(() => {
+      const c = document.createElement("canvas"); c.width = 606; c.height = 649;
+      return c.toDataURL("image/png").split(",")[1];
+    });
+    await page.locator("#sam2").setInputFiles({
+      name: "wrong-size-sam2.png", mimeType: "image/png", buffer: Buffer.from(wrongSam2, "base64")
+    });
+    await page.waitForFunction(() => /dimensions must exactly match/.test(document.querySelector("#sam2Status").textContent));
     await page.locator("#json").setInputFiles({
       name: "mask-fixture.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(masks))
     });
