@@ -407,7 +407,7 @@ function companionSafe(x,y){
  if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
  return [[.2,.2],[.8,.2],[.5,.8]].every(([rx,ry])=>
   !document.elementsFromPoint(x+b.width*rx,y+b.height*ry).some(node=>
-   node.closest&&node.closest("input,select,textarea,button,a,[role=button],.nav-item,.home-action")));
+   !companionTrigger.contains(node)&&node.closest&&node.closest("input,select,textarea,button,a,[role=button],.nav-item,.home-action")));
 }
 function setCompanionPoint(x,y){
  const b=companionBounds();
@@ -448,11 +448,11 @@ companionTrigger.addEventListener("pointermove",event=>{
  if(!companionDrag||companionDrag.id!==event.pointerId)return;
  const dx=event.clientX-companionDrag.startX,dy=event.clientY-companionDrag.startY;
  if(Math.hypot(dx,dy)>7)companionDrag.moved=true;
- if(companionDrag.moved){companionSuppressClick=true;setCompanionPoint(companionDrag.originX+dx,companionDrag.originY+dy)}
+ if(companionDrag.moved){companionSuppressClick=true;companionTrigger.dataset.dragging="true";setCompanionPoint(companionDrag.originX+dx,companionDrag.originY+dy)}
 });
 function finishCompanionDrag(event){
  if(!companionDrag||companionDrag.id!==event.pointerId)return;
- const moved=companionDrag.moved;companionDrag=null;
+ const moved=companionDrag.moved;companionDrag=null;delete companionTrigger.dataset.dragging;
  if(moved){
   const p=companionPoint||{x:8,y:8};
   if(!companionSafe(p.x,p.y)){const spot=findCompanionSpot();setCompanionPoint(spot.x,spot.y)}
