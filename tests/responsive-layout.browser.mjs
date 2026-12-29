@@ -402,7 +402,7 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
   try {
     await page.locator("#characterMessage").waitFor();
     assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-home");
-    assert.equal(await page.locator("#characterName").textContent(), "ကြိုဆိုရေး");
+    assert.equal(await page.locator("#characterName").textContent(), "Orbi");
     assert.match(await page.locator("#characterText").textContent(), /ဒီနေ့ ဘာကိုတွက်ကြည့်မလဲ/);
     assert.equal(await page.locator("#characterAvatar").evaluate(img => img.complete && img.naturalWidth > 0), true);
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-soft/);
@@ -411,7 +411,7 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     await page.locator('[data-go="weight"]').first().click();
     assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-weight");
     assert.equal(await page.locator("#characterDock").getAttribute("data-screen"), "weight");
-    assert.equal(await page.locator("#characterName").textContent(), "တွက်ချက်မှုလမ်းညွှန်");
+    assert.equal(await page.locator("#characterName").textContent(), "Milo");
     assert.match(await page.locator("#characterText").textContent(), /ယူနစ်တစ်မျိုးတည်း/);
     assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-left/);
@@ -431,14 +431,14 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     await page.locator('#appNav [data-go="settings"]').click();
     assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/help-full.svg");
     await page.locator("#settingsLanguage").selectOption("en");
-    assert.equal(await page.locator("#characterName").textContent(), "Help");
+    assert.equal(await page.locator("#characterName").textContent(), "Tiko");
     assert.match(await page.locator("#characterText").textContent(), /language choice and saved rates/);
 
     await page.locator('#appNav [data-go="converter"]').click();
     await page.locator("#amount").fill("100");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
-    assert.equal(await page.locator("#characterName").textContent(), "Success");
+    assert.equal(await page.locator("#characterName").textContent(), "Nora");
     assert.match(await page.locator("#characterText").textContent(), /result uses the amount and rate/);
     assert.deepEqual(pageErrors, []);
   } finally {
@@ -638,6 +638,59 @@ test("local date and time utility displays the device clock in all languages", a
   }
 });
 
+
+test("virtual companion follows focused and edited fields with a helpful calculator role", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    await page.locator('[data-go="converter"]').first().click();
+    const amount = page.locator("#amount");
+    await amount.focus();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").classList.contains("hidden") === false);
+    assert.equal(await page.locator("#virtualCompanionName").textContent(), "Milo");
+    assert.match(await page.locator("#virtualCompanionText").textContent(), /ကူညီရှင်းပြ/);
+    await amount.fill("100");
+    assert.match(await page.locator("#virtualCompanionText").textContent(), /အတူတူ စဉ်းစား/);
+    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"), "thinking");
+    await page.locator("#manualRate").fill("55");
+    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
+    await page.waitForFunction(() => document.querySelector("#virtualCompanion").dataset.action === "result");
+    assert.match(await page.locator("#virtualCompanionText").textContent(), /တွက်ချက်ပြီးပါပြီ/);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("virtual companion can be dragged without blocking calculator inputs", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    await page.locator('#appNav [data-go="converter"]').click();
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const input = page.locator("#amount");
+    const start = await trigger.boundingBox();
+    const target = await input.boundingBox();
+    assert.ok(start && target, "companion and calculator input should be visible");
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForFunction(() => {
+      const companion = document.querySelector("#virtualCompanionTrigger").getBoundingClientRect();
+      const field = document.querySelector("#amount").getBoundingClientRect();
+      return !(companion.left < field.right && companion.right > field.left &&
+        companion.top < field.bottom && companion.bottom > field.top);
+    }, { timeout: 2500 });
+    const moved = await trigger.boundingBox();
+    assert.ok(moved, "companion should remain visible after moving to a safe spot");
+    await input.fill("100");
+    await page.locator("#manualRate").fill("55");
+    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
+    assert.match(await page.locator("#converted").textContent(), /5,500\s+MMK/);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
 
 test("currency picker exposes a modal dialog, traps keyboard focus, and restores focus on close", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
