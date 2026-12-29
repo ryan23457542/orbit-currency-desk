@@ -1,0 +1,180 @@
+{
+  "character": "Orbi",
+  "source": "Exact top-left quadrant crop, 606x649 RGBA",
+  "status": "authoring masks only; not production animation layers",
+  "coordinate_space": {
+    "width": 606,
+    "height": 649,
+    "origin": "top-left",
+    "units": "source pixels"
+  },
+  "masks": {
+    "eye-left": {
+      "polygon": [
+        [
+          230,
+          252
+        ],
+        [
+          232,
+          231
+        ],
+        [
+          243,
+          214
+        ],
+        [
+          260,
+          206
+        ],
+        [
+          280,
+          207
+        ],
+        [
+          298,
+          217
+        ],
+        [
+          310,
+          237
+        ],
+        [
+          312,
+          261
+        ],
+        [
+          304,
+          282
+        ],
+        [
+          287,
+          298
+        ],
+        [
+          265,
+          301
+        ],
+        [
+          246,
+          291
+        ],
+        [
+          234,
+          273
+        ]
+      ],
+      "purpose": "extract original pixels for isolated feature layer",
+      "quality": "manual rough polygon; requires edge refinement"
+    },
+    "eye-right": {
+      "polygon": [
+        [
+          389,
+          218
+        ],
+        [
+          390,
+          195
+        ],
+        [
+          401,
+          179
+        ],
+        [
+          419,
+          171
+        ],
+        [
+          438,
+          174
+        ],
+        [
+          454,
+          187
+        ],
+        [
+          463,
+          207
+        ],
+        [
+          462,
+          231
+        ],
+        [
+          451,
+          251
+        ],
+        [
+          433,
+          265
+        ],
+        [
+          414,
+          266
+        ],
+        [
+          398,
+          254
+        ],
+        [
+          390,
+          237
+        ]
+      ],
+      "purpose": "extract original pixels for isolated feature layer",
+      "quality": "manual rough polygon; requires edge refinement"
+    },
+    "mouth": {
+      "polygon": [
+        [
+          337,
+          277
+        ],
+        [
+          350,
+          273
+        ],
+        [
+          369,
+          271
+        ],
+        [
+          388,
+          266
+        ],
+        [
+          397,
+          270
+        ],
+        [
+          397,
+          286
+        ],
+        [
+          389,
+          302
+        ],
+        [
+          374,
+          313
+        ],
+        [
+          356,
+          311
+        ],
+        [
+          344,
+          302
+        ],
+        [
+          337,
+          290
+        ]
+      ],
+      "purpose": "extract original pixels for isolated feature layer",
+      "quality": "manual rough polygon; requires edge refinement"
+    }
+  },
+  "important": "The inpainted underlay test showed visible artifacts. Do not use it in production. Before eye/mouth motion, rebuild the covered face surface using a clean source/painted underlay and refine masks at native resolution."
+}
