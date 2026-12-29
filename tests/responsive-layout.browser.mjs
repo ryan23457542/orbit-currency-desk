@@ -89,6 +89,10 @@ test("home tool layout uses compact multi-column cards on phone and tablet width
       );
       assert.ok(columns >= 2, `home tools should show at least two columns at ${width}px; got ${columns}`);
       assert.equal(await page.locator(".home-action").count(), 8);
+      assert.equal(await page.locator(".home-tool-group").count(), 4);
+      assert.deepEqual(await page.locator(".home-tool-group").evaluateAll(groups => groups.map(group => group.dataset.toolGroup)), ["money", "personal", "time", "support"]);
+      assert.equal(await page.locator(".home-tool-group[data-tool-group=" + "'money'" + "] .home-action").count(), 3);
+      assert.equal(await page.locator(".home-tool-group[data-tool-group=" + "'personal'" + "] .home-action").count(), 2);
     } finally {
       await context.close();
     }
