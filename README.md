@@ -2,7 +2,7 @@
 
 > **Why ORBIT exists:** to make everyday cross-border money and price calculations clearer for ordinary people who depend on daily trade between Myanmar and Moreh, while gently building practical digital and language confidence. Read the [Founder’s Mission & Community Goal](docs/PRODUCT_MISSION.md) for the project’s purpose, intended users, principles, and long-term direction.
 
-An offline-ready multi-currency calculator with live reference rates and manual rate entry.
+An offline-first everyday utility app for currency, weight and trade calculations, age, calendar dates, and a local clock. Manual rates power calculations; external market references remain separate.
 
 ## Product direction and design standards
 
@@ -32,10 +32,10 @@ Every successful GitHub Pages deployment stamps the service worker with that com
 
 ## Offline behavior
 
-Open the app once while online so the app shell and desired currency rates can be cached. After that:
-- The app interface, manual conversion, saved history, and CSV export work offline.
+Open the app once while online so the app shell can be cached. Manual rates and saved history are stored locally. After that:
+- The app interface, manual conversion, weight and profit/loss calculations, age calculator, calendar/date tools, local clock, saved history, and CSV export work offline.
 - Live market-source comparison is displayed separately from the manual converter. ETCurrency is embedded as a third-party informational widget; Exchange Myanmar remains marked unavailable until an authorized data feed is confirmed.
-- A currency pair never downloaded before cannot have a live rate while offline; enter a manual rate or connect once to fetch it.
+- ORBIT does not currently connect a first-party live FX feed to the converter. Enter the rate you want to use; external market information remains separate and requires internet.
 
 ## Run locally
 
