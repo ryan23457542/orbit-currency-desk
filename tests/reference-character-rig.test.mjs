@@ -164,6 +164,23 @@ test("reference rig maps the four exact source characters without claiming unfin
   assert.equal(manifest.assetReadiness.productionCharacterAssetsPresent, false);
   assert.equal(manifest.characters.orbi.facialMasks.productionReady, false);
   assert.equal(manifest.characters.orbi.facialMasks.underlay, "rejected-inpaint-test");
+  assert.equal(manifest.characters.orbi.limbMasks.productionReady, false);
+  assert.deepEqual(manifest.characters.orbi.limbMasks.features, ["left-arm", "right-arm"]);
+
+  const armMasks = JSON.parse(readFileSync(new URL("../assets/characters/reference/orbi-arm-masks.v0.json", import.meta.url), "utf8"));
+  assert.deepEqual(armMasks.coordinate_space, { width: 606, height: 648, origin: "top-left", units: "source pixels" });
+  assert.equal(armMasks.productionReady, false);
+  assert.deepEqual(Object.keys(armMasks.masks).sort(), ["left-arm", "right-arm"]);
+  for (const [name, mask] of Object.entries(armMasks.masks)) {
+    assert.ok(polygonIsSimple(mask.polygon), name + " polygon must not self-intersect");
+    assert.equal(mask.quality, "manual rough polygon; requires edge refinement");
+    for (const [x, y] of mask.polygon) {
+      assert.ok(Number.isFinite(x) && Number.isFinite(y), name + " coordinates must be finite");
+      assert.ok(x >= 0 && x < armMasks.coordinate_space.width, name + " x is outside the source crop");
+      assert.ok(y >= 0 && y < armMasks.coordinate_space.height, name + " y is outside the source crop");
+    }
+  }
+  assert.match(armMasks.important, /do not animate or overlay independently/i);
 
   const faceMasks = JSON.parse(readFileSync(new URL("../assets/characters/reference/orbi-face-masks.v0.json", import.meta.url), "utf8"));
   assert.deepEqual(faceMasks.coordinate_space, {
