@@ -18,12 +18,16 @@ test("reference rig maps the four exact source characters without claiming unfin
   for (const [name, character] of Object.entries(manifest.characters)) {
     assert.deepEqual(character.layers, requiredLayers);
     assert.equal(character.asset, null, name + " must not point to an uncommitted asset");
+    const crop = manifest.sourceCropPixels[name];
     assert.deepEqual(character.sourceRegion, {
-      orbi: { x: 0, y: 0, w: 0.5, h: 0.5 },
-      milo: { x: 0.5, y: 0, w: 0.5, h: 0.5 },
-      nora: { x: 0, y: 0.5, w: 0.5, h: 0.5 },
-      tiko: { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }
-    }[name]);
+      x: crop.x / manifest.sourceDimensions.width,
+      y: crop.y / manifest.sourceDimensions.height,
+      w: crop.width / manifest.sourceDimensions.width,
+      h: crop.height / manifest.sourceDimensions.height
+    });
+    assert.ok(character.sourceRegion.x >= 0 && character.sourceRegion.y >= 0);
+    assert.ok(character.sourceRegion.x + character.sourceRegion.w <= 1);
+    assert.ok(character.sourceRegion.y + character.sourceRegion.h <= 1);
   }
   assert.deepEqual(manifest.sourceDimensions, { width: 1212, height: 1297, channels: "RGBA" });
   assert.deepEqual(manifest.sourceCropPixels, {
@@ -32,6 +36,19 @@ test("reference rig maps the four exact source characters without claiming unfin
     nora: { x: 0, y: 648, width: 606, height: 649 },
     tiko: { x: 606, y: 648, width: 606, height: 649 }
   });
+  const { width, height } = manifest.sourceDimensions;
+  const crops = Object.values(manifest.sourceCropPixels);
+  assert.equal(crops.reduce((sum, crop) => sum + crop.width * crop.height, 0), width * height);
+  assert.equal(Math.max(...crops.map(crop => crop.x + crop.width)), width);
+  assert.equal(Math.max(...crops.map(crop => crop.y + crop.height)), height);
+  for (let i = 0; i < crops.length; i++) {
+    for (let j = i + 1; j < crops.length; j++) {
+      const a = crops[i], b = crops[j];
+      const overlapX = Math.max(a.x, b.x) < Math.min(a.x + a.width, b.x + b.width);
+      const overlapY = Math.max(a.y, b.y) < Math.min(a.y + a.height, b.y + b.height);
+      assert.equal(overlapX && overlapY, false, "Source crops must not overlap");
+    }
+  }
   assert.equal(manifest.assetReadiness.productionCharacterAssetsPresent, false);
   assert.equal(manifest.characters.orbi.facialMasks.productionReady, false);
   assert.equal(manifest.characters.orbi.facialMasks.underlay, "rejected-inpaint-test");
