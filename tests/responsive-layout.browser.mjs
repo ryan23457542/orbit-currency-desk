@@ -584,6 +584,15 @@ test("calendar month and date difference work in all supported languages",async 
     await page.locator('[data-go="calendar"]').click();
     await page.locator("#screen-calendar.active").waitFor();
     assert.equal(await page.locator("#calendarDays .calendar-day").count(),42);
+    const calendarTable=page.locator(".calendar-table");
+    assert.equal(await calendarTable.getAttribute("role"),"table");
+    assert.equal(await calendarTable.getAttribute("aria-labelledby"),"calendarTitle");
+    assert.equal(await page.locator("#calendarWeekdays [role=columnheader]").count(),7);
+    assert.equal(await page.locator("#calendarDays > [role=row]").count(),6);
+    assert.equal(await page.locator("#calendarDays [role=cell]").count(),42);
+    for(const row of await page.locator("#calendarDays > [role=row]").all()){
+     assert.equal(await row.locator('[role="cell"]').count(),7);
+    }
     const before=await page.locator("#calendarMonthTitle").textContent();
     await page.locator("#calendarNext").click();
     const after=await page.locator("#calendarMonthTitle").textContent();
