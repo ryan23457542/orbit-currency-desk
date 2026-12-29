@@ -1,32 +1,32 @@
 # ORBIT free character cutout workflow
 
-This is a free-first alternative to the paid fal processing path.
+This is a free-first, one-click visual review workflow for the Orbi character.
 
 ## Start here
 
 Open the [Google Colab notebook](https://colab.research.google.com/github/ryan23457542/orbit-currency-desk/blob/tools/free-character-cutout-workflow/tools/character-assets/ORBIT_Free_Character_Background_Removal.ipynb).
 
-1. Run the cells in order.
-2. Upload only the original `assets/characters/Orbi/Orbi.webp` runtime image.
-3. Review the transparent PNG at full size.
-4. If edges/details are wrong, repair the mask in GIMP before approval.
-5. The current Orbi draft has been visually approved by the user. Re-run the approval and export cells to create and verify the lossless WebP in the Colab session.
+1. Open the notebook.
+2. Choose **Runtime → Run all** (or **Run all** at the top).
+3. Wait for the install and background-removal step to finish.
+4. Compare the original and transparent draft displayed at the bottom. No upload or download is needed.
 
-## Tools
+The notebook fetches the original Orbi.webp directly from the public GitHub repository. It does not modify the original or any repository asset. The free CPU runtime may take several minutes.
 
-- **rembg** (MIT-licensed project): local/open-source background-removal baseline; the notebook uses its CPU ONNX runtime.
-- **GIMP**: manual mask/edge repair and inspection.
-- **SAM 2**: optional separate segmentation aid for difficult regions. It is not wired into this notebook; its installation/checkpoint and runtime requirements need a separate validation pass.
-- **Google Colab**: free tier may be available, but runtime/GPU availability, limits and session duration are controlled by Google and are not guaranteed.
+## Review
 
-## Non-negotiable asset safeguards
+Check the whole silhouette and zoom in on hair, fingers, limbs, eyes, dark outlines and clothing details. Look for missing details, leftover background, halos or jagged edges. The output is a review draft only; passing the notebook is not proof of visual quality.
+
+## Tools and limitations
+
+- **rembg**: open-source background-removal baseline using the CPU runtime.
+- **Google Colab**: free runtime availability and session duration are controlled by Google and are not guaranteed.
+- **GIMP / SAM 2**: optional follow-up tools for manual edge repair or difficult masks; they are not part of this one-click notebook.
+
+## Asset safeguards
 
 - Never overwrite the originals.
 - Never accept AI-regenerated or redrawn character art as a cutout.
-- Preserve facial features, proportions, color, dark outlines, fingers, hair and clothing details.
-- Inspect on light, dark and checkerboard backgrounds.
-- Verify actual alpha transparency and reopen the exported WebP.
+- Preserve facial features, proportions, colors, dark outlines, fingers, hair and clothing details.
 - Pilot Orbi first. Do not batch-process Milo, Nora or Tiko until Orbi passes review.
-- Passing notebook cells is not proof of visual quality. A human review is required before any production PR.
-
-The notebook records the user's approval of the current Orbi pilot draft. The export cell verifies dimensions and real alpha transparency; it leaves the output in the Colab session and does not force a download.
+- Any production asset change must go through a separate reviewed PR.
