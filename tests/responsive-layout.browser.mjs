@@ -387,3 +387,39 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     await context.close();
   }
 });
+
+
+test("explains currency results from the active manual rate in all three languages", async t => {
+  for (const language of LANGUAGES) {
+    await t.test(language.name, async () => {
+      const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
+      try {
+        await page.locator('[data-go="converter"]').first().click();
+        await page.locator("#amount").fill("100");
+        await page.locator("#manualRate").fill("55");
+        await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
+        const explanation = page.locator("#currencyExplanation");
+        assert.equal(await explanation.isVisible(), true);
+        assert.equal(await explanation.locator("summary").isVisible(), true);
+        await explanation.locator("summary").click();
+        const normalText = await page.locator("#currencyExplanationText").textContent();
+        assert.match(normalText, /100/);
+        assert.match(normalText, /55/);
+        assert.match(normalText, /5,500/);
+        await page.locator("#swapCurrencies").click();
+        await page.locator("#amount").fill("5500");
+        await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("100"));
+        const reverseText = await page.locator("#currencyExplanationText").textContent();
+        assert.match(reverseText, /÷/);
+        assert.match(reverseText, /5,500/);
+        assert.match(reverseText, /100/);
+        await page.locator("#manualRate").fill("0");
+        assert.equal(await explanation.isVisible(), false, "explanation must hide when the rate is invalid");
+        assert.equal(await explanation.evaluate(node => node.open), false, "stale explanation must close when inputs become invalid");
+        assert.deepEqual(pageErrors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});

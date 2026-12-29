@@ -397,3 +397,11 @@ table{min-width:32rem}
 @keyframes virtual-companion-pop{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:420px){.virtual-companion{right:10px;bottom:calc(88px + env(safe-area-inset-bottom))}.virtual-companion-trigger{width:68px;height:68px}.virtual-companion-trigger img{width:60px;height:60px}}
 @media(prefers-reduced-motion:reduce){.virtual-companion-trigger img,.virtual-companion-pulse{animation:none}.virtual-companion-card{animation:none}}
+
+
+/* Optional, plain-language explanation for the live currency calculation. */
+.calculation-explanation{margin-top:12px;padding:10px 12px;border:1px solid #d9e9e1;border-radius:12px;background:#f7fbf8;color:#294b40}
+.calculation-explanation[hidden]{display:none}
+.calculation-explanation summary{cursor:pointer;font-weight:700;line-height:1.5}
+.calculation-explanation summary:focus-visible{outline:3px solid #438d77;outline-offset:3px;border-radius:4px}
+.calculation-explanation p{margin:8px 0 0;color:#405d53;line-height:1.6;overflow-wrap:anywhere}
