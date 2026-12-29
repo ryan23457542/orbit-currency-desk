@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORBIT character mask reviewer</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color-scheme:light dark}body{max-width:900px;margin:1.5rem auto;padding:0 1rem}
+h1{font-size:1.5rem}.controls{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+label{display:block;margin:.5rem 0}button,select{font:inherit;padding:.5rem;border:1px solid currentColor;border-radius:.5rem}
+#stage{margin-top:1rem;overflow:auto;border:1px solid #8888;border-radius:.7rem;background:repeating-conic-gradient(#8883 0% 25%,transparent 0% 50%) 0 0/18px 18px}
+canvas{display:block;width:min(100%,606px);height:auto;touch-action:none}#status{white-space:pre-wrap}small{opacity:.8}
+</style>
+<body>
+<h1>ORBIT character mask reviewer</h1>
+<p>Local-only authoring aid. Load the exact character crop and its matching mask JSON, then drag polygon vertices to refine source-pixel coordinates. This tool does not reconstruct hidden pixels or mark masks production-ready.</p>
+<div class="controls"><label>Character PNG <input id="src" type="file" accept="image/png"></label><label>Mask JSON <input id="json" type="file" accept=".json,application/json"></label></div>
+<label>Polygon <select id="which" disabled></select></label>
+<div class="controls"><button id="undo" disabled>Undo last vertex move</button><button id="save" disabled>Export reviewed JSON</button></div>
+<p id="status" role="status" aria-live="polite">Choose a 606 × 648/649 PNG and its matching JSON file. Files stay local in this browser.</p>
+<small>Blue fill/red outline show the selected polygon. Yellow marks the active vertex. Inspect the exported composite separately; geometry alone is not visual approval.</small>
+<div id="stage"><canvas id="view" width="606" height="648"></canvas></div>
+<script>
+(()=>{"use strict";
+const $=s=>document.querySelector(s),canvas=$("#view"),ctx=canvas.getContext("2d"),status=$("#status"),which=$("#which");
+let img=null,model=null,active=-1,drag=false,undo=[];
+function masks(){if(!model||!model.masks||typeof model.masks!=="object")throw Error("JSON needs a top-level masks object.");return model.masks}
+function polygon(){return masks()[which.value].polygon}
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);if(!img)return;ctx.drawImage(img,0,0);if(!model||!which.value)return;const p=polygon();ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();ctx.fillStyle="rgba(20,150,220,.2)";ctx.strokeStyle="#e33";ctx.lineWidth=2;ctx.fill();ctx.stroke();p.forEach((v,i)=>{ctx.beginPath();ctx.arc(v[0],v[1],4.5,0,Math.PI*2);ctx.fillStyle=i===active?"#ff0":"#fff";ctx.fill();ctx.strokeStyle="#111";ctx.stroke()})}
+function ready(){const ok=!!img&&!!model;which.disabled=!ok;$("#save").disabled=!ok;$("#undo").disabled=!undo.length}
+$("#src").addEventListener("change",async()=>{try{const f=$("#src").files[0];if(!f)return;if(f.type!=="image/png")throw Error("Choose a PNG.");const url=URL.createObjectURL(f),next=new Image();try{await new Promise((a,b)=>{next.onload=a;next.onerror=b;next.src=url})}finally{URL.revokeObjectURL(url)}if(next.naturalWidth!==606||![648,649].includes(next.naturalHeight))throw Error("Expected 606 × 648 or 606 × 649 pixels.");img=next;canvas.width=next.naturalWidth;canvas.height=next.naturalHeight;status.textContent="Source crop loaded.";draw();ready()}catch(e){status.textContent=e.message}});
+$("#json").addEventListener("change",async()=>{try{const f=$("#json").files[0];if(!f)return;const parsed=JSON.parse(await f.text()),m=parsed.masks;if(!m||typeof m!=="object")throw Error("Missing top-level masks object.");for(const [n,v] of Object.entries(m)){if(!Array.isArray(v.polygon)||v.polygon.length<3||v.polygon.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||p[0]<0||p[0]>606||p[1]<0||p[1]>649))throw Error("Invalid/out-of-range polygon: "+n)}model=parsed;which.replaceChildren();Object.keys(m).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;which.append(o)});undo=[];active=-1;status.textContent="Mask JSON loaded. Select a polygon and drag a vertex.";draw();ready()}catch(e){status.textContent="JSON error: "+e.message}});
+which.addEventListener("change",()=>{active=-1;draw()});
+function point(e){const r=canvas.getBoundingClientRect();return[(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height]}
+canvas.addEventListener("pointerdown",e=>{if(!img||!model||!which.value)return;const q=point(e),p=polygon();let best=-1,dmin=13;p.forEach((v,i)=>{const d=Math.hypot(v[0]-q[0],v[1]-q[1]);if(d<dmin){best=i;dmin=d}});if(best<0)return;active=best;drag=true;canvas.setPointerCapture(e.pointerId);draw()});
+canvas.addEventListener("pointermove",e=>{if(!drag||active<0)return;const p=polygon(),q=point(e);if(!undo.length||undo[undo.length-1].key!==which.value+":"+active)undo.push({key:which.value+":"+active,point:p[active].slice()});p[active]=[Math.max(0,Math.min(canvas.width,q[0])),Math.max(0,Math.min(canvas.height,q[1]))];draw();ready()});
+canvas.addEventListener("pointerup",()=>drag=false);canvas.addEventListener("pointercancel",()=>drag=false);
+$("#undo").addEventListener("click",()=>{const u=undo.pop();if(u){const [n,i]=u.key.split(":");masks()[n].polygon[+i]=u.point;active=-1;draw();ready()}});
+$("#save").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(model,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="reviewed-character-masks.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent="JSON exported. This does not imply visual approval or production readiness."});
+ready();
+})();
+</script></body></html>
