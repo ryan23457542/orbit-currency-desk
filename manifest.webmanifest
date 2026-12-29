@@ -1,0 +1,20 @@
+{
+  "name": "ORBIT Currency Desk",
+  "short_name": "ORBIT Desk",
+  "description": "Offline-first everyday tools for currency, weight, trade, age, calendar and local time.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f8f7",
+  "theme_color": "#f5f8f7",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
