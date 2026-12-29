@@ -482,7 +482,7 @@ const companionInteractionCopy={
 };
 let companionInteractionTimer=null;
 function companionReact(target,phase){
- const screen=target.closest(".screen");
+ const screen=target.closest(".screen")||document.querySelector(".screen.active");
  if(!screen||!screen.id.startsWith("screen-"))return;
  const screenName=screen.id.slice(7),config=characterConfig[screenName];
  if(!config)return;
