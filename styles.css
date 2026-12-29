@@ -350,12 +350,12 @@ table{min-width:32rem}
 .weight-unit-picker label{display:block;margin-bottom:6px;font-weight:650}
 .weight-unit-picker select{width:100%;min-height:44px}
 
-/* Contextual mascot helper: lightweight 2.5D presentation, no 3D runtime. */
+/* Full-body 2.5D character presentation: artwork floats freely, without an avatar frame. */
 .character-dock{margin:0 0 14px;min-width:0;position:relative;z-index:2;perspective:850px;transform-style:preserve-3d}
-.character-message{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 13px;border:1px solid #d9eae3;border-radius:19px;background:linear-gradient(135deg,rgba(255,255,255,.98) 0%,rgba(239,249,244,.98) 100%);box-shadow:0 11px 25px rgba(22,66,57,.09),inset 0 1px 0 rgba(255,255,255,.95);overflow:visible}
-.character-avatar-wrap{display:grid;place-items:center;position:relative;isolation:isolate;flex:0 0 72px;width:72px;height:72px;border-radius:23px;background:radial-gradient(circle at 32% 22%,#fff 0%,#f5fcf8 32%,#d8eee5 100%);box-shadow:inset 0 1px 2px rgba(255,255,255,.98),0 5px 12px rgba(30,83,70,.10);transform-style:preserve-3d}
-.character-avatar-wrap::before{content:"";position:absolute;z-index:-1;left:15%;right:15%;bottom:-2px;height:10px;border-radius:50%;background:rgba(23,83,69,.24);filter:blur(6px);transform:translateY(9px) rotateX(65deg);animation:character-shadow 3.8s ease-in-out infinite}
-.character-avatar{display:block;width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 10px 7px rgba(25,70,60,.24));transform:translate3d(0,0,16px) rotateY(-9deg) rotateX(4deg);transform-style:preserve-3d;backface-visibility:visible;animation:character-float 3.8s ease-in-out infinite}
+.character-message{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 13px;border:1px solid #d9eae3;border-radius:19px;background:linear-gradient(135deg,rgba(255,255,255,.98) 0%,rgba(239,249,244,.98) 100%);box-shadow:0 11px 25px rgba(22,66,57,.09),inset 0 1px 0 rgba(255,255,255,.95);overflow:visible}
+.character-avatar-wrap{display:grid;place-items:center;position:relative;isolation:isolate;flex:0 0 72px;width:72px;height:100px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;transform-style:preserve-3d}
+.character-avatar-wrap::before{content:"";position:absolute;z-index:-1;left:22%;right:22%;bottom:2px;height:9px;border-radius:50%;background:rgba(23,83,69,.25);filter:blur(7px);transform:translateY(7px) rotateX(65deg);animation:character-shadow 3.8s ease-in-out infinite}
+.character-avatar{display:block;width:72px;height:100px;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(25,70,60,.22));transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg);transform-style:preserve-3d;backface-visibility:visible;animation:character-float 3.8s ease-in-out infinite}
 .character-dock[data-screen="converter"] .character-avatar,.character-dock[data-screen="weight"] .character-avatar{animation:character-arrive-left .72s cubic-bezier(.2,.8,.25,1) both,character-float 3.8s ease-in-out .72s infinite}
 .character-dock[data-screen="trade"] .character-avatar,.character-dock[data-screen="market"] .character-avatar{animation:character-arrive-right .72s cubic-bezier(.2,.8,.25,1) both,character-float 3.8s ease-in-out .72s infinite}
 .character-dock[data-screen="history"] .character-avatar,.character-dock[data-screen="settings"] .character-avatar{animation:character-arrive-top .72s cubic-bezier(.2,.8,.25,1) both,character-float 3.8s ease-in-out .72s infinite}
@@ -365,39 +365,37 @@ table{min-width:32rem}
 .character-copy p{margin:3px 0 0;color:#405d58;font-size:.8125rem;line-height:1.5;overflow-wrap:anywhere}
 .character-close{align-self:flex-start;flex:0 0 36px;width:36px;height:36px;border:0;border-radius:11px;background:#eaf3ef;color:#42635b;font-size:1.25rem}
 .character-reopen{min-height:40px;padding:7px 12px;border:1px solid #cfe5dc;border-radius:13px;background:#eff7f3;color:#17685d;font-size:.8125rem;font-weight:750}
-@keyframes character-float{0%,100%{transform:translate3d(0,0,16px) rotateY(-9deg) rotateX(4deg)}50%{transform:translate3d(0,-7px,21px) rotateY(8deg) rotateX(-2deg)}}
+@keyframes character-float{0%,100%{transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg)}50%{transform:translate3d(0,-7px,21px) rotateY(7deg) rotateX(-2deg)}}
 @keyframes character-shadow{0%,100%{opacity:.8;transform:translateY(7px) scaleX(1) rotateX(65deg)}50%{opacity:.48;transform:translateY(9px) scaleX(.78) rotateX(65deg)}}
-@keyframes character-arrive-left{from{opacity:0;transform:translate3d(-28px,7px,0) rotateY(-30deg) scale(.9)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-9deg) rotateX(4deg)}}
-@keyframes character-arrive-right{from{opacity:0;transform:translate3d(28px,7px,0) rotateY(30deg) scale(.9)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-9deg) rotateX(4deg)}}
-@keyframes character-arrive-top{from{opacity:0;transform:translate3d(0,-18px,0) rotateX(-14deg) scale(.9)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-9deg) rotateX(4deg)}}
-@keyframes character-arrive-soft{from{opacity:0;transform:translate3d(0,10px,0) scale(.88)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-9deg) rotateX(4deg)}}
+@keyframes character-arrive-left{from{opacity:0;transform:translate3d(-28px,7px,0) rotateY(-30deg) scale(.9)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg)}}
+@keyframes character-arrive-right{from{opacity:0;transform:translate3d(28px,7px,0) rotateY(30deg) scale(.9)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg)}}
+@keyframes character-arrive-top{from{opacity:0;transform:translate3d(0,-18px,0) rotateX(-14deg) scale(.9)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg)}}
+@keyframes character-arrive-soft{from{opacity:0;transform:translate3d(0,10px,0) scale(.88)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg)}}
 @media(prefers-reduced-motion:reduce){.character-avatar,.character-avatar-wrap::before,.guide-mascot,.home-mascot img{animation:none!important;transform:none!important}}
-@media(max-width:360px){.character-message{gap:8px;padding:9px}.character-avatar-wrap{flex-basis:58px;width:58px;height:58px}.character-avatar{width:64px;height:64px}}
+@media(max-width:360px){.character-message{gap:7px;padding:8px}.character-avatar-wrap{flex-basis:58px;width:58px;height:84px}.character-avatar{width:58px;height:84px}}
 
-/* Keep a visible, lightweight placeholder when a mascot file cannot be loaded. */
+/* Keep a visible, lightweight placeholder when a character asset cannot be loaded. */
 .mascot-image-fallback{position:relative;isolation:isolate}
 .mascot-image-fallback>img{display:none!important}
 .mascot-image-fallback::after{content:"O";display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:38% 48% 42% 50%;background:radial-gradient(circle at 32% 25%,#fff 0%,#c9eee1 42%,#75c9b2 100%);color:#176b5c;font-size:1.15rem;font-weight:800;line-height:1;box-shadow:0 4px 10px rgba(25,90,76,.18),inset 0 1px 2px rgba(255,255,255,.9)}
 .character-avatar-wrap.mascot-image-fallback::after{width:2.5rem;height:2.5rem}
 .home-mascot.mascot-image-fallback::after{width:2.8rem;height:2.8rem}
 
-/* Separate interactive 2.5D virtual companion; static role cards remain untouched. */
-.virtual-companion{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));z-index:40;display:grid;justify-items:end;gap:9px;pointer-events:none}
-.virtual-companion-trigger{pointer-events:auto;position:relative;display:grid;place-items:center;width:76px;height:76px;padding:0;border:1px solid rgba(45,128,105,.22);border-radius:50%;background:radial-gradient(circle at 32% 22%,#fff 0%,#f0fbf6 48%,#cce9dc 100%);box-shadow:0 10px 24px rgba(20,75,61,.22),inset 0 2px 4px rgba(255,255,255,.95);cursor:pointer;perspective:700px;isolation:isolate}
-.virtual-companion-trigger img{position:relative;z-index:2;width:66px;height:66px;object-fit:contain;filter:drop-shadow(0 9px 6px rgba(22,67,56,.28));transform:translateZ(18px) rotateY(-9deg) rotateX(5deg);animation:virtual-companion-float 3.4s ease-in-out infinite}
-.virtual-companion-aura{position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.9),rgba(119,205,169,.18) 70%);transform:translateZ(-5px)}
-.virtual-companion-pulse{position:absolute;inset:-5px;border:1px solid rgba(54,154,119,.28);border-radius:50%;animation:virtual-companion-pulse 3.2s ease-out infinite}
+/* Separate, frameless floating companion: full body remains visible and tappable. */
+.virtual-companion{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));z-index:40;display:grid;justify-items:center;gap:9px;pointer-events:none}
+.virtual-companion-trigger{pointer-events:auto;position:relative;display:grid;place-items:center;width:104px;height:138px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:pointer;perspective:700px;isolation:isolate;touch-action:manipulation}
+.virtual-companion-trigger img{position:relative;z-index:2;display:block;width:100px;height:132px;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(22,67,56,.24));transform:translateZ(18px) rotateY(-7deg) rotateX(3deg);transform-style:preserve-3d;animation:virtual-companion-float 3.4s ease-in-out infinite}
+.virtual-companion-aura{position:absolute;left:24%;right:24%;bottom:4%;height:9%;border-radius:50%;background:rgba(28,117,92,.22);filter:blur(8px);transform:translateZ(-5px)}
+.virtual-companion-pulse{display:none}
 .virtual-companion-card{pointer-events:auto;width:min(270px,calc(100vw - 36px));padding:13px 14px;border:1px solid #cfe6da;border-radius:18px;background:rgba(250,255,252,.98);box-shadow:0 12px 30px rgba(22,66,57,.18);transform-origin:bottom right;animation:virtual-companion-pop .2s ease-out both}
 .virtual-companion-card.hidden{display:none}
 .virtual-companion-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#174f43}
 .virtual-companion-card-head button{width:30px;height:30px;border:0;border-radius:50%;background:#e8f4ee;color:#174f43}
 .virtual-companion-card p{margin:5px 0 0;color:#52655e;line-height:1.55}
-@keyframes virtual-companion-float{0%,100%{transform:translate3d(0,0,18px) rotateY(-9deg) rotateX(5deg)}50%{transform:translate3d(0,-6px,24px) rotateY(7deg) rotateX(-3deg)}}
-@keyframes virtual-companion-pulse{0%{transform:scale(.94);opacity:.65}75%,100%{transform:scale(1.18);opacity:0}}
+@keyframes virtual-companion-float{0%,100%{transform:translate3d(0,0,18px) rotateY(-7deg) rotateX(3deg)}50%{transform:translate3d(0,-7px,24px) rotateY(7deg) rotateX(-2deg)}}
 @keyframes virtual-companion-pop{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:420px){.virtual-companion{right:10px;bottom:calc(88px + env(safe-area-inset-bottom))}.virtual-companion-trigger{width:68px;height:68px}.virtual-companion-trigger img{width:60px;height:60px}}
-@media(prefers-reduced-motion:reduce){.virtual-companion-trigger img,.virtual-companion-pulse{animation:none}.virtual-companion-card{animation:none}}
-
+@media(max-width:420px){.virtual-companion{right:6px;bottom:calc(88px + env(safe-area-inset-bottom))}.virtual-companion-trigger{width:92px;height:122px}.virtual-companion-trigger img{width:88px;height:116px}}
+@media(prefers-reduced-motion:reduce){.virtual-companion-trigger img{animation:none}.virtual-companion-card{animation:none}}
 
 /* Optional, plain-language explanation for the live currency calculation. */
 .calculation-explanation{margin-top:12px;padding:10px 12px;border:1px solid #d9e9e1;border-radius:12px;background:#f7fbf8;color:#294b40}
