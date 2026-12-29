@@ -18,7 +18,6 @@ An offline-first everyday utility app for currency, weight and trade calculation
 - Manual-first multi-currency conversion; generic official/reference FX feed is intentionally not used as a substitute for local market quotes.
 - USD/MMK comparison panel with ETCurrency embedded widget and an Exchange Myanmar source status/link.
 - Exchange Myanmar automatic data integration is pending an authorized public feed or provider-approved access. The dashboard does not invent or scrape its quotes.
-- Last successfully downloaded rates are saved locally and can be reused offline.
 - Manual rate override for locally observed bank, money-changer, or personal rates.
 - Buy/sell profit and loss estimate, before fees and taxes.
 - Saved rate history in browser/device Local Storage.
