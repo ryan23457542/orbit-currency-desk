@@ -332,11 +332,15 @@ function showCharacter(screen,force=false){
  if(destination)destination.insertBefore($("characterDock"),destination.firstChild);
  $("characterDock").dataset.screen=screen;
  $("characterDock").dataset.role=config.speaker;
- if(!force&&characterSeen.has(screen))return;
  characterSeen.add(screen);
- $("characterAvatar").parentElement.classList.remove("mascot-image-fallback");
- $("characterAvatar").hidden=false;
- $("characterAvatar").src=config.image;
+ const avatar=$("characterAvatar");
+ avatar.parentElement.classList.remove("mascot-image-fallback");
+ avatar.hidden=false;
+ if(avatar.getAttribute("src")!==config.image)avatar.src=config.image;
+ // Restart the entrance and float cycle on every screen hand-off, including revisits.
+ avatar.style.animation="none";
+ void avatar.offsetWidth;
+ avatar.style.animation="";
  refreshCharacterLanguage();
  $("characterMessage").classList.remove("hidden");
  $("characterReopen").classList.add("hidden");
