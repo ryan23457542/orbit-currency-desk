@@ -154,5 +154,36 @@
   "assetReadiness": {
     "productionCharacterAssetsPresent": false,
     "note": "Source regions identify the four quadrants only. No per-character raster assets or production rig layers are committed yet."
+  },
+  "sourceDimensions": {
+    "width": 1212,
+    "height": 1297,
+    "channels": "RGBA"
+  },
+  "sourceCropPixels": {
+    "orbi": {
+      "x": 0,
+      "y": 0,
+      "width": 606,
+      "height": 648
+    },
+    "milo": {
+      "x": 606,
+      "y": 0,
+      "width": 606,
+      "height": 648
+    },
+    "nora": {
+      "x": 0,
+      "y": 648,
+      "width": 606,
+      "height": 649
+    },
+    "tiko": {
+      "x": 606,
+      "y": 648,
+      "width": 606,
+      "height": 649
+    }
   }
 }
