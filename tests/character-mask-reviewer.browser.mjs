@@ -41,6 +41,20 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
     assert.match(await page.locator("#sam2Diagnostics").textContent(), /Foreground pixels: 400/);
     assert.match(await page.locator("#sam2Diagnostics").textContent(), /Coverage: 0\.10%/);
     assert.match(await page.locator("#sam2Diagnostics").textContent(), /8-connected components: 1/);
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /Bounds: 10,10–29,29 px/);
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /Border pixels: 0/);
+    const edgeSam2 = await page.evaluate(() => {
+      const c = document.createElement("canvas"); c.width = 606; c.height = 648;
+      const x = c.getContext("2d"); x.fillStyle = "black"; x.fillRect(0, 0, 606, 648);
+      x.fillStyle = "white"; x.fillRect(0, 10, 1, 5);
+      return c.toDataURL("image/png").split(",")[1];
+    });
+    await page.locator("#sam2").setInputFiles({
+      name: "edge-sam2.png", mimeType: "image/png", buffer: Buffer.from(edgeSam2, "base64")
+    });
+    await page.waitForFunction(() => /foreground touches crop edge/.test(document.querySelector("#sam2Diagnostics").textContent));
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /Bounds: 0,10–0,14 px/);
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /Border pixels: 5/);
     const overlayPixel = await page.locator("#view").evaluate(el => {
       const p = el.getContext("2d").getImageData(15, 15, 1, 1).data;
       return [p[0], p[1], p[2]];
