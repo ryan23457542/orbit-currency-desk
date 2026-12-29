@@ -465,3 +465,38 @@ test("explains weight totals and INR / MMK conversion from active inputs in all 
     });
   }
 });
+
+test("explains profit and loss from active buy, sell and quantity inputs in all three languages", async t => {
+  for (const language of LANGUAGES) {
+    await t.test(language.name, async () => {
+      const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
+      try {
+        await page.locator('[data-go="trade"]').first().click();
+        const explanation = page.locator("#tradeExplanation");
+        await page.locator("#buyRate").fill("100");
+        await page.locator("#sellRate").fill("120");
+        await page.locator("#tradeAmount").fill("3");
+        await page.waitForFunction(() => document.querySelector("#plAmount").textContent.includes("60"));
+        assert.equal(await explanation.isVisible(), true);
+        await explanation.locator("summary").click();
+        let detail = await page.locator("#tradeExplanationText").textContent();
+        assert.match(detail, /120/);
+        assert.match(detail, /100/);
+        assert.match(detail, /3/);
+        assert.match(detail, /60/);
+        assert.match(detail, /20/);
+        await page.locator("#sellRate").fill("90");
+        await page.waitForFunction(() => document.querySelector("#plAmount").textContent.includes("-30"));
+        detail = await page.locator("#tradeExplanationText").textContent();
+        assert.match(detail, /-30/);
+        assert.match(detail, /-10/);
+        await page.locator("#sellRate").fill("");
+        assert.equal(await explanation.isVisible(), false, "explanation must hide when trade inputs are incomplete");
+        assert.equal(await explanation.evaluate(node => node.open), false, "stale explanation must close when trade inputs are incomplete");
+        assert.deepEqual(pageErrors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});
