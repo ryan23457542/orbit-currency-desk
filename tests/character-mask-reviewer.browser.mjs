@@ -50,6 +50,22 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
     assert.deepEqual(exported.masks["test-shape"].polygon[0], [10, 10]);
     assert.equal(exported.productionReady, false);
     assert.match(await page.locator("#status").textContent(), /does not imply visual approval/);
+
+    const mismatched = { ...masks, coordinate_space: { width: 606, height: 649, units: "source pixels" } };
+    await page.locator("#json").setInputFiles({
+      name: "wrong-dimensions.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(mismatched))
+    });
+    await page.waitForFunction(() => /does not match the loaded source PNG/.test(document.querySelector("#status").textContent));
+    assert.equal(await page.locator("#save").isDisabled(), false, "the last valid mask remains loaded after rejecting a mismatch");
+
+    const wrongSource = await page.evaluate(() => {
+      const c = document.createElement("canvas"); c.width = 606; c.height = 649;
+      return c.toDataURL("image/png").split(",")[1];
+    });
+    await page.locator("#src").setInputFiles({
+      name: "wrong-height.png", mimeType: "image/png", buffer: Buffer.from(wrongSource, "base64")
+    });
+    await page.waitForFunction(() => /do not match the loaded mask JSON/.test(document.querySelector("#status").textContent));
   } finally {
     await browser.close();
   }
