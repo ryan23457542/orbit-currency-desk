@@ -663,3 +663,51 @@ test("currency picker exposes a modal dialog, traps keyboard focus, and restores
     await context.close();
   }
 });
+
+test("keeps the installed PWA usable after the browser goes offline", async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  try {
+    await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-language="en"]').click();
+    await page.locator("#appShell.ready").waitFor();
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      if (!registration.active) throw new Error("service worker is not active");
+      const cacheName = (await caches.keys()).find(name => name.startsWith("orbit-currency-desk-"));
+      if (!cacheName) throw new Error("ORBIT app-shell cache was not created");
+      const cache = await caches.open(cacheName);
+      const required = ["./", "./index.html", "./styles.css", "./manifest.webmanifest"];
+      const missing = [];
+      for (const path of required) {
+        if (!await cache.match(new URL(path, registration.scope).href)) missing.push(path);
+      }
+      if (missing.length) throw new Error("missing app-shell cache entries: " + missing.join(", "));
+    });
+
+    await context.setOffline(true);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("#appShell.ready").waitFor();
+    assert.equal(await page.locator("#onboarding").evaluate(element => getComputedStyle(element).display), "none",
+      "saved language selection should survive an offline reload");
+
+    await page.locator('#appNav [data-go="converter"]').click();
+    await page.locator("#amount").fill("100");
+    await page.locator("#manualRate").fill("55");
+    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
+    assert.match(await page.locator("#converted").textContent(), /5,500\\s+MMK/,
+      "currency calculation should remain functional offline");
+
+    await page.locator('#appNav [data-go="age"]').click();
+    await page.locator("#ageBirth").fill("2000-01-01");
+    await page.locator("#ageAsOf").fill("2020-01-01");
+    assert.match(await page.locator("#ageOutput").textContent(), /20/);
+
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
