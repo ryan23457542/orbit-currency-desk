@@ -9,7 +9,7 @@
   },
   "characters": {
     "orbi": {
-      "asset": "orbi.webp",
+      "asset": null,
       "status": "facial-mask-authoring-v1-underlay-blocked",
       "layers": [
         "body",
@@ -81,11 +81,17 @@
         "underlay": "rejected-inpaint-test",
         "productionReady": false,
         "prototypeAssets": "Local authoring ZIP only; not committed as production assets"
+      },
+      "sourceRegion": {
+        "x": 0,
+        "y": 0,
+        "w": 0.5,
+        "h": 0.5
       }
     },
     "milo": {
-      "asset": "milo.webp",
-      "status": "source-identified-not-rigged",
+      "asset": null,
+      "status": "source-identified-assets-not-created-not-rigged",
       "layers": [
         "body",
         "eyes",
@@ -93,11 +99,17 @@
         "leftArm",
         "rightArm",
         "legs"
-      ]
+      ],
+      "sourceRegion": {
+        "x": 0.5,
+        "y": 0,
+        "w": 0.5,
+        "h": 0.5
+      }
     },
     "nora": {
-      "asset": "nora.webp",
-      "status": "source-identified-not-rigged",
+      "asset": null,
+      "status": "source-identified-assets-not-created-not-rigged",
       "layers": [
         "body",
         "eyes",
@@ -105,11 +117,17 @@
         "leftArm",
         "rightArm",
         "legs"
-      ]
+      ],
+      "sourceRegion": {
+        "x": 0,
+        "y": 0.5,
+        "w": 0.5,
+        "h": 0.5
+      }
     },
     "tiko": {
-      "asset": "tiko.webp",
-      "status": "source-identified-not-rigged",
+      "asset": null,
+      "status": "source-identified-assets-not-created-not-rigged",
       "layers": [
         "body",
         "eyes",
@@ -117,7 +135,13 @@
         "leftArm",
         "rightArm",
         "legs"
-      ]
+      ],
+      "sourceRegion": {
+        "x": 0.5,
+        "y": 0.5,
+        "w": 0.5,
+        "h": 0.5
+      }
     }
   },
   "constraints": {
@@ -126,5 +150,9 @@
     "offlineFriendly": true,
     "respectReducedMotion": true,
     "doNotAnimateFlattenedPartsIndependently": true
+  },
+  "assetReadiness": {
+    "productionCharacterAssetsPresent": false,
+    "note": "Source regions identify the four quadrants only. No per-character raster assets or production rig layers are committed yet."
   }
 }
