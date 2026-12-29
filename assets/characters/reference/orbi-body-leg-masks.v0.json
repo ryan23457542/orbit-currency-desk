@@ -1,0 +1,195 @@
+{
+  "character": "Orbi",
+  "source": "exact Orbi quadrant supplied by user",
+  "coordinate_space": {
+    "width": 606,
+    "height": 648,
+    "origin": "top-left",
+    "units": "source pixels"
+  },
+  "status": "authoring-only",
+  "productionReady": false,
+  "important": [
+    "Approximate first-pass body and leg polygons only; refine silhouette at native resolution.",
+    "Body and leg regions meet/overlap around the hip transition and require visual review.",
+    "The intact source still contains these pixels underneath; do not overlay independently until clean occlusion underlays are reconstructed and visually approved.",
+    "Leg masks include the shoes as whole-leg silhouettes; shoe articulation is not specified."
+  ],
+  "masks": {
+    "body": {
+      "quality": "rough-manual-authoring-boundary",
+      "polygon": [
+        [
+          260,
+          350
+        ],
+        [
+          285,
+          340
+        ],
+        [
+          325,
+          342
+        ],
+        [
+          365,
+          342
+        ],
+        [
+          405,
+          350
+        ],
+        [
+          430,
+          380
+        ],
+        [
+          438,
+          415
+        ],
+        [
+          428,
+          455
+        ],
+        [
+          418,
+          493
+        ],
+        [
+          402,
+          523
+        ],
+        [
+          380,
+          536
+        ],
+        [
+          340,
+          540
+        ],
+        [
+          300,
+          535
+        ],
+        [
+          275,
+          520
+        ],
+        [
+          255,
+          492
+        ],
+        [
+          246,
+          455
+        ],
+        [
+          244,
+          415
+        ],
+        [
+          248,
+          380
+        ]
+      ]
+    },
+    "left-leg": {
+      "quality": "rough-manual-authoring-boundary",
+      "polygon": [
+        [
+          270,
+          495
+        ],
+        [
+          310,
+          505
+        ],
+        [
+          343,
+          512
+        ],
+        [
+          340,
+          548
+        ],
+        [
+          329,
+          577
+        ],
+        [
+          314,
+          600
+        ],
+        [
+          278,
+          600
+        ],
+        [
+          251,
+          584
+        ],
+        [
+          240,
+          565
+        ],
+        [
+          249,
+          535
+        ],
+        [
+          257,
+          512
+        ]
+      ]
+    },
+    "right-leg": {
+      "quality": "rough-manual-authoring-boundary",
+      "polygon": [
+        [
+          345,
+          510
+        ],
+        [
+          380,
+          505
+        ],
+        [
+          416,
+          495
+        ],
+        [
+          432,
+          515
+        ],
+        [
+          440,
+          543
+        ],
+        [
+          449,
+          568
+        ],
+        [
+          434,
+          588
+        ],
+        [
+          410,
+          602
+        ],
+        [
+          367,
+          600
+        ],
+        [
+          350,
+          579
+        ],
+        [
+          342,
+          550
+        ]
+      ]
+    }
+  }
+}
