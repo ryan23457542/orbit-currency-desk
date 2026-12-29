@@ -410,3 +410,10 @@ table{min-width:32rem}
 #screen-age input[type="date"]{width:100%;min-height:48px;padding:11px 12px;border:1px solid #cbded5;border-radius:12px;background:#fff;color:#203d34;font:inherit}
 #screen-age .result{margin-top:18px}
 #screen-age .result .amount{line-height:1.45;overflow-wrap:anywhere}
+
+/* Local date and time utility */
+.datetime-panel{margin:18px 0;padding:22px 16px;border:1px solid #dce9e3;border-radius:18px;background:linear-gradient(145deg,#f4faf7,#fff);text-align:center}
+.datetime-label,.datetime-zone-label{font-size:.9rem;color:#60766d;font-weight:600}
+.datetime-clock{font-size:clamp(2.6rem,12vw,4.3rem);font-weight:750;letter-spacing:.025em;line-height:1.25;font-variant-numeric:tabular-nums;color:#174c3b;margin:8px 0 18px}
+.datetime-date{font-size:1.1rem;font-weight:650;line-height:1.5;margin:7px 0 18px;overflow-wrap:anywhere}
+.datetime-zone{font-size:.95rem;line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
