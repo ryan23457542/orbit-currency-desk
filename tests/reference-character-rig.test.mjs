@@ -15,13 +15,21 @@ test("reference rig maps the four exact source characters without claiming unfin
   assert.equal(manifest.constraints.respectReducedMotion, true);
   assert.equal(manifest.constraints.doNotAnimateFlattenedPartsIndependently, true);
 
-  for (const character of Object.values(manifest.characters)) {
+  for (const [name, character] of Object.entries(manifest.characters)) {
     assert.deepEqual(character.layers, requiredLayers);
+    assert.equal(character.asset, null, name + " must not point to an uncommitted asset");
+    assert.deepEqual(character.sourceRegion, {
+      orbi: { x: 0, y: 0, w: 0.5, h: 0.5 },
+      milo: { x: 0.5, y: 0, w: 0.5, h: 0.5 },
+      nora: { x: 0, y: 0.5, w: 0.5, h: 0.5 },
+      tiko: { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }
+    }[name]);
   }
+  assert.equal(manifest.assetReadiness.productionCharacterAssetsPresent, false);
   assert.equal(manifest.characters.orbi.facialMasks.productionReady, false);
   assert.equal(manifest.characters.orbi.facialMasks.underlay, "rejected-inpaint-test");
   for (const name of ["milo", "nora", "tiko"]) {
-    assert.equal(manifest.characters[name].status, "source-identified-not-rigged");
+    assert.equal(manifest.characters[name].status, "source-identified-assets-not-created-not-rigged");
   }
 });
 
