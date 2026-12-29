@@ -892,3 +892,32 @@ test("screen navigation moves keyboard focus to the destination heading", async 
     await context.close();
   }
 });
+
+test("localizes virtual companion controls in English, Myanmar and Hindi", async t => {
+  const expected = [
+    { code: "en", open: "Open ORBIT virtual assistant", close: "Close" },
+    { code: "my", open: "ORBIT အကူအညီပေးသူကို ဖွင့်ရန်", close: "ပိတ်ရန်" },
+    { code: "hi", open: "ORBIT वर्चुअल सहायक खोलें", close: "बंद करें" }
+  ];
+  for (const language of expected) {
+    await t.test(language.code, async () => {
+      const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
+      try {
+        const trigger = page.locator("#virtualCompanionTrigger");
+        const card = page.locator("#virtualCompanionCard");
+        assert.equal(await trigger.getAttribute("aria-label"), language.open);
+        await trigger.click();
+        await card.waitFor({ state: "visible" });
+        assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+        assert.equal(await page.locator("#virtualCompanionClose").getAttribute("aria-label"), language.close);
+        await page.locator("#virtualCompanionClose").click();
+        await card.waitFor({ state: "hidden" });
+        assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+        assert.equal(await page.evaluate(() => document.activeElement.id), "virtualCompanionTrigger");
+        assert.deepEqual(pageErrors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});
