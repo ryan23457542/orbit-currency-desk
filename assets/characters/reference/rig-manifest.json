@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "source": "Cheerful 3D Mascot Sticker Set.png",
+  "coordinateSpace": {
+    "unit": "normalized",
+    "origin": "top-left",
+    "width": 1,
+    "height": 1
+  },
+  "characters": {
+    "orbi": {
+      "asset": "orbi.webp",
+      "status": "landmark-prototype",
+      "layers": [
+        "body",
+        "eyes",
+        "mouth",
+        "leftArm",
+        "rightArm",
+        "legs"
+      ],
+      "landmarks": {
+        "leftEye": {
+          "x": 0.385,
+          "y": 0.365,
+          "w": 0.19,
+          "h": 0.19
+        },
+        "rightEye": {
+          "x": 0.665,
+          "y": 0.345,
+          "w": 0.17,
+          "h": 0.19
+        },
+        "mouth": {
+          "x": 0.565,
+          "y": 0.445,
+          "w": 0.11,
+          "h": 0.09
+        },
+        "leftArm": {
+          "x": 0.27,
+          "y": 0.6,
+          "w": 0.18,
+          "h": 0.17
+        },
+        "rightArm": {
+          "x": 0.8,
+          "y": 0.55,
+          "w": 0.2,
+          "h": 0.16
+        },
+        "body": {
+          "x": 0.48,
+          "y": 0.72,
+          "w": 0.53,
+          "h": 0.47
+        },
+        "legs": {
+          "x": 0.52,
+          "y": 0.88,
+          "w": 0.52,
+          "h": 0.22
+        }
+      },
+      "states": [
+        "idle",
+        "blink",
+        "talk",
+        "wave",
+        "celebrate"
+      ]
+    },
+    "milo": {
+      "asset": "milo.webp",
+      "status": "source-ready",
+      "layers": [
+        "body",
+        "eyes",
+        "mouth",
+        "leftArm",
+        "rightArm",
+        "legs"
+      ]
+    },
+    "nora": {
+      "asset": "nora.webp",
+      "status": "source-ready",
+      "layers": [
+        "body",
+        "eyes",
+        "mouth",
+        "leftArm",
+        "rightArm",
+        "legs"
+      ]
+    },
+    "tiko": {
+      "asset": "tiko.webp",
+      "status": "source-ready",
+      "layers": [
+        "body",
+        "eyes",
+        "mouth",
+        "leftArm",
+        "rightArm",
+        "legs"
+      ]
+    }
+  },
+  "constraints": {
+    "preserveOriginalDesign": true,
+    "keepExistingStaticMascotCardsUnchanged": true,
+    "offlineFriendly": true,
+    "respectReducedMotion": true,
+    "doNotAnimateFlattenedPartsIndependently": true
+  }
+}
