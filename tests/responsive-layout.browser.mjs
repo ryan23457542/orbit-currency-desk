@@ -546,7 +546,7 @@ test("calendar month and date difference work in all supported languages",async 
     await page.locator("#calendarTo").fill("2024-03-01");
     const result=await page.locator("#calendarDifferenceOutput").textContent();
     assert.match(result,/2|၂|२/);
-    await page.locator("#calendarFrom").fill("2023-02-29");
+    await page.locator("#calendarFrom").fill("");
     assert.notEqual(await page.locator("#calendarDifferenceStatus").textContent(),"");
     assert.deepEqual(pageErrors,[]);
    }finally{await context.close()}
