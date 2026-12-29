@@ -15,7 +15,8 @@ canvas{display:block;width:min(100%,606px);height:auto;touch-action:none}#status
 <label>Polygon <select id="which" disabled></select></label>
 <div class="controls"><button id="undo" disabled>Undo last vertex move</button><button id="save" disabled>Export reviewed JSON</button></div>
 <div class="controls"><label>Canvas zoom <input id="zoom" type="range" min="100" max="250" step="25" value="100" disabled><output id="zoomValue">100%</output></label>
-<label>Mask opacity <input id="opacity" type="range" min="0" max="60" step="5" value="20" disabled><output id="opacityValue">20%</output></label></div>
+<label>Mask opacity <input id="opacity" type="range" min="0" max="60" step="5" value="20" disabled><output id="opacityValue">20%</output></label>
+<label>Preview background <select id="background"><option value="checker">Checkerboard</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
 <p id="status" role="status" aria-live="polite">Choose a 606 × 648/649 PNG and its matching JSON file. Files stay local in this browser.</p>
 <small>Blue fill/red outline show the selected polygon. Yellow marks the active vertex. Inspect the exported composite separately; geometry alone is not visual approval.</small>
 <div id="stage"><canvas id="view" width="606" height="648"></canvas></div>
@@ -28,6 +29,8 @@ function polygon(){return masks()[which.value].polygon}
 function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);if(!img)return;ctx.drawImage(img,0,0);if(!model||!which.value)return;const p=polygon();ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();ctx.fillStyle="rgba(20,150,220,"+(Number($("#opacity").value)/100)+")";ctx.strokeStyle="#e33";ctx.lineWidth=2;ctx.fill();ctx.stroke();p.forEach((v,i)=>{ctx.beginPath();ctx.arc(v[0],v[1],4.5,0,Math.PI*2);ctx.fillStyle=i===active?"#ff0":"#fff";ctx.fill();ctx.strokeStyle="#111";ctx.stroke()})}
 function ready(){const ok=!!img&&!!model;which.disabled=!ok;$("#save").disabled=!ok;$("#undo").disabled=!undo.length;$("#zoom").disabled=!img;$("#opacity").disabled=!ok}
 function applyZoom(){const z=Number($("#zoom").value)/100;canvas.style.width=(z*100)+"%";canvas.style.maxWidth=(606*z)+"px";$("#zoomValue").value=$("#zoom").value+"%"}
+function applyBackground(){const stage=$("#stage"),v=$("#background").value;stage.style.background=v==="light"?"#f4f4f4":v==="dark"?"#17191c":"repeating-conic-gradient(#8883 0% 25%,transparent 0% 50%) 0 0/18px 18px"}
+$("#background").addEventListener("change",applyBackground);applyBackground();
 $("#zoom").addEventListener("input",applyZoom);
 $("#opacity").addEventListener("input",()=>{$("#opacityValue").value=$("#opacity").value+"%";draw()});
 applyZoom();
