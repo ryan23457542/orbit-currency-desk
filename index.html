@@ -514,18 +514,15 @@ function companionReact(target,phase){
   }
  },3600);
 }
-document.addEventListener("focusin",event=>{
+function handleCompanionFieldInteraction(event,phase){
  const target=event.target;
- if(target.matches("input,select,textarea")&&target.closest(".screen"))companionReact(target,"focus");
-});
-document.addEventListener("input",event=>{
- const target=event.target;
- if(target.matches("input,select,textarea")&&target.closest(".screen"))companionReact(target,"input");
-});
-document.addEventListener("change",event=>{
- const target=event.target;
- if(target.matches("input,select,textarea")&&target.closest(".screen"))companionReact(target,"input");
-});
+ if(!(target instanceof Element)||!target.matches("input,select,textarea"))return;
+ const screen=document.querySelector(".screen.active");
+ if(screen&&screen.contains(target))companionReact(target,phase);
+}
+document.addEventListener("focusin",event=>handleCompanionFieldInteraction(event,"focus"),true);
+document.addEventListener("input",event=>handleCompanionFieldInteraction(event,"input"),true);
+document.addEventListener("change",event=>handleCompanionFieldInteraction(event,"input"),true);
 const companionResultIds=["converted","weightINR","weightMMK","plAmount","plPercent","ageOutput","calendarDifferenceOutput"];
 const companionResultObserver=new MutationObserver(records=>{
  const activeScreen=document.querySelector(".screen.active");
