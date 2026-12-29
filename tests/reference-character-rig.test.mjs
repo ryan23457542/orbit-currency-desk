@@ -52,6 +52,24 @@ test("reference rig maps the four exact source characters without claiming unfin
   assert.equal(manifest.assetReadiness.productionCharacterAssetsPresent, false);
   assert.equal(manifest.characters.orbi.facialMasks.productionReady, false);
   assert.equal(manifest.characters.orbi.facialMasks.underlay, "rejected-inpaint-test");
+
+  const faceMasks = JSON.parse(readFileSync(new URL("../assets/characters/reference/orbi-face-masks.v0.json", import.meta.url), "utf8"));
+  assert.deepEqual(faceMasks.coordinate_space, {
+    width: manifest.sourceCropPixels.orbi.width,
+    height: manifest.sourceCropPixels.orbi.height,
+    origin: "top-left",
+    units: "source pixels"
+  });
+  for (const [feature, mask] of Object.entries(faceMasks.masks)) {
+    assert.ok(mask.polygon.length >= 3, feature + " needs a closed polygon outline");
+    for (const [x, y] of mask.polygon) {
+      assert.ok(Number.isFinite(x) && Number.isFinite(y), feature + " coordinates must be finite");
+      assert.ok(x >= 0 && x < faceMasks.coordinate_space.width, feature + " x is outside the source crop");
+      assert.ok(y >= 0 && y < faceMasks.coordinate_space.height, feature + " y is outside the source crop");
+    }
+    assert.equal(mask.quality, "manual rough polygon; requires edge refinement");
+  }
+  assert.match(faceMasks.important, /Do not use it in production/);
   for (const name of ["milo", "nora", "tiko"]) {
     assert.equal(manifest.characters[name].status, "source-identified-assets-not-created-not-rigged");
   }
