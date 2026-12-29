@@ -183,9 +183,9 @@ test("calendar screen, month navigation, and offline date tool are present",()=>
  assert.match(html,/class="calendar-table" role="table" aria-labelledby="calendarTitle"/);
  assert.match(html,/id="calendarTitle"/);
  assert.match(html,/role="rowgroup"/);
- assert.match(html,/role="columnheader"/);
- assert.match(html,/role="row"/);
- assert.match(html,/role="cell"/);
+ assert.match(html,/setAttribute\("role","columnheader"\)/);
+ assert.match(html,/setAttribute\("role","row"\)/);
+ assert.match(html,/setAttribute\("role","cell"\)/);
  assert.doesNotMatch(html,/id="calendarDays" role="grid"/);
  assert.match(html,/function renderCalendar\(\)/);
  assert.match(html,/function refreshCalendarDifference\(\)/);
