@@ -379,3 +379,20 @@ table{min-width:32rem}
 .mascot-image-fallback::after{content:"O";display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:38% 48% 42% 50%;background:radial-gradient(circle at 32% 25%,#fff 0%,#c9eee1 42%,#75c9b2 100%);color:#176b5c;font-size:1.15rem;font-weight:800;line-height:1;box-shadow:0 4px 10px rgba(25,90,76,.18),inset 0 1px 2px rgba(255,255,255,.9)}
 .character-avatar-wrap.mascot-image-fallback::after{width:2.5rem;height:2.5rem}
 .home-mascot.mascot-image-fallback::after{width:2.8rem;height:2.8rem}
+
+/* Separate interactive 2.5D virtual companion; static role cards remain untouched. */
+.virtual-companion{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(94px + env(safe-area-inset-bottom));z-index:40;display:grid;justify-items:end;gap:9px;pointer-events:none}
+.virtual-companion-trigger{pointer-events:auto;position:relative;display:grid;place-items:center;width:76px;height:76px;padding:0;border:1px solid rgba(45,128,105,.22);border-radius:50%;background:radial-gradient(circle at 32% 22%,#fff 0%,#f0fbf6 48%,#cce9dc 100%);box-shadow:0 10px 24px rgba(20,75,61,.22),inset 0 2px 4px rgba(255,255,255,.95);cursor:pointer;perspective:700px;isolation:isolate}
+.virtual-companion-trigger img{position:relative;z-index:2;width:66px;height:66px;object-fit:contain;filter:drop-shadow(0 9px 6px rgba(22,67,56,.28));transform:translateZ(18px) rotateY(-9deg) rotateX(5deg);animation:virtual-companion-float 3.4s ease-in-out infinite}
+.virtual-companion-aura{position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.9),rgba(119,205,169,.18) 70%);transform:translateZ(-5px)}
+.virtual-companion-pulse{position:absolute;inset:-5px;border:1px solid rgba(54,154,119,.28);border-radius:50%;animation:virtual-companion-pulse 3.2s ease-out infinite}
+.virtual-companion-card{pointer-events:auto;width:min(270px,calc(100vw - 36px));padding:13px 14px;border:1px solid #cfe6da;border-radius:18px;background:rgba(250,255,252,.98);box-shadow:0 12px 30px rgba(22,66,57,.18);transform-origin:bottom right;animation:virtual-companion-pop .2s ease-out both}
+.virtual-companion-card.hidden{display:none}
+.virtual-companion-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#174f43}
+.virtual-companion-card-head button{width:30px;height:30px;border:0;border-radius:50%;background:#e8f4ee;color:#174f43;font-size:20px}
+.virtual-companion-card p{margin:5px 0 0;color:#52655e;line-height:1.55}
+@keyframes virtual-companion-float{0%,100%{transform:translate3d(0,0,18px) rotateY(-9deg) rotateX(5deg)}50%{transform:translate3d(0,-6px,24px) rotateY(7deg) rotateX(-3deg)}}
+@keyframes virtual-companion-pulse{0%{transform:scale(.94);opacity:.65}75%,100%{transform:scale(1.18);opacity:0}}
+@keyframes virtual-companion-pop{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:420px){.virtual-companion{right:10px;bottom:calc(88px + env(safe-area-inset-bottom))}.virtual-companion-trigger{width:68px;height:68px}.virtual-companion-trigger img{width:60px;height:60px}}
+@media(prefers-reduced-motion:reduce){.virtual-companion-trigger img,.virtual-companion-pulse{animation:none}.virtual-companion-card{animation:none}}
