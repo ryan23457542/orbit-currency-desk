@@ -407,10 +407,14 @@ function companionBounds(){
 function companionSafe(x,y){
  const b=companionBounds();
  if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
- return [[.2,.2],[.8,.2],[.5,.8]].every(([rx,ry])=>
-  !document.elementsFromPoint(x+b.width*rx,y+b.height*ry)
-   .filter(node=>!companionLayer.contains(node))
-   .some(node=>node.closest&&node.closest("input,select,textarea,button,a,[role=button],.nav-item,.home-action")));
+ const candidate={left:x,top:y,right:x+b.width,bottom:y+b.height};
+ const controls=[...document.querySelectorAll("input,select,textarea,button,a,[role=button],.nav-item,.home-action")]
+  .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length);
+ if(controls.some(node=>{
+  const r=node.getBoundingClientRect();
+  return candidate.left<r.right&&candidate.right>r.left&&candidate.top<r.bottom&&candidate.bottom>r.top;
+ }))return false;
+ return true;
 }
 function setCompanionPoint(x,y){
  const b=companionBounds();
@@ -430,12 +434,12 @@ function findCompanionSpot(){
  for(const [x,y] of [[b.maxX,b.maxY],[b.maxX,12],[12,b.maxY],[12,12],[Math.round(b.maxX/2),12],[Math.round(b.maxX/2),b.maxY]]){
   candidates.push({x,y});
  }
- for(let y=12;y<=b.maxY;y+=36)for(let x=12;x<=b.maxX;x+=36)candidates.push({x,y});
+ for(let y=12;y<=b.maxY;y+=24)for(let x=12;x<=b.maxX;x+=24)candidates.push({x,y});
  const current=companionPoint;
  candidates.sort((a,b2)=>current?Math.hypot(b2.x-current.x,b2.y-current.y)-Math.hypot(a.x-current.x,a.y-current.y):0);
  for(const point of candidates)if(companionSafe(point.x,point.y))return point;
- // Last-resort edge position keeps the companion away from the field used for the drag.
- return {x:b.maxX,y:12};
+ // If the viewport has no free slot, retain the last known position instead of covering a control.
+ return current||{x:b.maxX,y:b.maxY};
 }
 function scheduleCompanionRoam(){
  clearTimeout(companionRoamTimer);
