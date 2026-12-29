@@ -1,6 +1,6 @@
 # ORBIT Character Interaction & Entertainment Design
 
-**Status:** Design specification plus browser-preview implementation. The contextual assistant now moves into the active screen container, changes its entrance direction by screen, and uses a restrained CSS 2.5D presentation with reduced-motion support. Original artwork integration and the four static role cards are retained; character gallery and optional “Why this result?” explanations remain pending.  
+**Status:** Design specification plus browser-preview implementation. The contextual assistant now uses lightweight full-body SVG character art with a frameless floating presentation, screen-aware hand-offs, and reduced-motion support. The four original square role cards remain unchanged and static.  
 **Scope:** Existing four character roles, their placement, contextual dialogue, lightweight entertainment, accessibility, and behavioral guardrails.  
 **Languages:** English, Myanmar, Hindi.  
 **Implementation note:** The repository now includes the four founder-selected transparent WebP mascot assets (Welcome, Calculator Guide, Success, Help). Their original designs are retained. The four square role cards remain a static overview, while the interactive contextual assistant and the separate floating virtual companion are independent UI elements.
@@ -444,3 +444,16 @@ The founder-provided concept direction is a 2.5D illustration with soft volume a
 - The four square character overview cards remain a separate static section and are not modified by the assistant placement behavior.
 - Reduced-motion preference disables all assistant/avatar motion and shadow animation.
 - Browser regression coverage checks that the assistant moves into Home, Weight, and Settings containers as navigation changes.
+
+
+## Full-body floating character presentation
+
+The interactive contextual helper and the separate floating assistant use four new, transparent SVG character assets under `assets/characters/`. Each design has a visible head, torso, arms, legs, and feet, with gradients and restrained shadows to suggest depth without a real-time 3D engine.
+
+- The character artwork is not placed inside a circular avatar, tile, or fixed image frame.
+- The assistant remains a real, keyboard-accessible button with a sufficiently large touch target; the character itself floats freely above the interface.
+- The contextual helper's text panel remains separate from the character artwork and continues to provide short, optional guidance.
+- The four square mascot overview cards and their original WebP artwork are unchanged.
+- All four full-body SVGs are included in the service-worker app shell so they remain available offline.
+- Motion is restrained and disabled when the operating system requests reduced motion.
+- The new SVGs are small, local assets; there is no 3D runtime, remote asset dependency, or native-app requirement.

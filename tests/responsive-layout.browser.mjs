@@ -157,19 +157,25 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.equal(await page.locator(".guide-mascot").count(), 4,
       "the four original static mascot cards must remain");
     assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
-      "assets/mascots/welcome.webp");
+      "assets/characters/welcome-full.svg");
     const styles = await trigger.evaluate(element => {
       const style = getComputedStyle(element);
       return { position: getComputedStyle(element.parentElement).position, zIndex: getComputedStyle(element.parentElement).zIndex,
-        animation: getComputedStyle(element.querySelector("img")).animationName, transform: style.transform };
+        animation: getComputedStyle(element.querySelector("img")).animationName, transform: style.transform,
+        borderWidth: style.borderWidth, backgroundColor: style.backgroundColor,
+        imageWidth: element.querySelector("img").getBoundingClientRect().width,
+        imageHeight: element.querySelector("img").getBoundingClientRect().height };
     });
     assert.equal(styles.position, "fixed");
     assert.ok(Number(styles.zIndex) >= 40);
     assert.equal(styles.animation, "virtual-companion-float");
+    assert.equal(styles.borderWidth, "0px", "the floating character must not sit inside a circular border");
+    assert.equal(styles.backgroundColor, "rgba(0, 0, 0, 0)", "the character trigger must have no enclosing background");
+    assert.ok(styles.imageHeight > styles.imageWidth, "the assistant artwork must show a full-body portrait, not a square avatar");
     const roleChecks = [
-      { button: '#appNav [data-go="weight"]', role: "guide", image: "calculator-guide.webp" },
-      { button: '#appNav [data-go="settings"]', role: "help", image: "help.webp" },
-      { button: '#appNav [data-go="home"]', role: "welcome", image: "welcome.webp" }
+      { button: '#appNav [data-go="weight"]', role: "guide", image: "calculator-guide-full.svg" },
+      { button: '#appNav [data-go="settings"]', role: "help", image: "help-full.svg" },
+      { button: '#appNav [data-go="home"]', role: "welcome", image: "welcome-full.svg" }
     ];
     for (const item of roleChecks) {
       await page.locator(item.button).click();
@@ -223,7 +229,7 @@ test("loads all original mascot artwork and precaches it for offline use", async
         };
       }));
     });
-    assert.equal(imageResults.length, 7, "expected dock, home, four static guide-card images and the separate virtual companion");
+    assert.equal(imageResults.length, 5, "expected home mascot and the four unchanged static guide-card images");
     for (const image of imageResults) {
       assert.ok(image.width > 0 && image.height > 0, `mascot did not decode: ${JSON.stringify(image)}`);
       assert.equal(image.fallback, false, `mascot fallback appeared despite expected image: ${image.src}`);
@@ -253,6 +259,40 @@ test("loads all original mascot artwork and precaches it for offline use", async
       { file: "success.webp", cached: true },
       { file: "help.webp", cached: true }
     ], "all four mascot assets must be present in the service-worker app-shell cache");
+
+    const characterResults = await page.evaluate(async () => {
+      const images = [document.querySelector("#characterAvatar"), document.querySelector("#virtualCompanionAvatar")];
+      return Promise.all(images.map(async image => {
+        await image.decode();
+        const response = await fetch(image.currentSrc || image.src, { cache: "no-store" });
+        return { src: new URL(image.getAttribute("src"), document.baseURI).pathname,
+          width: image.naturalWidth, height: image.naturalHeight,
+          type: response.headers.get("content-type"), ok: response.ok };
+      }));
+    });
+    assert.equal(characterResults.length, 2);
+    for (const character of characterResults) {
+      assert.ok(character.ok && character.width > 0 && character.height > character.width * 0.7,
+        `full-body character failed to load: ${JSON.stringify(character)}`);
+      assert.match(character.type, /image\/svg\+xml/);
+    }
+    const cachedCharacters = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      const cacheNames = await caches.keys();
+      const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
+      if (!appCacheName) return [];
+      const cache = await caches.open(appCacheName);
+      return Promise.all(["welcome-full.svg", "calculator-guide-full.svg", "success-full.svg", "help-full.svg"].map(async file => {
+        const url = new URL(`assets/characters/${file}`, registration.scope).href;
+        return { file, cached: Boolean(await cache.match(url)) };
+      }));
+    });
+    assert.deepEqual(cachedCharacters, [
+      { file: "welcome-full.svg", cached: true },
+      { file: "calculator-guide-full.svg", cached: true },
+      { file: "success-full.svg", cached: true },
+      { file: "help-full.svg", cached: true }
+    ], "all four full-body character assets must be available offline");
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
@@ -361,7 +401,7 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     assert.equal(await page.locator("#characterDock").getAttribute("data-screen"), "weight");
     assert.equal(await page.locator("#characterName").textContent(), "တွက်ချက်မှုလမ်းညွှန်");
     assert.match(await page.locator("#characterText").textContent(), /ယူနစ်တစ်မျိုးတည်း/);
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/calculator-guide.webp");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-left/);
 
     await page.locator("#characterClose").click();
@@ -370,14 +410,14 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
 
     await page.locator('[data-go="settings"]').first().click();
     assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-settings");
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/help.webp");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/help-full.svg");
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-top/);
     await page.locator('#appNav [data-go="weight"]').click();
     assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-weight");
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/calculator-guide.webp");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-left/);
     await page.locator('#appNav [data-go="settings"]').click();
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/help.webp");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/help-full.svg");
     await page.locator("#settingsLanguage").selectOption("en");
     assert.equal(await page.locator("#characterName").textContent(), "Help");
     assert.match(await page.locator("#characterText").textContent(), /language choice and saved rates/);

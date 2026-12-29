@@ -3,7 +3,7 @@
 <header class="top"><div><div class="brand">◈ ORBIT Currency Desk</div><div class="muted" data-i18n="tagline">Public offline-first currency service</div></div><div class="top-tools"><button class="btn" id="languageToggle" type="button" aria-label="Change language">မြန်မာ</button><span class="tag" title="Web release 2.1">ORBIT · v2.1</span></div></header>
 <div class="character-dock" id="characterDock" data-screen="home" data-role="welcome" aria-label="ORBIT character helper">
  <section class="character-message" id="characterMessage" aria-live="polite" aria-atomic="true">
-  <div class="character-avatar-wrap"><img class="character-avatar" id="characterAvatar" src="assets/mascots/welcome.webp" alt="" aria-hidden="true" decoding="async"></div>
+  <div class="character-avatar-wrap"><img class="character-avatar" id="characterAvatar" src="assets/characters/welcome-full.svg" alt="" aria-hidden="true" decoding="async"></div>
   <div class="character-copy"><strong id="characterName">Welcome</strong><p id="characterText">Welcome! What would you like to work on today?</p></div>
   <button class="character-close" id="characterClose" type="button" aria-label="Close helper">×</button>
  </section>
@@ -16,7 +16,7 @@
  </section>
  <button class="virtual-companion-trigger" id="virtualCompanionTrigger" type="button" aria-expanded="false" aria-controls="virtualCompanionCard" aria-label="Open ORBIT virtual assistant">
   <span class="virtual-companion-aura" aria-hidden="true"></span>
-  <img id="virtualCompanionAvatar" src="assets/mascots/welcome.webp" alt="" aria-hidden="true" decoding="async">
+  <img id="virtualCompanionAvatar" src="assets/characters/welcome-full.svg" alt="" aria-hidden="true" decoding="async">
   <span class="virtual-companion-pulse" aria-hidden="true"></span>
  </button>
 </div>
@@ -344,15 +344,15 @@ function updateLocalDateTime(){
 const characterSeen=new Set();
 let characterCurrentScreen="home";
 const characterConfig={
- home:{speaker:"welcome",image:"assets/mascots/welcome.webp",key:"characterHome"},
- converter:{speaker:"guide",image:"assets/mascots/calculator-guide.webp",key:"characterConverter"},
- weight:{speaker:"guide",image:"assets/mascots/calculator-guide.webp",key:"characterWeight"},
- trade:{speaker:"help",image:"assets/mascots/help.webp",key:"characterTrade"},
- success:{speaker:"success",image:"assets/mascots/success.webp",key:"characterSuccess"},
- history:{speaker:"help",image:"assets/mascots/help.webp",key:"characterHistory"},
- market:{speaker:"help",image:"assets/mascots/help.webp",key:"characterMarket"},
- age:{speaker:"guide",image:"assets/mascots/calculator-guide.webp",key:"characterAge"},
- datetime:{speaker:"help",image:"assets/mascots/help.webp",key:"characterDateTime"}, calendar:{speaker:"guide",image:"assets/mascots/calculator-guide.webp",key:"characterCalendar"}, settings:{speaker:"help",image:"assets/mascots/help.webp",key:"characterSettings"}
+ home:{speaker:"welcome",image:"assets/characters/welcome-full.svg",key:"characterHome"},
+ converter:{speaker:"guide",image:"assets/characters/calculator-guide-full.svg",key:"characterConverter"},
+ weight:{speaker:"guide",image:"assets/characters/calculator-guide-full.svg",key:"characterWeight"},
+ trade:{speaker:"help",image:"assets/characters/help-full.svg",key:"characterTrade"},
+ success:{speaker:"success",image:"assets/characters/success-full.svg",key:"characterSuccess"},
+ history:{speaker:"help",image:"assets/characters/help-full.svg",key:"characterHistory"},
+ market:{speaker:"help",image:"assets/characters/help-full.svg",key:"characterMarket"},
+ age:{speaker:"guide",image:"assets/characters/calculator-guide-full.svg",key:"characterAge"},
+ datetime:{speaker:"help",image:"assets/characters/help-full.svg",key:"characterDateTime"}, calendar:{speaker:"guide",image:"assets/characters/calculator-guide-full.svg",key:"characterCalendar"}, settings:{speaker:"help",image:"assets/characters/help-full.svg",key:"characterSettings"}
 };
 function refreshCharacterLanguage(){
  const config=characterConfig[characterCurrentScreen]||characterConfig.home;
