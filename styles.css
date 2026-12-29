@@ -442,3 +442,12 @@ table{min-width:32rem}
 .home-support-group .home-action{min-height:76px;background:#f8faf9;box-shadow:none}
 @media(min-width:760px){.home-tool-groups{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:20px}.home-tool-group[data-tool-group="money"],.home-tool-group[data-tool-group="personal"]{align-self:start}}
 @media(prefers-reduced-motion:reduce){.home-action{transition:none}}
+
+
+/* Myanmar-script reading comfort: give stacked glyphs and wrapped labels more room. */
+html[lang="my"] body{line-height:1.75}
+html[lang="my"] :is(h1,h2,h3,h4,.brand,.home-action strong,.character-copy,.virtual-companion-card){line-height:1.55}
+html[lang="my"] :is(label,.muted,small,.status,.foot,.home-action small,.amount-words,.source-rate,.compare-note,.weight-intro){line-height:1.75}
+html[lang="my"] :is(button,.btn,input,select,.currency-trigger){line-height:1.55}
+html[lang="my"] .home-action{min-height:98px}
+html[lang="my"] .nav-item{line-height:1.45}
