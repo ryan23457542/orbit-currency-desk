@@ -423,3 +423,12 @@ test("Myanmar language mode provides script-aware line spacing without shrinking
   assert.match(styles, /html\[lang="my"\] :is\(button,\.btn,input,select,\.currency-trigger\)\{line-height:1\.55\}/);
   assert.match(styles, /html\[lang="my"\] \.home-action\{min-height:98px\}/);
 });
+
+
+test("Myanmar date and calculation copy has room to wrap on narrow screens", () => {
+  const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(styles, /html\[lang="my"\] :is\(\.datetime-label,\.datetime-zone-label,\.datetime-date,\.datetime-zone,\.calendar-weekday,\.calendar-note,\.calendar-month-controls strong,\.calendar-difference h3,\.calculation-explanation summary,\.calculation-explanation p,\.weight-total-row small\)\{line-height:1\.75\}/);
+  assert.match(styles, /html\[lang="my"\] \.calendar-weekday\{display:grid;place-items:center;min-height:44px;padding:6px 2px;overflow-wrap:anywhere\}/);
+  assert.match(styles, /html\[lang="my"\] \.calendar-month-button\{min-height:44px;padding-block:10px;line-height:1\.55\}/);
+  assert.doesNotMatch(styles, /html\[lang="en"\]|html\[lang="hi"\]/);
+});
