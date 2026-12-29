@@ -299,10 +299,11 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-settings");
     assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/help.webp");
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-top/);
-    await page.locator('[data-go="weight"]').first().click();
+    await page.locator('#appNav [data-go="weight"]').click();
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-weight");
     assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/calculator-guide.webp");
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-left/);
-    await page.locator('[data-go="settings"]').first().click();
+    await page.locator('#appNav [data-go="settings"]').click();
     assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/help.webp");
     await page.locator("#settingsLanguage").selectOption("en");
     assert.equal(await page.locator("#characterName").textContent(), "Help");
