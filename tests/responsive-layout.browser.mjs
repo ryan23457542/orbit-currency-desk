@@ -88,7 +88,7 @@ test("home tool layout uses compact multi-column cards on phone and tablet width
         getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length
       );
       assert.ok(columns >= 2, `home tools should show at least two columns at ${width}px; got ${columns}`);
-      assert.equal(await page.locator(".home-action").count(), 5);
+      assert.equal(await page.locator(".home-action").count(), 6);
     } finally {
       await context.close();
     }
@@ -493,6 +493,34 @@ test("explains profit and loss from active buy, sell and quantity inputs in all 
         await page.locator("#sellRate").fill("");
         assert.equal(await explanation.isVisible(), false, "explanation must hide when trade inputs are incomplete");
         assert.equal(await explanation.evaluate(node => node.open), false, "stale explanation must close when trade inputs are incomplete");
+        assert.deepEqual(pageErrors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});
+
+
+test("age calculator handles calendar dates and all supported languages", async t => {
+  for (const language of LANGUAGES) {
+    await t.test(language.name, async () => {
+      const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
+      try {
+        await page.locator('[data-go="age"]').click();
+        await page.locator("#screen-age.active").waitFor();
+        await page.locator("#ageBirth").fill("2000-01-15");
+        await page.locator("#ageAsOf").fill("2024-03-20");
+        await page.waitForFunction(() => document.querySelector("#ageOutput").textContent.includes("24"));
+        const result = await page.locator("#ageOutput").textContent();
+        assert.match(result, /24/);
+        assert.match(result, /2/);
+        assert.match(result, /5/);
+        await page.locator("#ageBirth").fill("2030-01-01");
+        assert.equal(await page.locator("#ageOutput").textContent(), "—");
+        assert.notEqual(await page.locator("#ageStatus").textContent(), "");
+        await page.locator("#ageReset").click();
+        assert.equal(await page.locator("#ageBirth").inputValue(), "");
         assert.deepEqual(pageErrors, []);
       } finally {
         await context.close();
