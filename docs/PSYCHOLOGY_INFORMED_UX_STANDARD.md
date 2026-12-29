@@ -28,7 +28,29 @@ Prioritize:
 | Plain-language comprehension | Use familiar Burmese wording, consistent terms, short sentences, and examples tied to the current task. | Test comprehension with speakers of each supported language; do not infer comprehension from reading level alone. |
 | Accessibility and inclusive interaction | Support text enlargement, keyboard and screen-reader use, adequate touch targets, reduced motion, and low-distraction presentation. | Test narrow viewports, 200% text enlargement, reduced-motion settings, and assistive technologies. |
 
-## 3. Mascot interaction rules
+## 3. Interface structure, layout, and visual hierarchy
+
+Psychology-informed design applies to the spatial interface, not only copy and interaction behavior.
+
+| UI decision | User-centered rationale | ORBIT implementation and review |
+|---|---|---|
+| Screen hierarchy | A clear first focal point reduces search effort and competing attention. | Each screen should have one clear task heading, a short context line when needed, the task inputs, then the result. Avoid multiple equally prominent panels. |
+| Proximity and grouping | Related controls are easier to understand when their relationship is visible. | Keep currency pair and rate direction together; group weight unit, price basis, and quantity; keep buy, sell, and quantity together. |
+| Reading and action order | Predictable top-to-bottom flow supports scanning and reduces missed steps. | Place context before inputs and the result immediately after the inputs that produce it. Keep secondary actions below the primary task. |
+| Spatial consistency | Stable placement helps users recognize patterns instead of relearning each screen. | Reuse card edges, heading spacing, field rhythm, result styling, and navigation placement across calculators. |
+| Responsive density | Excessive compression can make labels and controls hard to distinguish; excessive stacking creates unnecessary scrolling. | Use compact multi-column home tool cards when there is room, but let calculator fields reflow when a narrow card cannot support side-by-side controls. Never shrink text to force a layout. |
+| Visual emphasis | Emphasis should communicate importance, not manufacture urgency. | Give entered values and calculated results clear contrast; keep helper copy and secondary metadata quieter. Do not use alarm-like color for ordinary states. |
+| Spatial memory | People benefit when a label remains close to the value it qualifies. | Keep selected unit beside or immediately above unit-dependent values; keep currency codes and rate direction near the amount and result. |
+| Companion placement | A helper that covers the task creates divided attention and blocks agency. | Keep the floating companion away from inputs, result values, keyboard, bottom navigation, and screen-reader focus. Dismissal must not change calculator layout or function. |
+| Touch and reach | Controls need enough room to be targeted reliably, especially on small phones. | Preserve comfortable touch targets and safe-area spacing; test one-handed reach and keyboard-visible states on physical devices. |
+
+### Layout audit order
+
+Review each screen in this order: (1) task purpose and primary action, (2) information grouping and reading order, (3) responsive layout and text reflow, (4) visual hierarchy and color meaning, (5) companion/navigation collision, and (6) keyboard, screen-reader, and reduced-motion behavior.
+
+A layout change is not successful merely because it looks cleaner. It must also preserve calculation correctness, make relationships easier to understand, avoid hiding information, and remain usable in English, Myanmar, and Hindi.
+
+## 4. Mascot interaction rules
 
 - Keep the four original mascot designs unchanged.
 - Keep the four static role cards separate from the contextual character dock and floating virtual companion.
@@ -39,7 +61,7 @@ Prioritize:
 - Respect reduced-motion preferences. Provide a low-distraction path that preserves the actual help text.
 - Never let a character cover an input, result, keyboard, navigation, or accessibility control.
 
-## 4. “Why this result?” explanation contract
+## 5. “Why this result?” explanation contract
 
 The explanation must be optional, concise, localized, and derived from the actual calculation state. It must not independently recalculate with different assumptions.
 
@@ -58,7 +80,7 @@ Show the formula: (sell price − buy price) × quantity. State that the estimat
 - Do not show an explanation if required inputs are invalid or incomplete.
 - Use localized labels and accessible text; do not put essential explanation only inside an image or animation.
 
-## 5. Burmese-first language confidence
+## 6. Burmese-first language confidence
 
 - Prefer natural, respectful Burmese rather than literal English word order.
 - Keep key technical terms consistent across screens and explain unavoidable English terms at first use.
@@ -66,11 +88,11 @@ Show the formula: (sell price − buy price) × quantity. State that the estimat
 - Introduce practical English only as an optional contextual aid, never as a prerequisite for completing a task.
 - Review English, Myanmar, and Hindi independently; do not assume a translation that fits one language will fit another.
 
-## 6. What not to optimize
+## 7. What not to optimize
 
 Do not use session length, number of mascot taps, daily opens, streaks, notification response, or animation views as proxies for user benefit. Avoid manipulative scarcity, social comparison, guilt, variable rewards, or forced practice.
 
-## 7. Validation protocol
+## 8. Validation protocol
 
 Test with people who use English, Myanmar, and Hindi, including varied ages, literacy levels, and device familiarity.
 
@@ -86,7 +108,7 @@ For each core task, observe:
 
 Use task success, input errors, comprehension, and user-reported control as primary evidence. Treat small-sample findings as formative, not population-wide proof.
 
-## 8. Implementation sequence
+## 9. Implementation sequence
 
 1. Keep current calculator logic as the single source of truth.
 2. Resolve any outstanding CI/check annotations and maintain regression coverage.
