@@ -537,7 +537,7 @@ test("local date and time utility displays the device clock in all languages", a
       try {
         await page.locator('[data-go="datetime"]').click();
         await page.locator("#screen-datetime.active").waitFor();
-        await page.waitForFunction(() => /^\\d{2}:\\d{2}:\\d{2}$/.test(document.querySelector("#localClock").textContent.trim()));
+        await page.waitForFunction(() => /^\d{2}:\d{2}:\d{2}$/.test(document.querySelector("#localClock").textContent.trim()));
         assert.notEqual((await page.locator("#localDate").textContent()).trim(), "—");
         assert.notEqual((await page.locator("#localTimeZone").textContent()).trim(), "—");
         assert.deepEqual(pageErrors, []);
