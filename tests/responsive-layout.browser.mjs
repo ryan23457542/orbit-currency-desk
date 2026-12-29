@@ -639,6 +639,33 @@ test("local date and time utility displays the device clock in all languages", a
 });
 
 
+test("virtual companion can be dragged without blocking calculator inputs", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    await page.locator('#appNav [data-go="converter"]').click();
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const input = page.locator("#amount");
+    const start = await trigger.boundingBox();
+    const target = await input.boundingBox();
+    assert.ok(start && target, "companion and calculator input should be visible");
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 });
+    await page.mouse.up();
+    const moved = await trigger.boundingBox();
+    const overlap = moved.x < target.x + target.width && moved.x + moved.width > target.x &&
+      moved.y < target.y + target.height && moved.y + moved.height > target.y;
+    assert.equal(overlap, false, "drop on a calculator field should move the companion to a safe spot");
+    await input.fill("100");
+    await page.locator("#manualRate").fill("55");
+    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
+    assert.match(await page.locator("#converted").textContent(), /5,500\s+MMK/);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("currency picker exposes a modal dialog, traps keyboard focus, and restores focus on close", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
