@@ -88,7 +88,7 @@ test("home tool layout uses compact multi-column cards on phone and tablet width
         getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length
       );
       assert.ok(columns >= 2, `home tools should show at least two columns at ${width}px; got ${columns}`);
-      assert.equal(await page.locator(".home-action").count(), 7);
+      assert.equal(await page.locator(".home-action").count(), 8);
     } finally {
       await context.close();
     }
@@ -530,6 +530,29 @@ test("age calculator handles calendar dates and all supported languages", async 
 });
 
 
+test("calendar month and date difference work in all supported languages",async t=>{
+ for(const language of LANGUAGES){
+  await t.test(language.name,async()=>{
+   const {context,page,pageErrors}=await startApp({width:390,height:844},language.code);
+   try{
+    await page.locator('[data-go="calendar"]').click();
+    await page.locator("#screen-calendar.active").waitFor();
+    assert.equal(await page.locator("#calendarDays .calendar-day").count(),42);
+    const before=await page.locator("#calendarMonthTitle").textContent();
+    await page.locator("#calendarNext").click();
+    const after=await page.locator("#calendarMonthTitle").textContent();
+    assert.notEqual(after,before);
+    await page.locator("#calendarFrom").fill("2024-02-28");
+    await page.locator("#calendarTo").fill("2024-03-01");
+    const result=await page.locator("#calendarDifferenceOutput").textContent();
+    assert.match(result,/2|၂|२/);
+    await page.locator("#calendarFrom").fill("");
+    assert.notEqual(await page.locator("#calendarDifferenceStatus").textContent(),"");
+    assert.deepEqual(pageErrors,[]);
+   }finally{await context.close()}
+  });
+ }
+});
 test("local date and time utility displays the device clock in all languages", async t => {
   for (const language of LANGUAGES) {
     await t.test(language.name, async () => {

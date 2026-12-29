@@ -6,7 +6,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const expectedScreens = [
   "screen-home", "screen-converter", "screen-weight", "screen-trade",
-  "screen-market", "screen-history", "screen-settings"
+  "screen-calendar", "screen-market", "screen-history", "screen-settings"
 ];
 
 test("all primary screens exist exactly once and are top-level siblings", () => {
@@ -130,6 +130,27 @@ test("saved history is rendered with text nodes, not persisted HTML", () => {
   assert.doesNotMatch(renderer, /\.innerHTML\s*=/);
 });
 
+test("calendar date difference counts date-only days in either direction and validates leap dates",()=>{
+ const start=html.indexOf("function parseCalendarDate(");
+ const end=html.indexOf("\nlet calendarViewDate",start);
+ assert.ok(start>=0&&end>start,"Calendar date helpers not found");
+ const helpers=new Function(html.slice(start,end)+";return {parseCalendarDate,calculateDateDifferenceDays};")();
+ assert.equal(helpers.calculateDateDifferenceDays("2024-02-28","2024-03-01"),2);
+ assert.equal(helpers.calculateDateDifferenceDays("2024-03-01","2024-02-28"),2);
+ assert.equal(helpers.calculateDateDifferenceDays("2024-02-29","2024-03-01"),1);
+ assert.equal(helpers.calculateDateDifferenceDays("2023-02-29","2023-03-01"),null);
+ assert.equal(helpers.calculateDateDifferenceDays("","2024-03-01"),null);
+});
+test("calendar screen, month navigation, and offline date tool are present",()=>{
+ assert.match(html,/id="screen-calendar"/);
+ assert.match(html,/id="calendarPrev"/);
+ assert.match(html,/id="calendarNext"/);
+ assert.match(html,/id="calendarDays" role="grid"/);
+ assert.match(html,/function renderCalendar\(\)/);
+ assert.match(html,/function refreshCalendarDifference\(\)/);
+ assert.match(html,/data-go="calendar"/);
+ assert.match(html,/calendar:{speaker:"guide"/);
+});
 test("local history and weight settings tolerate unavailable storage", () => {
   assert.match(html, /const read=\(\)=>\{try\{const value=JSON\.parse\(localStorage\.getItem\("orbit-rates"\)/);
   assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem/);
