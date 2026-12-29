@@ -432,6 +432,7 @@ test("explains weight totals and INR / MMK conversion from active inputs in all 
         await page.locator('[data-go="weight"]').first().click();
         const explanation = page.locator("#weightExplanation");
         await page.locator("#weightUnit").selectOption("kg");
+        await page.locator("#weightCurrency").selectOption("INR");
         await page.locator("#weightUnitPrice").fill("100");
         await page.locator("#weightGrams").fill("2.5");
         await page.waitForFunction(() => document.querySelector("#weightINR").textContent.includes("250") || document.querySelector("#weightMMK").textContent.includes("250"));
