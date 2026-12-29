@@ -84,11 +84,17 @@ test("home tool layout uses compact multi-column cards on phone and tablet width
   for (const width of [360, 390, 430, 600]) {
     const { context, page } = await startApp({ width, height: 844 }, "my");
     try {
-      const columns = await page.locator(".home-actions").evaluate(element =>
+      const moneyGroup = page.locator(".home-tool-group").filter({ has: page.locator("[data-go='converter']") });
+      const columns = await moneyGroup.locator(".home-actions").evaluate(element =>
         getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length
       );
       assert.ok(columns >= 2, `home tools should show at least two columns at ${width}px; got ${columns}`);
       assert.equal(await page.locator(".home-action").count(), 8);
+      assert.equal(await page.locator(".home-tool-group").count(), 4);
+      assert.deepEqual(await page.locator(".home-tool-group").evaluateAll(groups => groups.map(group => group.dataset.toolGroup)), ["money", "personal", "time", "support"]);
+      assert.equal(await moneyGroup.locator(".home-action").count(), 3);
+      const personalGroup = page.locator(".home-tool-group").filter({ has: page.locator("[data-go='age']") });
+      assert.equal(await personalGroup.locator(".home-action").count(), 2);
     } finally {
       await context.close();
     }
