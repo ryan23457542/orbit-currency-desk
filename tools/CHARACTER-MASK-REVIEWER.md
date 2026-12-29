@@ -7,8 +7,10 @@ Open `tools/character-mask-reviewer.html` directly in a modern browser. It has n
 1. Load the exact 606 × 648 Orbi PNG quadrant (or 606 × 649 for the lower-row characters).
 2. Load the matching mask JSON from `assets/characters/reference/`.
 3. Select a named polygon and drag its vertices over the source image at native coordinates.
-4. Use Undo for the most recent vertex move. Export the edited JSON when the outline has been reviewed.
-5. Re-open the exported JSON and inspect the layer/composite separately before accepting it.
+4. Use the zoom control (100–250%) for edge inspection and adjust mask opacity (0–60%) so source pixels remain visible beneath the polygon.
+5. Switch the preview background between checkerboard, light and dark to inspect transparent edges and halos against contrasting surfaces.
+6. Use Undo for the most recent vertex move. Export the edited JSON when the outline has been reviewed.
+7. Re-open the exported JSON and inspect the layer/composite separately before accepting it.
 
 The tool validates basic polygon shape and coordinate bounds. It does not validate semantic boundaries, alpha fringes, occlusion reconstruction, or motion safety. It does not create an underlay, animate a layer, or change `productionReady`. Treat every export as authoring-only until the neutral composite is visually indistinguishable from the source and the full motion envelope has been reviewed.
 
