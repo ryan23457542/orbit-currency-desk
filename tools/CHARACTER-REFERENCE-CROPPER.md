@@ -15,7 +15,7 @@ The lower row is 649 pixels high because the source image has an odd total heigh
 
 ## Fidelity and scope
 
-- The cropper uses canvas pixel-coordinate extraction and PNG export.
+- The cropper uses canvas pixel-coordinate extraction and PNG export. This preserves the crop rectangle and visible artwork, but canvas re-encoding is not guaranteed to preserve every raw RGBA sample or hidden RGB values beneath fully transparent pixels.
 - It does not redraw, recolor, trim, resize, or retouch the source artwork.
 - It reports whether any source pixels use alpha transparency.
 - It is a local authoring aid; the selected image is processed in the browser and is not uploaded.
