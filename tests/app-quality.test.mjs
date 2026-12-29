@@ -141,6 +141,28 @@ test("saved history ignores malformed, incomplete and non-positive records", () 
   assert.deepEqual(new Function("localStorage", source)({ getItem: () => "{" })(), []);
 });
 
+test("CSV history export escapes formulas and preserves CSV quoting", () => {
+  const start = html.indexOf("function csvSafeCell(value)");
+  const end = html.indexOf("\n}", start) + 2;
+  assert.ok(start >= 0 && end > start, "CSV cell helper not found");
+  const csvSafeCell = new Function(html.slice(start, end) + "; return csvSafeCell;")();
+  assert.equal(csvSafeCell("=1+1"), "\"'=1+1\"");
+  assert.equal(csvSafeCell("  @SUM(A1:A2)"), "\"'  @SUM(A1:A2)\"");
+  assert.equal(csvSafeCell("hello, \"ORBIT\""), "\"hello, \"\"ORBIT\"\"\"");
+  assert.equal(csvSafeCell("INR"), "\"INR\"");
+});
+
+test("history delete and clear retain visible records when storage writes fail", () => {
+  const start = html.indexOf('$("history").onclick=');
+  const end = html.indexOf("\nfunction csvSafeCell", start);
+  assert.ok(start >= 0 && end > start, "History action handlers not found");
+  const handlers = html.slice(start, end);
+  assert.match(handlers, /if\(!write\(history\)\)/);
+  assert.match(handlers, /if\(!write\(\[\]\)\)/);
+  assert.match(handlers, /historyStatus/);
+  assert.match(handlers, /historyStorageError/);
+});
+
 test("saved history is rendered with text nodes, not persisted HTML", () => {
   const start = html.indexOf("function render(){");
   const end = html.indexOf("\n\nlet pickerTarget", start);
