@@ -39,15 +39,18 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
     const canvas = page.locator("#view");
     const bounds = await canvas.boundingBox();
     assert.ok(bounds);
+    // Convert source-pixel coordinates to screen coordinates at the current zoom.
+    const scale = bounds.width / 606;
+    const screen = ([x, y]) => [bounds.x + x * scale, bounds.y + y * scale];
     // Drag first vertex from (10,10) to (30,35) in original source-pixel space.
-    await page.mouse.move(bounds.x + 10, bounds.y + 10);
+    await page.mouse.move(...screen([10, 10]));
     await page.mouse.down();
-    await page.mouse.move(bounds.x + 30, bounds.y + 35, { steps: 4 });
+    await page.mouse.move(...screen([30, 35]), { steps: 4 });
     await page.mouse.up();
     // A second edit to the same vertex must create its own undo checkpoint.
-    await page.mouse.move(bounds.x + 30, bounds.y + 35);
+    await page.mouse.move(...screen([30, 35]));
     await page.mouse.down();
-    await page.mouse.move(bounds.x + 40, bounds.y + 45, { steps: 3 });
+    await page.mouse.move(...screen([40, 45]), { steps: 3 });
     await page.mouse.up();
     await page.getByRole("button", { name: "Undo last vertex move" }).click();
     const downloadAfterFirstUndo = page.waitForEvent("download");
