@@ -9,6 +9,10 @@ This folder defines the first-pass rig contract for the four exact characters in
 - Nora: bottom-left
 - Tiko: bottom-right
 
+## Exact source crop geometry
+
+The supplied RGBA source is 1212×1297 pixels. The four source regions are recorded in both normalized coordinates and exact pixel rectangles in `rig-manifest.json`: Orbi (0,0,606,648), Milo (606,0,606,648), Nora (0,648,606,649), and Tiko (606,648,606,649). The lower row is 649 pixels tall because the source height is odd. These coordinates define the lossless extraction boundary; they do not imply that production assets have been committed.
+
 ## Rigging approach
 
 The original artwork is a flattened RGBA render. It can be translated, gently floated, scaled and rotated as a whole immediately, but facial and limb animation requires separately masked layers plus repaired pixels behind each moving part. Do not fake independent motion by moving a crop over the intact flattened image: that creates doubled eyes, mouths or limbs.
