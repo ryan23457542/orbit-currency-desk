@@ -40,12 +40,31 @@ function polygonsHaveInteriorOverlap(a, b) {
   return pointInsidePolygon(a[0], b) || pointInsidePolygon(b[0], a);
 }
 
+function pointOnSegment(point, a, b) {
+  const epsilon = 1e-9;
+  return Math.abs(orientation(a, b, point)) <= epsilon &&
+    point[0] >= Math.min(a[0], b[0]) - epsilon &&
+    point[0] <= Math.max(a[0], b[0]) + epsilon &&
+    point[1] >= Math.min(a[1], b[1]) - epsilon &&
+    point[1] <= Math.max(a[1], b[1]) + epsilon;
+}
+
+function segmentsIntersectIncludingTouches(a, b, c, d) {
+  const o1 = orientation(a, b, c), o2 = orientation(a, b, d);
+  const o3 = orientation(c, d, a), o4 = orientation(c, d, b);
+  if (((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) &&
+      ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0))) return true;
+  return pointOnSegment(c, a, b) || pointOnSegment(d, a, b) ||
+    pointOnSegment(a, c, d) || pointOnSegment(b, c, d);
+}
+
 function polygonIsSimple(polygon) {
   for (let i = 0; i < polygon.length; i++) {
     const a1 = polygon[i], a2 = polygon[(i + 1) % polygon.length];
+    if (a1[0] === a2[0] && a1[1] === a2[1]) return false;
     for (let j = i + 1; j < polygon.length; j++) {
-      if (j === i || j === (i + 1) % polygon.length || (j + 1) % polygon.length === i) continue;
-      if (segmentsProperlyIntersect(a1, a2, polygon[j], polygon[(j + 1) % polygon.length])) return false;
+      if (j === (i + 1) % polygon.length || (j + 1) % polygon.length === i) continue;
+      if (segmentsIntersectIncludingTouches(a1, a2, polygon[j], polygon[(j + 1) % polygon.length])) return false;
     }
   }
   return true;
