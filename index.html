@@ -161,7 +161,7 @@ function calc(){
  }
  $("converted").textContent=fmt(result)+" "+to;$("convertedWords").textContent=amountWords(result,to);
  const explanation=$("currencyExplanation"),explanationText=$("currencyExplanationText");if(explanation&&explanationText){explanationText.textContent=tr(manualRateReversed?"currencyWhyReverse":"currencyWhyNormal").replaceAll("{amount}",fmt(amount)).replaceAll("{from}",from).replaceAll("{to}",to).replaceAll("{rate}",fmt(Number($("manualRate").value))).replaceAll("{result}",fmt(result));explanation.hidden=false;}
- $("rateLine").textContent=manualRateReversed?from+" ÷ "+fmt(Number($("manualRate").value))+" = "+to+" · "+tr("reverseDirection"):"1 "+from+" = "+fmt(Number($("manualRate").value))+" "+to;status(tr("rateReady"),"ok");notifyCharacterResult("converter");companionReact($("converted"),"result");
+ $("rateLine").textContent=manualRateReversed?from+" ÷ "+fmt(Number($("manualRate").value))+" = "+to+" · "+tr("reverseDirection"):"1 "+from+" = "+fmt(Number($("manualRate").value))+" "+to;status(tr("rateReady"),"ok");notifyCharacterResult("converter");if(typeof companionReact==="function")companionReact($("converted"),"result");
 }
 function setMode(){mode="manual";calc();calcWeight()}
 function render(){
