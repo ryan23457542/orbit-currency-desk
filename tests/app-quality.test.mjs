@@ -413,3 +413,13 @@ test("important calculator outputs expose polite status announcements", () => {
     assert.match(element[0], /aria-live="polite"/, id + " should announce updated results");
   }
 });
+
+
+test("Myanmar language mode provides script-aware line spacing without shrinking text", () => {
+  const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(html, /document\.documentElement\.lang=language/);
+  assert.match(styles, /html\[lang="my"\] body\{line-height:1\.75\}/);
+  assert.match(styles, /html\[lang="my"\] :is\(label,\.muted,small,\.status,\.foot,\.home-action small,\.amount-words,\.source-rate,\.compare-note,\.weight-intro\)\{line-height:1\.75\}/);
+  assert.match(styles, /html\[lang="my"\] :is\(button,\.btn,input,select,\.currency-trigger\)\{line-height:1\.55\}/);
+  assert.match(styles, /html\[lang="my"\] \.home-action\{min-height:98px\}/);
+});
