@@ -217,7 +217,8 @@ label{font-size:.875rem;line-height:1.45}
 .muted{font-size:.875rem;line-height:1.5}
 .status,.foot,.compare-note,.source-rate{overflow-wrap:anywhere}
 .home-actions{
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));
+  /* Keep the everyday tools scan-friendly: two columns on phones, more as space allows. */
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,8.75rem),1fr));
 }
 .home-action{
   height:auto;
