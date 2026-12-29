@@ -121,6 +121,26 @@ test("language shortcut is wired and the PWA caches its stylesheet", () => {
 });
 
 
+test("saved history ignores malformed, incomplete and non-positive records", () => {
+  const start = html.indexOf("const read=()=>");
+  const end = html.indexOf(",write=", start);
+  assert.ok(start >= 0 && end > start, "History reader not found");
+  const source = html.slice(start, end) + "; return read;";
+  const entries = [
+    { date: "2026-12-29T10:00:00.000Z", from: "INR", to: "MMK", rate: 55, source: "Manual" },
+    { date: "not-a-date", from: "INR", to: "MMK", rate: 55 },
+    { date: "2026-12-29T10:00:00.000Z", from: "INR", to: "MMK", rate: 0 },
+    { date: "2026-12-29T10:00:00.000Z", from: "INR", to: "MMK", rate: " " },
+    { date: "2026-12-29T10:00:00.000Z", from: 12, to: "MMK", rate: 55 },
+    ["unexpected", "array"]
+  ];
+  const read = new Function("localStorage", source)({
+    getItem: () => JSON.stringify(entries)
+  });
+  assert.deepEqual(read(), [entries[0]]);
+  assert.deepEqual(new Function("localStorage", source)({ getItem: () => "{" })(), []);
+});
+
 test("saved history is rendered with text nodes, not persisted HTML", () => {
   const start = html.indexOf("function render(){");
   const end = html.indexOf("\n\nlet pickerTarget", start);
