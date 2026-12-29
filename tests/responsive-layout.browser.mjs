@@ -431,7 +431,7 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     await page.locator('#appNav [data-go="settings"]').click();
     assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/help-full.svg");
     await page.locator("#settingsLanguage").selectOption("en");
-    assert.equal(await page.locator("#characterName").textContent(), "Help");
+    assert.equal(await page.locator("#characterName").textContent(), "Tiko");
     assert.match(await page.locator("#characterText").textContent(), /language choice and saved rates/);
 
     await page.locator('#appNav [data-go="converter"]').click();
