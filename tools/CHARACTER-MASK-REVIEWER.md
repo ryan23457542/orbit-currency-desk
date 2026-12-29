@@ -1,0 +1,20 @@
+# Character mask reviewer
+
+Open `tools/character-mask-reviewer.html` directly in a modern browser. It has no external dependencies and does not upload selected files.
+
+## Review a mask
+
+1. Load the exact 606 × 648 Orbi PNG quadrant (or 606 × 649 for the lower-row characters).
+2. Load the matching mask JSON from `assets/characters/reference/`.
+3. Select a named polygon and drag its vertices over the source image at native coordinates.
+4. Use Undo for the most recent vertex move. Export the edited JSON when the outline has been reviewed.
+5. Re-open the exported JSON and inspect the layer/composite separately before accepting it.
+
+The tool validates basic polygon shape and coordinate bounds. It does not validate semantic boundaries, alpha fringes, occlusion reconstruction, or motion safety. It does not create an underlay, animate a layer, or change `productionReady`. Treat every export as authoring-only until the neutral composite is visually indistinguishable from the source and the full motion envelope has been reviewed.
+
+## Safety
+
+- Work from the supplied exact crop; do not redraw or recolor source pixels.
+- Do not overlay extracted features on the intact source because duplicate details remain underneath.
+- The current generic inpainting underlay is rejected. This reviewer does not solve that problem.
+- Keep the live companion unchanged until separate visual approval is recorded.
