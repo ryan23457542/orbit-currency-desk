@@ -10,7 +10,7 @@
   "characters": {
     "orbi": {
       "asset": null,
-      "status": "facial-mask-authoring-v1-underlay-blocked",
+      "status": "facial-and-arm-mask-authoring-v1-underlay-blocked",
       "layers": [
         "body",
         "eyes",
@@ -87,6 +87,16 @@
         "y": 0,
         "w": 0.5,
         "h": 0.49961449498843485
+      },
+      "limbMasks": {
+        "assetDirectory": null,
+        "status": "authoring-only",
+        "features": [
+          "left-arm",
+          "right-arm"
+        ],
+        "productionReady": false,
+        "prototypeAssets": "Local authoring ZIP and committed polygon metadata only; not production assets"
       }
     },
     "milo": {
@@ -153,7 +163,7 @@
   },
   "assetReadiness": {
     "productionCharacterAssetsPresent": false,
-    "note": "Source regions identify the four quadrants only. No per-character raster assets or production rig layers are committed yet."
+    "note": "Source regions identify the four quadrants only. Orbi now has rough facial and arm authoring masks, but no production character assets or approved occlusion underlays are committed."
   },
   "sourceDimensions": {
     "width": 1212,
