@@ -405,3 +405,8 @@ table{min-width:32rem}
 .calculation-explanation summary{cursor:pointer;font-weight:700;line-height:1.5}
 .calculation-explanation summary:focus-visible{outline:3px solid #438d77;outline-offset:3px;border-radius:4px}
 .calculation-explanation p{margin:8px 0 0;color:#405d53;line-height:1.6;overflow-wrap:anywhere}
+
+/* Age calculator: keep date inputs comfortable on narrow screens. */
+#screen-age input[type="date"]{width:100%;min-height:48px;padding:11px 12px;border:1px solid #cbded5;border-radius:12px;background:#fff;color:#203d34;font:inherit}
+#screen-age .result{margin-top:18px}
+#screen-age .result .amount{line-height:1.45;overflow-wrap:anywhere}
