@@ -71,6 +71,17 @@ function polygonIsSimple(polygon) {
 }
 
 
+test("polygon geometry guard rejects non-adjacent touches and zero-length edges", () => {
+  assert.equal(polygonIsSimple([[0, 0], [4, 0], [4, 3], [0, 3]]), true,
+    "a clean rectangle should be simple");
+  assert.equal(polygonIsSimple([[0, 0], [4, 3], [0, 3], [4, 0]]), false,
+    "a bow-tie polygon must be rejected");
+  assert.equal(polygonIsSimple([[0, 0], [4, 0], [2, 0], [2, 2], [0, 2]]), false,
+    "a non-adjacent edge touching another edge must be rejected");
+  assert.equal(polygonIsSimple([[0, 0], [4, 0], [4, 0], [0, 3]]), false,
+    "a zero-length edge must be rejected");
+});
+
 test("Orbi facial authoring polygons are simple and do not overlap each other", () => {
   const masks = JSON.parse(readFileSync(new URL("../assets/characters/reference/orbi-face-masks.v0.json", import.meta.url), "utf8")).masks;
   const entries = Object.entries(masks);
