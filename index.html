@@ -140,7 +140,7 @@ function calc(){
  }
  const result=convertByManualRate(amount,from,to,from,to,rate);
  if(result===null){
-  $("converted").textContent="—";$("convertedWords").textContent="";$("currencyExplanation").hidden=true;$("currencyExplanation").open=false;$("rateLine").textContent=tr("rateMissingPair");status(tr("rateMissingPair"),"error");return;
+  $("converted").textContent="—";$("convertedWords").textContent="";const explanation=$("currencyExplanation");if(explanation){explanation.hidden=true;explanation.open=false;}$("rateLine").textContent=tr("rateMissingPair");status(tr("rateMissingPair"),"error");return;
  }
  $("converted").textContent=fmt(result)+" "+to;$("convertedWords").textContent=amountWords(result,to);
  const explanation=$("currencyExplanation"),explanationText=$("currencyExplanationText");if(explanation&&explanationText){explanationText.textContent=tr(manualRateReversed?"currencyWhyReverse":"currencyWhyNormal").replaceAll("{amount}",fmt(amount)).replaceAll("{from}",from).replaceAll("{to}",to).replaceAll("{rate}",fmt(Number($("manualRate").value))).replaceAll("{result}",fmt(result));explanation.hidden=false;}
