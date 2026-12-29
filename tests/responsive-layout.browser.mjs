@@ -28,8 +28,8 @@ after(async () => {
   await browser?.close();
 });
 
-async function startApp(viewport, language, deviceScaleFactor = 1) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor });
+async function startApp(viewport, language, deviceScaleFactor = 1, timezoneId) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor, ...(timezoneId ? { timezoneId } : {}) });
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
@@ -775,5 +775,36 @@ test("deleting a filtered history row removes the matching original record only"
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
+  }
+});
+
+test("age, calendar and local clock follow the device timezone", async t => {
+  for (const timezoneId of ["Asia/Kolkata", "America/Los_Angeles", "Pacific/Kiritimati"]) {
+    await t.test(timezoneId, async () => {
+      const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en", 1, timezoneId);
+      try {
+        const expected = await page.evaluate(() => {
+          const now = new Date();
+          const date = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+          return {
+            date,
+            day: String(now.getDate()),
+            formattedDate: new Intl.DateTimeFormat("en-IN", { weekday: "long", year: "numeric", month: "long", day: "numeric" }).format(now),
+            timezone: new Intl.DateTimeFormat("en-IN", { timeZoneName: "long" }).formatToParts(now).find(part => part.type === "timeZoneName")?.value
+          };
+        });
+        assert.equal(await page.locator("#ageAsOf").inputValue(), expected.date);
+        await page.locator('[data-go="calendar"]').first().click();
+        await page.locator("#screen-calendar.active").waitFor();
+        assert.equal(await page.locator('#calendarDays [aria-current="date"]').textContent(), expected.day);
+        await page.locator('[data-go="datetime"]').first().click();
+        await page.locator("#screen-datetime.active").waitFor();
+        assert.equal(await page.locator("#localDate").textContent(), expected.formattedDate);
+        assert.equal(await page.locator("#localTimeZone").textContent(), expected.timezone);
+        assert.deepEqual(pageErrors, []);
+      } finally {
+        await context.close();
+      }
+    });
   }
 });
