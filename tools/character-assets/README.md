@@ -23,7 +23,7 @@ The output is a review draft only; passing the notebook is not proof of visual q
 
 ## Tools and limitations
 
-- **rembg**: open-source background-removal baseline using the CPU runtime.
+- **rembg**: open-source background-removal baseline using the CPU runtime, with alpha matting enabled to refine semi-transparent edge pixels and reduce background-colour fringes. The SVG contour is used as an additional silhouette clip; visual review is still required.
 - **Google Colab**: free runtime availability and session duration are controlled by Google and are not guaranteed.
 - **SAM 2**: official Meta project for promptable image/video segmentation. It requires a GPU-oriented setup and additional model checkpoint downloads, so it is intentionally not part of this simple one-click CPU preview. See https://github.com/facebookresearch/sam2.
 - **GIMP**: optional follow-up tool for manual edge repair; not required to run the preview.
