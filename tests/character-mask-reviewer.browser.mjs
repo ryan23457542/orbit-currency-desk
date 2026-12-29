@@ -31,6 +31,11 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
       name: "mask-fixture.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(masks))
     });
     await page.waitForFunction(() => !document.querySelector("#save").disabled);
+    await page.locator("#zoom").fill("200");
+    assert.equal(await page.locator("#zoomValue").inputValue(), "200%");
+    assert.equal(await page.locator("#view").evaluate(el => el.style.width), "200%");
+    await page.locator("#opacity").fill("45");
+    assert.equal(await page.locator("#opacityValue").inputValue(), "45%");
     const canvas = page.locator("#view");
     const bounds = await canvas.boundingBox();
     assert.ok(bounds);
