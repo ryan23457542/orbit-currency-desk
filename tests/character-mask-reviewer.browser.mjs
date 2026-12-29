@@ -43,6 +43,21 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
     assert.match(await page.locator("#sam2Diagnostics").textContent(), /8-connected components: 1/);
     assert.match(await page.locator("#sam2Diagnostics").textContent(), /Bounds: 10,10–29,29 px/);
     assert.match(await page.locator("#sam2Diagnostics").textContent(), /Border pixels: 0/);
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /Largest component: 400 px/);
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /Tiny components \(≤4 px\): 0/);
+    const noisySam2 = await page.evaluate(() => {
+      const c = document.createElement("canvas"); c.width = 606; c.height = 648;
+      const x = c.getContext("2d"); x.fillStyle = "black"; x.fillRect(0, 0, 606, 648);
+      x.fillStyle = "white"; x.fillRect(10, 10, 20, 20); x.fillRect(100, 100, 1, 1); x.fillRect(200, 200, 1, 1);
+      return c.toDataURL("image/png").split(",")[1];
+    });
+    await page.locator("#sam2").setInputFiles({
+      name: "noisy-sam2.png", mimeType: "image/png", buffer: Buffer.from(noisySam2, "base64")
+    });
+    await page.waitForFunction(() => /Tiny components/.test(document.querySelector("#sam2Diagnostics").textContent));
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /8-connected components: 3/);
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /Largest component: 400 px/);
+    assert.match(await page.locator("#sam2Diagnostics").textContent(), /Tiny components \(≤4 px\): 2/);
     const edgeSam2 = await page.evaluate(() => {
       const c = document.createElement("canvas"); c.width = 606; c.height = 648;
       const x = c.getContext("2d"); x.fillStyle = "black"; x.fillRect(0, 0, 606, 648);
