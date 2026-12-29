@@ -195,6 +195,28 @@ test("reference rig maps the four exact source characters without claiming unfin
   );
   assert.match(armMasks.important, /do not animate or overlay independently/i);
 
+  const bodyLegMasks = JSON.parse(readFileSync(new URL("../assets/characters/reference/orbi-body-leg-masks.v0.json", import.meta.url), "utf8"));
+  assert.deepEqual(bodyLegMasks.coordinate_space, { width: 606, height: 648, origin: "top-left", units: "source pixels" });
+  assert.equal(bodyLegMasks.productionReady, false);
+  assert.deepEqual(Object.keys(bodyLegMasks.masks).sort(), ["body", "left-leg", "right-leg"]);
+  for (const [name, mask] of Object.entries(bodyLegMasks.masks)) {
+    assert.ok(polygonIsSimple(mask.polygon), name + " polygon must not self-intersect");
+    assert.equal(new Set(mask.polygon.map(([x, y]) => x + "," + y)).size, mask.polygon.length,
+      name + " polygon must not repeat vertices");
+    const twiceArea = mask.polygon.reduce((sum, point, index) => {
+      const next = mask.polygon[(index + 1) % mask.polygon.length];
+      return sum + point[0] * next[1] - next[0] * point[1];
+    }, 0);
+    assert.ok(Math.abs(twiceArea) > 100, name + " polygon must have meaningful non-zero area");
+    assert.equal(mask.quality, "rough-manual-authoring-boundary");
+    for (const [x, y] of mask.polygon) {
+      assert.ok(Number.isFinite(x) && Number.isFinite(y), name + " coordinates must be finite");
+      assert.ok(x >= 0 && x < bodyLegMasks.coordinate_space.width, name + " x is outside the source crop");
+      assert.ok(y >= 0 && y < bodyLegMasks.coordinate_space.height, name + " y is outside the source crop");
+    }
+  }
+  assert.match(bodyLegMasks.important.join(" "), /do not overlay independently/i);
+
   const faceMasks = JSON.parse(readFileSync(new URL("../assets/characters/reference/orbi-face-masks.v0.json", import.meta.url), "utf8"));
   assert.deepEqual(faceMasks.coordinate_space, {
     width: manifest.sourceCropPixels.orbi.width,
