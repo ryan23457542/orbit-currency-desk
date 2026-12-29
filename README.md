@@ -24,7 +24,7 @@ An offline-first everyday utility app for currency, weight and trade calculation
 - Saved rate history in browser/device Local Storage.
 - CSV export for backups.
 - Installable Progressive Web App (PWA) with a commit-versioned offline app shell and automatic browser-tab update checks.
-- Android app wrapper using Capacitor, with a GitHub Actions workflow that builds one universal debug APK.
+- A Capacitor configuration is present for possible future native packaging; native Android builds and releases are deferred while the web/PWA experience is being completed and validated.
 
 ## Web update behavior
 
@@ -47,16 +47,9 @@ python -m http.server 8000
 
 Open http://localhost:8000.
 
-## Android APK
+## Native Android app
 
-The repository includes `capacitor.config.ts` and an Android build workflow.
-
-1. Push changes to `main` or manually run **Actions → Build Android Universal APK → Run workflow**.
-2. Open the completed workflow run.
-3. Download the artifact named **ORBIT-Currency-Desk-Universal-APK**.
-4. Extract and install `app-debug.apk` on Android. It is a universal debug APK intended for testing and direct installation, not a Play Store release.
-
-The generated APK uses the Android Gradle project's default ABI packaging (one APK, rather than separate ABI APKs). Device compatibility still depends on Android version and CPU ABI support in included native libraries.
+Native Android packaging is intentionally deferred. The current development and validation priority is the web/PWA experience. Do not trigger Android build workflows or produce APKs unless the founder has first confirmed that the web/PWA version is satisfactory and explicitly authorized native app builds.
 
 ## Install as a PWA
 
@@ -64,7 +57,7 @@ Open the deployed HTTPS site in a supported browser and choose **Install app** o
 
 ## Data and privacy
 
-Manual rates, cached live rates, and rate history stay on the current device/browser. They are not synchronized between devices. Use **Export CSV** to back up history. Clearing app/browser data may remove locally stored information.
+Manual rates and saved rate history stay on the current device/browser. They are not synchronized between devices. Use **Export CSV** to back up history. Clearing app/browser data may remove locally stored information.
 
 ETCurrency rates are indicative aggregated market observations and may reflect P2P / USDT data rather than physical USD cash quotes. Its widget documentation states hourly refresh and requires visible attribution. Exchange Myanmar data is not automatically imported until a provider-approved feed is available. Never treat differing cash and USDT channels as directly interchangeable. The dashboard is informational only and does not execute trades.
 
