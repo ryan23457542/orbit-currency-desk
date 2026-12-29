@@ -157,7 +157,7 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.equal(await page.locator(".guide-mascot").count(), 4,
       "the four original static mascot cards must remain");
     assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
-      "assets/mascots/welcome.webp");
+      "assets/characters/welcome-full.svg");
     const styles = await trigger.evaluate(element => {
       const style = getComputedStyle(element);
       return { position: getComputedStyle(element.parentElement).position, zIndex: getComputedStyle(element.parentElement).zIndex,
@@ -167,9 +167,9 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.ok(Number(styles.zIndex) >= 40);
     assert.equal(styles.animation, "virtual-companion-float");
     const roleChecks = [
-      { button: '#appNav [data-go="weight"]', role: "guide", image: "calculator-guide.webp" },
-      { button: '#appNav [data-go="settings"]', role: "help", image: "help.webp" },
-      { button: '#appNav [data-go="home"]', role: "welcome", image: "welcome.webp" }
+      { button: '#appNav [data-go="weight"]', role: "guide", image: "calculator-guide-full.svg" },
+      { button: '#appNav [data-go="settings"]', role: "help", image: "help-full.svg" },
+      { button: '#appNav [data-go="home"]', role: "welcome", image: "welcome-full.svg" }
     ];
     for (const item of roleChecks) {
       await page.locator(item.button).click();
@@ -223,7 +223,7 @@ test("loads all original mascot artwork and precaches it for offline use", async
         };
       }));
     });
-    assert.equal(imageResults.length, 7, "expected dock, home, four static guide-card images and the separate virtual companion");
+    assert.equal(imageResults.length, 5, "expected home mascot and the four unchanged static guide-card images");
     for (const image of imageResults) {
       assert.ok(image.width > 0 && image.height > 0, `mascot did not decode: ${JSON.stringify(image)}`);
       assert.equal(image.fallback, false, `mascot fallback appeared despite expected image: ${image.src}`);
@@ -361,7 +361,7 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     assert.equal(await page.locator("#characterDock").getAttribute("data-screen"), "weight");
     assert.equal(await page.locator("#characterName").textContent(), "တွက်ချက်မှုလမ်းညွှန်");
     assert.match(await page.locator("#characterText").textContent(), /ယူနစ်တစ်မျိုးတည်း/);
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/calculator-guide.webp");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-left/);
 
     await page.locator("#characterClose").click();
@@ -370,14 +370,14 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
 
     await page.locator('[data-go="settings"]').first().click();
     assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-settings");
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/help.webp");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/help-full.svg");
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-top/);
     await page.locator('#appNav [data-go="weight"]').click();
     assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-weight");
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/calculator-guide.webp");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
     assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-left/);
     await page.locator('#appNav [data-go="settings"]').click();
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/help.webp");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/help-full.svg");
     await page.locator("#settingsLanguage").selectOption("en");
     assert.equal(await page.locator("#characterName").textContent(), "Help");
     assert.match(await page.locator("#characterText").textContent(), /language choice and saved rates/);
