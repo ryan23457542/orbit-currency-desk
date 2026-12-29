@@ -438,7 +438,7 @@ test("contextual character helpers hand off by screen, dismiss, reopen and local
     await page.locator("#amount").fill("100");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
-    assert.equal(await page.locator("#characterName").textContent(), "Success");
+    assert.equal(await page.locator("#characterName").textContent(), "Nora");
     assert.match(await page.locator("#characterText").textContent(), /result uses the amount and rate/);
     assert.deepEqual(pageErrors, []);
   } finally {
