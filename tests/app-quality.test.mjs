@@ -147,7 +147,7 @@ test("age calculator uses the device-local date for its initial date and reset",
   const ageEnd = html.indexOf("\nfunction parseCalendarDate", ageStart);
   assert.ok(ageStart >= 0 && ageEnd > ageStart, "Age calculator block not found");
   const ageSource = html.slice(ageStart, ageEnd);
-  assert.equal((ageSource.match(/\$("ageAsOf")\.value=localDateInputValue\(\)/g) || []).length, 3,
+  assert.equal((ageSource.split('$("ageAsOf").value=localDateInputValue()').length - 1), 3,
     "Initial date, Today action and reset should all use the device-local date");
   assert.doesNotMatch(ageSource, /toISOString\(\)/, "Age defaults must not use the UTC date");
 });
@@ -159,6 +159,8 @@ test("age calculator handles month boundaries and rejects future birth dates", (
   const calculate = new Function(html.slice(start, end) + "; return calculateAgeParts;")();
   assert.deepEqual(calculate("2000-01-31", "2000-03-01"), { years: 0, months: 1, days: 1 });
   assert.deepEqual(calculate("2024-02-28", "2024-03-01"), { years: 0, months: 0, days: 2 });
+  assert.deepEqual(calculate("2024-02-29", "2025-02-28"), { years: 1, months: 0, days: 0 });
+  assert.deepEqual(calculate("2024-02-29", "2025-03-01"), { years: 1, months: 0, days: 1 });
   assert.equal(calculate("2026-12-30", "2026-12-29"), null);
   assert.equal(calculate("", "2026-12-29"), null);
 });
