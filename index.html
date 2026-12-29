@@ -417,11 +417,12 @@ function setCompanionPoint(x,y){
  companionPoint={x:Math.max(8,Math.min(b.maxX,x)),y:Math.max(8,Math.min(b.maxY,y))};
  companionTrigger.style.left=companionPoint.x+"px";
  companionTrigger.style.top=companionPoint.y+"px";
- const card=$("virtualCompanionCard"),viewport=window.visualViewport,viewWidth=viewport?.width||innerWidth,viewTop=viewport?.offsetTop||0,viewHeight=viewport?.height||innerHeight,cardWidth=Math.min(270,viewWidth-28);
+ const card=$("virtualCompanionCard"),viewport=window.visualViewport,viewWidth=viewport?.width||innerWidth,viewTop=viewport?.offsetTop||0,viewHeight=viewport?.height||innerHeight,cardWidth=Math.min(270,viewWidth-28),cardHeight=card.offsetHeight||112;
  const left=Math.max(8,Math.min(viewWidth-cardWidth-8,companionPoint.x+b.width-cardWidth));
- const above=companionPoint.y-150,below=companionPoint.y+b.height+10;
+ const above=companionPoint.y-cardHeight-12,below=companionPoint.y+b.height+12;
+ const top=above>=viewTop+8?above:Math.min(below,viewTop+viewHeight-cardHeight-8);
  card.style.left=(left+(viewport?.offsetLeft||0))+"px";
- card.style.top=(above>=viewTop+8?above:Math.min(viewTop+viewHeight-112,below))+"px";
+ card.style.top=Math.max(viewTop+8,top)+"px";
 }
 function findCompanionSpot(){
  const b=companionBounds();
@@ -521,9 +522,9 @@ function companionReact(target,phase){
  const right={x:rect.right+12,y:rect.top+(rect.height-bounds.height)/2};
  const left={x:rect.left-bounds.width-12,y:rect.top+(rect.height-bounds.height)/2};
  const spot=companionSafe(right.x,right.y)?right:companionSafe(left.x,left.y)?left:findCompanionSpot();
- setCompanionPoint(spot.x,spot.y);
  const card=$("virtualCompanionCard");
  card.classList.remove("hidden");
+ setCompanionPoint(spot.x,spot.y);
  companionTrigger.setAttribute("aria-expanded","true");
  clearTimeout(companionInteractionTimer);
  companionInteractionTimer=setTimeout(()=>{
