@@ -60,8 +60,19 @@ function segmentsIntersectIncludingTouches(a, b, c, d) {
 
 function polygonIsSimple(polygon) {
   for (let i = 0; i < polygon.length; i++) {
+    const previous = polygon[(i + polygon.length - 1) % polygon.length];
+    const current = polygon[i];
+    const next = polygon[(i + 1) % polygon.length];
+    const incomingX = previous[0] - current[0], incomingY = previous[1] - current[1];
+    const outgoingX = next[0] - current[0], outgoingY = next[1] - current[1];
+    if (current[0] === next[0] && current[1] === next[1]) return false;
+    // Adjacent edges may share their endpoint, but must not double back over
+    // one another along the same ray.
+    if (Math.abs(orientation(previous, current, next)) <= 1e-9 &&
+        incomingX * outgoingX + incomingY * outgoingY > 0) return false;
+  }
+  for (let i = 0; i < polygon.length; i++) {
     const a1 = polygon[i], a2 = polygon[(i + 1) % polygon.length];
-    if (a1[0] === a2[0] && a1[1] === a2[1]) return false;
     for (let j = i + 1; j < polygon.length; j++) {
       if (j === (i + 1) % polygon.length || (j + 1) % polygon.length === i) continue;
       if (segmentsIntersectIncludingTouches(a1, a2, polygon[j], polygon[(j + 1) % polygon.length])) return false;
@@ -80,6 +91,8 @@ test("polygon geometry guard rejects non-adjacent touches and zero-length edges"
     "a non-adjacent edge touching another edge must be rejected");
   assert.equal(polygonIsSimple([[0, 0], [4, 0], [4, 0], [0, 3]]), false,
     "a zero-length edge must be rejected");
+  assert.equal(polygonIsSimple([[0, 0], [4, 0], [2, 0], [2, 2], [0, 2]]), false,
+    "adjacent collinear edges must not double back over the same segment");
 });
 
 test("Orbi facial authoring polygons are simple and do not overlap each other", () => {
