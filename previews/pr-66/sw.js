@@ -1,4 +1,4 @@
-const BUILD_ID="pr-66-2p5d-mascot-01bc9f2ebad9";
+const BUILD_ID="pr-66-virtual-companion-bb1f9622";
 const CACHE_PREFIX="orbit-currency-desk-preview-pr-66-";
 const CACHE=CACHE_PREFIX+BUILD_ID;
 const APP_SHELL=["./","./index.html","./styles.css","./manifest.webmanifest","./icons/icon.svg","./assets/mascots/welcome.webp","./assets/mascots/calculator-guide.webp","./assets/mascots/success.webp","./assets/mascots/help.webp"];
