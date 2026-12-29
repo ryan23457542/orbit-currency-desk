@@ -283,6 +283,19 @@
         },
         "underlay": "not-reconstructed",
         "warning": "Do not overlay limb cutouts on the intact character; source pixels remain underneath and clean occlusion underlays are not approved."
+      },
+      "bodyLegMasks": {
+        "assetDirectory": null,
+        "status": "authoring-only",
+        "features": [
+          "body",
+          "left-leg",
+          "right-leg"
+        ],
+        "productionReady": false,
+        "prototypeAssets": "Local authoring ZIP only; no production raster layers committed",
+        "underlay": "not-reconstructed",
+        "warning": "Approximate polygons require native-resolution review; do not overlay on intact source before clean occlusion underlays are approved."
       }
     },
     "milo": {
@@ -349,7 +362,7 @@
   },
   "assetReadiness": {
     "productionCharacterAssetsPresent": false,
-    "note": "Source regions identify the four quadrants. Orbi has rough facial and arm authoring masks with local preview cutouts, but no production character assets or approved occlusion underlays are committed."
+    "note": "Source regions identify the four quadrants. Orbi has rough facial, arm, body and leg authoring masks with local preview cutouts, but no production character assets or approved occlusion underlays are committed."
   },
   "sourceDimensions": {
     "width": 1212,
