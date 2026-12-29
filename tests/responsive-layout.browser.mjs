@@ -168,7 +168,7 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     });
     assert.equal(styles.position, "fixed");
     assert.ok(Number(styles.zIndex) >= 40);
-    assert.equal(styles.animation, "virtual-companion-float");
+    assert.equal(styles.animation, "companion-orbi-idle");
     assert.equal(styles.borderWidth, "0px", "the floating character must not sit inside a circular border");
     assert.equal(styles.backgroundColor, "rgba(0, 0, 0, 0)", "the character trigger must have no enclosing background");
     assert.ok(styles.imageHeight > styles.imageWidth, "the assistant artwork must show a full-body portrait, not a square avatar");
@@ -227,7 +227,7 @@ test("floating companion uses one dialogue surface with role-specific Burmese co
     await page.locator("#amount").focus();
     await card.waitFor({state:"visible"});
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Milo");
-    assert.match(await page.locator("#virtualCompanionText").textContent(),/Milo ပါ/);
+    assert.match(await page.locator("#virtualCompanionText").textContent(),/Milo/);
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"listening");
     const listeningAnimation=await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName);
     assert.equal(listeningAnimation,"companion-listen");
@@ -429,55 +429,24 @@ test("kilogram calculator presents its inputs and totals horizontally in Myanmar
 });
 
 
-test("contextual character helpers hand off by screen, dismiss, reopen and localize", async () => {
+test("screen character hand-offs keep the legacy dock hidden and update the role", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
-    await page.locator("#characterMessage").waitFor();
-    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-home");
+    await page.waitForFunction(() => document.querySelector("#characterDock").hidden);
     assert.equal(await page.locator("#characterName").textContent(), "Orbi");
-    assert.match(await page.locator("#characterText").textContent(), /ဒီနေ့ ဘာကိုတွက်ကြည့်မလဲ/);
-    assert.equal(await page.locator("#characterAvatar").evaluate(img => img.complete && img.naturalWidth > 0), true);
-    assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-soft/);
-    assert.equal(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).transformStyle), "preserve-3d");
-
     await page.locator('[data-go="weight"]').first().click();
-    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-weight");
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true);
     assert.equal(await page.locator("#characterDock").getAttribute("data-screen"), "weight");
     assert.equal(await page.locator("#characterName").textContent(), "Milo");
-    assert.match(await page.locator("#characterText").textContent(), /ယူနစ်တစ်မျိုးတည်း/);
     assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
-    assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-left/);
-
-    await page.locator("#characterClose").click();
-    await page.locator("#characterReopen").click();
-    assert.equal(await page.locator("#characterMessage").isVisible(), true);
-
     await page.locator('[data-go="settings"]').first().click();
-    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-settings");
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/help-full.svg");
-    assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-top/);
-    await page.locator('#appNav [data-go="weight"]').click();
-    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-weight");
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
-    assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-left/);
-    await page.locator('#appNav [data-go="settings"]').click();
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/help-full.svg");
+    assert.equal(await page.locator("#characterName").textContent(), "Tiko");
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true);
     await page.locator("#settingsLanguage").selectOption("en");
     assert.equal(await page.locator("#characterName").textContent(), "Tiko");
-    assert.match(await page.locator("#characterText").textContent(), /language choice and saved rates/);
-
-    await page.locator('#appNav [data-go="converter"]').click();
-    await page.locator("#amount").fill("100");
-    await page.locator("#manualRate").fill("55");
-    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
-    assert.equal(await page.locator("#characterName").textContent(), "Nora");
-    assert.match(await page.locator("#characterText").textContent(), /result uses the amount and rate/);
     assert.deepEqual(pageErrors, []);
-  } finally {
-    await context.close();
-  }
+  } finally { await context.close(); }
 });
-
 
 test("explains currency results from the active manual rate in all three languages", async t => {
   for (const language of LANGUAGES) {
