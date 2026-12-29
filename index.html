@@ -425,12 +425,17 @@ function setCompanionPoint(x,y){
  card.style.top=Math.max(viewTop+8,top)+"px";
 }
 function findCompanionSpot(){
- const b=companionBounds();
- for(let i=0;i<28;i++){
-  const x=12+Math.random()*Math.max(1,b.maxX-24),y=18+Math.random()*Math.max(1,b.maxY-36);
-  if(companionSafe(x,y))return {x,y};
+ const b=companionBounds(),candidates=[];
+ // Try roomy corners first, then scan the visible viewport deterministically.
+ for(const [x,y] of [[b.maxX,b.maxY],[b.maxX,12],[12,b.maxY],[12,12],[Math.round(b.maxX/2),12],[Math.round(b.maxX/2),b.maxY]]){
+  candidates.push({x,y});
  }
- return companionPoint||{x:b.maxX,y:b.maxY};
+ for(let y=12;y<=b.maxY;y+=36)for(let x=12;x<=b.maxX;x+=36)candidates.push({x,y});
+ const current=companionPoint;
+ candidates.sort((a,b2)=>current?Math.hypot(b2.x-current.x,b2.y-current.y)-Math.hypot(a.x-current.x,a.y-current.y):0);
+ for(const point of candidates)if(companionSafe(point.x,point.y))return point;
+ // Last-resort edge position keeps the companion away from the field used for the drag.
+ return {x:b.maxX,y:12};
 }
 function scheduleCompanionRoam(){
  clearTimeout(companionRoamTimer);
@@ -491,7 +496,7 @@ const companionInteractionCopy={
  my:{
   welcome:{focus:"မင်္ဂလာပါ။ ကျွန်တော် Orbi ပါ။ ဘာလုပ်ကြည့်ချင်လဲ။",listening:"အေးအေးဆေးဆေး လုပ်ပါနော်။ Orbi စောင့်ကြည့်ပေးနေပါတယ်။",thinking:"တစ်ဆင့်ချင်း အတူတူ လုပ်ကြည့်ရအောင်။",result:"အဆင်သင့်ဖြစ်ပါပြီနော်။"},
   guide:{focus:"Milo ပါ။ ငွေပမာဏလေး ထည့်ပေးရင် တွက်ချက်ပေးမယ်နော်။",listening:"ထည့်နေတဲ့အဆင့်လေးကို Milo လိုက်ကြည့်ပေးနေပါတယ်။",thinking:"ဟုတ်ကဲ့… ကိန်းဂဏန်းလေးတွေ စစ်ပြီး တွက်ကြည့်နေပါတယ်။",result:"Nora က ရလဒ်လေးကို အသင့်ပြင်ပေးထားပါပြီ။"},
-  success:{focus:"Nora ပါ။ ရလဒ်လေးကို အတူစစ်ကြည့်ရအောင်နော်။",listening:"ရလဒ်ရဖို့ နီးလာပါပြီနော်။",thinking:"မှန်ကန်မှုရှိမရှိ သေချာစစ်ကြည့်နေပါတယ်။",result:"တွက်ချက်ပြီးပါပြီနော်။ ဒီမှာ ရလဒ်လေးပါ။"},
+  success:{focus:"Nora ပါ။ ရလဒ်လေးကို အတူစစ်ကြည့်ရအောင်နော်။",listening:"ရလဒ်ရဖို့ နီးလာပါပြီနော်။",thinking:"မှန်ကန်မှုရှိမရှိ သေချာစစ်ကြည့်နေပါတယ်။",result:"Nora ပါ။ တွက်ချက်ပြီးပါပြီနော်။ ဒီမှာ ရလဒ်လေးပါ။"},
   help:{focus:"Tiko ပါ။ နောက်တစ်ဆင့် ဘယ်လိုလုပ်ရမလဲ ကူညီပြပေးမယ်နော်။",listening:"လိုအပ်ရင် Tiko ဒီနားမှာရှိပါတယ်နော်။",thinking:"နားလည်လွယ်အောင် တစ်ဆင့်ချင်း ရှင်းပြကြည့်ရအောင်။",result:"ဒီလိုပါပဲနော်။ အဆင်ပြေတဲ့အချိန် ဆက်လုပ်နိုင်ပါတယ်။"}
  },
  hi:{
