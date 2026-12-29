@@ -71,7 +71,7 @@
         "celebrate"
       ],
       "facialMasks": {
-        "assetDirectory": "../../../../prototype-only/orbit_orbi_rig_authoring_v1/",
+        "assetDirectory": null,
         "status": "authoring-only",
         "features": [
           "eye-left",
@@ -79,7 +79,8 @@
           "mouth"
         ],
         "underlay": "rejected-inpaint-test",
-        "productionReady": false
+        "productionReady": false,
+        "prototypeAssets": "Local authoring ZIP only; not committed as production assets"
       }
     },
     "milo": {
