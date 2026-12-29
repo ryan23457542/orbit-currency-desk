@@ -15,11 +15,17 @@ The original artwork is a flattened RGBA render. It can be translated, gently fl
 
 The manifest records the intended semantic layers and initial normalized Orbi landmarks. These landmarks are a prototype for authoring masks, not production-ready cut paths. Each cutout must be visually reviewed at mobile scale and against the original before integration.
 
+## Facial underlay experiment
+
+Two non-production approaches were tested against the exact Orbi source: conventional inpainting after removing the eye/mouth regions, and simple skin-coloured eyelid/mouth cover overlays. Both were rejected in visual review. Inpainting left visible eye-colour remnants and distorted face shading; the overlays produced obvious flat patches/halos and did not blend with the original 3D lighting.
+
+Do not commit or ship either result as an animation asset. The face needs manually authored, lighting-matched underlay reconstruction (or a properly layered source illustration) before eye or mouth features can move independently. Until that exists, preserve the original face intact and limit Orbi to whole-character motion. This is an explicit quality gate, not a reason to redraw or replace the supplied character.
+
 ## Required states
 
 - idle: subtle whole-body float; no part deformation
-- blink: eyelid overlay or authored closed-eye replacement, then restore
-- talk: mouth-shape swaps timed to dialogue activity (not phoneme claims)
+- blink: eyelid overlay or authored closed-eye replacement, then restore; only after the cover/underlay passes visual review
+- talk: mouth-shape swaps timed to dialogue activity (not phoneme claims); only after mouth underlay and edge quality pass
 - wave: articulated arm layer with repaired shoulder/body occlusion
 - celebrate: small body/arm motion, with reduced-motion fallback
 
