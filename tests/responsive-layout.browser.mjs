@@ -157,7 +157,7 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.equal(await page.locator(".guide-mascot").count(), 4,
       "the four original static mascot cards must remain");
     assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
-      "assets/characters/welcome-full.svg");
+      "assets/characters/Orbi/Orbi.webp");
     const styles = await trigger.evaluate(element => {
       const style = getComputedStyle(element);
       return { position: getComputedStyle(element.parentElement).position, zIndex: getComputedStyle(element.parentElement).zIndex,
@@ -173,9 +173,9 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.equal(styles.backgroundColor, "rgba(0, 0, 0, 0)", "the character trigger must have no enclosing background");
     assert.ok(styles.imageHeight > styles.imageWidth, "the assistant artwork must show a full-body portrait, not a square avatar");
     const roleChecks = [
-      { button: '#appNav [data-go="weight"]', role: "guide", image: "calculator-guide-full.svg" },
-      { button: '#appNav [data-go="settings"]', role: "help", image: "help-full.svg" },
-      { button: '#appNav [data-go="home"]', role: "welcome", image: "welcome-full.svg" }
+      { button: '#appNav [data-go="weight"]', role: "guide", image: "Milo.webp" },
+      { button: '#appNav [data-go="settings"]', role: "help", image: "Tiko.webp" },
+      { button: '#appNav [data-go="home"]', role: "welcome", image: "Orbi.webp" }
     ];
     for (const item of roleChecks) {
       await page.locator(item.button).click();
@@ -318,7 +318,7 @@ test("loads all original mascot artwork and precaches it for offline use", async
     for (const character of characterResults) {
       assert.ok(character.ok && character.width > 0 && character.height > character.width * 0.7,
         `full-body character failed to load: ${JSON.stringify(character)}`);
-      assert.match(character.type, /image\/svg\+xml/);
+      assert.match(character.type, /image\/webp/);
     }
     const cachedCharacters = await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
@@ -326,16 +326,16 @@ test("loads all original mascot artwork and precaches it for offline use", async
       const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
       if (!appCacheName) return [];
       const cache = await caches.open(appCacheName);
-      return Promise.all(["welcome-full.svg", "calculator-guide-full.svg", "success-full.svg", "help-full.svg"].map(async file => {
+      return Promise.all(["Orbi/Orbi.webp", "Milo/Milo.webp", "Nora/Nora.webp", "Tiko/Tiko.webp"].map(async file => {
         const url = new URL(`assets/characters/${file}`, registration.scope).href;
         return { file, cached: Boolean(await cache.match(url)) };
       }));
     });
     assert.deepEqual(cachedCharacters, [
-      { file: "welcome-full.svg", cached: true },
-      { file: "calculator-guide-full.svg", cached: true },
-      { file: "success-full.svg", cached: true },
-      { file: "help-full.svg", cached: true }
+      { file: "Orbi/Orbi.webp", cached: true },
+      { file: "Milo/Milo.webp", cached: true },
+      { file: "Nora/Nora.webp", cached: true },
+      { file: "Tiko/Tiko.webp", cached: true }
     ], "all four full-body character assets must be available offline");
     assert.deepEqual(pageErrors, []);
   } finally {
@@ -438,7 +438,7 @@ test("screen character hand-offs keep the legacy dock hidden and update the role
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true);
     assert.equal(await page.locator("#characterDock").getAttribute("data-screen"), "weight");
     assert.equal(await page.locator("#characterName").textContent(), "Milo");
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/Milo/Milo.webp");
     await page.locator('[data-go="settings"]').first().click();
     assert.equal(await page.locator("#characterName").textContent(), "Tiko");
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true);
