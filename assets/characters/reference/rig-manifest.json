@@ -96,7 +96,193 @@
           "right-arm"
         ],
         "productionReady": false,
-        "prototypeAssets": "Local authoring ZIP and committed polygon metadata only; not production assets"
+        "prototypeAssets": "Local authoring ZIP and committed polygon metadata only; not production assets",
+        "coordinateSpace": {
+          "width": 606,
+          "height": 648,
+          "origin": "top-left",
+          "unit": "source-pixels"
+        },
+        "masks": {
+          "left-arm": {
+            "file": "local-authoring-only:left-arm.png",
+            "maskFile": "local-authoring-only:left-arm-mask.png",
+            "polygon": [
+              [
+                208,
+                381
+              ],
+              [
+                218,
+                376
+              ],
+              [
+                232,
+                379
+              ],
+              [
+                246,
+                388
+              ],
+              [
+                261,
+                401
+              ],
+              [
+                274,
+                414
+              ],
+              [
+                280,
+                427
+              ],
+              [
+                278,
+                441
+              ],
+              [
+                270,
+                452
+              ],
+              [
+                256,
+                456
+              ],
+              [
+                240,
+                451
+              ],
+              [
+                224,
+                442
+              ],
+              [
+                211,
+                429
+              ],
+              [
+                204,
+                414
+              ],
+              [
+                202,
+                399
+              ]
+            ],
+            "quality": "rough-manual-authoring-boundary",
+            "productionReady": false
+          },
+          "right-arm": {
+            "file": "local-authoring-only:right-arm.png",
+            "maskFile": "local-authoring-only:right-arm-mask.png",
+            "polygon": [
+              [
+                414,
+                362
+              ],
+              [
+                431,
+                359
+              ],
+              [
+                448,
+                352
+              ],
+              [
+                465,
+                341
+              ],
+              [
+                478,
+                326
+              ],
+              [
+                484,
+                309
+              ],
+              [
+                488,
+                298
+              ],
+              [
+                499,
+                300
+              ],
+              [
+                504,
+                310
+              ],
+              [
+                515,
+                312
+              ],
+              [
+                527,
+                315
+              ],
+              [
+                539,
+                317
+              ],
+              [
+                552,
+                321
+              ],
+              [
+                562,
+                329
+              ],
+              [
+                565,
+                339
+              ],
+              [
+                559,
+                349
+              ],
+              [
+                548,
+                352
+              ],
+              [
+                533,
+                350
+              ],
+              [
+                519,
+                348
+              ],
+              [
+                507,
+                352
+              ],
+              [
+                493,
+                363
+              ],
+              [
+                476,
+                373
+              ],
+              [
+                457,
+                380
+              ],
+              [
+                438,
+                381
+              ],
+              [
+                422,
+                376
+              ]
+            ],
+            "quality": "rough-manual-authoring-boundary",
+            "productionReady": false
+          }
+        },
+        "underlay": "not-reconstructed",
+        "warning": "Do not overlay limb cutouts on the intact character; source pixels remain underneath and clean occlusion underlays are not approved."
       }
     },
     "milo": {
@@ -163,7 +349,7 @@
   },
   "assetReadiness": {
     "productionCharacterAssetsPresent": false,
-    "note": "Source regions identify the four quadrants only. Orbi now has rough facial and arm authoring masks, but no production character assets or approved occlusion underlays are committed."
+    "note": "Source regions identify the four quadrants. Orbi has rough facial and arm authoring masks with local preview cutouts, but no production character assets or approved occlusion underlays are committed."
   },
   "sourceDimensions": {
     "width": 1212,
