@@ -45,11 +45,15 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
     await page.mouse.move(bounds.x + 40, bounds.y + 45, { steps: 3 });
     await page.mouse.up();
     await page.getByRole("button", { name: "Undo last vertex move" }).click();
-    const afterOneUndo = await page.evaluate(() => {
-      const p = document.querySelector("#which").value;
-      return document.querySelector("#status").textContent;
-    });
-    assert.ok(afterOneUndo.includes("Source crop loaded") || afterOneUndo.includes("Mask JSON loaded"));
+    const downloadAfterFirstUndo = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export reviewed JSON" }).click();
+    const firstUndoFile = await downloadAfterFirstUndo;
+    const firstUndoPath = await firstUndoFile.path();
+    assert.ok(firstUndoPath);
+    const afterFirstUndo = JSON.parse(await readFile(firstUndoPath, "utf8"));
+    assert.deepEqual(afterFirstUndo.masks["test-shape"].polygon[0], [30, 35],
+      "first undo restores the previous edit, not the original vertex");
+
     await page.getByRole("button", { name: "Undo last vertex move" }).click();
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export reviewed JSON" }).click();
