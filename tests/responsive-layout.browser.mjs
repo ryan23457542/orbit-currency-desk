@@ -195,9 +195,21 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     await trigger.click();
     await card.waitFor({ state: "visible" });
     assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "virtualCompanionClose",
+      "opening the assistant should move focus to its close control");
+    await page.keyboard.press("Escape");
+    await card.waitFor({ state: "hidden" });
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "virtualCompanionTrigger",
+      "Escape should close the assistant and restore focus to its trigger");
+
+    await trigger.click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), "virtualCompanionClose");
     await page.locator("#virtualCompanionClose").click();
     await card.waitFor({ state: "hidden" });
     assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "virtualCompanionTrigger",
+      "closing the assistant should restore focus to its trigger");
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
