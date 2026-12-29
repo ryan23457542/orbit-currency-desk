@@ -145,6 +145,26 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.equal(styles.position, "fixed");
     assert.ok(Number(styles.zIndex) >= 40);
     assert.equal(styles.animation, "virtual-companion-float");
+    const roleChecks = [
+      { button: '#appNav [data-go="weight"]', role: "guide", image: "calculator-guide.webp" },
+      { button: '#appNav [data-go="settings"]', role: "help", image: "help.webp" },
+      { button: '#appNav [data-go="home"]', role: "welcome", image: "welcome.webp" }
+    ];
+    for (const item of roleChecks) {
+      await page.locator(item.button).click();
+      assert.equal(await companion.getAttribute("data-role"), item.role,
+        `companion role did not update for ${item.button}`);
+      assert.ok((await page.locator("#virtualCompanionAvatar").getAttribute("src")).endsWith(item.image),
+        `companion artwork did not update for ${item.button}`);
+      const geometry = await trigger.evaluate(element => {
+        const r = element.getBoundingClientRect();
+        const nav = document.querySelector("#appNav")?.getBoundingClientRect();
+        return { right: r.right, bottom: r.bottom, navTop: nav?.top ?? innerHeight };
+      });
+      assert.ok(geometry.right <= 390, `companion exceeds viewport: ${JSON.stringify(geometry)}`);
+      assert.ok(geometry.bottom < geometry.navTop,
+        `companion overlaps bottom navigation: ${JSON.stringify(geometry)}`);
+    }
     await trigger.click();
     await card.waitFor({ state: "visible" });
     assert.equal(await trigger.getAttribute("aria-expanded"), "true");
