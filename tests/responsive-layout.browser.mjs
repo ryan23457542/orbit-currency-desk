@@ -810,3 +810,20 @@ test("age, calendar and local clock follow the device timezone", async t => {
     });
   }
 });
+
+test("screen navigation moves keyboard focus to the destination heading", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    await page.locator('#screen-home [data-go="converter"]').click();
+    assert.equal(await page.evaluate(() => document.activeElement === document.querySelector("#screen-converter h2")), true,
+      "opening a tool should move focus to its heading");
+    assert.equal(await page.locator("#screen-converter h2").getAttribute("tabindex"), "-1");
+
+    await page.locator('#appNav [data-go="settings"]').click();
+    assert.equal(await page.evaluate(() => document.activeElement === document.querySelector("#screen-settings h2")), true,
+      "bottom navigation should move focus to the destination heading");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
