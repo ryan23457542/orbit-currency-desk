@@ -7,6 +7,68 @@ const states = JSON.parse(readFileSync(new URL("../assets/characters/reference/a
 const stateNames = ["idle", "blink", "talk", "wave", "celebrate"];
 const requiredLayers = ["body", "eyes", "mouth", "leftArm", "rightArm", "legs"];
 
+
+function orientation(a, b, c) {
+  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+}
+
+function segmentsProperlyIntersect(a, b, c, d) {
+  const o1 = orientation(a, b, c), o2 = orientation(a, b, d);
+  const o3 = orientation(c, d, a), o4 = orientation(c, d, b);
+  return ((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) &&
+    ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0));
+}
+
+function pointInsidePolygon(point, polygon) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const a = polygon[i], b = polygon[j];
+    const crosses = (a[1] > point[1]) !== (b[1] > point[1]) &&
+      point[0] < (b[0] - a[0]) * (point[1] - a[1]) / (b[1] - a[1]) + a[0];
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+function polygonsHaveInteriorOverlap(a, b) {
+  for (let i = 0; i < a.length; i++) {
+    const a1 = a[i], a2 = a[(i + 1) % a.length];
+    for (let j = 0; j < b.length; j++) {
+      if (segmentsProperlyIntersect(a1, a2, b[j], b[(j + 1) % b.length])) return true;
+    }
+  }
+  return pointInsidePolygon(a[0], b) || pointInsidePolygon(b[0], a);
+}
+
+function polygonIsSimple(polygon) {
+  for (let i = 0; i < polygon.length; i++) {
+    const a1 = polygon[i], a2 = polygon[(i + 1) % polygon.length];
+    for (let j = i + 1; j < polygon.length; j++) {
+      if (j === i || j === (i + 1) % polygon.length || (j + 1) % polygon.length === i) continue;
+      if (segmentsProperlyIntersect(a1, a2, polygon[j], polygon[(j + 1) % polygon.length])) return false;
+    }
+  }
+  return true;
+}
+
+
+test("Orbi facial authoring polygons are simple and do not overlap each other", () => {
+  const masks = JSON.parse(readFileSync(new URL("../assets/characters/reference/orbi-face-masks.v0.json", import.meta.url), "utf8")).masks;
+  const entries = Object.entries(masks);
+  for (const [name, mask] of entries) {
+    assert.ok(polygonIsSimple(mask.polygon), name + " polygon must not self-intersect");
+  }
+  for (let i = 0; i < entries.length; i++) {
+    for (let j = i + 1; j < entries.length; j++) {
+      assert.equal(
+        polygonsHaveInteriorOverlap(entries[i][1].polygon, entries[j][1].polygon),
+        false,
+        entries[i][0] + " and " + entries[j][0] + " masks must not overlap"
+      );
+    }
+  }
+});
+
 test("reference rig maps the four exact source characters without claiming unfinished rigs are ready", () => {
   assert.deepEqual(Object.keys(manifest.characters).sort(), ["milo", "nora", "orbi", "tiko"]);
   assert.equal(manifest.constraints.preserveOriginalDesign, true);
