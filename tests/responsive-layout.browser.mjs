@@ -161,11 +161,17 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     const styles = await trigger.evaluate(element => {
       const style = getComputedStyle(element);
       return { position: getComputedStyle(element.parentElement).position, zIndex: getComputedStyle(element.parentElement).zIndex,
-        animation: getComputedStyle(element.querySelector("img")).animationName, transform: style.transform };
+        animation: getComputedStyle(element.querySelector("img")).animationName, transform: style.transform,
+        borderWidth: style.borderWidth, backgroundColor: style.backgroundColor,
+        imageWidth: element.querySelector("img").getBoundingClientRect().width,
+        imageHeight: element.querySelector("img").getBoundingClientRect().height };
     });
     assert.equal(styles.position, "fixed");
     assert.ok(Number(styles.zIndex) >= 40);
     assert.equal(styles.animation, "virtual-companion-float");
+    assert.equal(styles.borderWidth, "0px", "the floating character must not sit inside a circular border");
+    assert.equal(styles.backgroundColor, "rgba(0, 0, 0, 0)", "the character trigger must have no enclosing background");
+    assert.ok(styles.imageHeight > styles.imageWidth, "the assistant artwork must show a full-body portrait, not a square avatar");
     const roleChecks = [
       { button: '#appNav [data-go="weight"]', role: "guide", image: "calculator-guide-full.svg" },
       { button: '#appNav [data-go="settings"]', role: "help", image: "help-full.svg" },
@@ -253,6 +259,40 @@ test("loads all original mascot artwork and precaches it for offline use", async
       { file: "success.webp", cached: true },
       { file: "help.webp", cached: true }
     ], "all four mascot assets must be present in the service-worker app-shell cache");
+
+    const characterResults = await page.evaluate(async () => {
+      const images = [document.querySelector("#characterAvatar"), document.querySelector("#virtualCompanionAvatar")];
+      return Promise.all(images.map(async image => {
+        await image.decode();
+        const response = await fetch(image.currentSrc || image.src, { cache: "no-store" });
+        return { src: new URL(image.getAttribute("src"), document.baseURI).pathname,
+          width: image.naturalWidth, height: image.naturalHeight,
+          type: response.headers.get("content-type"), ok: response.ok };
+      }));
+    });
+    assert.equal(characterResults.length, 2);
+    for (const character of characterResults) {
+      assert.ok(character.ok && character.width > 0 && character.height > character.width * 0.7,
+        `full-body character failed to load: ${JSON.stringify(character)}`);
+      assert.match(character.type, /image\\/svg\\+xml/);
+    }
+    const cachedCharacters = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      const cacheNames = await caches.keys();
+      const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
+      if (!appCacheName) return [];
+      const cache = await caches.open(appCacheName);
+      return Promise.all(["welcome-full.svg", "calculator-guide-full.svg", "success-full.svg", "help-full.svg"].map(async file => {
+        const url = new URL(`assets/characters/${file}`, registration.scope).href;
+        return { file, cached: Boolean(await cache.match(url)) };
+      }));
+    });
+    assert.deepEqual(cachedCharacters, [
+      { file: "welcome-full.svg", cached: true },
+      { file: "calculator-guide-full.svg", cached: true },
+      { file: "success-full.svg", cached: true },
+      { file: "help-full.svg", cached: true }
+    ], "all four full-body character assets must be available offline");
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
