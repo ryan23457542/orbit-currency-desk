@@ -171,8 +171,16 @@ test("reference rig maps the four exact source characters without claiming unfin
   assert.deepEqual(armMasks.coordinate_space, { width: 606, height: 648, origin: "top-left", units: "source pixels" });
   assert.equal(armMasks.productionReady, false);
   assert.deepEqual(Object.keys(armMasks.masks).sort(), ["left-arm", "right-arm"]);
-  for (const [name, mask] of Object.entries(armMasks.masks)) {
+  const armEntries = Object.entries(armMasks.masks);
+  for (const [name, mask] of armEntries) {
     assert.ok(polygonIsSimple(mask.polygon), name + " polygon must not self-intersect");
+    assert.equal(new Set(mask.polygon.map(([x, y]) => x + "," + y)).size, mask.polygon.length,
+      name + " polygon must not repeat vertices");
+    const twiceArea = mask.polygon.reduce((sum, point, index) => {
+      const next = mask.polygon[(index + 1) % mask.polygon.length];
+      return sum + point[0] * next[1] - next[0] * point[1];
+    }, 0);
+    assert.ok(Math.abs(twiceArea) > 100, name + " polygon must have meaningful non-zero area");
     assert.equal(mask.quality, "manual rough polygon; requires edge refinement");
     for (const [x, y] of mask.polygon) {
       assert.ok(Number.isFinite(x) && Number.isFinite(y), name + " coordinates must be finite");
@@ -180,6 +188,11 @@ test("reference rig maps the four exact source characters without claiming unfin
       assert.ok(y >= 0 && y < armMasks.coordinate_space.height, name + " y is outside the source crop");
     }
   }
+  assert.equal(
+    polygonsHaveInteriorOverlap(armEntries[0][1].polygon, armEntries[1][1].polygon),
+    false,
+    "left and right arm authoring masks must not overlap"
+  );
   assert.match(armMasks.important, /do not animate or overlay independently/i);
 
   const faceMasks = JSON.parse(readFileSync(new URL("../assets/characters/reference/orbi-face-masks.v0.json", import.meta.url), "utf8"));
