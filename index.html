@@ -528,7 +528,7 @@ document.addEventListener("change",event=>{
 });
 const companionResultIds=["converted","weightINR","weightMMK","plAmount","plPercent","ageOutput","calendarDifferenceOutput"];
 const companionResultObserver=new MutationObserver(records=>{
- const changed=records.map(record=>record.target).find(node=>node.textContent.trim()&&node.textContent.trim()!=="—");
+ const changed=records.map(record=>record.target.nodeType===1?record.target:record.target.parentElement).find(node=>node&&node.textContent.trim()&&node.textContent.trim()!=="—");
  if(!changed)return;
  const screen=changed.closest(".screen");
  if(screen&&screen.classList.contains("active"))companionReact(changed,"result");
