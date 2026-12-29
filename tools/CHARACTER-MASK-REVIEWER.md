@@ -12,7 +12,7 @@ Open `tools/character-mask-reviewer.html` directly in a modern browser. It has n
 6. Use Undo for the most recent vertex move. Export the edited JSON when the outline has been reviewed.
 7. Re-open the exported JSON and inspect the layer/composite separately before accepting it.
 
-The tool validates basic polygon shape and coordinate bounds. It does not validate semantic boundaries, alpha fringes, occlusion reconstruction, or motion safety. It does not create an underlay, animate a layer, or change `productionReady`. Treat every export as authoring-only until the neutral composite is visually indistinguishable from the source and the full motion envelope has been reviewed.
+The SAM2 import also reports foreground-pixel count, percentage coverage, and 8-connected component count. Empty and full-frame masks are flagged as warnings; these statistics help spot obvious export mistakes but do not validate semantic boundaries or certify segmentation quality. The tool validates basic polygon shape and coordinate bounds. It does not validate alpha fringes, occlusion reconstruction, or motion safety. It does not create an underlay, animate a layer, or change `productionReady`. Treat every export as authoring-only until the neutral composite is visually indistinguishable from the source and the full motion envelope has been reviewed.
 
 ## Safety
 
