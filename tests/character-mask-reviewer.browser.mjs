@@ -36,6 +36,12 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
     assert.equal(await page.locator("#view").evaluate(el => el.style.width), "200%");
     await page.locator("#opacity").evaluate(el => { el.value = "45"; el.dispatchEvent(new Event("input", { bubbles: true })); });
     assert.equal(await page.locator("#opacityValue").textContent(), "45%");
+    await page.locator("#background").selectOption("dark");
+    assert.equal(await page.locator("#stage").evaluate(el => el.style.background), "rgb(23, 25, 28)");
+    await page.locator("#background").selectOption("light");
+    assert.equal(await page.locator("#stage").evaluate(el => el.style.background), "rgb(244, 244, 244)");
+    await page.locator("#background").selectOption("checker");
+    assert.match(await page.locator("#stage").evaluate(el => el.style.background), /repeating-conic-gradient/);
     const canvas = page.locator("#view");
     const bounds = await canvas.boundingBox();
     assert.ok(bounds);
