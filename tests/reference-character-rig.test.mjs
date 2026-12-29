@@ -4,14 +4,20 @@ import { readFileSync } from "node:fs";
 
 const manifest = JSON.parse(readFileSync(new URL("../assets/characters/reference/rig-manifest.json", import.meta.url), "utf8"));
 const states = JSON.parse(readFileSync(new URL("../assets/characters/reference/animation-states.json", import.meta.url), "utf8"));
+const stateNames = ["idle", "blink", "talk", "wave", "celebrate"];
+const requiredLayers = ["body", "eyes", "mouth", "leftArm", "rightArm", "legs"];
 
-test("reference rig keeps all four source characters mapped without claiming unfinished rigs are ready", () => {
+test("reference rig maps the four exact source characters without claiming unfinished rigs are ready", () => {
   assert.deepEqual(Object.keys(manifest.characters).sort(), ["milo", "nora", "orbi", "tiko"]);
   assert.equal(manifest.constraints.preserveOriginalDesign, true);
   assert.equal(manifest.constraints.keepExistingStaticMascotCardsUnchanged, true);
   assert.equal(manifest.constraints.offlineFriendly, true);
   assert.equal(manifest.constraints.respectReducedMotion, true);
   assert.equal(manifest.constraints.doNotAnimateFlattenedPartsIndependently, true);
+
+  for (const character of Object.values(manifest.characters)) {
+    assert.deepEqual(character.layers, requiredLayers);
+  }
   assert.equal(manifest.characters.orbi.facialMasks.productionReady, false);
   assert.equal(manifest.characters.orbi.facialMasks.underlay, "rejected-inpaint-test");
   for (const name of ["milo", "nora", "tiko"]) {
@@ -19,13 +25,22 @@ test("reference rig keeps all four source characters mapped without claiming unf
   }
 });
 
-test("animation state contract has reduced-motion fallbacks and safe priority", () => {
-  for (const name of ["idle", "blink", "talk", "wave", "celebrate"]) {
+test("animation states have reduced-motion fallbacks and valid sequencing references", () => {
+  for (const name of stateNames) {
     assert.ok(states.states[name], "Missing state: " + name);
     assert.equal(states.states[name].reducedMotion, "static");
     assert.ok(states.states[name].durationMs > 0);
   }
+
   assert.deepEqual(states.sequencing.priority, ["celebrate", "wave", "talk", "blink", "idle"]);
+  assert.equal(new Set(states.sequencing.priority).size, stateNames.length);
+  assert.deepEqual([...states.sequencing.priority].sort(), [...stateNames].sort());
+
+  for (const [rule, overlaps] of Object.entries(states.sequencing).filter(([key]) => key.endsWith("MayOverlap"))) {
+    assert.ok(rule.length > 0);
+    for (const overlap of overlaps) assert.ok(states.states[overlap], "Unknown overlap state: " + overlap);
+  }
+
   assert.equal(states.guardrails.pauseWhenDocumentHidden, true);
   assert.equal(states.guardrails.pauseWhenReducedMotion, true);
   assert.equal(states.guardrails.noAutoplayAudio, true);
