@@ -423,3 +423,44 @@ test("explains currency results from the active manual rate in all three languag
     });
   }
 });
+
+test("explains weight totals and INR / MMK conversion from active inputs in all languages", async t => {
+  for (const language of LANGUAGES) {
+    await t.test(language.name, async () => {
+      const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
+      try {
+        await page.locator('[data-go="weight"]').first().click();
+        const explanation = page.locator("#weightExplanation");
+        await page.locator("#weightUnit").selectOption("kg");
+        await page.locator("#weightUnitPrice").fill("100");
+        await page.locator("#weightGrams").fill("2.5");
+        await page.waitForFunction(() => document.querySelector("#weightINR").textContent.includes("250") || document.querySelector("#weightMMK").textContent.includes("250"));
+        assert.equal(await explanation.isVisible(), true);
+        await explanation.locator("summary").click();
+        const baseText = await page.locator("#weightExplanationText").textContent();
+        assert.match(baseText, /100/);
+        assert.match(baseText, /2.5/);
+        assert.match(baseText, /250/);
+        assert.match(baseText, /INR|MMK/);
+        await page.locator("#weightManualRate").fill("55");
+        await page.waitForFunction(() => document.querySelector("#weightMMK").textContent.includes("13,750"));
+        const convertedText = await page.locator("#weightExplanationText").textContent();
+        assert.match(convertedText, /55/);
+        assert.match(convertedText, /13,750/);
+        assert.match(convertedText, /250/);
+        await page.locator("#weightUnitPrice").fill("");
+        assert.equal(await explanation.isVisible(), false, "explanation must hide when the price is incomplete");
+        assert.equal(await explanation.evaluate(node => node.open), false, "stale explanation must close when inputs are incomplete");
+        await page.locator("#weightUnitPrice").fill("100");
+        await page.locator("#weightGrams").fill("2.5");
+        await page.waitForFunction(() => document.querySelector("#weightExplanation").hidden === false);
+        await page.locator("#weightReset").click();
+        assert.equal(await explanation.isVisible(), false, "reset must hide the old explanation");
+        assert.equal(await explanation.evaluate(node => node.open), false);
+        assert.deepEqual(pageErrors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});
