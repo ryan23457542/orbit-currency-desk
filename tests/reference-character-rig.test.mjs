@@ -25,6 +25,13 @@ test("reference rig maps the four exact source characters without claiming unfin
       tiko: { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }
     }[name]);
   }
+  assert.deepEqual(manifest.sourceDimensions, { width: 1212, height: 1297, channels: "RGBA" });
+  assert.deepEqual(manifest.sourceCropPixels, {
+    orbi: { x: 0, y: 0, width: 606, height: 648 },
+    milo: { x: 606, y: 0, width: 606, height: 648 },
+    nora: { x: 0, y: 648, width: 606, height: 649 },
+    tiko: { x: 606, y: 648, width: 606, height: 649 }
+  });
   assert.equal(manifest.assetReadiness.productionCharacterAssetsPresent, false);
   assert.equal(manifest.characters.orbi.facialMasks.productionReady, false);
   assert.equal(manifest.characters.orbi.facialMasks.underlay, "rejected-inpaint-test");
