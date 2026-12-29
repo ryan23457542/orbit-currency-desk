@@ -10,7 +10,7 @@
   "characters": {
     "orbi": {
       "asset": "orbi.webp",
-      "status": "landmark-prototype",
+      "status": "facial-mask-authoring-v1-underlay-blocked",
       "layers": [
         "body",
         "eyes",
@@ -69,11 +69,22 @@
         "talk",
         "wave",
         "celebrate"
-      ]
+      ],
+      "facialMasks": {
+        "assetDirectory": "../../../../prototype-only/orbit_orbi_rig_authoring_v1/",
+        "status": "authoring-only",
+        "features": [
+          "eye-left",
+          "eye-right",
+          "mouth"
+        ],
+        "underlay": "rejected-inpaint-test",
+        "productionReady": false
+      }
     },
     "milo": {
       "asset": "milo.webp",
-      "status": "source-ready",
+      "status": "source-identified-not-rigged",
       "layers": [
         "body",
         "eyes",
@@ -85,7 +96,7 @@
     },
     "nora": {
       "asset": "nora.webp",
-      "status": "source-ready",
+      "status": "source-identified-not-rigged",
       "layers": [
         "body",
         "eyes",
@@ -97,7 +108,7 @@
     },
     "tiko": {
       "asset": "tiko.webp",
-      "status": "source-ready",
+      "status": "source-identified-not-rigged",
       "layers": [
         "body",
         "eyes",
