@@ -356,8 +356,9 @@ const characterConfig={
 };
 function refreshCharacterLanguage(){
  const config=characterConfig[characterCurrentScreen]||characterConfig.home;
+ const companionNames={welcome:"Orbi",guide:"Milo",success:"Nora",help:"Tiko"};
  const nameKey=config.speaker==="welcome"?"characterWelcome":config.speaker==="guide"?"characterGuide":config.speaker==="success"?"characterSuccessName":"characterHelp";
- $("characterName").textContent=tr(nameKey);
+ $("characterName").textContent=companionNames[config.speaker]||tr(nameKey);
  $("characterText").textContent=tr(config.key);
  $("characterClose").setAttribute("aria-label",tr("characterClose"));
  $("characterReopen").textContent=tr("characterMore");
@@ -395,6 +396,83 @@ $("characterClose").addEventListener("click",()=>{
  $("characterReopen").classList.remove("hidden");
 });
 $("characterReopen").addEventListener("click",()=>showCharacter(characterCurrentScreen,true));
+const companionTrigger=$("virtualCompanionTrigger");
+let companionPoint=null,companionDrag=null,companionRoamTimer=null,companionSuppressClick=false;
+function companionBounds(){
+ const rect=companionTrigger.getBoundingClientRect(),width=rect.width||92,height=rect.height||122;
+ return {width,height,maxX:Math.max(8,innerWidth-width-8),maxY:Math.max(8,innerHeight-height-96)};
+}
+function companionSafe(x,y){
+ const b=companionBounds();
+ if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
+ return [[.2,.2],[.8,.2],[.5,.8]].every(([rx,ry])=>
+  !document.elementsFromPoint(x+b.width*rx,y+b.height*ry).some(node=>
+   node.closest&&node.closest("input,select,textarea,button,a,[role=button],.nav-item,.home-action")));
+}
+function setCompanionPoint(x,y){
+ const b=companionBounds();
+ companionPoint={x:Math.max(8,Math.min(b.maxX,x)),y:Math.max(8,Math.min(b.maxY,y))};
+ companionTrigger.style.left=companionPoint.x+"px";
+ companionTrigger.style.top=companionPoint.y+"px";
+ const card=$("virtualCompanionCard"),cardWidth=Math.min(270,innerWidth-36);
+ card.style.left=Math.max(12,Math.min(innerWidth-cardWidth-12,companionPoint.x+b.width-cardWidth))+"px";
+ card.style.top=Math.max(8,companionPoint.y-150)+"px";
+}
+function findCompanionSpot(){
+ const b=companionBounds();
+ for(let i=0;i<28;i++){
+  const x=12+Math.random()*Math.max(1,b.maxX-24),y=18+Math.random()*Math.max(1,b.maxY-36);
+  if(companionSafe(x,y))return {x,y};
+ }
+ return companionPoint||{x:b.maxX,y:b.maxY};
+}
+function scheduleCompanionRoam(){
+ clearTimeout(companionRoamTimer);
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ companionRoamTimer=setTimeout(()=>{
+  if(document.hidden||companionDrag||!$("virtualCompanionCard").classList.contains("hidden")){scheduleCompanionRoam();return}
+  const spot=findCompanionSpot();setCompanionPoint(spot.x,spot.y);scheduleCompanionRoam();
+ },7000+Math.random()*9000);
+}
+function startCompanionRoaming(){
+ if(!companionPoint){const b=companionBounds();setCompanionPoint(b.maxX,b.maxY)}
+ scheduleCompanionRoam();
+}
+companionTrigger.addEventListener("pointerdown",event=>{
+ if(event.button!==0&&event.pointerType==="mouse")return;
+ const rect=companionTrigger.getBoundingClientRect();
+ companionDrag={id:event.pointerId,startX:event.clientX,startY:event.clientY,originX:rect.left,originY:rect.top,moved:false};
+ companionTrigger.setPointerCapture(event.pointerId);clearTimeout(companionRoamTimer);
+});
+companionTrigger.addEventListener("pointermove",event=>{
+ if(!companionDrag||companionDrag.id!==event.pointerId)return;
+ const dx=event.clientX-companionDrag.startX,dy=event.clientY-companionDrag.startY;
+ if(Math.hypot(dx,dy)>7)companionDrag.moved=true;
+ if(companionDrag.moved){companionSuppressClick=true;setCompanionPoint(companionDrag.originX+dx,companionDrag.originY+dy)}
+});
+function finishCompanionDrag(event){
+ if(!companionDrag||companionDrag.id!==event.pointerId)return;
+ const moved=companionDrag.moved;companionDrag=null;
+ if(moved){
+  const p=companionPoint||{x:8,y:8};
+  if(!companionSafe(p.x,p.y)){const spot=findCompanionSpot();setCompanionPoint(spot.x,spot.y)}
+  companionTrigger.dataset.userPlaced="true";companionSuppressClick=true;
+  setTimeout(()=>{companionSuppressClick=false},0);
+ }else scheduleCompanionRoam();
+}
+companionTrigger.addEventListener("pointerup",finishCompanionDrag);
+companionTrigger.addEventListener("pointercancel",finishCompanionDrag);
+companionTrigger.addEventListener("keydown",event=>{
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)){
+  event.preventDefault();const b=companionBounds(),p=companionPoint||{x:b.maxX,y:b.maxY},step=24;
+  const dx=event.key==="ArrowLeft"?-step:event.key==="ArrowRight"?step:0;
+  const dy=event.key==="ArrowUp"?-step:event.key==="ArrowDown"?step:0;
+  if(companionSafe(p.x+dx,p.y+dy))setCompanionPoint(p.x+dx,p.y+dy);
+ }
+});
+window.addEventListener("resize",()=>{if(companionPoint)setCompanionPoint(companionPoint.x,companionPoint.y)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleCompanionRoam();else clearTimeout(companionRoamTimer)});
+startCompanionRoaming();
 function closeVirtualCompanion(){
  const card=$("virtualCompanionCard"),trigger=$("virtualCompanionTrigger");
  if(card.classList.contains("hidden"))return;
@@ -403,6 +481,7 @@ function closeVirtualCompanion(){
  trigger.focus();
 }
 $("virtualCompanionTrigger").addEventListener("click",()=>{
+ if(companionSuppressClick){companionSuppressClick=false;return}
  const card=$("virtualCompanionCard"),open=card.classList.toggle("hidden")===false;
  $("virtualCompanionTrigger").setAttribute("aria-expanded",String(open));
  if(open)$("virtualCompanionClose").focus();
