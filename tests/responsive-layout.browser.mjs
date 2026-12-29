@@ -651,6 +651,10 @@ test("virtual companion follows focused and edited fields with a helpful calcula
     await amount.fill("100");
     assert.match(await page.locator("#virtualCompanionText").textContent(), /အတူတူ စဉ်းစား/);
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"), "thinking");
+    await page.locator("#manualRate").fill("55");
+    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
+    await page.waitForFunction(() => document.querySelector("#virtualCompanion").dataset.action === "result");
+    assert.match(await page.locator("#virtualCompanionText").textContent(), /တွက်ချက်ပြီးပါပြီ/);
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
