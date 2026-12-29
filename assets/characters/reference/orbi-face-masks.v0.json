@@ -1,10 +1,10 @@
 {
   "character": "Orbi",
-  "source": "Exact top-left quadrant crop, 606x649 RGBA",
+  "source": "Exact top-left quadrant crop, 606x648 RGBA",
   "status": "authoring masks only; not production animation layers",
   "coordinate_space": {
     "width": 606,
-    "height": 649,
+    "height": 648,
     "origin": "top-left",
     "units": "source pixels"
   },
