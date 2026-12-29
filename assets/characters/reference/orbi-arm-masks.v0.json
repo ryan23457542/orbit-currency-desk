@@ -1,0 +1,184 @@
+{
+  "coordinate_space": {
+    "width": 606,
+    "height": 648,
+    "origin": "top-left",
+    "units": "source pixels"
+  },
+  "source": "exact Orbi quadrant supplied by user",
+  "status": "authoring-only",
+  "productionReady": false,
+  "important": "Approximate manual polygons only. The intact source still contains these arms underneath; do not animate or overlay independently until clean occlusion underlays are reconstructed and visually approved.",
+  "masks": {
+    "left-arm": {
+      "quality": "manual rough polygon; requires edge refinement",
+      "polygon": [
+        [
+          208,
+          381
+        ],
+        [
+          218,
+          376
+        ],
+        [
+          232,
+          379
+        ],
+        [
+          246,
+          388
+        ],
+        [
+          261,
+          401
+        ],
+        [
+          274,
+          414
+        ],
+        [
+          280,
+          427
+        ],
+        [
+          278,
+          441
+        ],
+        [
+          270,
+          452
+        ],
+        [
+          256,
+          456
+        ],
+        [
+          240,
+          451
+        ],
+        [
+          224,
+          442
+        ],
+        [
+          211,
+          429
+        ],
+        [
+          204,
+          414
+        ],
+        [
+          202,
+          399
+        ]
+      ]
+    },
+    "right-arm": {
+      "quality": "manual rough polygon; requires edge refinement",
+      "polygon": [
+        [
+          414,
+          362
+        ],
+        [
+          431,
+          359
+        ],
+        [
+          448,
+          352
+        ],
+        [
+          465,
+          341
+        ],
+        [
+          478,
+          326
+        ],
+        [
+          484,
+          309
+        ],
+        [
+          488,
+          298
+        ],
+        [
+          499,
+          300
+        ],
+        [
+          504,
+          310
+        ],
+        [
+          515,
+          312
+        ],
+        [
+          527,
+          315
+        ],
+        [
+          539,
+          317
+        ],
+        [
+          552,
+          321
+        ],
+        [
+          562,
+          329
+        ],
+        [
+          565,
+          339
+        ],
+        [
+          559,
+          349
+        ],
+        [
+          548,
+          352
+        ],
+        [
+          533,
+          350
+        ],
+        [
+          519,
+          348
+        ],
+        [
+          507,
+          352
+        ],
+        [
+          493,
+          363
+        ],
+        [
+          476,
+          373
+        ],
+        [
+          457,
+          380
+        ],
+        [
+          438,
+          381
+        ],
+        [
+          422,
+          376
+        ]
+      ]
+    }
+  }
+}
