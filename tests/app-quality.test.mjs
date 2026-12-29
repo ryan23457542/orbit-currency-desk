@@ -6,7 +6,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const expectedScreens = [
   "screen-home", "screen-converter", "screen-weight", "screen-trade",
-  "screen-calendar", "screen-market", "screen-history", "screen-settings"
+  "screen-age", "screen-datetime", "screen-calendar", "screen-market", "screen-history", "screen-settings"
 ];
 
 test("all primary screens exist exactly once and are top-level siblings", () => {
@@ -128,6 +128,39 @@ test("saved history is rendered with text nodes, not persisted HTML", () => {
   assert.match(renderer, /createElement\("td"\)/);
   assert.match(renderer, /textContent\s*=/);
   assert.doesNotMatch(renderer, /\.innerHTML\s*=/);
+});
+
+
+test("age calculator uses the device-local date for its initial date and reset", () => {
+  const start = html.indexOf("function localDateInputValue()");
+  const end = html.indexOf("\\nfunction calculateAgeParts", start);
+  assert.ok(start >= 0 && end > start, "Local date helper not found");
+  const FixedLocalDate = class {
+    getFullYear() { return 2026; }
+    getMonth() { return 11; }
+    getDate() { return 29; }
+  };
+  const localDate = new Function("Date", html.slice(start, end) + "; return localDateInputValue;")(FixedLocalDate);
+  assert.equal(localDate(), "2026-12-29");
+
+  const ageStart = html.indexOf("function calculateAgeParts");
+  const ageEnd = html.indexOf("\\nfunction parseCalendarDate", ageStart);
+  assert.ok(ageStart >= 0 && ageEnd > ageStart, "Age calculator block not found");
+  const ageSource = html.slice(ageStart, ageEnd);
+  assert.equal((ageSource.match(/\\$\\("ageAsOf"\\)\\.value=localDateInputValue\\(\\)/g) || []).length, 3,
+    "Initial date, Today action and reset should all use the device-local date");
+  assert.doesNotMatch(ageSource, /toISOString\\(\\)/, "Age defaults must not use the UTC date");
+});
+
+test("age calculator handles month boundaries and rejects future birth dates", () => {
+  const start = html.indexOf("function calculateAgeParts");
+  const end = html.indexOf("\\nfunction refreshAge", start);
+  assert.ok(start >= 0 && end > start, "Age calculation helper not found");
+  const calculate = new Function(html.slice(start, end) + "; return calculateAgeParts;")();
+  assert.deepEqual(calculate("2000-01-31", "2000-03-01"), { years: 0, months: 1, days: 1 });
+  assert.deepEqual(calculate("2024-02-28", "2024-03-01"), { years: 0, months: 0, days: 2 });
+  assert.equal(calculate("2026-12-30", "2026-12-29"), null);
+  assert.equal(calculate("", "2026-12-29"), null);
 });
 
 test("calendar date difference counts date-only days in either direction and validates leap dates",()=>{
