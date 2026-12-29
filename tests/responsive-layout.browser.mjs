@@ -125,6 +125,38 @@ test("preserves 320 CSS-pixel reflow across high-density rendering", async t => 
 });
 
 
+
+test("shows a separate interactive 2.5D virtual companion without replacing the static mascot cards", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    const companion = page.locator("#virtualCompanion");
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const card = page.locator("#virtualCompanionCard");
+    await assert.doesNotReject(() => companion.waitFor({ state: "visible" }));
+    assert.equal(await page.locator(".guide-mascot").count(), 4,
+      "the four original static mascot cards must remain");
+    assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
+      "assets/mascots/welcome.webp");
+    const styles = await trigger.evaluate(element => {
+      const style = getComputedStyle(element);
+      return { position: getComputedStyle(element.parentElement).position, zIndex: getComputedStyle(element.parentElement).zIndex,
+        animation: getComputedStyle(element.querySelector("img")).animationName, transform: style.transform };
+    });
+    assert.equal(styles.position, "fixed");
+    assert.ok(Number(styles.zIndex) >= 40);
+    assert.equal(styles.animation, "virtual-companion-float");
+    await trigger.click();
+    await card.waitFor({ state: "visible" });
+    assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+    await page.locator("#virtualCompanionClose").click();
+    await card.waitFor({ state: "hidden" });
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("loads all original mascot artwork and precaches it for offline use", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
@@ -150,7 +182,7 @@ test("loads all original mascot artwork and precaches it for offline use", async
         };
       }));
     });
-    assert.equal(imageResults.length, 6, "expected dock, home and four original guide-card mascot images");
+    assert.equal(imageResults.length, 7, "expected dock, home, four static guide-card images and the separate virtual companion");
     for (const image of imageResults) {
       assert.ok(image.width > 0 && image.height > 0, `mascot did not decode: ${JSON.stringify(image)}`);
       assert.equal(image.fallback, false, `mascot fallback appeared despite expected image: ${image.src}`);
