@@ -465,7 +465,7 @@ $("ageToday").onclick=()=>{$("ageAsOf").value=localDateInputValue();refreshAge()
 $("ageReset").onclick=()=>{$("ageBirth").value="";$("ageAsOf").value=new Date().toISOString().slice(0,10);refreshAge()};
 $("ageAsOf").value=new Date().toISOString().slice(0,10);
 function parseCalendarDate(value){
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value||""))return null;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(value||""))return null;
  const [year,month,day]=value.split("-").map(Number),date=new Date(Date.UTC(year,month-1,day));
  if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return null;
  return date;
