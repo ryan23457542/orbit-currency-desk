@@ -616,3 +616,41 @@ test("local date and time utility displays the device clock in all languages", a
     });
   }
 });
+
+
+test("currency picker exposes a modal dialog, traps keyboard focus, and restores focus on close", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    await page.locator('#appNav [data-go="converter"]').click();
+    const trigger = page.locator("#fromPicker");
+    const dialog = page.locator("#currencyPicker");
+    await trigger.focus();
+    await trigger.click();
+    await dialog.waitFor({ state: "visible" });
+    assert.equal(await dialog.getAttribute("role"), "dialog");
+    assert.equal(await dialog.getAttribute("aria-modal"), "true");
+    assert.equal(await dialog.getAttribute("aria-hidden"), "false");
+    assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "currencySearch");
+
+    // Shift+Tab moves from search to close, then wraps to the last currency option.
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "closePicker");
+    await page.keyboard.press("Shift+Tab");
+    assert.ok(await page.evaluate(() => document.querySelector("#currencyPicker").contains(document.activeElement)),
+      "focus should remain inside the dialog when moving backwards from its first control");
+
+    // Tab from the final option wraps back to the close control.
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "closePicker");
+
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(await dialog.getAttribute("aria-hidden"), "true");
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "fromPicker");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
