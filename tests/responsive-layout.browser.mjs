@@ -701,7 +701,8 @@ test("keeps the installed PWA usable after the browser goes offline", async () =
     assert.match(await page.locator("#converted").textContent(), /5,500\s+MMK/,
       "currency calculation should remain functional offline");
 
-    await page.locator('#appNav [data-go="age"]').click();
+    await page.locator('#appNav [data-go="home"]').click();
+    await page.locator('#screen-home [data-go="age"]').click();
     await page.locator("#ageBirth").fill("2000-01-01");
     await page.locator("#ageAsOf").fill("2020-01-01");
     assert.match(await page.locator("#ageOutput").textContent(), /20/);
