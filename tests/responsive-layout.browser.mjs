@@ -797,7 +797,9 @@ test("age, calendar and local clock follow the device timezone", async t => {
         await page.locator('[data-go="calendar"]').first().click();
         await page.locator("#screen-calendar.active").waitFor();
         assert.equal(await page.locator('#calendarDays [aria-current="date"]').textContent(), expected.day);
-        await page.locator('[data-go="datetime"]').first().click();
+        await page.locator('#appNav [data-go="home"]').click();
+        await page.locator("#screen-home.active").waitFor();
+        await page.locator('#screen-home [data-go="datetime"]').click();
         await page.locator("#screen-datetime.active").waitFor();
         assert.equal(await page.locator("#localDate").textContent(), expected.formattedDate);
         assert.equal(await page.locator("#localTimeZone").textContent(), expected.timezone);
