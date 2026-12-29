@@ -428,6 +428,7 @@ function csvSafeCell(value){
  return '"'+safe.replaceAll('"','""')+'"';
 }
 $("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(csvSafeCell).join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+function localDateInputValue(){const now=new Date();return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");}
 function calculateAgeParts(birthValue,asOfValue){
  if(!birthValue||!asOfValue)return null;
  const birth=new Date(birthValue+"T00:00:00Z"),asOf=new Date(asOfValue+"T00:00:00Z");
@@ -449,7 +450,7 @@ function refreshAge(){
 }
 $("ageBirth").addEventListener("input",refreshAge);
 $("ageAsOf").addEventListener("input",refreshAge);
-$("ageToday").onclick=()=>{$("ageAsOf").value=new Date().toISOString().slice(0,10);refreshAge()};
+$("ageToday").onclick=()=>{$("ageAsOf").value=localDateInputValue();refreshAge()};
 $("ageReset").onclick=()=>{$("ageBirth").value="";$("ageAsOf").value=new Date().toISOString().slice(0,10);refreshAge()};
 $("ageAsOf").value=new Date().toISOString().slice(0,10);
 render();setMode();calcWeight();
