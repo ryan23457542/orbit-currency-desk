@@ -712,3 +712,46 @@ test("keeps the installed PWA usable after the browser goes offline", async () =
     await context.close();
   }
 });
+
+
+test("keeps saved history visible and reports storage failures for delete and clear", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    const sample = {
+      date: "2026-12-29T06:00:00.000Z",
+      from: "USD",
+      to: "MMK",
+      rate: 4500,
+      source: "Manual"
+    };
+    await page.evaluate(value => localStorage.setItem("orbit-rates", JSON.stringify([value])), sample);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("#appShell.ready").waitFor();
+    await page.locator('#appNav [data-go="history"]').click();
+    await page.locator("#history [data-del]").waitFor();
+    assert.equal(await page.locator("#history tr").count(), 1);
+
+    await page.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === "orbit-rates") throw new DOMException("Storage is full", "QuotaExceededError");
+        return original.call(this, key, value);
+      };
+    });
+    await page.locator("#history [data-del]").click();
+    assert.equal(await page.locator("#history tr").count(), 1,
+      "failed deletion must not remove the visible saved record");
+    assert.notEqual((await page.locator("#historyStatus").textContent()).trim(), "",
+      "failed deletion must announce the storage error");
+
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#clearHistory").click();
+    assert.equal(await page.locator("#history tr").count(), 1,
+      "failed clear must preserve the visible saved record");
+    assert.notEqual((await page.locator("#historyStatus").textContent()).trim(), "",
+      "failed clear must announce the storage error");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
