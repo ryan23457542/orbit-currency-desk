@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
@@ -472,4 +473,34 @@ test("Myanmar date and calculation copy has room to wrap on narrow screens", () 
   assert.match(styles, /html\[lang="my"\] \.calendar-weekday\{display:grid;place-items:center;min-height:44px;padding:6px 2px;overflow-wrap:anywhere\}/);
   assert.match(styles, /html\[lang="my"\] \.calendar-month-button\{min-height:44px;padding-block:10px;line-height:1\.55\}/);
   assert.doesNotMatch(styles, /html\[lang="en"\]|html\[lang="hi"\]/);
+});
+
+test("optional artwork failures do not block service-worker installation", async () => {
+  const listeners = new Map();
+  let skippedWaiting = false;
+  const cached = [];
+  const cache = {
+    async addAll(paths) { cached.push(...paths); },
+    async add(path) {
+      if (path.includes("help-full.svg")) throw new Error("simulated optional asset failure");
+      cached.push(path);
+    }
+  };
+  const sandbox = {
+    URL,
+    Promise,
+    self: {
+      registration: { scope: "https://orbit.example/" },
+      addEventListener(name, handler) { listeners.set(name, handler); },
+      skipWaiting() { skippedWaiting = true; return Promise.resolve(); }
+    },
+    caches: { open: async () => cache }
+  };
+  vm.runInNewContext(serviceWorker, sandbox);
+  let installPromise;
+  listeners.get("install")({ waitUntil(promise) { installPromise = promise; } });
+  await installPromise;
+  assert.ok(skippedWaiting, "service worker should activate despite an optional artwork failure");
+  assert.ok(cached.includes("./index.html"), "core app shell should be cached");
+  assert.ok(!cached.includes("./assets/characters/help-full.svg"), "failed optional asset should be skipped");
 });
