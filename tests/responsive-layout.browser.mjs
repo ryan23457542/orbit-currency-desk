@@ -88,7 +88,7 @@ test("home tool layout uses compact multi-column cards on phone and tablet width
         getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length
       );
       assert.ok(columns >= 2, `home tools should show at least two columns at ${width}px; got ${columns}`);
-      assert.equal(await page.locator(".home-action").count(), 6);
+      assert.equal(await page.locator(".home-action").count(), 7);
     } finally {
       await context.close();
     }
@@ -521,6 +521,25 @@ test("age calculator handles calendar dates and all supported languages", async 
         assert.notEqual(await page.locator("#ageStatus").textContent(), "");
         await page.locator("#ageReset").click();
         assert.equal(await page.locator("#ageBirth").inputValue(), "");
+        assert.deepEqual(pageErrors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});
+
+
+test("local date and time utility displays the device clock in all languages", async t => {
+  for (const language of LANGUAGES) {
+    await t.test(language.name, async () => {
+      const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
+      try {
+        await page.locator('[data-go="datetime"]').click();
+        await page.locator("#screen-datetime.active").waitFor();
+        await page.waitForFunction(() => /^\\d{2}:\\d{2}:\\d{2}$/.test(document.querySelector("#localClock").textContent.trim()));
+        assert.notEqual((await page.locator("#localDate").textContent()).trim(), "—");
+        assert.notEqual((await page.locator("#localTimeZone").textContent()).trim(), "—");
         assert.deepEqual(pageErrors, []);
       } finally {
         await context.close();
