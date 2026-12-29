@@ -421,7 +421,7 @@ table{min-width:32rem}
 .calendar-month-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:10px 0 13px}
 .calendar-month-controls strong{text-align:center;font-size:1rem;overflow-wrap:anywhere}
 .calendar-month-button{min-width:0;padding:8px 10px;font-size:.8rem}
-.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calendar-weekday-row,.calendar-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.calendar-days{display:grid;gap:4px}
 .calendar-weekday{min-width:0;padding:7px 1px;color:var(--muted);font-size:.75rem;font-weight:750;text-align:center;overflow-wrap:anywhere}
 .calendar-day{display:grid;place-items:center;min-height:38px;min-width:0;border:1px solid transparent;border-radius:10px;font-variant-numeric:tabular-nums}
 .calendar-day.is-today{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-strong);font-weight:850}
