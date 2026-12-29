@@ -180,7 +180,13 @@ test("calendar screen, month navigation, and offline date tool are present",()=>
  assert.match(html,/id="screen-calendar"/);
  assert.match(html,/id="calendarPrev"/);
  assert.match(html,/id="calendarNext"/);
- assert.match(html,/id="calendarDays" role="grid"/);
+ assert.match(html,/class="calendar-table" role="table" aria-labelledby="calendarTitle"/);
+ assert.match(html,/id="calendarTitle"/);
+ assert.match(html,/role="rowgroup"/);
+ assert.match(html,/role="columnheader"/);
+ assert.match(html,/role="row"/);
+ assert.match(html,/role="cell"/);
+ assert.doesNotMatch(html,/id="calendarDays" role="grid"/);
  assert.match(html,/function renderCalendar\(\)/);
  assert.match(html,/function refreshCalendarDifference\(\)/);
  assert.match(html,/data-go="calendar"/);
