@@ -25,9 +25,9 @@ test("weight calculator derives both currencies from its own selected quote and 
   const calcWeight = extractFunction(
     "calcWeight",
     '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language"],
+    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult"],
     "calcWeight"
-  )(get, convert, (n) => String(n), () => "", () => "", (key) => key, "en");
+  )(get, convert, (n) => String(n), () => "", () => "", (key) => key, "en", () => {});
 
   nodes.weightUnitPrice.value = "1000";
   nodes.weightGrams.value = "2";
@@ -102,14 +102,14 @@ test("currency pair reversal preserves manual rate and reverses trade quote dire
     assert.ok(start >= 0 && end > start, "Pair-change handler not found");
     const execute = new Function(
       "nodes", "$", "activePair", "manualRateReversed", "liveRate", "tr",
-      "updateCurrencyButtons", "updateTradeLabels", "calc", "calcWeight", "pl", "status",
+      "updateAmountPrompt", "updateCurrencyButtons", "updateTradeLabels", "calc", "calcWeight", "pl", "status",
       html.slice(start, end) + "; handlePairChange(); return {nodes, activePair, manualRateReversed, liveRate};"
     );
     nodes.from.value = next.from;
     nodes.to.value = next.to;
     return execute(
       nodes, get, { from: initial.from, to: initial.to }, false, 123,
-      (key) => key, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}
+      (key) => key, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}
     );
   };
 
@@ -192,12 +192,12 @@ test("currency UI clears stale results for blank input and rejects overflow", ()
   const calc = extractFunction(
     "calc",
     "\nfunction setMode()",
-    ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "amountWords", "tr", "status", "manualRateReversed"],
+    ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "amountWords", "tr", "status", "manualRateReversed", "notifyCharacterResult"],
     "calc"
   )(get, () => rate, (amount, from, to, rateFrom, rateTo, value) => {
     const result = from === rateFrom && to === rateTo ? amount * value : null;
     return Number.isFinite(result) ? result : null;
-  }, String, () => "", (key) => key, (...args) => messages.push(args), false);
+  }, String, () => "", (key) => key, (...args) => messages.push(args), false, () => {});
 
   nodes.amount.value = "100";
   nodes.from.value = "INR";
@@ -236,9 +236,9 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
   const pl = extractFunction(
     "pl",
     "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
-    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr"],
+    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr", "notifyCharacterResult"],
     "pl"
-  )(get, calculate, String, () => "", (key) => key);
+  )(get, calculate, String, () => "", (key) => key, () => {});
 
   nodes.buyRate.value = "50";
   nodes.sellRate.value = "55";
@@ -273,9 +273,9 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
   const calcWeight = extractFunction(
     "calcWeight",
     '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language"],
+    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult"],
     "calcWeight"
-  )(get, convert, String, () => "", () => "", (key) => key, "en");
+  )(get, convert, String, () => "", () => "", (key) => key, "en", () => {});
 
   nodes.weightCurrency.value = "INR";
   nodes.weightUnitPrice.value = "0";
@@ -315,9 +315,9 @@ test("P/L UI displays break-even and zero-quantity results, and clears output fo
   const pl = extractFunction(
     "pl",
     "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
-    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr"],
+    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr", "notifyCharacterResult"],
     "pl"
-  )(get, calculate, String, () => "", (key) => key);
+  )(get, calculate, String, () => "", (key) => key, () => {});
 
   nodes.buyRate.value = "50";
   nodes.sellRate.value = "50";
@@ -350,10 +350,10 @@ test("Burmese amount words use Myanmar number units for MMK and English pronunci
   const helpers = new Function("language", "mmkWords", html.slice(start, end) + "; return {englishNumberWords, amountWords};");
   const words = helpers("my", (amount) => Math.round(amount) + "ကျပ်");
   assert.equal(words.englishNumberWords(2000), "two thousand");
-  assert.equal(words.amountWords(2000, "INR"), "တူး သောင်ဇန့် ရူပီး");
-  assert.equal(words.amountWords(1500000, "INR"), "ဝမ်း မီလျံ ဖိုင်ဗ် ဟန်ဒရက် သောင်ဇန့် ရူပီး");
+  assert.equal(words.amountWords(2000, "INR"), "တူး သောင်ဇန် ရူပီး");
+  assert.equal(words.amountWords(1500000, "INR"), "ဝမ်း မီလျံ ဖိုင်ဗ် ဟန်ဒရက် သောင်ဇန် ရူပီး");
   assert.equal(words.amountWords(2000, "MMK"), "2000ကျပ်");
-  assert.equal(words.amountWords(2000.5, "INR"), "တူး သောင်ဇန့် ပွိုင့် ဖိုင်ဗ် ရူပီး");
+  assert.equal(words.amountWords(2000.5, "INR"), "တူး သောင်ဇန် ပွိုင့် ဖိုင်ဗ် ရူပီး");
   assert.equal(words.amountWords(-25, "USD"), "မိုင်နပ်စ် တွဲန်တီ ဖိုင်ဗ် ဒေါ်လာ");
 });
 
@@ -363,4 +363,14 @@ test("foreign currency amount words are wired to converter, weight and profit/lo
   assert.ok(html.includes('$("weightINRWords").textContent=inr===null?"":amountWords(inr,"INR")'));
   assert.ok(html.includes('id="plWords"'));
   assert.ok(html.includes('$("plWords").textContent=amountWords(result.profit,to)'));
+});
+
+test("weight total is calculated from a per-kilogram price and kilogram quantity", () => {
+  const start = html.indexOf("function calcWeight()");
+  const end = html.indexOf('\n["weightUnitPrice"', start);
+  assert.ok(start >= 0 && end > start, "Weight calculator function not found");
+  const source = html.slice(start, end);
+  assert.match(source, /const total=price\*kilograms/);
+  assert.match(source, /kilogramsRaw!==""/);
+  assert.doesNotMatch(source, /price\*grams/);
 });

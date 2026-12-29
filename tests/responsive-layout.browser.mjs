@@ -1,0 +1,389 @@
+import test, { after, before } from "node:test";
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const BASE_URL = "http://127.0.0.1:4173/";
+const VIEWPORTS = [
+  { width: 320, height: 640 },
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+  { width: 600, height: 900 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 }
+];
+const LANGUAGES = [
+  { code: "en", name: "English" },
+  { code: "my", name: "Myanmar" },
+  { code: "hi", name: "Hindi" }
+];
+let browser;
+
+before(async () => {
+  browser = await chromium.launch({ headless: true });
+});
+
+after(async () => {
+  await browser?.close();
+});
+
+async function startApp(viewport, language, deviceScaleFactor = 1) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
+  await page.locator(`[data-language="${language}"]`).click();
+  await page.locator("#appShell.ready").waitFor();
+  return { context, page, pageErrors };
+}
+
+async function layoutMetrics(page) {
+  return page.evaluate(() => {
+    const navRect = document.querySelector("#appNav").getBoundingClientRect();
+    return {
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      navLeft: navRect.left,
+      navRight: navRect.right,
+      activeScreenCount: document.querySelectorAll(".screen.active").length,
+      overflowingElements: [...document.querySelectorAll("body *")].map(el => {
+        const rect = el.getBoundingClientRect();
+        return { tag: el.tagName, id: el.id, className: typeof el.className === "string" ? el.className : "", text: (el.textContent || "").trim().slice(0, 50), left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) };
+      }).filter(item => item.width > 0 && (item.left < -1 || item.right > window.innerWidth + 1)).slice(0, 12)
+    };
+  });
+}
+
+test("reflows without page-level horizontal scrolling at supported viewport sizes and languages", async t => {
+  for (const viewport of VIEWPORTS) {
+    for (const language of LANGUAGES) {
+      await t.test(`${viewport.width}x${viewport.height} · ${language.name}`, async () => {
+        const { context, page, pageErrors } = await startApp(viewport, language.code);
+        try {
+          const metrics = await layoutMetrics(page);
+          assert.ok(metrics.documentWidth <= metrics.viewportWidth + 1,
+            `document overflows horizontally: ${JSON.stringify(metrics)}`);
+          assert.ok(metrics.bodyWidth <= metrics.viewportWidth + 1,
+            `body overflows horizontally: ${JSON.stringify(metrics)}`);
+          assert.ok(metrics.navLeft >= -1 && metrics.navRight <= metrics.viewportWidth + 1,
+            `bottom navigation is outside the viewport: ${JSON.stringify(metrics)}`);
+          assert.equal(metrics.activeScreenCount, 1);
+          assert.deepEqual(pageErrors, []);
+        } finally {
+          await context.close();
+        }
+      });
+    }
+  }
+});
+
+test("home tool layout uses compact multi-column cards on phone and tablet widths", async () => {
+  for (const width of [360, 390, 430, 600]) {
+    const { context, page } = await startApp({ width, height: 844 }, "my");
+    try {
+      const columns = await page.locator(".home-actions").evaluate(element =>
+        getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length
+      );
+      assert.ok(columns >= 2, `home tools should show at least two columns at ${width}px; got ${columns}`);
+      assert.equal(await page.locator(".home-action").count(), 5);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("keeps the interface usable when text is enlarged to 200% at 320 CSS pixels", async t => {
+  for (const scale of [2]) {
+    for (const language of LANGUAGES) {
+      await t.test(`${scale * 100}% text · ${language.name}`, async () => {
+        const { context, page } = await startApp({ width: 320, height: 640 }, language.code);
+        try {
+          await page.addStyleTag({ content: `html { font-size: ${scale * 100}% !important; }` });
+          const metrics = await layoutMetrics(page);
+          assert.ok(metrics.documentWidth <= metrics.viewportWidth + 1,
+            `text enlargement caused horizontal overflow: ${JSON.stringify(metrics)}`);
+          assert.ok(metrics.navLeft >= -1 && metrics.navRight <= metrics.viewportWidth + 1,
+            `bottom navigation moved outside the viewport: ${JSON.stringify(metrics)}`);
+          const converterAction = await page.locator("#homeConverter").boundingBox();
+          assert.ok(converterAction && converterAction.width > 0,
+            "home converter action is not visible after text enlargement");
+        } finally {
+          await context.close();
+        }
+      });
+    }
+  }
+});
+
+test("preserves 320 CSS-pixel reflow across high-density rendering", async t => {
+  for (const dpr of [1, 2, 3, 4]) {
+    for (const language of LANGUAGES) {
+      await t.test(`DPR ${dpr} · ${language.name}`, async () => {
+        const { context, page } = await startApp({ width: 320, height: 640 }, language.code, dpr);
+        try {
+          const metrics = await layoutMetrics(page);
+          assert.equal(await page.evaluate(() => window.devicePixelRatio), dpr);
+          assert.equal(metrics.viewportWidth, 320);
+          assert.ok(metrics.documentWidth <= 321,
+            `320 CSS-pixel reflow failed at DPR ${dpr}: ${JSON.stringify(metrics)}`);
+          assert.ok(metrics.navLeft >= -1 && metrics.navRight <= 321,
+            `bottom navigation is outside the CSS viewport: ${JSON.stringify(metrics)}`);
+        } finally {
+          await context.close();
+        }
+      });
+    }
+  }
+});
+
+
+
+test("shows a separate interactive 2.5D virtual companion without replacing the static mascot cards", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    const companion = page.locator("#virtualCompanion");
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const card = page.locator("#virtualCompanionCard");
+    await assert.doesNotReject(() => companion.waitFor({ state: "visible" }));
+    assert.equal(await page.locator(".guide-mascot").count(), 4,
+      "the four original static mascot cards must remain");
+    assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
+      "assets/mascots/welcome.webp");
+    const styles = await trigger.evaluate(element => {
+      const style = getComputedStyle(element);
+      return { position: getComputedStyle(element.parentElement).position, zIndex: getComputedStyle(element.parentElement).zIndex,
+        animation: getComputedStyle(element.querySelector("img")).animationName, transform: style.transform };
+    });
+    assert.equal(styles.position, "fixed");
+    assert.ok(Number(styles.zIndex) >= 40);
+    assert.equal(styles.animation, "virtual-companion-float");
+    const roleChecks = [
+      { button: '#appNav [data-go="weight"]', role: "guide", image: "calculator-guide.webp" },
+      { button: '#appNav [data-go="settings"]', role: "help", image: "help.webp" },
+      { button: '#appNav [data-go="home"]', role: "welcome", image: "welcome.webp" }
+    ];
+    for (const item of roleChecks) {
+      await page.locator(item.button).click();
+      assert.equal(await companion.getAttribute("data-role"), item.role,
+        `companion role did not update for ${item.button}`);
+      assert.ok((await page.locator("#virtualCompanionAvatar").getAttribute("src")).endsWith(item.image),
+        `companion artwork did not update for ${item.button}`);
+      const geometry = await trigger.evaluate(element => {
+        const r = element.getBoundingClientRect();
+        const nav = document.querySelector("#appNav")?.getBoundingClientRect();
+        return { right: r.right, bottom: r.bottom, navTop: nav?.top ?? innerHeight };
+      });
+      assert.ok(geometry.right <= 390, `companion exceeds viewport: ${JSON.stringify(geometry)}`);
+      assert.ok(geometry.bottom < geometry.navTop,
+        `companion overlaps bottom navigation: ${JSON.stringify(geometry)}`);
+    }
+    await trigger.click();
+    await card.waitFor({ state: "visible" });
+    assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+    await page.locator("#virtualCompanionClose").click();
+    await card.waitFor({ state: "hidden" });
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("loads all original mascot artwork and precaches it for offline use", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    const imageResults = await page.evaluate(async () => {
+      const images = [...document.querySelectorAll('img[src*="/assets/mascots/"], img[src^="assets/mascots/"]')];
+      return await Promise.all(images.map(async image => {
+        image.loading = "eager";
+        let decodeError = null;
+        try { await image.decode(); } catch (error) { decodeError = String(error); }
+        let response = null;
+        try {
+          const fetched = await fetch(image.currentSrc || image.src, { cache: "no-store" });
+          response = { status: fetched.status, contentType: fetched.headers.get("content-type"), bytes: (await fetched.arrayBuffer()).byteLength };
+        } catch (error) { response = { error: String(error) }; }
+        return {
+          src: new URL(image.getAttribute("src"), document.baseURI).pathname,
+          width: image.naturalWidth,
+          height: image.naturalHeight,
+          complete: image.complete,
+          decodeError,
+          response,
+          fallback: image.parentElement.classList.contains("mascot-image-fallback")
+        };
+      }));
+    });
+    assert.equal(imageResults.length, 7, "expected dock, home, four static guide-card images and the separate virtual companion");
+    for (const image of imageResults) {
+      assert.ok(image.width > 0 && image.height > 0, `mascot did not decode: ${JSON.stringify(image)}`);
+      assert.equal(image.fallback, false, `mascot fallback appeared despite expected image: ${image.src}`);
+    }
+
+    const guideSources = await page.locator(".guide-mascot").evaluateAll(images =>
+      images.map(image => new URL(image.getAttribute("src"), document.baseURI).pathname.split("/").pop())
+    );
+    assert.deepEqual(guideSources, [
+      "welcome.webp", "calculator-guide.webp", "success.webp", "help.webp"
+    ], "the four static mascot role cards must retain their original artwork order");
+
+    const cachedMascots = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      const cacheNames = await caches.keys();
+      const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
+      if (!appCacheName) return [];
+      const cache = await caches.open(appCacheName);
+      return Promise.all(["welcome.webp", "calculator-guide.webp", "success.webp", "help.webp"].map(async file => {
+        const url = new URL(`assets/mascots/${file}`, registration.scope).href;
+        return { file, cached: Boolean(await cache.match(url)) };
+      }));
+    });
+    assert.deepEqual(cachedMascots, [
+      { file: "welcome.webp", cached: true },
+      { file: "calculator-guide.webp", cached: true },
+      { file: "success.webp", cached: true },
+      { file: "help.webp", cached: true }
+    ], "all four mascot assets must be present in the service-worker app-shell cache");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("captures review screenshots for the core screens in all supported languages", async () => {
+  const outputDir = "artifacts/responsive";
+  await mkdir(outputDir, { recursive: true });
+  for (const language of LANGUAGES) {
+    const { context, page } = await startApp({ width: 390, height: 844 }, language.code);
+    try {
+      await page.screenshot({ path: `${outputDir}/${language.code}-home.png`, fullPage: true });
+      for (const screen of ["converter", "weight", "trade"]) {
+        await page.locator('#appNav [data-go="home"]').click();
+        await page.locator(`[data-go="${screen}"]`).first().click();
+        await page.locator(`#screen-${screen}.active`).waitFor();
+        await page.screenshot({ path: `${outputDir}/${language.code}-${screen}.png`, fullPage: true });
+      }
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("Myanmar calculator prompts, conversion, pair swap and currency picker work in the browser", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    await page.locator('#appNav [data-go="converter"]').click();
+    await page.locator("#screen-converter.active").waitFor();
+    assert.equal(await page.locator("#screen-converter .converter-intro").textContent(),
+      "သင်တွက်ချင်သည့် ငွေပမာဏကို ပထမအကွက်တွင်ထည့်ပါ။ ငွေပမာဏထည့်လိုက်တာနဲ့ ရလဒ်ကို အလိုအလျောက်တွက်ပေးပါမယ်။");
+    assert.equal(await page.locator("#amountLabel").textContent(), "ရူပီးငွေပမာဏ ထည့်ပါ");
+    assert.equal(await page.locator("#amount").getAttribute("placeholder"), "ရူပီးငွေပမာဏ ထည့်ပါ");
+    assert.equal(await page.locator("#manualRateLabel").textContent(), "ယနေ့ပေါက်ဈေး");
+    assert.equal(await page.locator("#manualRate").getAttribute("placeholder"), "ယနေ့ပေါက်ဈေးထည့်ပါ");
+
+    await page.locator("#amount").fill("100");
+    await page.locator("#manualRate").fill("55");
+    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
+    assert.match(await page.locator("#converted").textContent(), /5,500\s+MMK/);
+
+    await page.locator("#swapCurrencies").click();
+    assert.equal(await page.locator("#amountLabel").textContent(), "မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ");
+    assert.equal(await page.locator("#manualRateLabel").textContent(), "ယနေ့ပေါက်ဈေး");
+    await page.locator("#amount").fill("5500");
+    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("100"));
+    assert.match(await page.locator("#converted").textContent(), /100\s+INR/);
+
+    await page.locator("#fromPicker").click();
+    await page.locator('#currencyPicker[aria-hidden="false"]').waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.id), "currencySearch");
+    await page.locator("#closePicker").click();
+    assert.equal(await page.locator("#currencyPicker").getAttribute("aria-hidden"), "true");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("kilogram calculator presents its inputs and totals horizontally in Myanmar", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    await page.locator('[data-go="weight"]').first().click();
+    await page.locator("#screen-weight.active").waitFor();
+    assert.equal(await page.locator("#weightManualRate").getAttribute("placeholder"), "ယနေ့ပေါက်ဈေးထည့်ပါ");
+    assert.equal(await page.locator("#weightUnitPriceLabel").textContent(), "၁ ကီလိုဂရမ် (kg) ရောင်းဈေး");
+    assert.equal(await page.locator("#weightGrams").getAttribute("placeholder"), "သင်ချိန်ထားသော ကီလိုဂရမ် (kg) အရေအတွက်ကို ထည့်ပါ");
+    await page.locator("#weightUnit").selectOption("g");
+    assert.equal(await page.locator("#weightUnitPriceLabel").textContent(), "၁ ဂရမ် (g) ရောင်းဈေး");
+    assert.equal(await page.locator("#weightGrams").getAttribute("placeholder"), "သင်ချိန်ထားသော ဂရမ် (g) အရေအတွက်ကို ထည့်ပါ");
+    await page.locator("#weightUnitPrice").fill("0.1");
+    await page.locator("#weightGrams").fill("250");
+    await page.waitForFunction(() => document.querySelector("#weightMMK").textContent.includes("25"));
+    await page.locator("#weightUnit").selectOption("kg");
+    assert.equal(await page.locator("#weightUnitPriceLabel").textContent(), "၁ ကီလိုဂရမ် (kg) ရောင်းဈေး");
+    assert.equal(await page.locator("#weightCurrency option").count(), 2);
+    await page.locator("#weightManualRate").fill("55");
+    await page.locator("#weightUnitPrice").fill("100");
+    await page.locator("#weightCurrency").selectOption("INR");
+    await page.locator("#weightGrams").fill("2.5");
+    await page.waitForFunction(() => document.querySelector("#weightINR").textContent.includes("250"));
+    await page.waitForFunction(() => document.querySelector("#weightMMK").textContent.includes("13,750"));
+    const totals = await page.locator(".weight-totals").evaluate(el => getComputedStyle(el).gridTemplateColumns);
+    assert.equal(totals.split(" ").length, 2);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+
+test("contextual character helpers hand off by screen, dismiss, reopen and localize", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    await page.locator("#characterMessage").waitFor();
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-home");
+    assert.equal(await page.locator("#characterName").textContent(), "ကြိုဆိုရေး");
+    assert.match(await page.locator("#characterText").textContent(), /ဒီနေ့ ဘာကိုတွက်ကြည့်မလဲ/);
+    assert.equal(await page.locator("#characterAvatar").evaluate(img => img.complete && img.naturalWidth > 0), true);
+    assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-soft/);
+    assert.equal(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).transformStyle), "preserve-3d");
+
+    await page.locator('[data-go="weight"]').first().click();
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-weight");
+    assert.equal(await page.locator("#characterDock").getAttribute("data-screen"), "weight");
+    assert.equal(await page.locator("#characterName").textContent(), "တွက်ချက်မှုလမ်းညွှန်");
+    assert.match(await page.locator("#characterText").textContent(), /ယူနစ်တစ်မျိုးတည်း/);
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/calculator-guide.webp");
+    assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-left/);
+
+    await page.locator("#characterClose").click();
+    await page.locator("#characterReopen").click();
+    assert.equal(await page.locator("#characterMessage").isVisible(), true);
+
+    await page.locator('[data-go="settings"]').first().click();
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-settings");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/help.webp");
+    assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-top/);
+    await page.locator('#appNav [data-go="weight"]').click();
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.parentElement.id), "screen-weight");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/calculator-guide.webp");
+    assert.match(await page.locator("#characterAvatar").evaluate(img => getComputedStyle(img).animationName), /character-arrive-left/);
+    await page.locator('#appNav [data-go="settings"]').click();
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/mascots/help.webp");
+    await page.locator("#settingsLanguage").selectOption("en");
+    assert.equal(await page.locator("#characterName").textContent(), "Help");
+    assert.match(await page.locator("#characterText").textContent(), /language choice and saved rates/);
+
+    await page.locator('#appNav [data-go="converter"]').click();
+    await page.locator("#amount").fill("100");
+    await page.locator("#manualRate").fill("55");
+    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
+    assert.equal(await page.locator("#characterName").textContent(), "Success");
+    assert.match(await page.locator("#characterText").textContent(), /result uses the amount and rate/);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});

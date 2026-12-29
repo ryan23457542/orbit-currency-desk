@@ -238,7 +238,7 @@ test("screen entry refreshes only the active calculator", () => {
   assert.ok(start >= 0 && end > start, "Screen navigation function not found");
   const source = html.slice(start, end);
   assert.match(source, /name==="weight"\)calcWeight\(\)/);
-  assert.match(source, /name==="convert"\)calc\(\)/);
+  assert.match(source, /name==="converter"\)calc\(\)/);
   assert.match(source, /name==="trade"\)pl\(\)/);
 });
 
@@ -248,8 +248,6 @@ test("calculator inputs explain exactly what users should enter in each language
     ["amount", "amountPlaceholder"],
     ["manualRate", "manualRatePlaceholder"],
     ["weightManualRate", "weightOwnRatePlaceholder"],
-    ["weightUnitPrice", "weightPricePlaceholder"],
-    ["weightGrams", "weightGramsPlaceholder"],
     ["buyRate", "tradeBuyPlaceholder"],
     ["sellRate", "tradeSellPlaceholder"],
     ["tradeAmount", "tradeAmountPlaceholder"],
@@ -257,16 +255,54 @@ test("calculator inputs explain exactly what users should enter in each language
   ]) {
     assert.match(html, new RegExp('id="' + id + '"[^>]*data-i18n-placeholder="' + key + '"'));
   }
-  assert.match(html, /"amountPlaceholder":"ပြောင်းလဲတွက်ချက်လိုသော ငွေပမာဏကို ထည့်ပါ"/);
-  assert.match(html, /"manualRatePlaceholder":"မူရင်းငွေကြေး ၁ ယူနစ်အတွက် နှုန်းထားထည့်ပါ"/);
-  assert.ok(html.includes('"weightPricePlaceholder":"၁ ဂရမ်အတွက် ရောင်းဈေး (INR သို့မဟုတ် MMK)"'));
-  assert.match(html, /"weightGramsPlaceholder":"ချိန်ထားသော အလေးချိန်ကို ဂရမ်ဖြင့် ထည့်ပါ"/);
-  assert.match(html, /"tradeAmountPlaceholder":"ဝယ်ရောင်းမည့် ယူနစ်အရေအတွက်"/);
+  assert.match(html, /"amountINRPrompt":"ရူပီးငွေပမာဏ ထည့်ပါ"/);
+  assert.match(html, /"amountMMKPrompt":"မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ"/);
+  assert.match(html, /"manualRatePlaceholder":"ယနေ့ပေါက်ဈေးထည့်ပါ"/);
+  assert.match(html, /"manualRate":"ယနေ့ပေါက်ဈေး"/);
+  assert.match(html, /function updateAmountPrompt\(\)/);
+  assert.match(html, /updateAmountPrompt\(\)/);
+  assert.doesNotMatch(html, /reverseRateLabel/);
+  assert.match(html, /function updateWeightUnitCopy\(\)/);
+  assert.ok(html.includes('id="weightUnit"'));
+  assert.match(html, /"tradeAmountPlaceholder":"ဝယ်ရောင်းမယ့် အရေအတွက်"/);
 });
 
 
+
+test("currency amount prompt follows the selected source currency", () => {
+  const dictionaryStart = html.indexOf("const I18N=") + 11;
+  const dictionaryEnd = html.indexOf(";\nconst $=", dictionaryStart);
+  const dictionary = JSON.parse(html.slice(dictionaryStart, dictionaryEnd));
+  const start = html.indexOf("function updateAmountPrompt()");
+  const end = html.indexOf("\nfunction applyLanguage()", start);
+  assert.ok(start >= 0 && end > start, "Contextual amount prompt helper not found");
+  const nodes = {
+    from: { value: "INR" },
+    amountLabel: { textContent: "" },
+    amount: { placeholder: "" }
+  };
+  const update = new Function("$", "tr", html.slice(start, end) + "; return updateAmountPrompt;")(
+    (id) => nodes[id],
+    (key) => dictionary.my[key]
+  );
+
+  update();
+  assert.equal(nodes.amountLabel.textContent, "ရူပီးငွေပမာဏ ထည့်ပါ");
+  assert.equal(nodes.amount.placeholder, "ရူပီးငွေပမာဏ ထည့်ပါ");
+
+  nodes.from.value = "MMK";
+  update();
+  assert.equal(nodes.amountLabel.textContent, "မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ");
+  assert.equal(nodes.amount.placeholder, "မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ");
+
+  nodes.from.value = "USD";
+  update();
+  assert.equal(nodes.amountLabel.textContent, dictionary.my.amount);
+  assert.equal(nodes.amount.placeholder, dictionary.my.amountPlaceholder);
+});
+
 test("currency pair stays side-by-side and uses a clear two-way horizontal swap icon", () => {
-  const pair = html.match(/<div class="currency-pair">([\s\S]*?)<\/div><label for="amount"/);
+  const pair = html.match(/<div class="currency-pair">([\s\S]*?)<\/div><label(?: id="amountLabel")? for="amount"/);
   assert.ok(pair, "Currency pair control not found");
   assert.match(pair[1], /id="fromPicker"/);
   assert.match(pair[1], /id="toPicker"/);
@@ -288,4 +324,50 @@ test("Myanmar currency names are spelled out in the picker, weight labels and to
   assert.match(html, /"currencyINRLabel":"🇮🇳 အိန္ဒိယရူပီး · INR"/);
   assert.match(html, /language==="my"\?" မြန်မာကျပ် \(MMK\)":" MMK"/);
   assert.match(html, /language==="my"\?" အိန္ဒိယရူပီး \(INR\)":" INR"/);
+});
+
+test("responsive styles follow reflow and preserve text sizing", () => {
+  const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(styles, /font-size:100%/);
+  assert.match(styles, /container-type:inline-size/);
+  assert.match(styles, /@container card/);
+  assert.match(styles, /grid-template-columns:repeat\(auto-fit,minmax/);
+  assert.match(styles, /max-height: min\(84dvh, 48rem\)/);
+  assert.match(styles, /overscroll-behavior-x:contain/);
+  assert.doesNotMatch(styles, /@media\(max-width:360px\)[\s\S]*?font-size:\s*\d+px/);
+  const fontSizes = [...styles.matchAll(/font-size\s*:\s*([^;}]+)/g)].map((match) => match[1]);
+  assert.ok(fontSizes.every((value) => !value.includes("px")), "Typography should use scalable units, not fixed px sizes.");
+});
+test("Myanmar copy uses short everyday wording and preserves thousand pronunciation", () => {
+  const start = html.indexOf("const I18N=") + 11;
+  const end = html.indexOf(";\nconst $=", start);
+  const dictionary = JSON.parse(html.slice(start, end));
+  assert.equal(dictionary.my.weightCalc, "အလေးချိန်နဲ့ ဈေးတွက်ရန်");
+  assert.equal(dictionary.my.homeConverterSub, "ယနေ့ပေါက်ဈေးနှင့်တွက်ကြည့်ရန်");
+  assert.equal(dictionary.my.homeWeightSub, "ဥပမာ-ကီလိုဘယ်လောက်မှာ ဘယ်လောက်ရှိသလဲ");
+  assert.equal(dictionary.my.converterIntro, "သင်တွက်ချင်သည့် ငွေပမာဏကို ပထမအကွက်တွင်ထည့်ပါ။ ငွေပမာဏထည့်လိုက်တာနဲ့ ရလဒ်ကို အလိုအလျောက်တွက်ပေးပါမယ်။");
+  assert.equal(dictionary.my.rateEnterAmount, "တွက်ဖို့ ငွေပမာဏ ထည့်ပါ။");
+  assert.match(html, /thousand:"သောင်ဇန်"/);
+  assert.doesNotMatch(html, /thousand:"သောင်ဇန့်"/);
+});
+
+test("weight calculator uses kilogram pricing, an inline flag selector and side-by-side totals", () => {
+  const dictionaryStart = html.indexOf("const I18N=") + 11;
+  const dictionaryEnd = html.indexOf(";\nconst $=", dictionaryStart);
+  const dictionary = JSON.parse(html.slice(dictionaryStart, dictionaryEnd));
+  assert.match(html, /id="weightUnitPrice"[\s\S]*?id="weightCurrency"/);
+  assert.ok(html.includes('id="weightUnit"'));
+  assert.match(html, /weight-totals/);
+  assert.match(html, /const total=price\*kilograms/);
+  assert.match(html, /"unitPriceInput":"၁ ကီလိုရောင်းဈေး"/);
+  assert.match(html, /"weightOwnRateLabel":"၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ"/);
+  const weightStart = html.indexOf('<section class="screen" id="screen-weight">');
+  const weightEnd = html.indexOf('<section class="screen" id="screen-trade">', weightStart);
+  const weightMarkup = html.slice(weightStart, weightEnd);
+  assert.doesNotMatch(weightMarkup, /၁ ဂရမ်|ဂရမ်ဖြင့်|ပေါက်ဈေးမပြောင်းပါ/);
+  assert.ok(html.includes('"weightUnitName_g":"ဂရမ် (g)"'));
+  assert.ok(html.includes('"weightPriceLabel":"၁ {unit} ရောင်းဈေး"'));
+  assert.ok(html.includes('"weightAmountLabel":"သင်ချိန်ထားသော {unit} အရေအတွက်"'));
+  assert.ok(html.includes('unit:$("weightUnit").value'));
+
 });
