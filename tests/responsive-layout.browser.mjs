@@ -670,10 +670,14 @@ test("virtual companion can be dragged without blocking calculator inputs", asyn
     await page.mouse.down();
     await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 });
     await page.mouse.up();
+    await page.waitForFunction(() => {
+      const companion = document.querySelector("#virtualCompanionTrigger").getBoundingClientRect();
+      const field = document.querySelector("#amount").getBoundingClientRect();
+      return !(companion.left < field.right && companion.right > field.left &&
+        companion.top < field.bottom && companion.bottom > field.top);
+    }, { timeout: 2500 });
     const moved = await trigger.boundingBox();
-    const overlap = moved.x < target.x + target.width && moved.x + moved.width > target.x &&
-      moved.y < target.y + target.height && moved.y + moved.height > target.y;
-    assert.equal(overlap, false, "drop on a calculator field should move the companion to a safe spot");
+    assert.ok(moved, "companion should remain visible after moving to a safe spot");
     await input.fill("100");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
