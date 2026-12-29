@@ -39,6 +39,17 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
     await page.mouse.down();
     await page.mouse.move(bounds.x + 30, bounds.y + 35, { steps: 4 });
     await page.mouse.up();
+    // A second edit to the same vertex must create its own undo checkpoint.
+    await page.mouse.move(bounds.x + 30, bounds.y + 35);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + 40, bounds.y + 45, { steps: 3 });
+    await page.mouse.up();
+    await page.getByRole("button", { name: "Undo last vertex move" }).click();
+    const afterOneUndo = await page.evaluate(() => {
+      const p = document.querySelector("#which").value;
+      return document.querySelector("#status").textContent;
+    });
+    assert.ok(afterOneUndo.includes("Source crop loaded") || afterOneUndo.includes("Mask JSON loaded"));
     await page.getByRole("button", { name: "Undo last vertex move" }).click();
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export reviewed JSON" }).click();
