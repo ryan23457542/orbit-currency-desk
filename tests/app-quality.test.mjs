@@ -133,7 +133,7 @@ test("saved history is rendered with text nodes, not persisted HTML", () => {
 
 test("age calculator uses the device-local date for its initial date and reset", () => {
   const start = html.indexOf("function localDateInputValue()");
-  const end = html.indexOf("\\nfunction calculateAgeParts", start);
+  const end = html.indexOf("\nfunction calculateAgeParts", start);
   assert.ok(start >= 0 && end > start, "Local date helper not found");
   const FixedLocalDate = class {
     getFullYear() { return 2026; }
@@ -144,17 +144,17 @@ test("age calculator uses the device-local date for its initial date and reset",
   assert.equal(localDate(), "2026-12-29");
 
   const ageStart = html.indexOf("function calculateAgeParts");
-  const ageEnd = html.indexOf("\\nfunction parseCalendarDate", ageStart);
+  const ageEnd = html.indexOf("\nfunction parseCalendarDate", ageStart);
   assert.ok(ageStart >= 0 && ageEnd > ageStart, "Age calculator block not found");
   const ageSource = html.slice(ageStart, ageEnd);
-  assert.equal((ageSource.match(/\\$\\("ageAsOf"\\)\\.value=localDateInputValue\\(\\)/g) || []).length, 3,
+  assert.equal((ageSource.match(/\$("ageAsOf")\.value=localDateInputValue\(\)/g) || []).length, 3,
     "Initial date, Today action and reset should all use the device-local date");
-  assert.doesNotMatch(ageSource, /toISOString\\(\\)/, "Age defaults must not use the UTC date");
+  assert.doesNotMatch(ageSource, /toISOString\(\)/, "Age defaults must not use the UTC date");
 });
 
 test("age calculator handles month boundaries and rejects future birth dates", () => {
   const start = html.indexOf("function calculateAgeParts");
-  const end = html.indexOf("\\nfunction refreshAge", start);
+  const end = html.indexOf("\nfunction refreshAge", start);
   assert.ok(start >= 0 && end > start, "Age calculation helper not found");
   const calculate = new Function(html.slice(start, end) + "; return calculateAgeParts;")();
   assert.deepEqual(calculate("2000-01-31", "2000-03-01"), { years: 0, months: 1, days: 1 });
