@@ -106,6 +106,7 @@ Maintain coverage for:
 ## 5. CI and dependency management
 
 - Required PR checks must run against the latest PR head. Merge only when required checks pass, the PR is mergeable, and no blocking review or conflict remains.
+- Keep the project runtime on a supported Node.js LTS line. Track runtime end-of-life and GitHub Actions runner-runtime deprecations; verify compatibility before upgrading the runtime or action majors.
 - Keep permissions least-privilege at workflow and job level. Use read-only defaults; grant write permissions only to the job that needs them.
 - Pin third-party GitHub Actions to verified full commit SHAs, or use GitHub's workflow dependency lockfile where available. Review action source and update pins deliberately.
 - Commit the package-manager lockfile when introducing npm-managed dependencies; use `npm ci` in CI for reproducible installs. Do not claim reproducibility while installing untracked, unpinned packages.
@@ -236,6 +237,7 @@ This document is the umbrella engineering standard. Apply it together with:
 - DORA, [Research and delivery performance model](https://dora.dev/research/)
 - GitHub, [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use)
 - GitHub, [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)
+- Node.js, [Release schedule and supported versions](https://nodejs.org/en/about/previous-releases)
 - Playwright, [Continuous Integration](https://playwright.dev/docs/ci)
 - Playwright, [Test sharding](https://playwright.dev/docs/test-sharding)
 - Google SRE Workbook, [Canarying Releases](https://sre.google/workbook/canarying-releases/)
