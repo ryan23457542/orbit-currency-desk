@@ -564,7 +564,7 @@ test("character gallery uses only static character artwork and companion entranc
  assert.match(html,/class="character-gallery"/);
  assert.equal(html.includes("assets/mascots/"),false);
  assert.doesNotMatch(styles,/mascot|guide-mascot|home-mascot/);
- assert.match(styles,/\\.virtual-companion-trigger img\\.companion-enter/);
+ assert.match(styles,/\.virtual-companion-trigger img\.companion-enter/);
  assert.match(styles,/@keyframes companion-enter-once/);
- assert.match(html,/companionAvatar\\.dataset\\.enterPending="true"/);
+ assert.match(html,/companionAvatar\.dataset\.enterPending="true"/);
 });
