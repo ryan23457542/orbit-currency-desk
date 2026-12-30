@@ -398,17 +398,15 @@ test("captures mobile and desktop review screenshots for core screens in all sup
           await page.evaluate(() => { document.documentElement.scrollTop = 0; });
           await page.screenshot({ path: `${outputDir}/${suffix}-top.png` });
           await page.evaluate(() => {
-            document.documentElement.scrollTop = document.documentElement.scrollHeight;
+            // The app enables smooth scrolling globally; disable it for deterministic QA.
+            document.documentElement.style.scrollBehavior = "auto";
+            window.scrollTo(0, document.documentElement.scrollHeight);
           });
-          await page.waitForTimeout(80);
-          const bottomCheck = await page.evaluate(screenName => {
-            const targets = {
-              home: ".settings-card",
-              converter: "#rateStatus",
-              weight: "#weightHelp",
-              trade: "#spreadLine"
-            };
-            const content = document.querySelector(targets[screenName]);
+          await page.waitForFunction(() =>
+            window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1
+          );
+          const bottomCheck = await page.evaluate(() => {
+            const content = document.querySelector(".screen.active");
             const nav = document.querySelector("#appNav");
             if (!content || !nav) return { contentFound: Boolean(content), navFound: Boolean(nav) };
             const contentRect = content.getBoundingClientRect();
@@ -418,10 +416,12 @@ test("captures mobile and desktop review screenshots for core screens in all sup
               navFound: true,
               contentBottom: Math.round(contentRect.bottom),
               navTop: Math.round(navRect.top),
+              scrollY: Math.round(window.scrollY),
+              maxScrollY: Math.round(document.documentElement.scrollHeight - window.innerHeight),
               viewportHeight: window.innerHeight,
               documentHeight: document.documentElement.scrollHeight
             };
-          }, screen);
+          });
           assert.ok(bottomCheck.contentFound && bottomCheck.navFound,
             `missing scroll-end review target for ${suffix}: ${JSON.stringify(bottomCheck)}`);
           assert.ok(bottomCheck.contentBottom <= bottomCheck.navTop + 1,
