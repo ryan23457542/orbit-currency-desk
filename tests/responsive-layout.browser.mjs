@@ -172,7 +172,7 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     });
     assert.equal(styles.position, "fixed");
     assert.ok(Number(styles.zIndex) >= 40);
-    assert.equal(styles.animation, "companion-orbi-idle");
+    assert.equal(styles.animation, "none", "the companion should stay still while idle");
     assert.equal(styles.borderWidth, "0px", "the floating character must not sit inside a circular border");
     assert.equal(styles.backgroundColor, "rgba(0, 0, 0, 0)", "the character trigger must have no enclosing background");
     assert.ok(styles.imageHeight > styles.imageWidth, "the assistant artwork must show a full-body portrait, not a square avatar");
