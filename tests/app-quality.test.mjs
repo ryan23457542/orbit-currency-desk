@@ -562,7 +562,7 @@ test("mobile companion placement uses bounded layout work and never roams", () =
 test("character gallery uses only static character artwork and companion entrance remains one-shot", () => {
  const styles=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
  assert.match(html,/class="character-gallery"/);
- assert.doesNotMatch(html,/assets\\/mascots\\//);
+ assert.equal(html.includes("assets/mascots/"),false);
  assert.doesNotMatch(styles,/mascot|guide-mascot|home-mascot/);
  assert.match(styles,/\\.virtual-companion-trigger img\\.companion-enter/);
  assert.match(styles,/@keyframes companion-enter-once/);
