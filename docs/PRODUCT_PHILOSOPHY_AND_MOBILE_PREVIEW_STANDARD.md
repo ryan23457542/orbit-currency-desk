@@ -143,3 +143,65 @@ Keep research proportionate, culturally and linguistically appropriate, privacy-
 ---
 
 **Governing principle:** ORBIT should leave people more capable than before they used it—not more dependent on the app.
+
+
+## 10. Fully psychology-informed design across every product dimension
+
+“Psychology-informed” means the whole product—not UX alone, and not merely adding educational hints. Psychology, cognitive science, behavioral science, learning science, perception research, and human-computer interaction must inform every decision that can affect how people notice, interpret, understand, feel about, choose, and use something.
+
+This explicitly includes:
+
+- **UI and visual communication:** what a person recognizes at a glance; whether a screen, control, symbol, icon, label, number, or status communicates its purpose without explanation.
+- **Color:** associations, learned conventions, contrast, salience, emotional tone, cultural interpretation, accessibility, and the risk of colors implying incorrect meanings (for example, success, danger, buy/sell, or positive/negative).
+- **Visual design and composition:** hierarchy, grouping, spacing, typography, shape, iconography, imagery, consistency, visual weight, and the order in which information is noticed.
+- **Layout and placement:** where a feature or action belongs, what people expect to find in that location, how proximity and grouping affect interpretation, and whether the most important task is discoverable without searching.
+- **Navigation and interaction:** affordances, feedback, predictability, choice architecture, error prevention, recovery, attention, motor effort, and cognitive load.
+- **Features and functions:** purpose, sequencing, defaults, availability, discoverability, timing, feedback, and whether a function supports or undermines user autonomy and learning.
+- **Logic and behavior:** calculation models, state transitions, recommendations, automation, notifications, persistence, error handling, and the mental model users form about what the system is doing.
+- **Architecture and code:** whether internal structures make behavior reliable, explainable, consistent, testable, reversible, and accessible. Psychology-informed implementation is not limited to visible screens.
+- **Content and identity:** language, microcopy, learning materials, brand identity, character design, mascot personality, and character timing/behavior.
+
+For example, deciding where a currency conversion function belongs is not just a layout preference. Examine users' real tasks, expectations, visual scanning patterns, familiar conventions, cognitive demands, and the relationship between that function and related actions. Then propose and test the placement. Similarly, a UI element should communicate its purpose through a recognizable mental model and clear visual cues, rather than relying on users to guess or memorize instructions.
+
+Do not assume that one color, position, symbol, or pattern has the same meaning for everyone. Cultural context, age, literacy, language, device familiarity, vision, and local community conventions matter. Treat design interpretations as hypotheses to research and validate.
+
+## 11. Existing work is the starting point; do not delete by default
+
+The current product, features, components, artwork, layouts, and code are not to be discarded simply because a new philosophy is being applied. Preserve existing work as the baseline while reviewing each part against the whole-product standard.
+
+- Do not make a sweeping redesign or remove existing features/components as a first step.
+- Audit what exists, understand its purpose and dependencies, and identify what already works.
+- Refine, reposition, restyle, simplify, or restructure only where evidence and product goals justify it.
+- Before deleting or replacing an existing feature or major component, document the reason, user impact, dependencies, migration/rollback path, and regression coverage.
+- Preserve the current behavior unless a change is justified and tested; avoid regressions and unverified assumptions.
+- The founder has explicitly delegated detailed design decisions. Do not make the founder specify every color, position, layout, interaction, or implementation detail.
+
+## 12. Research-led design ownership and founder review
+
+The product/engineering work should proactively research, synthesize, and apply relevant psychology and design evidence, then make coherent recommendations. The founder should not have to repeatedly request research or pre-design each component.
+
+For every meaningful UI, visual, functional, or logic decision:
+1. Understand the user task and context, including the intended local community and realistic phone use.
+2. Research relevant psychological, cognitive, perceptual, behavioral, learning, HCI, accessibility, and cultural evidence.
+3. Review established platform conventions and comparable patterns where relevant.
+4. Translate the evidence into a clear design hypothesis and implementation rationale.
+5. Build the best-supported coherent proposal into the mobile preview, preserving existing work unless change is justified.
+6. Test technical behavior and inspect the actual mobile presentation.
+7. Present the preview and explain the important rationale, trade-offs, uncertainties, and what should be observed.
+
+The founder's primary role in this workflow is to inspect the preview and provide a real-world judgment informed by people in their neighborhood/community—for example, whether the placement, wording, appearance, or behavior would feel natural and convenient to them. Treat this feedback as important contextual evidence, not as a demand that the founder design the solution. Incorporate it alongside research and testing, resolve conflicts transparently, and iterate.
+
+Do not shift the burden of detailed product design back to the founder by asking them to choose every small implementation detail. Ask for founder input when it concerns product direction, community realities, meaningful trade-offs, or a decision that genuinely requires their authority.
+
+## 13. Full-psychology decision record and acceptance
+
+For significant decisions, record:
+- The product element and user task affected.
+- The psychological/perceptual principle or research finding considered.
+- Source links and evidence quality, including conflicting findings or limitations.
+- The design hypothesis: what users may notice, infer, expect, or do.
+- The chosen implementation and why alternatives were rejected.
+- Accessibility, language, and local-cultural considerations.
+- Technical tests, mobile preview evidence, and user/community validation still needed.
+
+A design is not accepted merely because it is attractive, trendy, or described with psychological terminology. It must be understandable, usable, culturally appropriate, accessible, technically correct, and validated to the extent the claim requires.
