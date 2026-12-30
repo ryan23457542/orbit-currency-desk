@@ -550,7 +550,10 @@ test("optional artwork failures do not block service-worker installation", async
 test("mobile companion placement uses bounded layout work and never roams", () => {
   const spotFinder = html.match(/function findCompanionSpot\(\)\{[\s\S]*?\n\}/)?.[0] || "";
   assert.ok(spotFinder, "companion placement finder should exist");
-  assert.match(spotFinder, /const obstacles=controls\.map\(node=>node\.getBoundingClientRect\(\)\)/);
+  const obstacleMeasurement = html.match(/function companionObstacleRects\(node\)\{[\s\S]*?\n\}/)?.[0] || "";
+  assert.match(obstacleMeasurement, /node\.tagName==="LABEL"/);
+  assert.match(obstacleMeasurement, /range\.selectNodeContents\(node\)/);
+  assert.match(html, /flatMap\(companionObstacleRects\)/);
   assert.match(spotFinder, /y\+=24/);
   assert.doesNotMatch(spotFinder, /y\+=8|x\+=8|candidates\.sort/);
   const roam = html.match(/function scheduleCompanionRoam\(\)\{[\s\S]*?\n\}/)?.[0] || "";
