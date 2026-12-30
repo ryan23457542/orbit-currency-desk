@@ -173,9 +173,9 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.equal(styles.backgroundColor, "rgba(0, 0, 0, 0)", "the character trigger must have no enclosing background");
     assert.ok(styles.imageHeight > styles.imageWidth, "the assistant artwork must show a full-body portrait, not a square avatar");
     const roleChecks = [
-      { button: '#appNav [data-go="weight"]', role: "guide", image: "calculator-guide-full.svg" },
-      { button: '#appNav [data-go="settings"]', role: "help", image: "help-full.svg" },
-      { button: '#appNav [data-go="home"]', role: "welcome", image: "welcome-full.svg" }
+      { button: '#appNav [data-go="weight"]', role: "guide", image: "Milo.webp" },
+      { button: '#appNav [data-go="settings"]', role: "help", image: "Tiko.webp" },
+      { button: '#appNav [data-go="home"]', role: "welcome", image: "Orbi.webp" }
     ];
     for (const item of roleChecks) {
       await page.locator(item.button).click();
@@ -326,16 +326,16 @@ test("loads all original mascot artwork and precaches it for offline use", async
       const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
       if (!appCacheName) return [];
       const cache = await caches.open(appCacheName);
-      return Promise.all(["welcome-full.svg", "calculator-guide-full.svg", "success-full.svg", "help-full.svg"].map(async file => {
+      return Promise.all(["Orbi.webp", "Milo.webp", "success-full.svg", "Tiko.webp"].map(async file => {
         const url = new URL(`assets/characters/${file}`, registration.scope).href;
         return { file, cached: Boolean(await cache.match(url)) };
       }));
     });
     assert.deepEqual(cachedCharacters, [
-      { file: "welcome-full.svg", cached: true },
-      { file: "calculator-guide-full.svg", cached: true },
+      { file: "Orbi.webp", cached: true },
+      { file: "Milo.webp", cached: true },
       { file: "success-full.svg", cached: true },
-      { file: "help-full.svg", cached: true }
+      { file: "Tiko.webp", cached: true }
     ], "all four full-body character assets must be available offline");
     assert.deepEqual(pageErrors, []);
   } finally {
