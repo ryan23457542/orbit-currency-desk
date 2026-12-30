@@ -467,11 +467,11 @@ function setCompanionPoint(x,y){
  companionPoint={x:Math.max(8,Math.min(b.maxX,x)),y:Math.max(8,Math.min(b.maxY,y))};
  companionTrigger.style.left=companionPoint.x+"px";
  companionTrigger.style.top=companionPoint.y+"px";
- positionCompanionCard();
+ return positionCompanionCard();
 }
 function positionCompanionCard(){
  const card=$("virtualCompanionCard");
- if(card.classList.contains("hidden")||!companionPoint)return;
+ if(card.classList.contains("hidden")||!companionPoint)return false;
  const b=companionBounds(),viewport=window.visualViewport;
  const viewLeft=viewport?.offsetLeft||0,viewTop=viewport?.offsetTop||0;
  const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
@@ -498,10 +498,18 @@ function positionCompanionCard(){
  };
  candidates.sort((a,b2)=>score(a)-score(b2));
  const chosen=candidates[0],collisionCount=score(chosen);
- card.style.left=chosen.left+"px";
- card.style.top=chosen.top+"px";
  card.dataset.collisionSafe=String(collisionCount===0);
  card.dataset.collisionCount=String(collisionCount);
+ // A least-bad overlap is still an overlap. Never cover calculator content:
+ // keep the dialogue closed until a genuinely clear viewport position exists.
+ if(collisionCount!==0){
+  card.classList.add("hidden");
+  companionTrigger.setAttribute("aria-expanded","false");
+  return false;
+ }
+ card.style.left=chosen.left+"px";
+ card.style.top=chosen.top+"px";
+ return true;
 }
 function findCompanionSpot(){
  const b=companionBounds(),candidates=[];
@@ -634,7 +642,11 @@ function companionReact(target,phase){
  if(!spot)return;
  const card=$("virtualCompanionCard");
  card.classList.remove("hidden");
- setCompanionPoint(spot.x,spot.y);
+ if(!setCompanionPoint(spot.x,spot.y)){
+  card.classList.add("hidden");
+  companionTrigger.setAttribute("aria-expanded","false");
+  return;
+ }
  companionTrigger.setAttribute("aria-expanded","true");
  clearTimeout(companionInteractionTimer);
  companionInteractionTimer=setTimeout(()=>{
