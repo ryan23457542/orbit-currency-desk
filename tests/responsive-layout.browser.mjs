@@ -36,6 +36,10 @@ async function startApp(viewport, language, deviceScaleFactor = 1, timezoneId) {
   await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
   await page.locator(`[data-language="${language}"]`).click();
   await page.locator("#appShell.ready").waitFor();
+  // The app shell becomes ready before the two-frame companion placement pass.
+  // Wait for its measured position so geometry checks and screenshots never
+  // capture the unsafe CSS fallback corner during the initial transition.
+  await page.locator('#virtualCompanionTrigger[data-position-ready="true"]').waitFor();
   return { context, page, pageErrors };
 }
 
