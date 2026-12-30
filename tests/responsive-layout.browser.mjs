@@ -268,6 +268,9 @@ test("shows all four character artworks as static gallery images", async () => {
  } finally {await context.close();}
 });
 
+test("validates full-body character decoding, alpha transparency and offline caching", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
     const characterResults = await page.evaluate(async () => {
       const images = [document.querySelector("#characterAvatar"), document.querySelector("#virtualCompanionAvatar")];
       return Promise.all(images.map(async image => {
