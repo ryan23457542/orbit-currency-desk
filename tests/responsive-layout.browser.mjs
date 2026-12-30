@@ -803,6 +803,10 @@ test("virtual companion can be dragged without blocking calculator inputs", asyn
     }, { timeout: 2500 });
     const moved = await trigger.boundingBox();
     assert.ok(moved, "companion should remain visible after moving to a safe spot");
+    const header = await page.locator("header.top").boundingBox();
+    assert.ok(header && !(moved.x < header.x + header.width && moved.x + moved.width > header.x &&
+      moved.y < header.y + header.height && moved.y + moved.height > header.y),
+      `companion must not cover the app header: ${JSON.stringify({ moved, header })}`);
     await input.fill("100");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
