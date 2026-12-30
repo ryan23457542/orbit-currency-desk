@@ -152,3 +152,32 @@ A feature or UI release is not ready until:
 ## 11. Decision rule
 
 When visual beauty, feature richness, and ease of understanding conflict, choose ease of understanding. When a decorative element competes with the task, remove it. When evidence is uncertain, test with users rather than presenting a psychological assumption as a universal fact.
+
+
+## 12. Mobile-app-first web preview scope
+
+The current development surface is a **web-hosted preview of a mobile app experience**, not a desktop website product.
+
+- Design the product UI for smartphone use first: portrait-oriented task flows, touch interaction, mobile safe areas, on-screen keyboard behavior, and realistic phone viewport constraints.
+- Use the web/PWA deployment as a fast preview and validation channel so changes can be inspected without repeatedly building and installing a native package.
+- Do not add desktop-specific navigation, wide-screen layouts, desktop productivity workflows, or desktop-only interaction patterns as product requirements.
+- Do not remove responsive safeguards, semantic HTML, accessibility support, or browser compatibility that are needed across different phone sizes, orientations, zoom levels, and mobile browsers.
+- Desktop browsers may be used as a development convenience, but desktop presentation is not a product acceptance target. A narrow mobile viewport emulation is not a substitute for real-device checks.
+- Native app development/build/release is a later phase, after the mobile web preview has been reviewed and the founder explicitly approves moving to native implementation.
+
+## 13. Embedded learning and user independence
+
+Learning is a product-wide UX responsibility, not merely an optional destination or separate lesson feature.
+
+For each core task, the primary flow should make the important inputs, units, assumptions, and basic method understandable at the point of use. Keep explanations short and close to the result. Let users explore a deeper explanation or practice example when they want, but never delay the utility result or force a lesson.
+
+A successful design should help users progress from completing a task with ORBIT to understanding the method and being able to apply it independently. Do not use friction, withheld answers, shame, streaks, or pressure to manufacture this progression.
+
+UX acceptance should therefore include:
+- Can the user identify what each important input represents?
+- Can the user tell which rate, unit, date convention, or assumption was used?
+- Can the user explain the basic method after seeing the result?
+- Can the user correct an input and understand how the output changes?
+- Can the user apply the method to a new example without being forced through a tutorial?
+
+Do not claim that a design teaches effectively without suitable user evidence. Automated tests can verify calculation/explanation consistency and interaction behavior; comprehension requires appropriate usability research.
