@@ -93,6 +93,11 @@ for (const language of LANGUAGES) {
       assert.match(await page.locator("#weightMMK").textContent(), /11,?000\s*MMK/);
       await capture(page, `${language}-weight-valid`);
 
+      await page.locator("#weightUnit").selectOption("g");
+      assert.match(await formula.textContent(), /100\\s*INR/);
+      assert.match(await formula.textContent(), /2\\s*g/);
+      assert.match(await formula.textContent(), /200\\s*INR/);
+
       await page.locator("#weightGrams").fill("");
       await formula.waitFor({ state: "hidden" });
       assert.equal((await formula.textContent()).trim(), "");
