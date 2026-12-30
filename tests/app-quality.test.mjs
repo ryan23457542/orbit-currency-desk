@@ -290,6 +290,13 @@ test("production Pages deployment waits for successful main CI and stamps the ve
   assert.match(workflow, /include-hidden-files: true/);
   assert.match(workflow, /actions\/configure-pages@[0-9a-f]{40} # v6\.0\.0/);
   assert.match(workflow, /actions\/upload-pages-artifact@[0-9a-f]{40} # v5\.0\.1/);
+  assert.match(workflow, /Assemble production site files/);
+  assert.match(workflow, /cp index\.html styles\.css manifest\.webmanifest sw\.js \.nojekyll _site\//);
+  assert.match(workflow, /cp -R assets icons previews _site\//);
+  assert.match(workflow, /sed -i .* _site\/sw\.js/);
+  assert.match(workflow, /path: _site/);
+  assert.doesNotMatch(workflow, /path: \./);
+  assert.doesNotMatch(workflow, /cp -R (docs|tests|tools)/);
   assert.match(workflow, /pages: read/);
   assert.match(workflow, /pages: write/);
   assert.match(workflow, /id-token: write/);
