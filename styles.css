@@ -198,6 +198,9 @@ body{
   font-size:1rem;
   line-height:1.5;
   overflow-wrap:break-word;
+  /* The global footer is a body-level sibling of the app shell; reserve room
+     for the fixed bottom navigation when the document reaches its end. */
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
 }
 main{
   width:min(100%,48rem);
