@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+destination="${1:-_site}"
+build_id="${ORBIT_BUILD_ID:-}"
+
+if [[ ! "$build_id" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "ORBIT_BUILD_ID must be a 40-character lowercase commit SHA" >&2
+  exit 1
+fi
+
+rm -rf "$destination"
+mkdir -p "$destination"
+cp index.html styles.css manifest.webmanifest sw.js .nojekyll "$destination/"
+cp -R assets icons previews "$destination/"
+sed -i "s/__ORBIT_BUILD_ID__/$build_id/g" "$destination/sw.js"
+
+test -s "$destination/index.html"
+test -s "$destination/styles.css"
+test -s "$destination/manifest.webmanifest"
+test -s "$destination/sw.js"
+test -f "$destination/.nojekyll"
+test -d "$destination/assets"
+test -d "$destination/icons"
+test -d "$destination/previews/pr-66"
+grep -Fq "$build_id" "$destination/sw.js"
+if grep -Fq "__ORBIT_BUILD_ID__" "$destination/sw.js"; then
+  echo "Unstamped service-worker build placeholder remains" >&2
+  exit 1
+fi
+
+for excluded in README.md SECURITY.md capacitor.config.ts package.json docs tests tools; do
+  if [[ -e "$destination/$excluded" ]]; then
+    echo "Development-only path unexpectedly staged: $excluded" >&2
+    exit 1
+  fi
+done
+
+echo "Prepared Pages site at $destination for commit $build_id"
