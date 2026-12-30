@@ -485,7 +485,7 @@ function positionCompanionCard(){
   {left:trigger.right+12,top:trigger.top}
  ];
  const obstacles=[...document.querySelectorAll("header.top,.screen.active .card,.screen.active .result,.screen.active .settings-card,.screen.active .source-card,.screen.active .home-actions,.screen.active .home-action,input,select,textarea,button,a,[role=button],.nav-item")]
-  .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length)
+  .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length&&!(node.matches(".card")&&node.querySelector("input,select,textarea")))
   .map(node=>node.getBoundingClientRect());
  const candidates=raw.map(point=>({
   left:clamp(point.left,viewLeft+8,viewLeft+viewWidth-width-8),
