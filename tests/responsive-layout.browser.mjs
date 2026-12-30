@@ -411,7 +411,7 @@ test("captures mobile and desktop review screenshots for core screens in all sup
             if (!content || !nav) return { contentFound: Boolean(content), navFound: Boolean(nav) };
             const contentRect = content.getBoundingClientRect();
             const navRect = nav.getBoundingClientRect();
-            const footer = document.querySelector("main > .foot, .foot");
+            const footer = document.querySelector('main > p.foot[data-i18n="appFooter"]');
             const footerRect = footer?.getBoundingClientRect();
             return {
               contentFound: true,
