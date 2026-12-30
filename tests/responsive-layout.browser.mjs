@@ -686,7 +686,7 @@ test("normalizes the visible full-body size of all four floating characters", as
       const avatar = page.locator("#virtualCompanionAvatar");
       await page.waitForFunction(file => {
         const image = document.querySelector("#virtualCompanionAvatar");
-        return image.complete && image.dataset.visualFit === "ready" && image.src.endsWith(file);
+        return image.complete && image.dataset.visualFit === "ready" && image.dataset.visualFitSrc?.endsWith(file) && image.src.endsWith(file);
       }, item.file);
       if (item.file === "Tiko.webp" && sizes.some(size => size.file === "Tiko.webp")) continue;
       const metrics = await avatar.evaluate(image => {
@@ -713,7 +713,7 @@ test("normalizes the visible full-body size of all four floating characters", as
     });
     await page.waitForFunction(() => {
       const image = document.querySelector("#virtualCompanionAvatar");
-      return image.complete && image.dataset.visualFit === "ready" && image.src.endsWith("Nora.webp");
+      return image.complete && image.dataset.visualFit === "ready" && image.dataset.visualFitSrc?.endsWith("Nora.webp") && image.src.endsWith("Nora.webp");
     });
     const nora = await page.locator("#virtualCompanionAvatar").evaluate(image => {
       const box = { width: image.offsetWidth, height: image.offsetHeight };
