@@ -338,14 +338,30 @@ test("loads all original mascot artwork and precaches it for offline use", async
         context.drawImage(bitmap, 0, 0);
         const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
         let transparent = 0, opaque = 0;
-        for (let i = 3; i < pixels.length; i += 4) {
-          if (pixels[i] === 0) transparent++;
-          if (pixels[i] === 255) opaque++;
+        let minX = canvas.width, minY = canvas.height, maxX = -1, maxY = -1;
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const i = (y * canvas.width + x) * 4;
+            const alpha = pixels[i + 3];
+            if (alpha === 0) transparent++;
+            if (alpha === 255) opaque++;
+            if (alpha >= 8) {
+              minX = Math.min(minX, x); minY = Math.min(minY, y);
+              maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+            }
+          }
         }
         bitmap.close();
-        return { path, ok: true, width: canvas.width, height: canvas.height, transparent, opaque };
+        const bounds = maxX < minX ? null : {
+          left: minX, top: minY, right: maxX, bottom: maxY,
+          width: maxX - minX + 1, height: maxY - minY + 1,
+          widthRatio: (maxX - minX + 1) / canvas.width,
+          heightRatio: (maxY - minY + 1) / canvas.height
+        };
+        return { path, ok: true, width: canvas.width, height: canvas.height, transparent, opaque, alphaBounds: bounds };
       }));
     });
+    console.log("[character-alpha-bounds]", JSON.stringify(alphaChecks));
     for (const alpha of alphaChecks) {
       assert.ok(alpha.ok && alpha.width > 0 && alpha.height > 0,
         `character alpha image failed to decode: ${JSON.stringify(alpha)}`);
