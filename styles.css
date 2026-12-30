@@ -442,3 +442,7 @@ html[lang="my"] .calendar-month-button{min-height:44px;padding-block:10px;line-h
 @media(max-width:420px){.virtual-companion-card{width:min(260px,calc(100vw - 24px));padding:11px 12px}.virtual-companion-card p{font-size:.9rem;line-height:1.65}}
 @media(max-height:620px){.virtual-companion-trigger{transform:scale(.86);transform-origin:bottom right}.virtual-companion-card{max-height:34vh;overflow:auto}}
 @media(prefers-reduced-motion:reduce){.virtual-companion[data-role] .virtual-companion-trigger img{animation:none!important;transform:none!important}}
+
+/* Essential worked calculations stay visible; extended explanations remain optional. */
+.calculation-summary{margin:10px 0 0;padding:9px 11px;border-left:3px solid #8ab6a3;border-radius:0 8px 8px 0;background:#f4faf7;color:#294b40;font-size:.92rem;line-height:1.6;overflow-wrap:anywhere}
+.calculation-summary[hidden]{display:none}
