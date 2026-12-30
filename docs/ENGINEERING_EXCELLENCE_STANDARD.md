@@ -228,6 +228,7 @@ At least quarterly, and after significant incidents or platform changes:
 
 This document is the umbrella engineering standard. Apply it together with:
 - [Evidence-First Engineering & Debugging Standard](ENGINEERING_DEBUGGING_STANDARD.md)
+- [Security Policy](../SECURITY.md)
 - [Responsive Accessibility Standard](RESPONSIVE_ACCESSIBILITY_STANDARD.md)
 - [Character Rendering Architecture](CHARACTER_RENDERING_ARCHITECTURE.md)
 - [Character Interaction System](CHARACTER_INTERACTION_SYSTEM.md)
