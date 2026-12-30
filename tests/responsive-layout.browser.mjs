@@ -411,10 +411,14 @@ test("captures mobile and desktop review screenshots for core screens in all sup
             if (!content || !nav) return { contentFound: Boolean(content), navFound: Boolean(nav) };
             const contentRect = content.getBoundingClientRect();
             const navRect = nav.getBoundingClientRect();
+            const footer = document.querySelector("main > .foot, .foot");
+            const footerRect = footer?.getBoundingClientRect();
             return {
               contentFound: true,
               navFound: true,
+              footerFound: Boolean(footerRect),
               contentBottom: Math.round(contentRect.bottom),
+              footerBottom: footerRect ? Math.round(footerRect.bottom) : null,
               navTop: Math.round(navRect.top),
               scrollY: Math.round(window.scrollY),
               maxScrollY: Math.round(document.documentElement.scrollHeight - window.innerHeight),
@@ -426,6 +430,8 @@ test("captures mobile and desktop review screenshots for core screens in all sup
             `missing scroll-end review target for ${suffix}: ${JSON.stringify(bottomCheck)}`);
           assert.ok(bottomCheck.contentBottom <= bottomCheck.navTop + 1,
             `fixed navigation covers the final ${screen} content at ${suffix}: ${JSON.stringify(bottomCheck)}`);
+          assert.ok(bottomCheck.footerFound && bottomCheck.footerBottom <= bottomCheck.navTop + 1,
+            `fixed navigation covers the page footer at ${suffix}: ${JSON.stringify(bottomCheck)}`);
           await page.screenshot({ path: `${outputDir}/${suffix}-bottom.png` });
         };
         await captureScreen("home");
