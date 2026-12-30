@@ -854,6 +854,40 @@ test("normalizes the visible full-body size of all four floating characters", as
   }
 });
 
+test("character artwork stays separate from the four mascot illustrations and has no mascot-style looping motion", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    const result = await page.evaluate(() => {
+      const mascotImages = [...document.querySelectorAll(".guide-mascot, .home-mascot img")];
+      const character = document.querySelector("#virtualCompanionAvatar");
+      const mascotSources = mascotImages.map(image => new URL(image.getAttribute("src"), location.href).pathname);
+      const characterSource = new URL(character.getAttribute("src"), location.href).pathname;
+      const roles = ["welcome", "guide", "success", "help"];
+      const actions = ["idle", "listening", "thinking", "explaining", "result"];
+      const animationNames = [];
+      const layer = document.querySelector("#virtualCompanion");
+      for (const role of roles) {
+        for (const action of actions) {
+          layer.dataset.role = role;
+          layer.dataset.action = action;
+          animationNames.push(getComputedStyle(character).animationName);
+        }
+      }
+      return { mascotSources, characterSource, animationNames, mascotCount: document.querySelectorAll(".guide-mascot").length };
+    });
+    assert.equal(result.mascotCount, 4, "the four mascot illustrations remain a separate set");
+    assert.ok(result.mascotSources.every(source => source.includes("/assets/mascots/")),
+      "home and guide mascot elements must only reference mascot artwork");
+    assert.ok(result.characterSource.includes("/assets/characters/"),
+      "the virtual companion must only reference character artwork");
+    assert.ok(result.animationNames.every(name => name === "none"),
+      "mascot-style role/action loops must not be applied to character artwork");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("virtual companion avoids home actions and trade form controls", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
