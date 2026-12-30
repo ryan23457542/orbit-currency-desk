@@ -505,16 +505,17 @@ function positionCompanionCard(){
 }
 function findCompanionSpot(){
  const b=companionBounds(),candidates=[];
- // Try roomy corners first, then scan the visible viewport deterministically.
+ // Search corners first, then scan at 8px intervals so narrow safe gaps are not missed.
  for(const [x,y] of [[b.maxX,b.maxY],[b.maxX,12],[12,b.maxY],[12,12],[Math.round(b.maxX/2),12],[Math.round(b.maxX/2),b.maxY]]){
   candidates.push({x,y});
  }
- for(let y=12;y<=b.maxY;y+=24)for(let x=12;x<=b.maxX;x+=24)candidates.push({x,y});
+ for(let y=8;y<=b.maxY;y+=8)for(let x=8;x<=b.maxX;x+=8)candidates.push({x,y});
  const current=companionPoint;
  candidates.sort((a,b2)=>current?Math.hypot(b2.x-current.x,b2.y-current.y)-Math.hypot(a.x-current.x,a.y-current.y):0);
  for(const point of candidates)if(companionSafe(point.x,point.y))return point;
- // If the viewport has no free slot, retain the last known position instead of covering a control.
- return current||{x:b.maxX,y:b.maxY};
+ // Never return an overlapping fallback. The caller must keep the companion hidden
+ // until a genuinely collision-free position becomes available.
+ return null;
 }
 function scheduleCompanionRoam(){
  clearTimeout(companionRoamTimer);
@@ -526,29 +527,29 @@ function scheduleCompanionRoam(){
 }
 function startCompanionRoaming(){
  // Do not calculate a viewport position while onboarding keeps the app shell hidden.
- // chooseLanguage() calls this again after the shell has a real layout box.
  if(!$("appShell").classList.contains("ready"))return;
  if(!companionPoint||!companionSafe(companionPoint.x,companionPoint.y)){
-  const spot=findCompanionSpot();setCompanionPoint(spot.x,spot.y);
+  const spot=findCompanionSpot();
+  if(!spot){companionTrigger.style.visibility="hidden";return}
+  setCompanionPoint(spot.x,spot.y);
  }else{
   positionCompanionCard();
  }
+ companionTrigger.style.visibility="visible";
  scheduleCompanionRoam();
 }
 function activateCompanionAfterLayout(){
- // Keep the default CSS corner hidden and disable movement until a measured,
- // collision-safe position has been applied to the newly visible app layout.
+ // Do not reveal the companion until a measured, collision-free slot exists.
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   companionTrigger.style.transition="none";
   fitCompanionArtwork();
-  if(!companionTrigger.dataset.userPlaced){
-   const spot=findCompanionSpot();
-   setCompanionPoint(spot.x,spot.y);
-  }else if(companionPoint){
-   setCompanionPoint(companionPoint.x,companionPoint.y);
-  }
-  startCompanionRoaming();
+  const spot=companionPoint&&companionTrigger.dataset.userPlaced&&companionSafe(companionPoint.x,companionPoint.y)
+   ?companionPoint:findCompanionSpot();
+  if(!spot){companionTrigger.style.visibility="hidden";return}
+  setCompanionPoint(spot.x,spot.y);
   companionTrigger.dataset.positionReady="true";
+  companionTrigger.style.visibility="visible";
+  startCompanionRoaming();
   requestAnimationFrame(()=>companionTrigger.style.removeProperty("transition"));
  }));
 }
