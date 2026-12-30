@@ -454,7 +454,7 @@ function companionSafe(x,y){
  const b=companionBounds();
  if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
  const candidate={left:x,top:y,right:x+b.width,bottom:y+b.height};
- const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,#appNav,.screen.active input:focus,.screen.active select:focus,.screen.active textarea:focus,#amountLabel,#manualRateLabel,.home-action")]
+ const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine,.home-action")]
   .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length&&!(node.matches(".card")&&node.querySelector("input,select,textarea")));
  if(controls.some(node=>{
   const r=node.getBoundingClientRect();
