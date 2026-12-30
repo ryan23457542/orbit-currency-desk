@@ -522,7 +522,7 @@ function scheduleCompanionRoam(){
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  companionRoamTimer=setTimeout(()=>{
   if(document.hidden||companionDrag||!$("virtualCompanionCard").classList.contains("hidden")){scheduleCompanionRoam();return}
-  const spot=findCompanionSpot();setCompanionPoint(spot.x,spot.y);scheduleCompanionRoam();
+  const spot=findCompanionSpot();if(spot)setCompanionPoint(spot.x,spot.y);else companionTrigger.style.visibility="hidden";scheduleCompanionRoam();
  },7000+Math.random()*9000);
 }
 function startCompanionRoaming(){
@@ -570,7 +570,7 @@ function finishCompanionDrag(event){
  const moved=companionDrag.moved;companionDrag=null;delete companionTrigger.dataset.dragging;
  if(moved){
   const p=companionPoint||{x:8,y:8};
-  if(!companionSafe(p.x,p.y)){const spot=findCompanionSpot();setCompanionPoint(spot.x,spot.y)}
+  if(!companionSafe(p.x,p.y)){const spot=findCompanionSpot();if(spot)setCompanionPoint(spot.x,spot.y);else{companionPoint=null;companionTrigger.style.visibility="hidden";delete companionTrigger.dataset.userPlaced}}
   companionTrigger.dataset.userPlaced="true";companionSuppressClick=true;
   setTimeout(()=>{companionSuppressClick=false},0);
  }else scheduleCompanionRoam();
@@ -631,6 +631,7 @@ function companionReact(target,phase){
  const right={x:rect.right+12,y:rect.top+(rect.height-bounds.height)/2};
  const left={x:rect.left-bounds.width-12,y:rect.top+(rect.height-bounds.height)/2};
  const spot=companionSafe(right.x,right.y)?right:companionSafe(left.x,left.y)?left:findCompanionSpot();
+ if(!spot)return;
  const card=$("virtualCompanionCard");
  card.classList.remove("hidden");
  setCompanionPoint(spot.x,spot.y);
@@ -686,7 +687,7 @@ document.addEventListener("keydown",event=>{
   closeVirtualCompanion();
  }
 });
-function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"){renderCalendar();refreshCalendarDifference()}showCharacter(name);requestAnimationFrame(()=>{if(!companionTrigger.dataset.userPlaced||!companionPoint||!companionSafe(companionPoint.x,companionPoint.y)){const spot=findCompanionSpot();setCompanionPoint(spot.x,spot.y)}else{positionCompanionCard()}});if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
+function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"){renderCalendar();refreshCalendarDifference()}showCharacter(name);requestAnimationFrame(()=>{if(!companionTrigger.dataset.userPlaced||!companionPoint||!companionSafe(companionPoint.x,companionPoint.y)){const spot=findCompanionSpot();if(spot){setCompanionPoint(spot.x,spot.y);companionTrigger.style.visibility="visible"}else{companionPoint=null;companionTrigger.style.visibility="hidden"}}else{positionCompanionCard()}});if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
 function chooseLanguage(code,returnHome=true){if(!["en","my","hi"].includes(code))return;const previous=currentScreen;language=code;try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}try{refreshCharacterLanguage()}catch(error){console.error("Character language update failed",error)}goScreen(returnHome?"home":(previous||"home"));activateCompanionAfterLayout();try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
 window.setInterval(()=>{if(currentScreen==="datetime"&&document.visibilityState==="visible")updateLocalDateTime()},1000);
 document.addEventListener("visibilitychange",()=>{if(currentScreen==="datetime"&&document.visibilityState==="visible")updateLocalDateTime()});
