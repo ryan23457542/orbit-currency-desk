@@ -381,21 +381,26 @@ test("loads all original mascot artwork and precaches it for offline use", async
   }
 });
 
-test("captures review screenshots for the core screens in all supported languages", async () => {
+test("captures mobile and desktop review screenshots for core screens in all supported languages", async () => {
   const outputDir = "artifacts/responsive";
   await mkdir(outputDir, { recursive: true });
-  for (const language of LANGUAGES) {
-    const { context, page } = await startApp({ width: 390, height: 844 }, language.code);
-    try {
-      await page.screenshot({ path: `${outputDir}/${language.code}-home.png`, fullPage: true });
-      for (const screen of ["converter", "weight", "trade"]) {
-        await page.locator('#appNav [data-go="home"]').click();
-        await page.locator(`[data-go="${screen}"]`).first().click();
-        await page.locator(`#screen-${screen}.active`).waitFor();
-        await page.screenshot({ path: `${outputDir}/${language.code}-${screen}.png`, fullPage: true });
+  for (const viewport of [
+    { name: "mobile", width: 390, height: 844 },
+    { name: "desktop", width: 1024, height: 768 }
+  ]) {
+    for (const language of LANGUAGES) {
+      const { context, page } = await startApp({ width: viewport.width, height: viewport.height }, language.code);
+      try {
+        await page.screenshot({ path: `${outputDir}/${viewport.name}-${language.code}-home.png`, fullPage: true });
+        for (const screen of ["converter", "weight", "trade"]) {
+          await page.locator('#appNav [data-go="home"]').click();
+          await page.locator(`[data-go="${screen}"]`).first().click();
+          await page.locator(`#screen-${screen}.active`).waitFor();
+          await page.screenshot({ path: `${outputDir}/${viewport.name}-${language.code}-${screen}.png`, fullPage: true });
+        }
+      } finally {
+        await context.close();
       }
-    } finally {
-      await context.close();
     }
   }
 });
