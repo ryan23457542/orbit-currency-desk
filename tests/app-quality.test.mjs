@@ -620,3 +620,18 @@ test("stylesheet blocks and comments remain structurally valid", () => {
   assert.equal(inComment, false, "CSS contains an unclosed comment");
   assert.equal(depth, 0, "CSS blocks must be balanced");
 });
+
+
+test("Android APK workflow stays manual and uses pinned supported toolchains", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/android-apk.yml", import.meta.url), "utf8");
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow, /(^|\n)\s*(push|pull_request):/);
+  assert.match(workflow, /node-version: 24/);
+  assert.match(workflow, /actions\/checkout@[0-9a-f]{40}/);
+  assert.match(workflow, /actions\/setup-node@[0-9a-f]{40}/);
+  assert.match(workflow, /actions\/setup-java@[0-9a-f]{40}/);
+  assert.match(workflow, /java-version: '17'/);
+  assert.match(workflow, /actions\/upload-artifact@[0-9a-f]{40}/);
+  assert.match(workflow, /sha256sum android\/app\/build\/outputs\/apk\/debug\/app-debug\.apk/);
+  assert.match(workflow, /cancel-in-progress: false/);
+});
