@@ -420,6 +420,7 @@ function fitCompanionArtwork(){
   companionAvatar.style.height=height.toFixed(2)+"px";
   companionAvatar.style.marginLeft=(((canvas.width/2-(left+right)/2)*scale)).toFixed(2)+"px";
   companionAvatar.style.marginTop=(((canvas.height/2-(top+bottom)/2)*scale)).toFixed(2)+"px";
+  companionAvatar.dataset.visualFitSrc=companionAvatar.currentSrc||companionAvatar.src;
   companionAvatar.dataset.visualFit="ready";
  }catch(error){companionAvatar.dataset.visualFit="fallback"}
 }
