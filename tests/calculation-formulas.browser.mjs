@@ -96,9 +96,9 @@ for (const language of LANGUAGES) {
       assert.match(summary, /2/);
       assert.match(summary, /200\s*(?:INR|အိန္ဒိယရူပီး)/);
       assert.match(summary, /55\s*MMK/);
-      assert.match(summary, /11,?000\s*MMK/);
+      assert.match(summary, /11,?000(?:\s+မြန်မာကျပ်)?\s*\(MMK\)/);
       assert.match(await page.locator("#weightINR").textContent(), /200\s*(?:INR|အိန္ဒိယရူပီး)/);
-      assert.match(await page.locator("#weightMMK").textContent(), /11,?000\s*MMK/);
+      assert.match(await page.locator("#weightMMK").textContent(), /11,?000(?:\s+မြန်မာကျပ်)?\s*\(MMK\)/);
       await capture(page, `${language}-weight-valid`, "#weightCalculationSummary");
 
       await page.locator("#weightUnit").selectOption("g");
