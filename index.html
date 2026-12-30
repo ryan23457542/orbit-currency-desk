@@ -454,7 +454,7 @@ function companionSafe(x,y){
  const b=companionBounds();
  if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
  const candidate={left:x,top:y,right:x+b.width,bottom:y+b.height};
- const controls=[...document.querySelectorAll("header.top,input,select,textarea,button,a,[role=button],.nav-item,.home-action")]
+ const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active h3,.screen.active label,.screen.active .result,.screen.active .status,input,select,textarea,button,a,[role=button],.nav-item,.home-action")]
   .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length&&!(node.matches(".card")&&node.querySelector("input,select,textarea")));
  if(controls.some(node=>{
   const r=node.getBoundingClientRect();
@@ -477,26 +477,24 @@ function positionCompanionCard(){
  const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
  const width=card.offsetWidth||Math.min(270,viewWidth-28),height=card.offsetHeight||112;
  const trigger={left:companionPoint.x,top:companionPoint.y,right:companionPoint.x+b.width,bottom:companionPoint.y+b.height};
- const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
- const raw=[
-  {left:trigger.right-width,top:trigger.top-height-12},
-  {left:trigger.right-width,top:trigger.bottom+12},
-  {left:trigger.left-width-12,top:trigger.top},
-  {left:trigger.right+12,top:trigger.top}
- ];
- const obstacles=[...document.querySelectorAll("header.top,.screen.active .card,.screen.active .result,.screen.active .settings-card,.screen.active .source-card,.screen.active .home-actions,.screen.active .home-action,input,select,textarea,button,a,[role=button],.nav-item")]
-  .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length&&!(node.matches(".card")&&node.querySelector("input,select,textarea")))
+ const minX=viewLeft+8,minY=viewTop+8,maxX=Math.max(minX,viewLeft+viewWidth-width-8),maxY=Math.max(minY,viewTop+viewHeight-height-8);
+ const obstacles=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active h3,.screen.active label,.screen.active .result,.screen.active .status,.screen.active .home-action,input,select,textarea,button,a,[role=button],.nav-item")]
+  .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length)
   .map(node=>node.getBoundingClientRect());
- const candidates=raw.map(point=>({
-  left:clamp(point.left,viewLeft+8,viewLeft+viewWidth-width-8),
-  top:clamp(point.top,viewTop+8,viewTop+viewHeight-height-8)
- }));
- const overlaps=(a,r)=>a.left<r.right&&a.left+width>r.left&&a.top<r.bottom&&a.top+height>r.top;
+ const overlaps=(point,rect)=>point.left<rect.right&&point.left+width>rect.left&&point.top<rect.bottom&&point.top+height>rect.top;
+ const candidates=[];
+ const add=(left,top)=>{
+  const point={left:Math.max(minX,Math.min(maxX,left)),top:Math.max(minY,Math.min(maxY,top))};
+  if(!candidates.some(item=>item.left===point.left&&item.top===point.top))candidates.push(point);
+ };
+ add(trigger.right-width,trigger.top-height-12);
+ add(trigger.right-width,trigger.bottom+12);
+ add(trigger.left-width-12,trigger.top);
+ add(trigger.right+12,trigger.top);
+ for(let y=minY;y<=maxY;y+=12)for(let x=minX;x<=maxX;x+=12)add(x,y);
  const score=point=>{
-  const rect={left:point.left,top:point.top,right:point.left+width,bottom:point.top+height};
-  const hits=obstacles.reduce((count,r)=>count+(overlaps(point,r)?1:0),0);
-  const hitsTrigger=rect.left<trigger.right&&rect.right>trigger.left&&rect.top<trigger.bottom&&rect.bottom>trigger.top;
-  return hits+(hitsTrigger?1000:0);
+  const hits=obstacles.reduce((count,rect)=>count+(overlaps(point,rect)?1:0),0);
+  return hits+(overlaps(point,trigger)?10000:0);
  };
  candidates.sort((a,b2)=>score(a)-score(b2));
  const chosen=candidates[0],collisionCount=score(chosen);
@@ -527,7 +525,7 @@ function scheduleCompanionRoam(){
  },7000+Math.random()*9000);
 }
 function startCompanionRoaming(){
- if(!companionPoint){const b=companionBounds();setCompanionPoint(b.maxX,b.maxY)}
+ if(!companionPoint){const spot=findCompanionSpot();setCompanionPoint(spot.x,spot.y)}
  scheduleCompanionRoam();
 }
 companionTrigger.addEventListener("pointerdown",event=>{
