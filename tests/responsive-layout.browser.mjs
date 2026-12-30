@@ -704,7 +704,14 @@ test("normalizes the visible full-body size of all four floating characters", as
           }
         }
         const scaleX = box.width / image.naturalWidth, scaleY = box.height / image.naturalHeight;
-        return { width: (right - left + 1) * scaleX, height: (bottom - top + 1) * scaleY };
+        return {
+          width: (right - left + 1) * scaleX,
+          height: (bottom - top + 1) * scaleY,
+          fitBoxWidth: Number(image.dataset.visualFitBoxWidth),
+          fitBoxHeight: Number(image.dataset.visualFitBoxHeight),
+          actualBoxWidth: image.parentElement.clientWidth,
+          actualBoxHeight: image.parentElement.clientHeight
+        };
       });
       sizes.push({ file: item.file, ...metrics });
     }
@@ -730,12 +737,18 @@ test("normalizes the visible full-body size of all four floating characters", as
         }
       }
       return { file: "Nora.webp", width: (right-left+1)*box.width/image.naturalWidth,
-        height: (bottom-top+1)*box.height/image.naturalHeight };
+        height: (bottom-top+1)*box.height/image.naturalHeight,
+        fitBoxWidth: Number(image.dataset.visualFitBoxWidth),
+        fitBoxHeight: Number(image.dataset.visualFitBoxHeight),
+        actualBoxWidth: image.parentElement.clientWidth,
+        actualBoxHeight: image.parentElement.clientHeight };
     });
     sizes.push(nora);
     const unique = [...new Map(sizes.map(item => [item.file, item])).values()];
     assert.equal(unique.length, 4, "expected to measure Orbi, Milo, Tiko and Nora");
     const heights = unique.map(item => item.height);
+    assert.ok(unique.every(item => item.fitBoxWidth === item.actualBoxWidth && item.fitBoxHeight === item.actualBoxHeight),
+      `each mascot must be fitted using the visible trigger's measured box: ${JSON.stringify(unique)}`);
     assert.ok(Math.max(...heights) - Math.min(...heights) <= 3,
       `visible character heights should be normalized within 3px: ${JSON.stringify(unique)}`);
     const visualWidthLimit = await page.locator("#virtualCompanionTrigger").evaluate(trigger => trigger.clientWidth * .90);
