@@ -20,7 +20,9 @@ A feature belongs in ORBIT when it solves a real recurring task and can be made 
 - **Language inclusion:** Myanmar, English, and Hindi remain supported; mother-tongue clarity comes first.
 - **Offline-first:** Core utilities should work without a network wherever technically practical.
 - **Privacy by default:** Do not request accounts, contacts, location, or personal details unless a feature genuinely needs them.
-- **Optional extras:** Notifications, motivational messages, and learning aids must never interrupt essential tasks or be enabled without clear user choice.
+- **Learning by design:** Relevant understanding is embedded in normal task flows; deeper lessons and practice are optional and never gate the utility result.
+- **No dependency:** Success means users become more capable and independent, not more reliant on the app.
+- **Mobile preview first:** Current web/PWA work is a mobile-app-shaped preview; desktop-specific product UI is out of scope.
 - **Honest output:** Explain assumptions, units, date conventions, and calculation methods. Never invent missing data.
 
 ## 3. Agreed initial feature scope
@@ -88,3 +90,21 @@ Measure task success, not feature volume:
 - Does it avoid collecting information that is not needed?
 
 Where possible, observe real task completion with consent and without collecting unnecessary personal data.
+
+
+## 7. Current development mode: mobile-app-shaped web preview
+
+The immediate development target is a smartphone-first experience delivered through the web/PWA so the founder can inspect changes quickly on a phone without repeatedly building and installing a native app. This is a development and validation strategy, not a decision to build a desktop website.
+
+Desktop-specific navigation, layouts, and workflows are not product goals. Retain only the responsive and accessibility behavior needed to support different mobile devices and browsers. Native app implementation and builds remain deferred until the mobile preview is satisfactory and explicitly approved by the founder.
+
+## 8. Product outcome: understanding and independence
+
+ORBIT's purpose is not to make users dependent on the app. It should help them complete a task, understand how the task works, and become more able to do it independently.
+
+Apply **Help → Teach → Empower** to every feature:
+- Help the user complete the immediate task accurately.
+- Teach relevant concepts through the task's normal inputs, outputs, explanations, and examples.
+- Empower the user to check, adapt, and transfer the method without the app.
+
+Do not turn every screen into a classroom. Keep essential flows fast; never withhold results or force tutorials. Deeper learning remains available by choice. Evaluate understanding and independence through voluntary research rather than engagement metrics.
