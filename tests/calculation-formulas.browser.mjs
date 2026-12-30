@@ -23,12 +23,18 @@ async function startApp(language) {
   await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
   await page.locator(`[data-language="${language}"]`).click();
   await page.locator("#appShell.ready").waitFor();
+  for (const closeSelector of ["#virtualCompanionClose", "#characterClose"]) {
+    const close = page.locator(closeSelector);
+    if (await close.isVisible()) await close.click();
+  }
+  await page.locator("#virtualCompanion").evaluate(element => { element.style.visibility = "hidden"; });
   return { context, page, pageErrors };
 }
 
-async function capture(page, name) {
+async function capture(page, name, targetSelector) {
   await mkdir("artifacts/calculation-formulas", { recursive: true });
-  await page.screenshot({ path: `artifacts/calculation-formulas/${name}.png`, fullPage: true });
+  await page.locator(targetSelector).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `artifacts/calculation-formulas/${name}.png`, fullPage: false });
 }
 
 async function assertNoHorizontalOverflow(page) {
@@ -52,14 +58,14 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "visible" });
       assert.match(await formula.textContent(), /100\s*INR\s*×\s*55\s*=\s*5,?500\s*MMK/);
       assert.match(await page.locator("#converted").textContent(), /5,?500\s*MMK/);
-      await capture(page, `${language}-currency-forward`);
+      await capture(page, `${language}-currency-forward`, "#currencyCalculationSummary");
 
       await page.locator("#swapCurrencies").click();
       await page.locator("#amount").fill("5500");
       await formula.waitFor({ state: "visible" });
       assert.match(await formula.textContent(), /5,?500\s*MMK\s*÷\s*55\s*=\s*100\s*INR/);
       assert.match(await page.locator("#converted").textContent(), /100\s*INR/);
-      await capture(page, `${language}-currency-reverse`);
+      await capture(page, `${language}-currency-reverse`, "#currencyCalculationSummary");
 
       await page.locator("#amount").fill("");
       await formula.waitFor({ state: "hidden" });
@@ -93,7 +99,7 @@ for (const language of LANGUAGES) {
       assert.match(summary, /11,?000\s*MMK/);
       assert.match(await page.locator("#weightINR").textContent(), /200\s*INR/);
       assert.match(await page.locator("#weightMMK").textContent(), /11,?000\s*MMK/);
-      await capture(page, `${language}-weight-valid`);
+      await capture(page, `${language}-weight-valid`, "#weightCalculationSummary");
 
       await page.locator("#weightUnit").selectOption("g");
       const gramsSummary = await formula.textContent();
@@ -126,7 +132,7 @@ for (const language of LANGUAGES) {
       assert.match(await formula.textContent(), /3/);
       assert.match(await formula.textContent(), /\+?60\s*MMK/);
       assert.match(await page.locator("#plAmount").textContent(), /\+60\s*MMK/);
-      await capture(page, `${language}-trade-profit`);
+      await capture(page, `${language}-trade-profit`, "#tradeCalculationSummary");
 
       await page.locator("#sellRate").fill("80");
       assert.match(await formula.textContent(), /80\s*−\s*100/);
