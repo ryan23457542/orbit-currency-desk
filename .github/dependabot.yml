@@ -14,9 +14,6 @@ updates:
         update-types:
           - minor
           - patch
-    labels:
-      - dependencies
-      - automated
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -31,7 +28,3 @@ updates:
         update-types:
           - minor
           - patch
-    labels:
-      - dependencies
-      - github-actions
-      - automated
