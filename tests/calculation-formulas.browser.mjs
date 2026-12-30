@@ -74,6 +74,7 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "visible" });
       assert.match(await formula.textContent(), /100\s*INR\s*×\s*55\s*=\s*5,?500\s*MMK/);
       assert.match(await page.locator("#converted").textContent(), /5,?500\s*MMK/);
+      await assertCompanionDoesNotCoverControls(page);
       await capture(page, `${language}-currency-forward`, "#currencyCalculationSummary");
 
       await page.locator("#swapCurrencies").click();
@@ -81,6 +82,7 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "visible" });
       assert.match(await formula.textContent(), /5,?500\s*MMK\s*÷\s*55\s*=\s*100\s*INR/);
       assert.match(await page.locator("#converted").textContent(), /100\s*INR/);
+      await assertCompanionDoesNotCoverControls(page);
       await capture(page, `${language}-currency-reverse`, "#currencyCalculationSummary");
 
       await page.locator("#amount").fill("");
@@ -116,6 +118,7 @@ for (const language of LANGUAGES) {
       assert.match(summary, /11,?000\s*(?:မြန်မာကျပ်\s*)?(?:\(\s*MMK\s*\)|MMK)/);
       assert.match(await page.locator("#weightINR").textContent(), /200\s*(?:INR|အိန္ဒိယရူပီး)/);
       assert.match(await page.locator("#weightMMK").textContent(), /11,?000\s*(?:မြန်မာကျပ်\s*)?(?:\(\s*MMK\s*\)|MMK)/);
+      await assertCompanionDoesNotCoverControls(page);
       await capture(page, `${language}-weight-valid`, "#weightCalculationSummary");
 
       await page.locator("#weightUnit").selectOption("g");
@@ -150,6 +153,7 @@ for (const language of LANGUAGES) {
       assert.match(await formula.textContent(), /3/);
       assert.match(await formula.textContent(), /\+?60\s*MMK/);
       assert.match(await page.locator("#plAmount").textContent(), /\+60\s*MMK/);
+      await assertCompanionDoesNotCoverControls(page);
       await capture(page, `${language}-trade-profit`, "#tradeCalculationSummary");
 
       await page.locator("#sellRate").fill("80");
