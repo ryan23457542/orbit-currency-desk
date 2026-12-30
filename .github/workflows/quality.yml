@@ -42,6 +42,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: orbit-responsive-review-screenshots
-          path: artifacts/responsive/
+          path: |
+            artifacts/responsive/
+            artifacts/character-mask-reviewer/
           if-no-files-found: ignore
           retention-days: 14
