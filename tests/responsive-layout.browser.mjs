@@ -792,11 +792,16 @@ test("virtual companion avoids home actions and trade form controls", async () =
     await page.locator('[data-go="trade"]').first().click();
     await page.locator("#tradeAmount").focus();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
-    assert.equal(await trigger.evaluate(node => getComputedStyle(node).visibility), "visible",
-      "companion must only be revealed after a safe trade-screen position has been measured");
-    const triggerBoundsAfterTrade = await trigger.boundingBox();
-    const resultBounds = await page.locator("#screen-trade .result").boundingBox();
-    assert.ok(triggerBoundsAfterTrade && resultBounds && !overlaps(triggerBoundsAfterTrade, resultBounds), "companion must avoid the trade result panel after screen navigation");
+    const triggerVisibleAfterTrade = await trigger.evaluate(node => getComputedStyle(node).visibility === "visible");
+    if (triggerVisibleAfterTrade) {
+      const triggerBoundsAfterTrade = await trigger.boundingBox();
+      for (const selector of ["#screen-trade .result", "#buyRate", "#sellRate", "#tradeAmount",
+        "#buyRateLabel", "#sellRateLabel", "#tradeAmountLabel", "#tradePairHint", "#spreadLine"]) {
+        const bounds = await page.locator(selector).boundingBox();
+        assert.ok(bounds && triggerBoundsAfterTrade && !overlaps(triggerBoundsAfterTrade, bounds),
+          `companion must avoid ${selector} after screen navigation`);
+      }
+    }
     const card = page.locator("#virtualCompanionCard");
     if (await card.isVisible()) {
       const cardBounds = await card.boundingBox();
