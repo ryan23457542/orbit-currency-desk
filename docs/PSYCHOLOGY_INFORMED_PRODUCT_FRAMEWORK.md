@@ -307,3 +307,48 @@ For product decisions with meaningful psychological or learning implications:
 - Separate established findings from hypotheses and founder/product choices.
 - Do not treat a named theory, popular framework, or single expert opinion as universal proof.
 - Validate with intended users where feasible and disclose what has not been tested.
+
+
+## 15. Full-spectrum psychology: beyond UX
+
+Psychology is a foundation for every product dimension—not a synonym for UX. Apply relevant evidence and hypotheses to the whole experience and the systems that produce it.
+
+### Visual perception and first-glance understanding
+Study how users recognize purpose and meaning through visual hierarchy, grouping, contrast, shape, typography, iconography, imagery, color, placement, and familiar conventions. A person should be able to form a reasonably correct first impression of what an element does and what action is expected, without needing to decode an arbitrary design.
+
+### Color and emotional/cultural associations
+Choose colors based on semantic clarity, contrast, accessibility, cultural context, consistency, and the meaning users are likely to infer. Check whether color could falsely imply success, danger, profit, loss, buy, sell, or a system state. Never rely on color alone to communicate essential information. Validate assumptions with the intended community; color meanings are not universal.
+
+### Layout, placement, and mental models
+Treat placement as a cognitive and behavioral decision. Consider where people naturally look, what they expect to find together, how proximity and order shape meaning, how frequently a task is performed, and whether the interface matches familiar real-world or digital mental models. A feature's location should be justified by task context and evidence, not personal taste alone.
+
+### Function, logic, and system behavior
+Apply psychology-informed reasoning to feature purpose, flow, defaults, timing, feedback, calculation explanations, error states, automation, notifications, and data persistence. Consider what users infer about the system, what they must remember, and whether behavior increases clarity and control or creates confusion and dependency.
+
+### Internal engineering
+Architecture and code should support predictable, transparent, explainable, reversible, accessible behavior. Keep user-facing explanations consistent with domain logic. Make important states explicit and testable. The internal implementation matters because it determines what users experience, even when they never see the code.
+
+No discipline or visual technique should be applied mechanically. Treat psychological claims as context-dependent and testable. Include perception, cultural, accessibility, and community factors alongside usability.
+
+## 16. Research-led proposals and founder's role
+
+The team/assistant responsible for product development should proactively research and synthesize relevant evidence, then propose and implement coherent solutions. The founder should not need to repeatedly prompt for psychology research or specify each component's design.
+
+The founder's intended role is primarily to inspect the mobile preview and provide grounded feedback from observing people in their neighborhood/community: what looks immediately understandable, what feels familiar, what is confusing, and what would be more convenient in their real context. This local judgment is valuable evidence about the intended audience, but it does not transfer the responsibility for detailed design, research, or engineering to the founder.
+
+Workflow:
+1. Research the relevant psychological, cognitive, perceptual, behavioral, learning, HCI, accessibility, and cultural evidence.
+2. Identify user needs and local-context assumptions; state what is known versus hypothesized.
+3. Propose the most coherent evidence-informed solution with rationale and trade-offs.
+4. Implement it in the mobile web preview, retaining existing work unless change is justified.
+5. Test the code, logic, accessibility, and real mobile presentation.
+6. Show the founder the preview and invite high-level community/context feedback.
+7. Iterate and record what was learned.
+
+Ask the founder for decisions only when the issue requires their product authority, community knowledge, or a meaningful trade-off—not for every color value, spacing token, button position, or component detail.
+
+## 17. Preserve existing product work while improving it
+
+The philosophy is a standard for evaluating and improving the existing product, not an instruction to erase it. Existing features, UI, design assets, and code remain the baseline. Review each component and preserve what works. Make changes incrementally and with evidence.
+
+Before removing or replacing a significant existing part, assess purpose, dependencies, user impact, data/state implications, accessibility, regression risk, and rollback. Document why a change is necessary and test the replacement. Do not assume that “new psychology” automatically means “new design.”
