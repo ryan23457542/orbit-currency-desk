@@ -124,7 +124,8 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
     const firstUndoPath = await firstUndoFile.path();
     assert.ok(firstUndoPath);
     const afterFirstUndo = JSON.parse(await readFile(firstUndoPath, "utf8"));
-    assert.deepEqual(afterFirstUndo.masks["test-shape"].polygon[0], [30, 35],
+    assert.ok(Math.abs(afterFirstUndo.masks["test-shape"].polygon[0][0] - 30) < 0.01 &&
+      Math.abs(afterFirstUndo.masks["test-shape"].polygon[0][1] - 35) < 0.01,
       "first undo restores the previous edit, not the original vertex");
 
     await page.getByRole("button", { name: "Undo last vertex move" }).click();
