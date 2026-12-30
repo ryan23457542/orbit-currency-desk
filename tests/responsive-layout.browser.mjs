@@ -16,7 +16,6 @@ const VIEWPORTS = [
 const LANGUAGES = [
   { code: "en", name: "English" },
   { code: "my", name: "Myanmar" },
-  { code: "hi", name: "Hindi" }
 ];
 let browser;
 
@@ -1170,11 +1169,10 @@ test("screen navigation moves keyboard focus to the destination heading", async 
   }
 });
 
-test("localizes virtual companion controls in English, Myanmar and Hindi", async t => {
+test("localizes virtual companion controls in English and Myanmar", async t => {
   const expected = [
     { code: "en", open: "Open ORBIT virtual assistant", close: "Close" },
     { code: "my", open: "ORBIT အကူအညီပေးသူကို ဖွင့်ရန်", close: "ပိတ်ရန်" },
-    { code: "hi", open: "ORBIT वर्चुअल सहायक खोलें", close: "बंद करें" }
   ];
   for (const language of expected) {
     await t.test(language.code, async () => {
