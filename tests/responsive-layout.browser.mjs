@@ -92,6 +92,14 @@ test("home tool layout uses compact multi-column cards on phone and tablet width
       const columns = await moneyGroup.locator(".home-actions").evaluate(element =>
         getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length
       );
+      const homeCharacterImage = await page.locator(".home-character img").evaluate(image => ({
+        width: image.getBoundingClientRect().width,
+        height: image.getBoundingClientRect().height,
+        decoded: image.complete && image.naturalWidth > 0
+      }));
+      assert.ok(homeCharacterImage.width > 0 && homeCharacterImage.width <= 68 &&
+        homeCharacterImage.height > 0 && homeCharacterImage.height <= 68 && homeCharacterImage.decoded,
+        `home character artwork must stay within its responsive display frame at ${width}px: ${JSON.stringify(homeCharacterImage)}`);
       assert.ok(columns >= 2, `home tools should show at least two columns at ${width}px; got ${columns}`);
       assert.equal(await page.locator(".home-action").count(), 8);
       assert.equal(await page.locator(".home-tool-group").count(), 4);
