@@ -804,6 +804,24 @@ test("virtual companion avoids home actions and trade form controls", async () =
   } finally { await context.close(); }
 });
 
+test("handles a viewport with no safe companion position without runtime errors", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    await page.evaluate(() => {
+      const header = document.querySelector("header.top");
+      header.style.cssText += ";position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none";
+    });
+    await page.locator('[data-go="age"]').click();
+    await page.locator("#ageBirth").fill("2000-01-15");
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator("#virtualCompanionTrigger").evaluate(node => getComputedStyle(node).visibility), "hidden",
+      "the companion must remain hidden when every candidate position is obstructed");
+    assert.deepEqual(pageErrors, [], "missing safe positions must not cause null-reference errors");
+  } finally {
+    await context.close();
+  }
+});
+
 test("virtual companion follows focused and edited fields with a helpful calculator role", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
