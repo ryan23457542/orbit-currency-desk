@@ -598,7 +598,7 @@ function finishCompanionDrag(event){
  const moved=companionDrag.moved;companionDrag=null;delete companionTrigger.dataset.dragging;
  if(moved){
   const p=companionPoint||{x:8,y:8};
-  if(!companionSafe(p.x,p.y)){const spot=findCompanionSpot();if(spot)setCompanionPoint(spot.x,spot.y);else{companionPoint=null;companionTrigger.style.visibility="hidden";delete companionTrigger.dataset.userPlaced}}
+  if(!companionSafe(p.x,p.y)){const origin={x:companionDrag?.originX??p.x,y:companionDrag?.originY??p.y};const spot=companionSafe(origin.x,origin.y)?origin:findCompanionSpot();if(spot)setCompanionPoint(spot.x,spot.y);else{companionPoint=null;companionTrigger.style.visibility="hidden";delete companionTrigger.dataset.userPlaced}}
   companionTrigger.dataset.userPlaced="true";companionSuppressClick=true;
   setTimeout(()=>{companionSuppressClick=false},0);
  }else scheduleCompanionRoam();
