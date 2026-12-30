@@ -791,10 +791,9 @@ test("virtual companion avoids home actions and trade form controls", async () =
     }
     await page.locator('[data-go="trade"]').first().click();
     await page.locator("#tradeAmount").focus();
-    await page.waitForFunction(() => {
-      const card = document.querySelector("#virtualCompanionCard");
-      return card.classList.contains("hidden") || card.dataset.collisionSafe === "true";
-    });
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
+    assert.equal(await trigger.evaluate(node => getComputedStyle(node).visibility), "visible",
+      "companion must only be revealed after a safe trade-screen position has been measured");
     const triggerBoundsAfterTrade = await trigger.boundingBox();
     const resultBounds = await page.locator("#screen-trade .result").boundingBox();
     assert.ok(triggerBoundsAfterTrade && resultBounds && !overlaps(triggerBoundsAfterTrade, resultBounds), "companion must avoid the trade result panel after screen navigation");
@@ -819,7 +818,7 @@ test("handles a viewport with no safe companion position without runtime errors"
     });
     await page.locator('[data-go="age"]').click();
     await page.locator("#ageBirth").fill("2000-01-15");
-    await page.waitForTimeout(100);
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
     assert.equal(await page.locator("#virtualCompanionTrigger").evaluate(node => getComputedStyle(node).visibility), "hidden",
       "the companion must remain hidden when every candidate position is obstructed");
     assert.deepEqual(pageErrors, [], "missing safe positions must not cause null-reference errors");
