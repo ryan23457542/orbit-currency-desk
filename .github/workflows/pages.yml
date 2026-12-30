@@ -23,7 +23,8 @@ jobs:
           persist-credentials: false
       - name: Configure Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-      - name: Stamp the service worker with the verified commit
+      - name: Stamp the service worker with this commit
+        # GITHUB_SHA is the workflow_run context; head_sha is the exact upstream commit that passed CI.
         env:
           ORBIT_BUILD_ID: ${{ github.event.workflow_run.head_sha }}
         run: sed -i "s/__ORBIT_BUILD_ID__/${ORBIT_BUILD_ID}/g" sw.js
