@@ -774,6 +774,29 @@ test("normalizes the visible full-body size of all four floating characters", as
   }
 });
 
+test("virtual companion avoids home actions and trade form controls", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const overlaps = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    const homeActions = await page.locator("#screen-home .home-action").all();
+    const triggerBounds = await trigger.boundingBox();
+    for (const action of homeActions) {
+      const bounds = await action.boundingBox();
+      assert.ok(bounds && triggerBounds && !overlaps(triggerBounds, bounds), `companion must avoid home action ${await action.innerText()}`);
+    }
+    await page.locator('[data-go="trade"]').first().click();
+    await page.locator("#tradeAmount").focus();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").dataset.collisionSafe === "true");
+    const cardBounds = await page.locator("#virtualCompanionCard").boundingBox();
+    for (const selector of ["#buyRate", "#sellRate", "#tradeAmount", "#buyRateLabel", "#sellRateLabel", "#tradeAmountLabel"]) {
+      const bounds = await page.locator(selector).boundingBox();
+      assert.ok(bounds && cardBounds && !overlaps(cardBounds, bounds), `dialogue card must avoid ${selector}`);
+    }
+    assert.deepEqual(pageErrors, []);
+  } finally { await context.close(); }
+});
+
 test("virtual companion follows focused and edited fields with a helpful calculator role", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
