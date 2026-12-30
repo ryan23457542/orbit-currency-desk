@@ -64,19 +64,19 @@ input:focus,select:focus{border-color:#138777;outline:3px solid rgba(8,127,112,.
 .home-hero{display:flex;align-items:center;gap:12px;margin-bottom:13px;padding:17px;border:1px solid #d7ebe3;border-radius:20px;background:linear-gradient(125deg,#e7f5ef,#f5faf7)}
 .home-hero>div:first-child{flex:1;min-width:0}
 .home-hero h2{margin:0 0 4px;color:#164a47;font-size:1.25rem;line-height:1.3}
-.home-mascot{display:grid;place-items:center;flex:0 0 70px;width:70px;height:70px;border-radius:23px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eef8f3 78%);box-shadow:0 5px 15px rgba(8,127,112,.1)}.home-mascot img{width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(25,70,60,.16));animation:character-float 4.8s ease-in-out infinite}
+.home-character{display:grid;place-items:center;flex:0 0 70px;width:70px;height:70px;border-radius:23px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eef8f3 78%);box-shadow:0 5px 15px rgba(8,127,112,.1)}.home-character img{width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(25,70,60,.16))}
 .home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .home-action{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;min-height:91px;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);text-align:left;box-shadow:0 4px 14px rgba(23,56,55,.035);transition:transform .14s,border-color .14s}
 .home-action>span{display:grid;place-items:center;width:32px;height:32px;margin-bottom:7px;border-radius:11px;background:var(--accent-soft);font-size:1.1875rem}
 .home-action strong{font-size:0.875rem;line-height:1.3}
 .home-action small{margin-top:3px;font-size:0.75rem;line-height:1.4}
 .settings-card{margin-top:11px;padding:13px;border:1px solid var(--line);border-radius:15px;background:#fbfcfc}
-.guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px}
-.guide-item{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:#536970;text-align:center;font-size:0.75rem;font-weight:650}
-.guide-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eaf5f0 75%);box-shadow:0 5px 12px rgba(25,90,76,.10),inset 0 1px 2px rgba(255,255,255,.95);overflow:visible}.guide-mascot{display:block;width:49px;height:49px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(25,70,60,.16));animation:character-float 4.6s ease-in-out infinite}
-.guide-item:nth-child(2) .guide-avatar{background:#edf2ff}
-.guide-item:nth-child(3) .guide-avatar{background:#fff4df}
-.guide-item:nth-child(4) .guide-avatar{background:#f3efff}
+.character-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px}
+.character-gallery-item{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:#536970;text-align:center;font-size:.75rem;font-weight:650}
+.character-gallery-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eaf5f0 75%);box-shadow:0 5px 12px rgba(25,90,76,.10),inset 0 1px 2px rgba(255,255,255,.95);overflow:visible}.character-gallery-image{display:block;width:49px;height:49px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(25,70,60,.16))}
+.character-gallery-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eaf5f0 75%);box-shadow:0 5px 12px rgba(25,90,76,.10),inset 0 1px 2px rgba(255,255,255,.95);overflow:visible}.character-gallery-image{display:block;width:49px;height:49px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(25,70,60,.16))}
+.character-gallery-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eaf5f0 75%);box-shadow:0 5px 12px rgba(25,90,76,.10),inset 0 1px 2px rgba(255,255,255,.95);overflow:visible}.character-gallery-image{display:block;width:49px;height:49px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(25,70,60,.16))}
+.character-gallery-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eaf5f0 75%);box-shadow:0 5px 12px rgba(25,90,76,.10),inset 0 1px 2px rgba(255,255,255,.95);overflow:visible}.character-gallery-image{display:block;width:49px;height:49px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(25,70,60,.16))}
 .currency-pair{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"from swap to";gap:8px;align-items:end;margin-top:10px}.currency-pair>.currency-field:first-child{grid-area:from}.currency-pair>.swap-button{grid-area:swap}.currency-pair>.currency-field:last-child{grid-area:to}
 .currency-field{min-width:0}
 .currency-field label{margin:5px 0 6px}
@@ -130,7 +130,7 @@ tr:last-child td{border-bottom:0}
 .nav-icon{font-size:1.1875rem;line-height:1.1}
 .onboarding{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;min-height:100dvh;padding:20px;background:linear-gradient(150deg,#e8f5ef,#f5f8f7)}
 .welcome-card{width:min(100%,390px);padding:23px 20px;border:1px solid #d8e9e1;border-radius:25px;background:#fff;box-shadow:0 18px 48px rgba(21,75,63,.12);text-align:center}
-.welcome-mascot{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 12px;border-radius:27px;background:var(--accent-soft);font-size:3rem}
+.welcome-illustration{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 12px;border-radius:27px;background:var(--accent-soft);font-size:3rem}
 .welcome-card .brand{font-size:1.5rem}
 .welcome-card h2{margin:12px 0 4px;font-size:1.3125rem}
 .welcome-card p{margin:0 0 12px;color:var(--muted);font-size:0.8125rem}
@@ -184,9 +184,6 @@ tr:last-child td{border-bottom:0}
 @media(prefers-reduced-transparency:reduce){
   .app-nav,.picker-overlay{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
 }
-
-
-
 /* Responsive and accessibility foundation.
    Reflow content; do not reduce text to force it into a fixed layout. */
 html{
@@ -233,7 +230,7 @@ label{font-size:.875rem;line-height:1.45}
   overflow-wrap:anywhere;
   word-break:normal;
 }
-.guide-grid{
+.character-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px}
   grid-template-columns:repeat(auto-fit,minmax(5rem,1fr));
 }
 .currency-name{
@@ -323,7 +320,7 @@ table{min-width:32rem}
 }
 @media(max-width:24rem){
   .home-hero{align-items:flex-start}
-  .home-mascot{flex:0 0 3.25rem;width:3.25rem;height:3.25rem}
+.home-character{display:grid;place-items:center;flex:0 0 70px;width:70px;height:70px;border-radius:23px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eef8f3 78%);box-shadow:0 5px 15px rgba(8,127,112,.1)}.home-character img{width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(25,70,60,.16))}
   .app-nav{width:calc(100% - 1rem);padding:.3rem;gap:.1rem}
   .nav-item{padding:.35rem .1rem}
 }
@@ -339,7 +336,6 @@ table{min-width:32rem}
 @media(prefers-reduced-transparency:reduce){
   .app-nav,.picker-overlay{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
 }
-
 /* Weight calculator: compact currency selector beside the kilogram quote and horizontal totals. */
 .weight-price-control{display:flex;align-items:stretch;gap:.5rem;min-width:0}
 .weight-price-control input{flex:1 1 auto;min-width:0}
@@ -347,12 +343,9 @@ table{min-width:32rem}
 .weight-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:.75rem}
 .weight-total-row{display:block;min-width:0;padding:.75rem;border:1px solid var(--line,#dce5e2);border-radius:1rem;background:var(--surface,#fff)}
 .weight-total-row .amount,.weight-total-row .amount-words{overflow-wrap:anywhere}
-
-
 .weight-unit-picker{margin:10px 0;text-align:left}
 .weight-unit-picker label{display:block;margin-bottom:6px;font-weight:650}
 .weight-unit-picker select{width:100%;min-height:44px}
-
 /* Legacy in-flow character dock is hidden; keep its artwork static if exposed. */
 .character-dock{margin:0 0 14px;min-width:0;position:relative;z-index:2}
 .character-message{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 13px;border:1px solid #d9eae3;border-radius:19px;background:linear-gradient(135deg,rgba(255,255,255,.98) 0%,rgba(239,249,244,.98) 100%);box-shadow:0 11px 25px rgba(22,66,57,.09),inset 0 1px 0 rgba(255,255,255,.95);overflow:visible}
@@ -366,12 +359,6 @@ table{min-width:32rem}
 .character-reopen{min-height:40px;padding:7px 12px;border:1px solid #cfe5dc;border-radius:13px;background:#eff7f3;color:#17685d;font-size:.8125rem;font-weight:750}
 @media(max-width:360px){.character-message{gap:7px;padding:8px}.character-avatar-wrap{flex-basis:58px;width:58px;height:84px}.character-avatar{width:58px;height:84px}}
 /* Keep a visible, lightweight placeholder when a character asset cannot be loaded. */
-.mascot-image-fallback{position:relative;isolation:isolate}
-.mascot-image-fallback>img{display:none!important}
-.mascot-image-fallback::after{content:"O";display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:38% 48% 42% 50%;background:radial-gradient(circle at 32% 25%,#fff 0%,#c9eee1 42%,#75c9b2 100%);color:#176b5c;font-size:1.15rem;font-weight:800;line-height:1;box-shadow:0 4px 10px rgba(25,90,76,.18),inset 0 1px 2px rgba(255,255,255,.9)}
-.character-avatar-wrap.mascot-image-fallback::after{width:2.5rem;height:2.5rem}
-.home-mascot.mascot-image-fallback::after{width:2.8rem;height:2.8rem}
-
 /* Separate, frameless floating companion: full body remains visible and tappable. */
 .virtual-companion{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
 .virtual-companion-trigger{pointer-events:auto;position:absolute;left:calc(100% - 112px);top:calc(100% - 238px);display:grid;place-items:center;width:104px;height:138px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:grab;perspective:700px;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;transition:left 1.15s ease-in-out,top 1.15s ease-in-out}
@@ -391,26 +378,22 @@ table{min-width:32rem}
 @keyframes virtual-companion-pop{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:420px){.virtual-companion-trigger{width:92px;height:122px}.virtual-companion-trigger img{width:88px;height:116px}}
 @media(prefers-reduced-motion:reduce){.virtual-companion-trigger,.virtual-companion-trigger img{animation:none;transition:none}.virtual-companion-card{animation:none}}
-
 /* Optional, plain-language explanation for the live currency calculation. */
 .calculation-explanation{margin-top:12px;padding:10px 12px;border:1px solid #d9e9e1;border-radius:12px;background:#f7fbf8;color:#294b40}
 .calculation-explanation[hidden]{display:none}
 .calculation-explanation summary{cursor:pointer;font-weight:700;line-height:1.5}
 .calculation-explanation summary:focus-visible{outline:3px solid #438d77;outline-offset:3px;border-radius:4px}
 .calculation-explanation p{margin:8px 0 0;color:#405d53;line-height:1.6;overflow-wrap:anywhere}
-
 /* Age calculator: keep date inputs comfortable on narrow screens. */
 #screen-age input[type="date"]{width:100%;min-height:48px;padding:11px 12px;border:1px solid #cbded5;border-radius:12px;background:#fff;color:#203d34;font:inherit}
 #screen-age .result{margin-top:18px}
 #screen-age .result .amount{line-height:1.45;overflow-wrap:anywhere}
-
 /* Local date and time utility */
 .datetime-panel{margin:18px 0;padding:22px 16px;border:1px solid #dce9e3;border-radius:18px;background:linear-gradient(145deg,#f4faf7,#fff);text-align:center}
 .datetime-label,.datetime-zone-label{font-size:.9rem;color:#60766d;font-weight:600}
 .datetime-clock{font-size:clamp(2.6rem,12vw,4.3rem);font-weight:750;letter-spacing:.025em;line-height:1.25;font-variant-numeric:tabular-nums;color:#174c3b;margin:8px 0 18px}
 .datetime-date{font-size:1.1rem;font-weight:650;line-height:1.5;margin:7px 0 18px;overflow-wrap:anywhere}
 .datetime-zone{font-size:.95rem;line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
-
 /* Calendar and date tools */
 .calendar-card{padding-bottom:15px}
 .calendar-month-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:10px 0 13px}
@@ -426,8 +409,6 @@ table{min-width:32rem}
 .calendar-difference .result{margin-top:12px}
 @media(max-width:360px){.calendar-month-controls{grid-template-columns:1fr 1fr}.calendar-month-controls strong{grid-column:1/-1;grid-row:1}.calendar-month-button{grid-row:2}}
 @media(prefers-reduced-motion:reduce){.calendar-day{transition:none}}
-
-
 /* Home information hierarchy: primary tools are grouped by everyday purpose. */
 .home-tool-groups{display:grid;gap:16px;margin-top:4px}
 .home-tool-group{min-width:0}
@@ -437,8 +418,6 @@ table{min-width:32rem}
 .home-support-group .home-action{min-height:76px;background:#f8faf9;box-shadow:none}
 @media(min-width:760px){.home-tool-groups{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:20px}.home-tool-group[data-tool-group="money"],.home-tool-group[data-tool-group="personal"]{align-self:start}}
 @media(prefers-reduced-motion:reduce){.home-action{transition:none}}
-
-
 /* Myanmar-script reading comfort: give stacked glyphs and wrapped labels more room. */
 html[lang="my"] body{line-height:1.75}
 html[lang="my"] :is(h1,h2,h3,h4,.brand,.home-action strong,.character-copy,.virtual-companion-card){line-height:1.55}
@@ -446,15 +425,10 @@ html[lang="my"] :is(label,.muted,small,.status,.foot,.home-action small,.amount-
 html[lang="my"] :is(button,.btn,input,select,.currency-trigger){line-height:1.55}
 html[lang="my"] .home-action{min-height:98px}
 html[lang="my"] .nav-item{line-height:1.45}
-
-
 /* Myanmar date and result copy: keep longer labels readable in narrow calendar cells. */
 html[lang="my"] :is(.datetime-label,.datetime-zone-label,.datetime-date,.datetime-zone,.calendar-weekday,.calendar-note,.calendar-month-controls strong,.calendar-difference h3,.calculation-explanation summary,.calculation-explanation p,.weight-total-row small){line-height:1.75}
 html[lang="my"] .calendar-weekday{display:grid;place-items:center;min-height:44px;padding:6px 2px;overflow-wrap:anywhere}
 html[lang="my"] .calendar-month-button{min-height:44px;padding-block:10px;line-height:1.55}
-
-
-/* Character artwork is independent from the four home/guide mascot illustrations.
    Keep character poses still; only a one-time screen-change entrance is allowed. */
 .virtual-companion-trigger img{
  transform:translateZ(0);
@@ -470,11 +444,7 @@ html[lang="my"] .calendar-month-button{min-height:44px;padding-block:10px;line-h
 @media(max-width:420px){.virtual-companion-card{width:min(260px,calc(100vw - 24px));padding:11px 12px}.virtual-companion-card p{font-size:.9rem;line-height:1.65}}
 @media(max-height:620px){.virtual-companion-trigger{transform:scale(.86);transform-origin:bottom right}.virtual-companion-card{max-height:34vh;overflow:auto}}
 @media(prefers-reduced-motion:reduce){.virtual-companion[data-role] .virtual-companion-trigger img{animation:none!important;transform:none!important}}
-
-
 /* Mobile performance and deliberate character motion.
-   Keep mascots still between screens; only the newly selected companion enters once. */
-.guide-mascot,.home-mascot img,.character-avatar,
 .character-avatar-wrap::before{
  animation:none!important;
 }
