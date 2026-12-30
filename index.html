@@ -478,7 +478,7 @@ function positionCompanionCard(){
  const width=card.offsetWidth||Math.min(270,viewWidth-28),height=card.offsetHeight||112;
  const trigger={left:companionPoint.x,top:companionPoint.y,right:companionPoint.x+b.width,bottom:companionPoint.y+b.height};
  const minX=viewLeft+8,minY=viewTop+8,maxX=Math.max(minX,viewLeft+viewWidth-width-8),maxY=Math.max(minY,viewTop+viewHeight-height-8);
- const obstacles=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,.screen.active .home-action,#appNav,.screen.active input:focus,.screen.active select:focus,.screen.active textarea:focus,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine")]
+ const obstacles=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,.screen.active .home-action,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine")]
   .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length)
   .map(node=>node.getBoundingClientRect());
  const overlaps=(point,rect)=>point.left<rect.right&&point.left+width>rect.left&&point.top<rect.bottom&&point.top+height>rect.top;
@@ -528,7 +528,11 @@ function startCompanionRoaming(){
  // Do not calculate a viewport position while onboarding keeps the app shell hidden.
  // chooseLanguage() calls this again after the shell has a real layout box.
  if(!$("appShell").classList.contains("ready"))return;
- if(!companionPoint){const spot=findCompanionSpot();setCompanionPoint(spot.x,spot.y)}
+ if(!companionPoint||!companionSafe(companionPoint.x,companionPoint.y)){
+  const spot=findCompanionSpot();setCompanionPoint(spot.x,spot.y);
+ }else{
+  positionCompanionCard();
+ }
  scheduleCompanionRoam();
 }
 function activateCompanionAfterLayout(){
@@ -678,7 +682,7 @@ document.addEventListener("keydown",event=>{
   closeVirtualCompanion();
  }
 });
-function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"){renderCalendar();refreshCalendarDifference()}showCharacter(name);if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
+function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"){renderCalendar();refreshCalendarDifference()}showCharacter(name);requestAnimationFrame(()=>{if(!companionTrigger.dataset.userPlaced||!companionPoint||!companionSafe(companionPoint.x,companionPoint.y)){const spot=findCompanionSpot();setCompanionPoint(spot.x,spot.y)}else{positionCompanionCard()}});if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
 function chooseLanguage(code,returnHome=true){if(!["en","my","hi"].includes(code))return;const previous=currentScreen;language=code;try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}try{refreshCharacterLanguage()}catch(error){console.error("Character language update failed",error)}goScreen(returnHome?"home":(previous||"home"));activateCompanionAfterLayout();try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
 window.setInterval(()=>{if(currentScreen==="datetime"&&document.visibilityState==="visible")updateLocalDateTime()},1000);
 document.addEventListener("visibilitychange",()=>{if(currentScreen==="datetime"&&document.visibilityState==="visible")updateLocalDateTime()});
