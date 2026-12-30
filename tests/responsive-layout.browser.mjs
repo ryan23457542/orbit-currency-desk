@@ -860,17 +860,33 @@ test("virtual companion avoids home actions and trade form controls", async () =
       const triggerBoundsAfterTrade = await trigger.boundingBox();
       for (const selector of ["#screen-trade .result", "#buyRate", "#sellRate", "#tradeAmount",
         "#buyRateLabel", "#sellRateLabel", "#tradeAmountLabel", "#tradePairHint", "#spreadLine"]) {
-        const bounds = await page.locator(selector).boundingBox();
-        assert.ok(bounds && triggerBoundsAfterTrade && !overlaps(triggerBoundsAfterTrade, bounds),
-          `companion must avoid ${selector} after screen navigation`);
+        const bounds = await page.locator(selector).evaluate(node => {
+          const range = node.tagName === "LABEL" ? document.createRange() : null;
+          if (range) range.selectNodeContents(node);
+          const rects = range ? [...range.getClientRects()] : [node.getBoundingClientRect()];
+          return rects.filter(rect => rect.width > 0 && rect.height > 0).map(rect => ({
+            x: rect.x, y: rect.y, width: rect.width, height: rect.height
+          }));
+        });
+        assert.ok(bounds.length && triggerBoundsAfterTrade &&
+          bounds.every(rect => !overlaps(triggerBoundsAfterTrade, rect)),
+          \`companion must avoid visible content in \${selector} after screen navigation: \${JSON.stringify(bounds)}\`);
       }
     }
     const card = page.locator("#virtualCompanionCard");
     if (await card.isVisible()) {
       const cardBounds = await card.boundingBox();
       for (const selector of ["#buyRate", "#sellRate", "#tradeAmount", "#buyRateLabel", "#sellRateLabel", "#tradeAmountLabel"]) {
-        const bounds = await page.locator(selector).boundingBox();
-        assert.ok(bounds && cardBounds && !overlaps(cardBounds, bounds), `dialogue card must avoid ${selector}`);
+        const bounds = await page.locator(selector).evaluate(node => {
+          const range = node.tagName === "LABEL" ? document.createRange() : null;
+          if (range) range.selectNodeContents(node);
+          const rects = range ? [...range.getClientRects()] : [node.getBoundingClientRect()];
+          return rects.filter(rect => rect.width > 0 && rect.height > 0).map(rect => ({
+            x: rect.x, y: rect.y, width: rect.width, height: rect.height
+          }));
+        });
+        assert.ok(bounds.length && cardBounds && bounds.every(rect => !overlaps(cardBounds, rect)),
+          \`dialogue card must avoid visible content in \${selector}\`);
       }
     }
     assert.deepEqual(pageErrors, []);
@@ -931,7 +947,13 @@ test("virtual companion follows focused and edited fields with a helpful calcula
         viewport: { width: innerWidth, height: innerHeight },
         visibleObstacles: [...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,.screen.active .home-action,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine")]
           .filter(node => !node.closest("#virtualCompanion") && !node.disabled && node.getClientRects().length)
-          .map(node => ({ selector: node.id ? "#" + node.id : node.tagName.toLowerCase() + (node.className && typeof node.className === "string" ? "." + node.className.trim().replace(/\\s+/g, ".") : ""), rect: rect(node) }))
+          .map(node => {
+            const range = node.tagName === "LABEL" ? document.createRange() : null;
+            if (range) range.selectNodeContents(node);
+            const bounds = range?.getBoundingClientRect();
+            return { selector: node.id ? "#" + node.id : node.tagName.toLowerCase() + (node.className && typeof node.className === "string" ? "." + node.className.trim().replace(/\s+/g, ".") : ""),
+              rect: rect(bounds?.width && bounds?.height ? { getBoundingClientRect: () => bounds } : node) };
+          })
       };
     });
     assert.equal(focusPlacement.cardHidden, false,
@@ -947,15 +969,22 @@ test("virtual companion follows focused and edited fields with a helpful calcula
     const protectedSelectors = ["#screen-converter h2", "#amountLabel", "#manualRateLabel", "#screen-converter .result"];
     const protectedBounds = await page.evaluate(selectors => selectors.map(selector => {
       const element = document.querySelector(selector);
-      const rect = element?.getBoundingClientRect();
-      return { selector, rect: rect && { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom } };
+      const range = element?.tagName === "LABEL" ? document.createRange() : null;
+      if (range) range.selectNodeContents(element);
+      const rects = range ? [...range.getClientRects()] : element ? [element.getBoundingClientRect()] : [];
+      return { selector, rects: rects.filter(rect => rect.width > 0 && rect.height > 0).map(rect => ({
+        left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom
+      })) };
     }), protectedSelectors);
     for (const item of protectedBounds) {
-      assert.ok(item.rect, `expected visible calculator obstacle: ${item.selector}`);
-      assert.ok(!(cardBounds.x < item.rect.right && cardBounds.x + cardBounds.width > item.rect.left &&
-        cardBounds.y < item.rect.bottom && cardBounds.y + cardBounds.height > item.rect.top),
-        `dialogue card must not cover calculator content: ${JSON.stringify({ selector: item.selector, cardBounds, obstacle: item.rect })}`);
+      assert.ok(item.rects.length, \`expected visible calculator obstacle: \${item.selector}\`);
+      for (const obstacle of item.rects) {
+        assert.ok(!(cardBounds.x < obstacle.right && cardBounds.x + cardBounds.width > obstacle.left &&
+          cardBounds.y < obstacle.bottom && cardBounds.y + cardBounds.height > obstacle.top),
+          \`dialogue card must not cover calculator content: \${JSON.stringify({ selector: item.selector, cardBounds, obstacle })}\`);
+      }
     }
+
     assert.equal(await page.locator("#virtualCompanionName").textContent(), "Milo");
     assert.match(await page.locator("#virtualCompanionText").textContent(), /လိုက်ကြည့်ပေးနေပါတယ်/);
     await amount.fill("100");
