@@ -94,10 +94,10 @@ for (const language of LANGUAGES) {
       assert.match(summary, /kilogram|ကီလိုဂရမ်/);
       assert.match(summary, /\(kg\)/);
       assert.match(summary, /2/);
-      assert.match(summary, /200\s*INR/);
+      assert.match(summary, /200\s*(?:INR|အိန္ဒိယရူပီး)/);
       assert.match(summary, /55\s*MMK/);
       assert.match(summary, /11,?000\s*MMK/);
-      assert.match(await page.locator("#weightINR").textContent(), /200\s*INR/);
+      assert.match(await page.locator("#weightINR").textContent(), /200\s*(?:INR|အိန္ဒိယရူပီး)/);
       assert.match(await page.locator("#weightMMK").textContent(), /11,?000\s*MMK/);
       await capture(page, `${language}-weight-valid`, "#weightCalculationSummary");
 
@@ -106,7 +106,7 @@ for (const language of LANGUAGES) {
       assert.match(gramsSummary, /gram|ဂရမ်/);
       assert.match(gramsSummary, /\(g\)/);
       assert.match(gramsSummary, /2/);
-      assert.match(gramsSummary, /200\s*INR/);
+      assert.match(gramsSummary, /200\s*(?:INR|အိန္ဒိယရူပီး)/);
 
       await page.locator("#weightGrams").fill("");
       await formula.waitFor({ state: "hidden" });
