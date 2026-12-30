@@ -414,7 +414,7 @@ function fitCompanionArtwork(){
   if(right<left||bottom<top)return;
   const trigger=companionTrigger,boxWidth=trigger.clientWidth||104,boxHeight=trigger.clientHeight||138;
   const contentWidth=right-left+1,contentHeight=bottom-top+1;
-  const scale=Math.min(boxWidth*.84/contentWidth,boxHeight*.84/contentHeight);
+  const scale=Math.min(boxHeight*.84/contentHeight,boxWidth*.90/contentWidth);
   const width=canvas.width*scale,height=canvas.height*scale;
   companionAvatar.style.width=width.toFixed(2)+"px";
   companionAvatar.style.height=height.toFixed(2)+"px";
