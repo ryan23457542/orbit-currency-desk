@@ -221,9 +221,7 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
 });
 
 
-test("floating companion uses one dialogue surface with role-specific Burmese copy and motion", async () => {
-  // Match the 390×844 mobile geometry already exercised successfully by the
-  // focused-field companion test; keep collision protection enabled.
+test("floating companion uses one dialogue surface with role-specific Burmese copy while character artwork stays still", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     await page.locator('#appNav [data-go="converter"]').click();
@@ -235,18 +233,20 @@ test("floating companion uses one dialogue surface with role-specific Burmese co
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Milo");
     assert.match(await page.locator("#virtualCompanionText").textContent(),/Milo/);
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"listening");
-    const listeningAnimation=await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName);
-    assert.equal(listeningAnimation,"companion-listen");
+    await page.waitForFunction(()=>!document.querySelector("#virtualCompanionAvatar").classList.contains("companion-enter"));
+    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
+      "character artwork must not inherit mascot-style listening motion");
     await page.locator("#amount").fill("100");
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"thinking");
-    const thinkingAnimation=await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName);
-    assert.equal(thinkingAnimation,"companion-think");
+    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
+      "character artwork must remain still while calculating");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("5,500"));
     await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.role==="success"&&document.querySelector("#virtualCompanion").dataset.action==="result");
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Nora");
     assert.match(await page.locator("#virtualCompanionText").textContent(),/Nora/);
-    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"companion-celebrate");
+    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
+      "character artwork must remain still for result feedback");
     const cardRect=await card.boundingBox(),viewport=page.viewportSize();
     assert.ok(cardRect.x>=0&&cardRect.x+cardRect.width<=viewport.width+1,
       "speech card should remain within narrow phone width");
