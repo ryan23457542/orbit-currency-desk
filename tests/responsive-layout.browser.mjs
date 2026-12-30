@@ -188,6 +188,7 @@ assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
     ];
     for (const item of roleChecks) {
       await page.locator(item.button).click();
+      await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
       assert.equal(await companion.getAttribute("data-role"), item.role,
         `companion role did not update for ${item.button}`);
       assert.ok((await page.locator("#virtualCompanionAvatar").getAttribute("src")).endsWith(item.image),
@@ -230,6 +231,7 @@ test("floating companion uses one dialogue surface with role-specific Burmese co
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     await page.locator('#appNav [data-go="converter"]').click();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true,
       "the old in-flow message dock must stay hidden to avoid duplicate assistant cards");
     const trigger=page.locator("#virtualCompanionTrigger"),card=page.locator("#virtualCompanionCard");
@@ -748,6 +750,7 @@ test("normalizes the visible full-body size of all four floating characters", as
     const sizes = [];
     for (const item of cases) {
       await page.locator(item.button).click();
+      await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
       const avatar = page.locator("#virtualCompanionAvatar");
       await page.waitForFunction(file => {
         const image = document.querySelector("#virtualCompanionAvatar");
@@ -972,6 +975,7 @@ test("virtual companion can be dragged without blocking calculator inputs", asyn
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
   try {
     await page.locator('#appNav [data-go="converter"]').click();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
     const trigger = page.locator("#virtualCompanionTrigger");
     const input = page.locator("#amount");
     const start = await trigger.boundingBox();
