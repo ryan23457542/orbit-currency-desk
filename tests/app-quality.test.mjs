@@ -305,7 +305,9 @@ test("production Pages deployment waits for successful main CI and stamps the ve
   assert.match(workflow, /actions: read/);
   assert.doesNotMatch(workflow, /workflow_dispatch:/);
   assert.match(workflow, /Stamp the service worker with this commit/);
-  assert.match(workflow, /__ORBIT_BUILD_ID__/);
+  const stagingScript = readFileSync(new URL("../scripts/build-site.sh", import.meta.url), "utf8");
+  assert.match(stagingScript, /__ORBIT_BUILD_ID__/);
+  assert.match(stagingScript, /ORBIT_BUILD_ID/);
   assert.match(workflow, /GITHUB_SHA/);
 });
 
