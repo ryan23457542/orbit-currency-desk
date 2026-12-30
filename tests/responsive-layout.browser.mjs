@@ -774,6 +774,18 @@ test("virtual companion follows focused and edited fields with a helpful calcula
       !(cardBounds.x < headerBounds.x + headerBounds.width && cardBounds.x + cardBounds.width > headerBounds.x &&
         cardBounds.y < headerBounds.y + headerBounds.height && cardBounds.y + cardBounds.height > headerBounds.y),
       `dialogue card must not cover the header: ${JSON.stringify({ cardBounds, headerBounds })}`);
+    const protectedSelectors = ["#screen-converter h2", "#amountLabel", "#manualRateLabel", "#screen-converter .result"];
+    const protectedBounds = await page.evaluate(selectors => selectors.map(selector => {
+      const element = document.querySelector(selector);
+      const rect = element?.getBoundingClientRect();
+      return { selector, rect: rect && { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom } };
+    }), protectedSelectors);
+    for (const item of protectedBounds) {
+      assert.ok(item.rect, `expected visible calculator obstacle: ${item.selector}`);
+      assert.ok(!(cardBounds.x < item.rect.right && cardBounds.x + cardBounds.width > item.rect.left &&
+        cardBounds.y < item.rect.bottom && cardBounds.y + cardBounds.height > item.rect.top),
+        `dialogue card must not cover calculator content: ${JSON.stringify({ selector: item.selector, cardBounds, obstacle: item.rect })}`);
+    }
     assert.equal(await page.locator("#virtualCompanionName").textContent(), "Milo");
     assert.match(await page.locator("#virtualCompanionText").textContent(), /လိုက်ကြည့်ပေးနေပါတယ်/);
     await amount.fill("100");
