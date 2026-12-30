@@ -353,30 +353,18 @@ table{min-width:32rem}
 .weight-unit-picker label{display:block;margin-bottom:6px;font-weight:650}
 .weight-unit-picker select{width:100%;min-height:44px}
 
-/* Full-body 2.5D character presentation: artwork floats freely, without an avatar frame. */
-.character-dock{margin:0 0 14px;min-width:0;position:relative;z-index:2;perspective:850px;transform-style:preserve-3d}
+/* Legacy in-flow character dock is hidden; keep its artwork static if exposed. */
+.character-dock{margin:0 0 14px;min-width:0;position:relative;z-index:2}
 .character-message{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 13px;border:1px solid #d9eae3;border-radius:19px;background:linear-gradient(135deg,rgba(255,255,255,.98) 0%,rgba(239,249,244,.98) 100%);box-shadow:0 11px 25px rgba(22,66,57,.09),inset 0 1px 0 rgba(255,255,255,.95);overflow:visible}
-.character-avatar-wrap{display:grid;place-items:center;position:relative;isolation:isolate;flex:0 0 72px;width:72px;height:100px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;transform-style:preserve-3d}
-.character-avatar-wrap::before{content:"";position:absolute;z-index:-1;left:22%;right:22%;bottom:2px;height:9px;border-radius:50%;background:rgba(23,83,69,.25);filter:blur(7px);transform:translateY(7px) rotateX(65deg);animation:character-shadow 3.8s ease-in-out infinite}
-.character-avatar{display:block;width:72px;height:100px;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(25,70,60,.22));transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg);transform-style:preserve-3d;backface-visibility:visible;animation:character-float 3.8s ease-in-out infinite}
-.character-dock[data-screen="converter"] .character-avatar,.character-dock[data-screen="weight"] .character-avatar{animation:character-arrive-left .72s cubic-bezier(.2,.8,.25,1) both,character-float 3.8s ease-in-out .72s infinite}
-.character-dock[data-screen="trade"] .character-avatar,.character-dock[data-screen="market"] .character-avatar{animation:character-arrive-right .72s cubic-bezier(.2,.8,.25,1) both,character-float 3.8s ease-in-out .72s infinite}
-.character-dock[data-screen="history"] .character-avatar,.character-dock[data-screen="settings"] .character-avatar{animation:character-arrive-top .72s cubic-bezier(.2,.8,.25,1) both,character-float 3.8s ease-in-out .72s infinite}
-.character-dock[data-screen="home"] .character-avatar,.character-dock[data-screen="success"] .character-avatar{animation:character-arrive-soft .72s ease-out both,character-float 3.8s ease-in-out .72s infinite}
+.character-avatar-wrap{display:grid;place-items:center;position:relative;isolation:isolate;flex:0 0 72px;width:72px;height:100px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.character-avatar-wrap::before{content:"";position:absolute;z-index:-1;left:22%;right:22%;bottom:2px;height:9px;border-radius:50%;background:rgba(23,83,69,.25);filter:blur(7px);transform:translateY(7px) rotateX(65deg)}
+.character-avatar{display:block;width:72px;height:100px;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(25,70,60,.22));transform:translateZ(0)}
 .character-copy{flex:1;min-width:0}
 .character-copy strong{display:block;color:#1b514a;font-size:.8125rem;line-height:1.35}
 .character-copy p{margin:3px 0 0;color:#405d58;font-size:.8125rem;line-height:1.5;overflow-wrap:anywhere}
 .character-close{align-self:flex-start;flex:0 0 36px;width:36px;height:36px;border:0;border-radius:11px;background:#eaf3ef;color:#42635b;font-size:1.25rem}
 .character-reopen{min-height:40px;padding:7px 12px;border:1px solid #cfe5dc;border-radius:13px;background:#eff7f3;color:#17685d;font-size:.8125rem;font-weight:750}
-@keyframes character-float{0%,100%{transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg)}50%{transform:translate3d(0,-7px,21px) rotateY(7deg) rotateX(-2deg)}}
-@keyframes character-shadow{0%,100%{opacity:.8;transform:translateY(7px) scaleX(1) rotateX(65deg)}50%{opacity:.48;transform:translateY(9px) scaleX(.78) rotateX(65deg)}}
-@keyframes character-arrive-left{from{opacity:0;transform:translate3d(-28px,7px,0) rotateY(-30deg) scale(.9)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg)}}
-@keyframes character-arrive-right{from{opacity:0;transform:translate3d(28px,7px,0) rotateY(30deg) scale(.9)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg)}}
-@keyframes character-arrive-top{from{opacity:0;transform:translate3d(0,-18px,0) rotateX(-14deg) scale(.9)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg)}}
-@keyframes character-arrive-soft{from{opacity:0;transform:translate3d(0,10px,0) scale(.88)}to{opacity:1;transform:translate3d(0,0,16px) rotateY(-7deg) rotateX(2deg)}}
-@media(prefers-reduced-motion:reduce){.character-avatar,.character-avatar-wrap::before,.guide-mascot,.home-mascot img{animation:none!important;transform:none!important}}
 @media(max-width:360px){.character-message{gap:7px;padding:8px}.character-avatar-wrap{flex-basis:58px;width:58px;height:84px}.character-avatar{width:58px;height:84px}}
-
 /* Keep a visible, lightweight placeholder when a character asset cannot be loaded. */
 .mascot-image-fallback{position:relative;isolation:isolate}
 .mascot-image-fallback>img{display:none!important}
@@ -473,24 +461,19 @@ html[lang="my"] .calendar-weekday{display:grid;place-items:center;min-height:44p
 html[lang="my"] .calendar-month-button{min-height:44px;padding-block:10px;line-height:1.55}
 
 
-/* Distinct companion body language: each character has a recognizable idle and response rhythm. */
-.virtual-companion-trigger img{transform-origin:50% 82%}
-.virtual-companion[data-role="welcome"] .virtual-companion-trigger img{animation:companion-orbi-idle 3.6s ease-in-out infinite}
-.virtual-companion[data-role="guide"] .virtual-companion-trigger img{animation:companion-milo-idle 3.1s ease-in-out infinite}
-.virtual-companion[data-role="success"] .virtual-companion-trigger img{animation:companion-nora-idle 2.8s ease-in-out infinite}
-.virtual-companion[data-role="help"] .virtual-companion-trigger img{animation:companion-tiko-idle 3.9s ease-in-out infinite}
-.virtual-companion[data-action="listening"] .virtual-companion-trigger img{animation:companion-listen 1.5s ease-in-out infinite}
-.virtual-companion[data-action="thinking"] .virtual-companion-trigger img{animation:companion-think 1.25s ease-in-out infinite}
-.virtual-companion[data-action="explaining"] .virtual-companion-trigger img{animation:companion-speak 1.05s ease-in-out infinite}
-.virtual-companion[data-role="success"][data-action="result"] .virtual-companion-trigger img{animation:companion-celebrate .72s cubic-bezier(.2,.8,.25,1) 2}
-@keyframes companion-orbi-idle{0%,100%{transform:translate3d(0,0,18px) rotateY(-6deg) rotateZ(-1deg)}50%{transform:translate3d(0,-7px,22px) rotateY(7deg) rotateZ(1deg)}}
-@keyframes companion-milo-idle{0%,100%{transform:translate3d(0,0,18px) rotateY(-5deg) rotateX(2deg)}35%{transform:translate3d(1px,-4px,22px) rotateY(5deg) rotateX(-4deg)}70%{transform:translate3d(-1px,-2px,20px) rotateY(-2deg) rotateX(1deg)}}
-@keyframes companion-nora-idle{0%,100%{transform:translate3d(0,0,18px) rotateY(-4deg) scale(1)}50%{transform:translate3d(0,-9px,24px) rotateY(5deg) scale(1.015)}}
-@keyframes companion-tiko-idle{0%,100%{transform:translate3d(0,0,18px) rotateY(7deg) rotateZ(1deg)}30%{transform:translate3d(0,-5px,21px) rotateY(-8deg) rotateZ(-1deg)}65%{transform:translate3d(0,-2px,19px) rotateY(4deg) rotateZ(1deg)}}
-@keyframes companion-listen{0%,100%{transform:translate3d(0,0,18px) rotateY(-8deg) rotateX(1deg)}50%{transform:translate3d(-3px,-4px,24px) rotateY(-17deg) rotateX(-5deg)}}
-@keyframes companion-think{0%,100%{transform:translate3d(0,0,18px) rotateY(-5deg) rotateX(2deg)}50%{transform:translate3d(2px,-8px,25px) rotateY(13deg) rotateX(-8deg)}}
-@keyframes companion-speak{0%,100%{transform:translate3d(0,0,18px) rotateY(-5deg) scale(1)}35%{transform:translate3d(0,-4px,22px) rotateY(5deg) scale(1.018)}70%{transform:translate3d(0,-1px,20px) rotateY(-3deg) scale(1)}}
-@keyframes companion-celebrate{0%,100%{transform:translate3d(0,0,18px) rotateZ(0) scale(1)}35%{transform:translate3d(0,-17px,28px) rotateZ(-5deg) scale(1.055)}65%{transform:translate3d(0,-9px,24px) rotateZ(5deg) scale(1.035)}}
+/* Character artwork is independent from the four home/guide mascot illustrations.
+   Keep character poses still; only a one-time screen-change entrance is allowed. */
+.virtual-companion-trigger img{
+ transform:translateZ(0);
+ animation:none!important;
+}
+.virtual-companion-trigger img.companion-enter{
+ animation:companion-enter-once .38s cubic-bezier(.2,.75,.25,1) both!important;
+}
+@keyframes companion-enter-once{
+ from{opacity:0;transform:translate3d(22px,0,0) scale(.96)}
+ to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
 @media(max-width:420px){.virtual-companion-card{width:min(260px,calc(100vw - 24px));padding:11px 12px}.virtual-companion-card p{font-size:.9rem;line-height:1.65}}
 @media(max-height:620px){.virtual-companion-trigger{transform:scale(.86);transform-origin:bottom right}.virtual-companion-card{max-height:34vh;overflow:auto}}
 @media(prefers-reduced-motion:reduce){.virtual-companion[data-role] .virtual-companion-trigger img{animation:none!important;transform:none!important}}
