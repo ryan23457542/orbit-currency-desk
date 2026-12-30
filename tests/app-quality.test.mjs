@@ -288,6 +288,8 @@ test("production Pages deployment waits for successful main CI and stamps the ve
   assert.match(workflow, /ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(workflow, /cancel-in-progress: false/);
   assert.match(workflow, /include-hidden-files: true/);
+  assert.match(workflow, /actions\\/configure-pages@[0-9a-f]{40} # v6\\.0\\.0/);
+  assert.match(workflow, /actions\\/upload-pages-artifact@[0-9a-f]{40} # v5\\.0\\.1/);
   assert.match(workflow, /pages: read/);
   assert.match(workflow, /pages: write/);
   assert.match(workflow, /id-token: write/);
