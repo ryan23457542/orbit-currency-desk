@@ -536,9 +536,10 @@ function startCompanionRoaming(){
  scheduleCompanionRoam();
 }
 function activateCompanionAfterLayout(){
- // Wait for the newly visible shell and active screen to complete layout before
- // measuring obstacles; a viewport resize is not guaranteed after onboarding.
+ // Keep the default CSS corner hidden and disable movement until a measured,
+ // collision-safe position has been applied to the newly visible app layout.
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  companionTrigger.style.transition="none";
   fitCompanionArtwork();
   if(!companionTrigger.dataset.userPlaced){
    const spot=findCompanionSpot();
@@ -547,6 +548,8 @@ function activateCompanionAfterLayout(){
    setCompanionPoint(companionPoint.x,companionPoint.y);
   }
   startCompanionRoaming();
+  companionTrigger.dataset.positionReady="true";
+  requestAnimationFrame(()=>companionTrigger.style.removeProperty("transition"));
  }));
 }
 companionTrigger.addEventListener("pointerdown",event=>{
