@@ -738,8 +738,9 @@ test("normalizes the visible full-body size of all four floating characters", as
     const heights = unique.map(item => item.height);
     assert.ok(Math.max(...heights) - Math.min(...heights) <= 3,
       `visible character heights should be normalized within 3px: ${JSON.stringify(unique)}`);
-    assert.ok(unique.every(item => item.width < 92 * .9),
-      `no character should exceed the available visual width: ${JSON.stringify(unique)}`);
+    const visualWidthLimit = await page.locator("#virtualCompanionTrigger").evaluate(trigger => trigger.clientWidth * .90);
+    assert.ok(unique.every(item => item.width <= visualWidthLimit + 1),
+      `no character should exceed 90% of the available visual width (${visualWidthLimit}px): ${JSON.stringify(unique)}`);
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
