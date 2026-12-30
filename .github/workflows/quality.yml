@@ -21,6 +21,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Enforce foundational mission integrity
+        run: node --test tests/mission-integrity.test.mjs
       - name: Run regression tests
         run: npm test
       - name: Install pinned browser test runner
@@ -51,6 +53,7 @@ jobs:
           name: orbit-responsive-review-screenshots
           path: |
             artifacts/responsive/
+            artifacts/calculation-formulas/
             artifacts/character-mask-reviewer/
           if-no-files-found: ignore
           retention-days: 14
