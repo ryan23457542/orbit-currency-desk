@@ -106,6 +106,7 @@ Maintain coverage for:
 ## 5. CI and dependency management
 
 - Required PR checks must run against the latest PR head. Merge only when required checks pass, the PR is mergeable, and no blocking review or conflict remains.
+- Protect `main` with a repository ruleset: require pull requests and the critical CI checks, block force pushes and branch deletion, and require review conversations to be resolved. Require an independent approval only when an independent reviewer is available; do not create a self-approval deadlock for a solo-maintained project.
 - Keep the project runtime on a supported Node.js LTS line. Track runtime end-of-life and GitHub Actions runner-runtime deprecations; verify compatibility before upgrading the runtime or action majors.
 - Keep permissions least-privilege at workflow and job level. Use read-only defaults; grant write permissions only to the job that needs them.
 - Pin third-party GitHub Actions to verified full commit SHAs, or use GitHub's workflow dependency lockfile where available. Review action source and update pins deliberately.
