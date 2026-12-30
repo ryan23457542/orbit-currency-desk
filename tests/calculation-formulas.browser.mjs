@@ -87,7 +87,7 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "hidden" });
       assert.equal((await formula.textContent()).trim(), "");
       assert.equal((await page.locator("#converted").textContent()).trim(), "—");
-      await assertCompanionDoesNotCoverControls(page);\n      await assertCompanionDoesNotCoverControls(page);
+      await assertCompanionDoesNotCoverControls(page);
       await assertNoHorizontalOverflow(page);
       assert.deepEqual(pageErrors, []);
     } finally {
