@@ -157,7 +157,7 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.equal(await page.locator(".guide-mascot").count(), 4,
       "the four original static mascot cards must remain");
     assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
-      "assets/characters/welcome-full.svg");
+      "assets/characters/Orbi/Orbi.webp");
     const styles = await trigger.evaluate(element => {
       const style = getComputedStyle(element);
       return { position: getComputedStyle(element.parentElement).position, zIndex: getComputedStyle(element.parentElement).zIndex,
@@ -438,7 +438,7 @@ test("screen character hand-offs keep the legacy dock hidden and update the role
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true);
     assert.equal(await page.locator("#characterDock").getAttribute("data-screen"), "weight");
     assert.equal(await page.locator("#characterName").textContent(), "Milo");
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/Milo/Milo.webp");
     await page.locator('[data-go="settings"]').first().click();
     assert.equal(await page.locator("#characterName").textContent(), "Tiko");
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true);
