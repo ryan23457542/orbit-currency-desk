@@ -546,3 +546,23 @@ test("optional artwork failures do not block service-worker installation", async
   assert.ok(cached.includes("./index.html"), "core app shell should be cached");
   assert.ok(!cached.includes("./assets/characters/help-full.svg"), "failed optional asset should be skipped");
 });
+
+
+test("mobile companion placement uses bounded layout work and never roams", () => {
+  const spotFinder = html.match(/function findCompanionSpot\(\)\{[\s\S]*?\n\}/)?.[0] || "";
+  assert.ok(spotFinder, "companion placement finder should exist");
+  assert.match(spotFinder, /const obstacles=controls\.map\(node=>node\.getBoundingClientRect\(\)\)/);
+  assert.match(spotFinder, /y\+=24/);
+  assert.doesNotMatch(spotFinder, /y\+=8|x\+=8|candidates\.sort/);
+  const roam = html.match(/function scheduleCompanionRoam\(\)\{[\s\S]*?\n\}/)?.[0] || "";
+  assert.match(roam, /stays anchored/);
+  assert.doesNotMatch(roam, /findCompanionSpot\(\)/);
+});
+
+test("mascot artwork stays still and selected companion enters once", () => {
+  const styles = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(styles, /\.guide-mascot,\.home-mascot img,\.character-avatar,[\s\S]*?animation:none!important/);
+  assert.match(styles, /\.virtual-companion-trigger img\.companion-enter/);
+  assert.match(styles, /@keyframes companion-enter-once/);
+  assert.match(html, /companionAvatar\.dataset\.enterPending="true"/);
+});
