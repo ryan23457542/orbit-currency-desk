@@ -391,12 +391,49 @@ test("captures mobile and desktop review screenshots for core screens in all sup
     for (const language of LANGUAGES) {
       const { context, page } = await startApp({ width: viewport.width, height: viewport.height }, language.code);
       try {
-        await page.screenshot({ path: `${outputDir}/${viewport.name}-${language.code}-home.png`, fullPage: true });
+        const captureScreen = async screen => {
+          const suffix = `${viewport.name}-${language.code}-${screen}`;
+          // Keep the long-page overview, but also capture real viewport geometry.
+          await page.screenshot({ path: `${outputDir}/${suffix}.png`, fullPage: true });
+          await page.evaluate(() => { document.documentElement.scrollTop = 0; });
+          await page.screenshot({ path: `${outputDir}/${suffix}-top.png` });
+          await page.evaluate(() => {
+            document.documentElement.scrollTop = document.documentElement.scrollHeight;
+          });
+          await page.waitForTimeout(80);
+          const bottomCheck = await page.evaluate(screenName => {
+            const targets = {
+              home: ".settings-card",
+              converter: "#rateStatus",
+              weight: "#weightHelp",
+              trade: "#spreadLine"
+            };
+            const content = document.querySelector(targets[screenName]);
+            const nav = document.querySelector("#appNav");
+            if (!content || !nav) return { contentFound: Boolean(content), navFound: Boolean(nav) };
+            const contentRect = content.getBoundingClientRect();
+            const navRect = nav.getBoundingClientRect();
+            return {
+              contentFound: true,
+              navFound: true,
+              contentBottom: Math.round(contentRect.bottom),
+              navTop: Math.round(navRect.top),
+              viewportHeight: window.innerHeight,
+              documentHeight: document.documentElement.scrollHeight
+            };
+          }, screen);
+          assert.ok(bottomCheck.contentFound && bottomCheck.navFound,
+            `missing scroll-end review target for ${suffix}: ${JSON.stringify(bottomCheck)}`);
+          assert.ok(bottomCheck.contentBottom <= bottomCheck.navTop + 1,
+            `fixed navigation covers the final ${screen} content at ${suffix}: ${JSON.stringify(bottomCheck)}`);
+          await page.screenshot({ path: `${outputDir}/${suffix}-bottom.png` });
+        };
+        await captureScreen("home");
         for (const screen of ["converter", "weight", "trade"]) {
           await page.locator('#appNav [data-go="home"]').click();
           await page.locator(`[data-go="${screen}"]`).first().click();
           await page.locator(`#screen-${screen}.active`).waitFor();
-          await page.screenshot({ path: `${outputDir}/${viewport.name}-${language.code}-${screen}.png`, fullPage: true });
+          await captureScreen(screen);
         }
       } finally {
         await context.close();
