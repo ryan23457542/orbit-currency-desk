@@ -870,7 +870,7 @@ test("virtual companion avoids home actions and trade form controls", async () =
         });
         assert.ok(bounds.length && triggerBoundsAfterTrade &&
           bounds.every(rect => !overlaps(triggerBoundsAfterTrade, rect)),
-          \`companion must avoid visible content in \${selector} after screen navigation: \${JSON.stringify(bounds)}\`);
+          `companion must avoid visible content in \${selector} after screen navigation: \${JSON.stringify(bounds)}`);
       }
     }
     const card = page.locator("#virtualCompanionCard");
@@ -886,7 +886,7 @@ test("virtual companion avoids home actions and trade form controls", async () =
           }));
         });
         assert.ok(bounds.length && cardBounds && bounds.every(rect => !overlaps(cardBounds, rect)),
-          \`dialogue card must avoid visible content in \${selector}\`);
+          `dialogue card must avoid visible content in \${selector}`);
       }
     }
     assert.deepEqual(pageErrors, []);
@@ -977,11 +977,11 @@ test("virtual companion follows focused and edited fields with a helpful calcula
       })) };
     }), protectedSelectors);
     for (const item of protectedBounds) {
-      assert.ok(item.rects.length, \`expected visible calculator obstacle: \${item.selector}\`);
+      assert.ok(item.rects.length, `expected visible calculator obstacle: \${item.selector}`);
       for (const obstacle of item.rects) {
         assert.ok(!(cardBounds.x < obstacle.right && cardBounds.x + cardBounds.width > obstacle.left &&
           cardBounds.y < obstacle.bottom && cardBounds.y + cardBounds.height > obstacle.top),
-          \`dialogue card must not cover calculator content: \${JSON.stringify({ selector: item.selector, cardBounds, obstacle })}\`);
+          `dialogue card must not cover calculator content: \${JSON.stringify({ selector: item.selector, cardBounds, obstacle })}`);
       }
     }
 
