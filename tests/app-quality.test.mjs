@@ -85,10 +85,9 @@ test("Myanmar number words are not shown in other language modes", () => {
   const myanmarWords = (value) => String(value) + "မြန်မာ";
   assert.equal(words("my", myanmarWords)(1000, "MMK"), "1000မြန်မာကျပ်");
   assert.equal(words("en", myanmarWords)(1000, "MMK"), "");
-  assert.equal(words("hi", myanmarWords)(1000, "MMK"), "");
 });
 
-test("every visible translation key exists in English, Myanmar and Hindi", () => {
+test("every visible translation key exists in English and Myanmar", () => {
   const start = html.indexOf("const I18N=") + 11;
   const end = html.indexOf(";\nconst $=", start);
   assert.ok(start >= 11 && end > start, "Translation dictionary not found");
@@ -99,13 +98,13 @@ test("every visible translation key exists in English, Myanmar and Hindi", () =>
     ...[...html.matchAll(/data-i18n-aria="([^"]+)"/g)].map((m) => m[1]),
     ...[...html.matchAll(/\btr\("([^"]+)"\)/g)].map((m) => m[1])
   ];
-  for (const language of ["en", "my", "hi"]) {
+  for (const language of ["en", "my"]) {
     for (const key of keys) assert.ok(dictionary[language]?.[key], "Missing " + language + " translation: " + key);
   }
 });
 
 test("onboarding uses one delegated handler without forcing a screen visible", () => {
-  assert.equal([...html.matchAll(/data-language="/g)].length, 3);
+  assert.equal([...html.matchAll(/data-language="/g)].length, 2);
   assert.doesNotMatch(html, /onclick="orbitPickLanguage/);
   assert.doesNotMatch(html, /screen-home[^>]*style=/);
 });
@@ -557,4 +556,67 @@ test("optional artwork failures do not block service-worker installation", async
   assert.ok(skippedWaiting, "service worker should activate despite an optional artwork failure");
   assert.ok(cached.includes("./index.html"), "core app shell should be cached");
   assert.ok(!cached.includes("./assets/characters/help-full.svg"), "failed optional asset should be skipped");
+});
+
+
+test("mobile companion placement uses bounded layout work and never roams", () => {
+  const spotFinder = html.match(/function findCompanionSpot\(\)\{[\s\S]*?\n\}/)?.[0] || "";
+  assert.ok(spotFinder, "companion placement finder should exist");
+  const obstacleMeasurement = html.match(/function companionObstacleRects\(node\)\{[\s\S]*?\n\}/)?.[0] || "";
+  assert.match(obstacleMeasurement, /node\.tagName==="LABEL"/);
+  assert.match(obstacleMeasurement, /range\.selectNodeContents\(node\)/);
+  assert.match(html, /flatMap\(companionObstacleRects\)/);
+  assert.match(spotFinder, /y\+=24/);
+  assert.doesNotMatch(spotFinder, /y\+=8|x\+=8|candidates\.sort/);
+  const roam = html.match(/function scheduleCompanionRoam\(\)\{[\s\S]*?\n\}/)?.[0] || "";
+  assert.match(roam, /stays anchored/);
+  assert.doesNotMatch(roam, /findCompanionSpot\(\)/);
+});
+
+test("character gallery uses only static character artwork and companion entrance remains one-shot", () => {
+ const styles=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
+ assert.match(html,/class="character-gallery"/);
+ assert.equal(html.includes("assets/mascots/"),false);
+ assert.doesNotMatch(styles,/mascot|guide-mascot|home-mascot/);
+ assert.match(styles,/\.virtual-companion-trigger img\.companion-enter/);
+ assert.match(styles,/@keyframes companion-enter-once/);
+ assert.match(html,/companionAvatar\.dataset\.enterPending="true"/);
+});
+
+
+test("stylesheet blocks and comments remain structurally valid", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const lines = css.split("\n");
+  let depth = 0;
+  let inComment = false;
+  let quote = null;
+  let escaped = false;
+  for (const [index, line] of lines.entries()) {
+    assert.ok(!(depth === 0 && /^\s+[a-z-]+\s*:\s*[^;]+;\s*$/.test(line)),
+      "CSS declaration outside a rule at line " + (index + 1) + ": " + line);
+    for (let cursor = 0; cursor < line.length; cursor++) {
+      const char = line[cursor];
+      const next = line[cursor + 1];
+      if (inComment) {
+        if (char === "*" && next === "/") { inComment = false; cursor++; }
+        continue;
+      }
+      if (quote) {
+        if (escaped) { escaped = false; continue; }
+        if (char === "\\\\") { escaped = true; continue; }
+        if (char === quote) quote = null;
+        continue;
+      }
+      if (char === "/" && next === "*") { inComment = true; cursor++; continue; }
+      assert.ok(!(char === "*" && next === "/"), "orphan CSS comment terminator at line " + (index + 1));
+      if (char === '"' || char === "'") { quote = char; continue; }
+      if (char === "{") depth++;
+      if (char === "}") {
+        depth--;
+        assert.ok(depth >= 0, "unmatched CSS closing brace at line " + (index + 1));
+      }
+    }
+  }
+  assert.equal(inComment, false, "CSS contains an unclosed comment");
+  assert.equal(depth, 0, "CSS blocks must be balanced");
 });

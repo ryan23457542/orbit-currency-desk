@@ -16,7 +16,6 @@ const VIEWPORTS = [
 const LANGUAGES = [
   { code: "en", name: "English" },
   { code: "my", name: "Myanmar" },
-  { code: "hi", name: "Hindi" }
 ];
 let browser;
 
@@ -92,6 +91,14 @@ test("home tool layout uses compact multi-column cards on phone and tablet width
       const columns = await moneyGroup.locator(".home-actions").evaluate(element =>
         getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length
       );
+      const homeCharacterImage = await page.locator(".home-character img").evaluate(image => ({
+        width: image.getBoundingClientRect().width,
+        height: image.getBoundingClientRect().height,
+        decoded: image.complete && image.naturalWidth > 0
+      }));
+      assert.ok(homeCharacterImage.width > 0 && homeCharacterImage.width <= 68 &&
+        homeCharacterImage.height > 0 && homeCharacterImage.height <= 68 && homeCharacterImage.decoded,
+        `home character artwork must stay within its responsive display frame at ${width}px: ${JSON.stringify(homeCharacterImage)}`);
       assert.ok(columns >= 2, `home tools should show at least two columns at ${width}px; got ${columns}`);
       assert.equal(await page.locator(".home-action").count(), 8);
       assert.equal(await page.locator(".home-tool-group").count(), 4);
@@ -151,16 +158,14 @@ test("preserves 320 CSS-pixel reflow across high-density rendering", async t => 
 
 
 
-test("shows a separate interactive 2.5D virtual companion without replacing the static mascot cards", async () => {
+test("shows a separate interactive 2.5D virtual companion alongside the static character gallery", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     const companion = page.locator("#virtualCompanion");
     const trigger = page.locator("#virtualCompanionTrigger");
     const card = page.locator("#virtualCompanionCard");
     await assert.doesNotReject(() => companion.waitFor({ state: "visible" }));
-    assert.equal(await page.locator(".guide-mascot").count(), 4,
-      "the four original static mascot cards must remain");
-    assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
+assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
       "assets/characters/Orbi/Orbi.webp");
     const styles = await trigger.evaluate(element => {
       const style = getComputedStyle(element);
@@ -172,7 +177,7 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     });
     assert.equal(styles.position, "fixed");
     assert.ok(Number(styles.zIndex) >= 40);
-    assert.equal(styles.animation, "companion-orbi-idle");
+    assert.equal(styles.animation, "none", "the companion should stay still while idle");
     assert.equal(styles.borderWidth, "0px", "the floating character must not sit inside a circular border");
     assert.equal(styles.backgroundColor, "rgba(0, 0, 0, 0)", "the character trigger must have no enclosing background");
     assert.ok(styles.imageHeight > styles.imageWidth, "the assistant artwork must show a full-body portrait, not a square avatar");
@@ -183,6 +188,7 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     ];
     for (const item of roleChecks) {
       await page.locator(item.button).click();
+      await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
       assert.equal(await companion.getAttribute("data-role"), item.role,
         `companion role did not update for ${item.button}`);
       assert.ok((await page.locator("#virtualCompanionAvatar").getAttribute("src")).endsWith(item.image),
@@ -221,12 +227,11 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
 });
 
 
-test("floating companion uses one dialogue surface with role-specific Burmese copy and motion", async () => {
-  // Match the 390×844 mobile geometry already exercised successfully by the
-  // focused-field companion test; keep collision protection enabled.
+test("floating companion uses one dialogue surface with role-specific Burmese copy while character artwork stays still", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     await page.locator('#appNav [data-go="converter"]').click();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true,
       "the old in-flow message dock must stay hidden to avoid duplicate assistant cards");
     const trigger=page.locator("#virtualCompanionTrigger"),card=page.locator("#virtualCompanionCard");
@@ -235,18 +240,23 @@ test("floating companion uses one dialogue surface with role-specific Burmese co
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Milo");
     assert.match(await page.locator("#virtualCompanionText").textContent(),/Milo/);
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"listening");
-    const listeningAnimation=await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName);
-    assert.equal(listeningAnimation,"companion-listen");
+    await page.waitForFunction(()=>!document.querySelector("#virtualCompanionAvatar").classList.contains("companion-enter"));
+    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
+      "character artwork must not inherit character-style listening motion");
     await page.locator("#amount").fill("100");
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"thinking");
-    const thinkingAnimation=await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName);
-    assert.equal(thinkingAnimation,"companion-think");
+    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
+      "character artwork must remain still while calculating");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("5,500"));
     await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.role==="success"&&document.querySelector("#virtualCompanion").dataset.action==="result");
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Nora");
     assert.match(await page.locator("#virtualCompanionText").textContent(),/Nora/);
-    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"companion-celebrate");
+    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"companion-enter-once",
+      "a role change may use the one-time entrance, not a looping character motion");
+    await page.waitForFunction(()=>!document.querySelector("#virtualCompanionAvatar").classList.contains("companion-enter"));
+    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
+      "character artwork must return to a still pose after its one-time entrance");
     const cardRect=await card.boundingBox(),viewport=page.viewportSize();
     assert.ok(cardRect.x>=0&&cardRect.x+cardRect.width<=viewport.width+1,
       "speech card should remain within narrow phone width");
@@ -254,62 +264,25 @@ test("floating companion uses one dialogue surface with role-specific Burmese co
   } finally { await context.close(); }
 });
 
-test("loads all original mascot artwork and precaches it for offline use", async () => {
+test("shows all four character artworks as static gallery images", async () => {
+ const {context,page,pageErrors}=await startApp({width:390,height:844},"my");
+ try {
+  const images=page.locator(".character-gallery-image");
+  assert.equal(await images.count(),4);
+  const results=await images.evaluateAll(async nodes=>Promise.all(nodes.map(async image=>{
+   image.loading="eager";await image.decode();const response=await fetch(image.currentSrc||image.src,{cache:"no-store"});
+   return {name:image.alt,path:new URL(image.getAttribute("src"),document.baseURI).pathname,width:image.naturalWidth,height:image.naturalHeight,ok:response.ok,animation:getComputedStyle(image).animationName};
+  })));
+  assert.deepEqual(results.map(x=>x.name),["Orbi","Milo","Nora","Tiko"]);
+  assert.deepEqual(results.map(x=>x.path.split("/").slice(-2).join("/")),["Orbi/Orbi.webp","Milo/Milo.webp","Nora/Nora.webp","Tiko/Tiko.webp"]);
+  for(const item of results){assert.ok(item.ok&&item.width>0&&item.height>0,`character image failed: ${JSON.stringify(item)}`);assert.equal(item.animation,"none");}
+  assert.deepEqual(pageErrors,[]);
+ } finally {await context.close();}
+});
+
+test("validates full-body character decoding, alpha transparency and offline caching", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
-    const imageResults = await page.evaluate(async () => {
-      const images = [...document.querySelectorAll('img[src*="/assets/mascots/"], img[src^="assets/mascots/"]')];
-      return await Promise.all(images.map(async image => {
-        image.loading = "eager";
-        let decodeError = null;
-        try { await image.decode(); } catch (error) { decodeError = String(error); }
-        let response = null;
-        try {
-          const fetched = await fetch(image.currentSrc || image.src, { cache: "no-store" });
-          response = { status: fetched.status, contentType: fetched.headers.get("content-type"), bytes: (await fetched.arrayBuffer()).byteLength };
-        } catch (error) { response = { error: String(error) }; }
-        return {
-          src: new URL(image.getAttribute("src"), document.baseURI).pathname,
-          width: image.naturalWidth,
-          height: image.naturalHeight,
-          complete: image.complete,
-          decodeError,
-          response,
-          fallback: image.parentElement.classList.contains("mascot-image-fallback")
-        };
-      }));
-    });
-    assert.equal(imageResults.length, 5, "expected home mascot and the four unchanged static guide-card images");
-    for (const image of imageResults) {
-      assert.ok(image.width > 0 && image.height > 0, `mascot did not decode: ${JSON.stringify(image)}`);
-      assert.equal(image.fallback, false, `mascot fallback appeared despite expected image: ${image.src}`);
-    }
-
-    const guideSources = await page.locator(".guide-mascot").evaluateAll(images =>
-      images.map(image => new URL(image.getAttribute("src"), document.baseURI).pathname.split("/").pop())
-    );
-    assert.deepEqual(guideSources, [
-      "welcome.webp", "calculator-guide.webp", "success.webp", "help.webp"
-    ], "the four static mascot role cards must retain their original artwork order");
-
-    const cachedMascots = await page.evaluate(async () => {
-      const registration = await navigator.serviceWorker.ready;
-      const cacheNames = await caches.keys();
-      const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
-      if (!appCacheName) return [];
-      const cache = await caches.open(appCacheName);
-      return Promise.all(["welcome.webp", "calculator-guide.webp", "success.webp", "help.webp"].map(async file => {
-        const url = new URL(`assets/mascots/${file}`, registration.scope).href;
-        return { file, cached: Boolean(await cache.match(url)) };
-      }));
-    });
-    assert.deepEqual(cachedMascots, [
-      { file: "welcome.webp", cached: true },
-      { file: "calculator-guide.webp", cached: true },
-      { file: "success.webp", cached: true },
-      { file: "help.webp", cached: true }
-    ], "all four mascot assets must be present in the service-worker app-shell cache");
-
     const characterResults = await page.evaluate(async () => {
       const images = [document.querySelector("#characterAvatar"), document.querySelector("#virtualCompanionAvatar")];
       return Promise.all(images.map(async image => {
@@ -560,7 +533,7 @@ test("screen character hand-offs keep the legacy dock hidden and update the role
   } finally { await context.close(); }
 });
 
-test("explains currency results from the active manual rate in all three languages", async t => {
+test("explains currency results from the active manual rate in both supported languages", async t => {
   for (const language of LANGUAGES) {
     await t.test(language.name, async () => {
       const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
@@ -609,7 +582,7 @@ test("explains currency results from the active manual rate in all three languag
   }
 });
 
-test("explains weight totals and INR / MMK conversion from active inputs in all languages", async t => {
+test("explains weight totals and INR / MMK conversion from active inputs in both supported languages", async t => {
   for (const language of LANGUAGES) {
     await t.test(language.name, async () => {
       const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
@@ -651,7 +624,7 @@ test("explains weight totals and INR / MMK conversion from active inputs in all 
   }
 });
 
-test("explains profit and loss from active buy, sell and quantity inputs in all three languages", async t => {
+test("explains profit and loss from active buy, sell and quantity inputs in both supported languages", async t => {
   for (const language of LANGUAGES) {
     await t.test(language.name, async () => {
       const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
@@ -687,7 +660,7 @@ test("explains profit and loss from active buy, sell and quantity inputs in all 
 });
 
 
-test("age calculator handles calendar dates and all supported languages", async t => {
+test("age calculator handles calendar dates in both supported languages", async t => {
   for (const language of LANGUAGES) {
     await t.test(language.name, async () => {
       const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
@@ -777,6 +750,7 @@ test("normalizes the visible full-body size of all four floating characters", as
     const sizes = [];
     for (const item of cases) {
       await page.locator(item.button).click();
+      await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
       const avatar = page.locator("#virtualCompanionAvatar");
       await page.waitForFunction(file => {
         const image = document.querySelector("#virtualCompanionAvatar");
@@ -842,7 +816,7 @@ test("normalizes the visible full-body size of all four floating characters", as
     assert.equal(unique.length, 4, "expected to measure Orbi, Milo, Tiko and Nora");
     const heights = unique.map(item => item.height);
     assert.ok(unique.every(item => item.fitBoxWidth === item.actualBoxWidth && item.fitBoxHeight === item.actualBoxHeight),
-      `each mascot must be fitted using the visible trigger's measured box: ${JSON.stringify(unique)}`);
+      `each character must be fitted using the visible trigger's measured box: ${JSON.stringify(unique)}`);
     assert.ok(Math.max(...heights) - Math.min(...heights) <= 3,
       `visible character heights should be normalized within 3px: ${JSON.stringify(unique)}`);
     const visualWidthLimit = await page.locator("#virtualCompanionTrigger").evaluate(trigger => trigger.clientWidth * .90);
@@ -852,6 +826,19 @@ test("normalizes the visible full-body size of all four floating characters", as
   } finally {
     await context.close();
   }
+});
+
+test("character gallery and virtual companion reference only character artwork", async () => {
+ const {context,page,pageErrors}=await startApp({width:390,height:844},"en");
+ try {
+  const result=await page.evaluate(()=>{const images=[...document.querySelectorAll(".character-gallery-image")];return {count:images.length,sources:images.map(x=>new URL(x.getAttribute("src"),location.href).pathname),companion:new URL(document.querySelector("#virtualCompanionAvatar").getAttribute("src"),location.href).pathname,animations:images.map(x=>getComputedStyle(x).animationName)};});
+  assert.equal(result.count,4);
+  assert.deepEqual(result.sources.map(x=>x.split("/").pop()),["Orbi.webp","Milo.webp","Nora.webp","Tiko.webp"]);
+  assert.ok(result.sources.every(x=>x.includes("/assets/characters/")));
+  assert.ok(result.companion.includes("/assets/characters/"));
+  assert.ok(result.animations.every(x=>x==="none"));
+  assert.deepEqual(pageErrors,[]);
+ } finally {await context.close();}
 });
 
 test("virtual companion avoids home actions and trade form controls", async () => {
@@ -866,24 +853,40 @@ test("virtual companion avoids home actions and trade form controls", async () =
       assert.ok(bounds && triggerBounds && !overlaps(triggerBounds, bounds), `companion must avoid home action ${await action.innerText()}`);
     }
     await page.locator('[data-go="trade"]').first().click();
-    await page.locator("#tradeAmount").focus();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
+    await page.locator("#tradeAmount").focus();
     const triggerVisibleAfterTrade = await trigger.evaluate(node => getComputedStyle(node).visibility === "visible");
     if (triggerVisibleAfterTrade) {
       const triggerBoundsAfterTrade = await trigger.boundingBox();
       for (const selector of ["#screen-trade .result", "#buyRate", "#sellRate", "#tradeAmount",
         "#buyRateLabel", "#sellRateLabel", "#tradeAmountLabel", "#tradePairHint", "#spreadLine"]) {
-        const bounds = await page.locator(selector).boundingBox();
-        assert.ok(bounds && triggerBoundsAfterTrade && !overlaps(triggerBoundsAfterTrade, bounds),
-          `companion must avoid ${selector} after screen navigation`);
+        const bounds = await page.locator(selector).evaluate(node => {
+          const range = node.tagName === "LABEL" ? document.createRange() : null;
+          if (range) range.selectNodeContents(node);
+          const rects = range ? [...range.getClientRects()] : [node.getBoundingClientRect()];
+          return rects.filter(rect => rect.width > 0 && rect.height > 0).map(rect => ({
+            x: rect.x, y: rect.y, width: rect.width, height: rect.height
+          }));
+        });
+        assert.ok(bounds.length && triggerBoundsAfterTrade &&
+          bounds.every(rect => !overlaps(triggerBoundsAfterTrade, rect)),
+          `companion must avoid visible content in \${selector} after screen navigation: \${JSON.stringify(bounds)}`);
       }
     }
     const card = page.locator("#virtualCompanionCard");
     if (await card.isVisible()) {
       const cardBounds = await card.boundingBox();
       for (const selector of ["#buyRate", "#sellRate", "#tradeAmount", "#buyRateLabel", "#sellRateLabel", "#tradeAmountLabel"]) {
-        const bounds = await page.locator(selector).boundingBox();
-        assert.ok(bounds && cardBounds && !overlaps(cardBounds, bounds), `dialogue card must avoid ${selector}`);
+        const bounds = await page.locator(selector).evaluate(node => {
+          const range = node.tagName === "LABEL" ? document.createRange() : null;
+          if (range) range.selectNodeContents(node);
+          const rects = range ? [...range.getClientRects()] : [node.getBoundingClientRect()];
+          return rects.filter(rect => rect.width > 0 && rect.height > 0).map(rect => ({
+            x: rect.x, y: rect.y, width: rect.width, height: rect.height
+          }));
+        });
+        assert.ok(bounds.length && cardBounds && bounds.every(rect => !overlaps(cardBounds, rect)),
+          `dialogue card must avoid visible content in \${selector}`);
       }
     }
     assert.deepEqual(pageErrors, []);
@@ -912,10 +915,51 @@ test("virtual companion follows focused and edited fields with a helpful calcula
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     await page.locator('[data-go="converter"]').first().click();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
     const amount = page.locator("#amount");
     await amount.focus();
-    await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").classList.contains("hidden") === false);
-    await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").dataset.collisionSafe === "true");
+    try {
+      await page.waitForFunction(() => {
+        const card = document.querySelector("#virtualCompanionCard");
+        return card && !card.classList.contains("hidden");
+      }, null, { timeout: 3000 });
+    } catch {
+      // Capture the actual placement state below so a missing dialogue has actionable geometry.
+    }
+    const focusPlacement = await page.evaluate(() => {
+      const rect = element => {
+        const r = element?.getBoundingClientRect();
+        return r ? { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) } : null;
+      };
+      const card = document.querySelector("#virtualCompanionCard");
+      const trigger = document.querySelector("#virtualCompanionTrigger");
+      const amountField = document.querySelector("#amount");
+      return {
+        cardHidden: card.classList.contains("hidden"),
+        collisionSafe: card.dataset.collisionSafe ?? null,
+        collisionCount: card.dataset.collisionCount ?? null,
+        expanded: trigger.getAttribute("aria-expanded"),
+        activeScreen: document.querySelector(".screen.active")?.id ?? null,
+        activeElement: document.activeElement?.id ?? document.activeElement?.tagName ?? null,
+        amount: rect(amountField),
+        trigger: rect(trigger),
+        card: rect(card),
+        viewport: { width: innerWidth, height: innerHeight },
+        visibleObstacles: [...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,.screen.active .home-action,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine")]
+          .filter(node => !node.closest("#virtualCompanion") && !node.disabled && node.getClientRects().length)
+          .map(node => {
+            const range = node.tagName === "LABEL" ? document.createRange() : null;
+            if (range) range.selectNodeContents(node);
+            const bounds = range?.getBoundingClientRect();
+            return { selector: node.id ? "#" + node.id : node.tagName.toLowerCase() + (node.className && typeof node.className === "string" ? "." + node.className.trim().replace(/\s+/g, ".") : ""),
+              rect: rect(bounds?.width && bounds?.height ? { getBoundingClientRect: () => bounds } : node) };
+          })
+      };
+    });
+    assert.equal(focusPlacement.cardHidden, false,
+      `focused calculator field should open the companion dialogue: ${JSON.stringify(focusPlacement)}`);
+    assert.equal(focusPlacement.collisionSafe, "true",
+      `dialogue placement should avoid visible controls: ${JSON.stringify(focusPlacement)}`);
     const cardBounds = await page.locator("#virtualCompanionCard").boundingBox();
     const headerBounds = await page.locator("header.top").boundingBox();
     assert.ok(cardBounds && headerBounds &&
@@ -925,15 +969,22 @@ test("virtual companion follows focused and edited fields with a helpful calcula
     const protectedSelectors = ["#screen-converter h2", "#amountLabel", "#manualRateLabel", "#screen-converter .result"];
     const protectedBounds = await page.evaluate(selectors => selectors.map(selector => {
       const element = document.querySelector(selector);
-      const rect = element?.getBoundingClientRect();
-      return { selector, rect: rect && { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom } };
+      const range = element?.tagName === "LABEL" ? document.createRange() : null;
+      if (range) range.selectNodeContents(element);
+      const rects = range ? [...range.getClientRects()] : element ? [element.getBoundingClientRect()] : [];
+      return { selector, rects: rects.filter(rect => rect.width > 0 && rect.height > 0).map(rect => ({
+        left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom
+      })) };
     }), protectedSelectors);
     for (const item of protectedBounds) {
-      assert.ok(item.rect, `expected visible calculator obstacle: ${item.selector}`);
-      assert.ok(!(cardBounds.x < item.rect.right && cardBounds.x + cardBounds.width > item.rect.left &&
-        cardBounds.y < item.rect.bottom && cardBounds.y + cardBounds.height > item.rect.top),
-        `dialogue card must not cover calculator content: ${JSON.stringify({ selector: item.selector, cardBounds, obstacle: item.rect })}`);
+      assert.ok(item.rects.length, `expected visible calculator obstacle: \${item.selector}`);
+      for (const obstacle of item.rects) {
+        assert.ok(!(cardBounds.x < obstacle.right && cardBounds.x + cardBounds.width > obstacle.left &&
+          cardBounds.y < obstacle.bottom && cardBounds.y + cardBounds.height > obstacle.top),
+          `dialogue card must not cover calculator content: \${JSON.stringify({ selector: item.selector, cardBounds, obstacle })}`);
+      }
     }
+
     assert.equal(await page.locator("#virtualCompanionName").textContent(), "Milo");
     assert.match(await page.locator("#virtualCompanionText").textContent(), /လိုက်ကြည့်ပေးနေပါတယ်/);
     await amount.fill("100");
@@ -953,6 +1004,7 @@ test("virtual companion can be dragged without blocking calculator inputs", asyn
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
   try {
     await page.locator('#appNav [data-go="converter"]').click();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
     const trigger = page.locator("#virtualCompanionTrigger");
     const input = page.locator("#amount");
     const start = await trigger.boundingBox();
@@ -1185,11 +1237,10 @@ test("screen navigation moves keyboard focus to the destination heading", async 
   }
 });
 
-test("localizes virtual companion controls in English, Myanmar and Hindi", async t => {
+test("localizes virtual companion controls in English and Myanmar", async t => {
   const expected = [
     { code: "en", open: "Open ORBIT virtual assistant", close: "Close" },
     { code: "my", open: "ORBIT အကူအညီပေးသူကို ဖွင့်ရန်", close: "ပိတ်ရန်" },
-    { code: "hi", open: "ORBIT वर्चुअल सहायक खोलें", close: "बंद करें" }
   ];
   for (const language of expected) {
     await t.test(language.code, async () => {
