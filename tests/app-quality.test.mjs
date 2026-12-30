@@ -664,3 +664,13 @@ test("production site staging includes only runtime files and stamps the verifie
     rmSync(destination, { recursive: true, force: true });
   }
 });
+
+
+test("core calculators expose a concise worked calculation in the primary result flow", () => {
+  for (const id of ["currencyCalculationSummary", "weightCalculationSummary", "tradeCalculationSummary"]) assert.match(html, new RegExp(`id="${id}"`));
+  assert.match(html, /currencyFormulaNormal/);
+  assert.match(html, /currencyFormulaReverse/);
+  assert.match(html, /tradeFormulaText/);
+  assert.match(html, /formula\\.hidden=false/);
+  assert.match(html, /formula\\.hidden=true/);
+});
