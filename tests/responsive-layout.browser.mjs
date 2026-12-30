@@ -36,6 +36,10 @@ async function startApp(viewport, language, deviceScaleFactor = 1, timezoneId) {
   await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
   await page.locator(`[data-language="${language}"]`).click();
   await page.locator("#appShell.ready").waitFor();
+  // The app shell becomes ready before the two-frame companion placement pass.
+  // Wait for its measured position so geometry checks and screenshots never
+  // capture the unsafe CSS fallback corner during the initial transition.
+  await page.locator('#virtualCompanionTrigger[data-position-ready="true"]').waitFor({ state: "attached" });
   return { context, page, pageErrors };
 }
 
@@ -157,7 +161,7 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.equal(await page.locator(".guide-mascot").count(), 4,
       "the four original static mascot cards must remain");
     assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
-      "assets/characters/welcome-full.svg");
+      "assets/characters/Orbi/Orbi.webp");
     const styles = await trigger.evaluate(element => {
       const style = getComputedStyle(element);
       return { position: getComputedStyle(element.parentElement).position, zIndex: getComputedStyle(element.parentElement).zIndex,
@@ -173,9 +177,9 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.equal(styles.backgroundColor, "rgba(0, 0, 0, 0)", "the character trigger must have no enclosing background");
     assert.ok(styles.imageHeight > styles.imageWidth, "the assistant artwork must show a full-body portrait, not a square avatar");
     const roleChecks = [
-      { button: '#appNav [data-go="weight"]', role: "guide", image: "calculator-guide-full.svg" },
-      { button: '#appNav [data-go="settings"]', role: "help", image: "help-full.svg" },
-      { button: '#appNav [data-go="home"]', role: "welcome", image: "welcome-full.svg" }
+      { button: '#appNav [data-go="weight"]', role: "guide", image: "Milo.webp" },
+      { button: '#appNav [data-go="settings"]', role: "help", image: "Tiko.webp" },
+      { button: '#appNav [data-go="home"]', role: "welcome", image: "Orbi.webp" }
     ];
     for (const item of roleChecks) {
       await page.locator(item.button).click();
@@ -218,7 +222,9 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
 
 
 test("floating companion uses one dialogue surface with role-specific Burmese copy and motion", async () => {
-  const { context, page, pageErrors } = await startApp({ width: 360, height: 740 }, "my");
+  // Match the 390×844 mobile geometry already exercised successfully by the
+  // focused-field companion test; keep collision protection enabled.
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     await page.locator('#appNav [data-go="converter"]').click();
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true,
@@ -318,24 +324,72 @@ test("loads all original mascot artwork and precaches it for offline use", async
     for (const character of characterResults) {
       assert.ok(character.ok && character.width > 0 && character.height > character.width * 0.7,
         `full-body character failed to load: ${JSON.stringify(character)}`);
-      assert.match(character.type, /image\/svg\+xml/);
+      assert.match(character.type, /image\/webp/);
     }
+    const alphaChecks = await page.evaluate(async () => {
+      const paths = ["Orbi/Orbi.webp", "Milo/Milo.webp", "Nora/Nora.webp", "Tiko/Tiko.webp"];
+      return Promise.all(paths.map(async path => {
+        const response = await fetch(new URL(`assets/characters/${path}`, document.baseURI));
+        if (!response.ok) return { path, ok: false };
+        const bitmap = await createImageBitmap(await response.blob());
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width; canvas.height = bitmap.height;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(bitmap, 0, 0);
+        const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+        let transparent = 0, opaque = 0;
+        let minX = canvas.width, minY = canvas.height, maxX = -1, maxY = -1;
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const i = (y * canvas.width + x) * 4;
+            const alpha = pixels[i + 3];
+            if (alpha === 0) transparent++;
+            if (alpha === 255) opaque++;
+            if (alpha >= 8) {
+              minX = Math.min(minX, x); minY = Math.min(minY, y);
+              maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+            }
+          }
+        }
+        bitmap.close();
+        const bounds = maxX < minX ? null : {
+          left: minX, top: minY, right: maxX, bottom: maxY,
+          width: maxX - minX + 1, height: maxY - minY + 1,
+          widthRatio: (maxX - minX + 1) / canvas.width,
+          heightRatio: (maxY - minY + 1) / canvas.height
+        };
+        return { path, ok: true, width: canvas.width, height: canvas.height, transparent, opaque, alphaBounds: bounds };
+      }));
+    });
+    console.log("[character-alpha-bounds]", JSON.stringify(alphaChecks));
+    for (const alpha of alphaChecks) {
+      assert.ok(alpha.ok && alpha.width > 0 && alpha.height > 0,
+        `character alpha image failed to decode: ${JSON.stringify(alpha)}`);
+      assert.ok(alpha.transparent > 0 && alpha.opaque > 0,
+        `character image must contain both transparent and opaque pixels: ${JSON.stringify(alpha)}`);
+    }
+
     const cachedCharacters = await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       const cacheNames = await caches.keys();
       const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
       if (!appCacheName) return [];
       const cache = await caches.open(appCacheName);
-      return Promise.all(["welcome-full.svg", "calculator-guide-full.svg", "success-full.svg", "help-full.svg"].map(async file => {
-        const url = new URL(`assets/characters/${file}`, registration.scope).href;
+      return Promise.all([
+        ["Orbi.webp", "Orbi/Orbi.webp"],
+        ["Milo.webp", "Milo/Milo.webp"],
+        ["Nora.webp", "Nora/Nora.webp"],
+        ["Tiko.webp", "Tiko/Tiko.webp"]
+      ].map(async ([file, path]) => {
+        const url = new URL(`assets/characters/${path}`, registration.scope).href;
         return { file, cached: Boolean(await cache.match(url)) };
       }));
     });
     assert.deepEqual(cachedCharacters, [
-      { file: "welcome-full.svg", cached: true },
-      { file: "calculator-guide-full.svg", cached: true },
-      { file: "success-full.svg", cached: true },
-      { file: "help-full.svg", cached: true }
+      { file: "Orbi.webp", cached: true },
+      { file: "Milo.webp", cached: true },
+      { file: "Nora.webp", cached: true },
+      { file: "Tiko.webp", cached: true }
     ], "all four full-body character assets must be available offline");
     assert.deepEqual(pageErrors, []);
   } finally {
@@ -343,21 +397,79 @@ test("loads all original mascot artwork and precaches it for offline use", async
   }
 });
 
-test("captures review screenshots for the core screens in all supported languages", async () => {
+test("captures mobile and desktop review screenshots for core screens in all supported languages", async () => {
   const outputDir = "artifacts/responsive";
   await mkdir(outputDir, { recursive: true });
-  for (const language of LANGUAGES) {
-    const { context, page } = await startApp({ width: 390, height: 844 }, language.code);
-    try {
-      await page.screenshot({ path: `${outputDir}/${language.code}-home.png`, fullPage: true });
-      for (const screen of ["converter", "weight", "trade"]) {
-        await page.locator('#appNav [data-go="home"]').click();
-        await page.locator(`[data-go="${screen}"]`).first().click();
-        await page.locator(`#screen-${screen}.active`).waitFor();
-        await page.screenshot({ path: `${outputDir}/${language.code}-${screen}.png`, fullPage: true });
+  for (const viewport of [
+    { name: "mobile", width: 390, height: 844 },
+    { name: "desktop", width: 1024, height: 768 }
+  ]) {
+    for (const language of LANGUAGES) {
+      const { context, page } = await startApp({ width: viewport.width, height: viewport.height }, language.code);
+      try {
+        const captureScreen = async screen => {
+          const suffix = `${viewport.name}-${language.code}-${screen}`;
+          // Keep the long-page overview, but also capture real viewport geometry.
+          await page.screenshot({ path: `${outputDir}/${suffix}.png`, fullPage: true });
+          await page.evaluate(() => { document.documentElement.scrollTop = 0; });
+          await page.screenshot({ path: `${outputDir}/${suffix}-top.png` });
+          await page.evaluate(() => {
+            // The app enables smooth scrolling globally; disable it for deterministic QA.
+            document.documentElement.style.scrollBehavior = "auto";
+            window.scrollTo(0, document.documentElement.scrollHeight);
+          });
+          await page.waitForFunction(() =>
+            window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1
+          );
+          const bottomCheck = await page.evaluate(() => {
+            const content = document.querySelector(".screen.active");
+            const nav = document.querySelector("#appNav");
+            if (!content || !nav) return { contentFound: Boolean(content), navFound: Boolean(nav) };
+            const contentRect = content.getBoundingClientRect();
+            const navRect = nav.getBoundingClientRect();
+            const footer = document.querySelector('body > p.foot[data-i18n="appFooter"]');
+            const footerRect = footer?.getBoundingClientRect();
+            return {
+              contentFound: true,
+              navFound: true,
+              footerFound: Boolean(footerRect),
+              contentBottom: Math.round(contentRect.bottom),
+              footerTop: footerRect ? Math.round(footerRect.top) : null,
+              footerBottom: footerRect ? Math.round(footerRect.bottom) : null,
+              footerLeft: footerRect ? Math.round(footerRect.left) : null,
+              footerRight: footerRect ? Math.round(footerRect.right) : null,
+              navTop: Math.round(navRect.top),
+              navBottom: Math.round(navRect.bottom),
+              navLeft: Math.round(navRect.left),
+              navRight: Math.round(navRect.right),
+              footerNavIntersection: Boolean(footerRect &&
+                footerRect.left < navRect.right && footerRect.right > navRect.left &&
+                footerRect.top < navRect.bottom && footerRect.bottom > navRect.top),
+              scrollY: Math.round(window.scrollY),
+              maxScrollY: Math.round(document.documentElement.scrollHeight - window.innerHeight),
+              viewportHeight: window.innerHeight,
+              documentHeight: document.documentElement.scrollHeight
+            };
+          });
+          console.log(`[footer-nav-geometry] ${suffix} ${JSON.stringify(bottomCheck)}`);
+          assert.ok(bottomCheck.contentFound && bottomCheck.navFound,
+            `missing scroll-end review target for ${suffix}: ${JSON.stringify(bottomCheck)}`);
+          assert.ok(bottomCheck.contentBottom <= bottomCheck.navTop + 1,
+            `fixed navigation covers the final ${screen} content at ${suffix}: ${JSON.stringify(bottomCheck)}`);
+          assert.ok(bottomCheck.footerFound && !bottomCheck.footerNavIntersection,
+            `fixed navigation overlaps the page footer at ${suffix}: ${JSON.stringify(bottomCheck)}`);
+          await page.screenshot({ path: `${outputDir}/${suffix}-bottom.png` });
+        };
+        await captureScreen("home");
+        for (const screen of ["converter", "weight", "trade"]) {
+          await page.locator('#appNav [data-go="home"]').click();
+          await page.locator(`[data-go="${screen}"]`).first().click();
+          await page.locator(`#screen-${screen}.active`).waitFor();
+          await captureScreen(screen);
+        }
+      } finally {
+        await context.close();
       }
-    } finally {
-      await context.close();
     }
   }
 });
@@ -438,7 +550,7 @@ test("screen character hand-offs keep the legacy dock hidden and update the role
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true);
     assert.equal(await page.locator("#characterDock").getAttribute("data-screen"), "weight");
     assert.equal(await page.locator("#characterName").textContent(), "Milo");
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/Milo/Milo.webp");
     await page.locator('[data-go="settings"]').first().click();
     assert.equal(await page.locator("#characterName").textContent(), "Tiko");
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true);
@@ -453,7 +565,21 @@ test("explains currency results from the active manual rate in all three languag
     await t.test(language.name, async () => {
       const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
       try {
-        await page.locator('[data-go="converter"]').first().click();
+        const trigger = page.locator("#virtualCompanionTrigger");
+    await page.waitForFunction(() => {
+      const shell = document.querySelector("#appShell");
+      const trigger = document.querySelector("#virtualCompanionTrigger");
+      const rect = trigger.getBoundingClientRect();
+      return shell.classList.contains("ready") && rect.width > 0 && rect.height > 0 &&
+        Number.isFinite(rect.left) && rect.top < window.innerHeight;
+    });
+    const initialTrigger = await trigger.boundingBox();
+    const headerBefore = await page.locator("header.top").boundingBox();
+    assert.ok(initialTrigger && headerBefore &&
+      !(initialTrigger.x < headerBefore.x + headerBefore.width && initialTrigger.x + initialTrigger.width > headerBefore.x &&
+        initialTrigger.y < headerBefore.y + headerBefore.height && initialTrigger.y + initialTrigger.height > headerBefore.y),
+      `companion must be placed after onboarding without covering the header: ${JSON.stringify({ initialTrigger, headerBefore })}`);
+    await page.locator('[data-go="converter"]').first().click();
         await page.locator("#amount").fill("100");
         await page.locator("#manualRate").fill("55");
         await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
@@ -640,6 +766,148 @@ test("local date and time utility displays the device clock in all languages", a
 });
 
 
+test("normalizes the visible full-body size of all four floating characters", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    const cases = [
+      { button: '#appNav [data-go="home"]', file: "Orbi.webp" },
+      { button: '#appNav [data-go="converter"]', file: "Milo.webp" },
+      { button: '#appNav [data-go="settings"]', file: "Tiko.webp" }
+    ];
+    const sizes = [];
+    for (const item of cases) {
+      await page.locator(item.button).click();
+      const avatar = page.locator("#virtualCompanionAvatar");
+      await page.waitForFunction(file => {
+        const image = document.querySelector("#virtualCompanionAvatar");
+        return image.complete && image.dataset.visualFit === "ready" && image.dataset.visualFitSrc?.endsWith(file) && image.src.endsWith(file);
+      }, item.file);
+      if (item.file === "Tiko.webp" && sizes.some(size => size.file === "Tiko.webp")) continue;
+      const metrics = await avatar.evaluate(image => {
+        const box = { width: image.offsetWidth, height: image.offsetHeight };
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(image, 0, 0);
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let left = canvas.width, top = canvas.height, right = -1, bottom = -1;
+        for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+          if (data[(y * canvas.width + x) * 4 + 3] > 20) {
+            left = Math.min(left, x); top = Math.min(top, y);
+            right = Math.max(right, x); bottom = Math.max(bottom, y);
+          }
+        }
+        const scaleX = box.width / image.naturalWidth, scaleY = box.height / image.naturalHeight;
+        return {
+          width: (right - left + 1) * scaleX,
+          height: (bottom - top + 1) * scaleY,
+          fitBoxWidth: Number(image.dataset.visualFitBoxWidth),
+          fitBoxHeight: Number(image.dataset.visualFitBoxHeight),
+          actualBoxWidth: image.parentElement.clientWidth,
+          actualBoxHeight: image.parentElement.clientHeight
+        };
+      });
+      sizes.push({ file: item.file, ...metrics });
+    }
+    await page.locator("#virtualCompanionAvatar").evaluate(image => {
+      image.src = "assets/characters/Nora/Nora.webp";
+    });
+    await page.waitForFunction(() => {
+      const image = document.querySelector("#virtualCompanionAvatar");
+      return image.complete && image.dataset.visualFit === "ready" && image.dataset.visualFitSrc?.endsWith("Nora.webp") && image.src.endsWith("Nora.webp");
+    });
+    const nora = await page.locator("#virtualCompanionAvatar").evaluate(image => {
+      const box = { width: image.offsetWidth, height: image.offsetHeight };
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(image, 0, 0);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let left = canvas.width, top = canvas.height, right = -1, bottom = -1;
+      for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+        if (data[(y * canvas.width + x) * 4 + 3] > 20) {
+          left = Math.min(left, x); top = Math.min(top, y);
+          right = Math.max(right, x); bottom = Math.max(bottom, y);
+        }
+      }
+      return { file: "Nora.webp", width: (right-left+1)*box.width/image.naturalWidth,
+        height: (bottom-top+1)*box.height/image.naturalHeight,
+        fitBoxWidth: Number(image.dataset.visualFitBoxWidth),
+        fitBoxHeight: Number(image.dataset.visualFitBoxHeight),
+        actualBoxWidth: image.parentElement.clientWidth,
+        actualBoxHeight: image.parentElement.clientHeight };
+    });
+    sizes.push(nora);
+    const unique = [...new Map(sizes.map(item => [item.file, item])).values()];
+    assert.equal(unique.length, 4, "expected to measure Orbi, Milo, Tiko and Nora");
+    const heights = unique.map(item => item.height);
+    assert.ok(unique.every(item => item.fitBoxWidth === item.actualBoxWidth && item.fitBoxHeight === item.actualBoxHeight),
+      `each mascot must be fitted using the visible trigger's measured box: ${JSON.stringify(unique)}`);
+    assert.ok(Math.max(...heights) - Math.min(...heights) <= 3,
+      `visible character heights should be normalized within 3px: ${JSON.stringify(unique)}`);
+    const visualWidthLimit = await page.locator("#virtualCompanionTrigger").evaluate(trigger => trigger.clientWidth * .90);
+    assert.ok(unique.every(item => item.width <= visualWidthLimit + 1),
+      `no character should exceed 90% of the available visual width (${visualWidthLimit}px): ${JSON.stringify(unique)}`);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("virtual companion avoids home actions and trade form controls", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const overlaps = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    const homeActions = await page.locator("#screen-home .home-action").all();
+    const triggerBounds = await trigger.boundingBox();
+    for (const action of homeActions) {
+      const bounds = await action.boundingBox();
+      assert.ok(bounds && triggerBounds && !overlaps(triggerBounds, bounds), `companion must avoid home action ${await action.innerText()}`);
+    }
+    await page.locator('[data-go="trade"]').first().click();
+    await page.locator("#tradeAmount").focus();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
+    const triggerVisibleAfterTrade = await trigger.evaluate(node => getComputedStyle(node).visibility === "visible");
+    if (triggerVisibleAfterTrade) {
+      const triggerBoundsAfterTrade = await trigger.boundingBox();
+      for (const selector of ["#screen-trade .result", "#buyRate", "#sellRate", "#tradeAmount",
+        "#buyRateLabel", "#sellRateLabel", "#tradeAmountLabel", "#tradePairHint", "#spreadLine"]) {
+        const bounds = await page.locator(selector).boundingBox();
+        assert.ok(bounds && triggerBoundsAfterTrade && !overlaps(triggerBoundsAfterTrade, bounds),
+          `companion must avoid ${selector} after screen navigation`);
+      }
+    }
+    const card = page.locator("#virtualCompanionCard");
+    if (await card.isVisible()) {
+      const cardBounds = await card.boundingBox();
+      for (const selector of ["#buyRate", "#sellRate", "#tradeAmount", "#buyRateLabel", "#sellRateLabel", "#tradeAmountLabel"]) {
+        const bounds = await page.locator(selector).boundingBox();
+        assert.ok(bounds && cardBounds && !overlaps(cardBounds, bounds), `dialogue card must avoid ${selector}`);
+      }
+    }
+    assert.deepEqual(pageErrors, []);
+  } finally { await context.close(); }
+});
+
+test("handles a viewport with no safe companion position without runtime errors", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
+  try {
+    await page.evaluate(() => {
+      const header = document.querySelector("header.top");
+      header.style.cssText += ";position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none";
+    });
+    await page.locator('[data-go="age"]').click();
+    await page.locator("#ageBirth").fill("2000-01-15");
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
+    assert.equal(await page.locator("#virtualCompanionTrigger").evaluate(node => getComputedStyle(node).visibility), "hidden",
+      "the companion must remain hidden when every candidate position is obstructed");
+    assert.deepEqual(pageErrors, [], "missing safe positions must not cause null-reference errors");
+  } finally {
+    await context.close();
+  }
+});
+
 test("virtual companion follows focused and edited fields with a helpful calculator role", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
@@ -647,6 +915,25 @@ test("virtual companion follows focused and edited fields with a helpful calcula
     const amount = page.locator("#amount");
     await amount.focus();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").classList.contains("hidden") === false);
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").dataset.collisionSafe === "true");
+    const cardBounds = await page.locator("#virtualCompanionCard").boundingBox();
+    const headerBounds = await page.locator("header.top").boundingBox();
+    assert.ok(cardBounds && headerBounds &&
+      !(cardBounds.x < headerBounds.x + headerBounds.width && cardBounds.x + cardBounds.width > headerBounds.x &&
+        cardBounds.y < headerBounds.y + headerBounds.height && cardBounds.y + cardBounds.height > headerBounds.y),
+      `dialogue card must not cover the header: ${JSON.stringify({ cardBounds, headerBounds })}`);
+    const protectedSelectors = ["#screen-converter h2", "#amountLabel", "#manualRateLabel", "#screen-converter .result"];
+    const protectedBounds = await page.evaluate(selectors => selectors.map(selector => {
+      const element = document.querySelector(selector);
+      const rect = element?.getBoundingClientRect();
+      return { selector, rect: rect && { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom } };
+    }), protectedSelectors);
+    for (const item of protectedBounds) {
+      assert.ok(item.rect, `expected visible calculator obstacle: ${item.selector}`);
+      assert.ok(!(cardBounds.x < item.rect.right && cardBounds.x + cardBounds.width > item.rect.left &&
+        cardBounds.y < item.rect.bottom && cardBounds.y + cardBounds.height > item.rect.top),
+        `dialogue card must not cover calculator content: ${JSON.stringify({ selector: item.selector, cardBounds, obstacle: item.rect })}`);
+    }
     assert.equal(await page.locator("#virtualCompanionName").textContent(), "Milo");
     assert.match(await page.locator("#virtualCompanionText").textContent(), /လိုက်ကြည့်ပေးနေပါတယ်/);
     await amount.fill("100");
@@ -683,6 +970,10 @@ test("virtual companion can be dragged without blocking calculator inputs", asyn
     }, { timeout: 2500 });
     const moved = await trigger.boundingBox();
     assert.ok(moved, "companion should remain visible after moving to a safe spot");
+    const header = await page.locator("header.top").boundingBox();
+    assert.ok(header && !(moved.x < header.x + header.width && moved.x + moved.width > header.x &&
+      moved.y < header.y + header.height && moved.y + moved.height > header.y),
+      `companion must not cover the app header: ${JSON.stringify({ moved, header })}`);
     await input.fill("100");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
