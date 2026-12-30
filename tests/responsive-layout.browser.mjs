@@ -318,7 +318,7 @@ test("loads all original mascot artwork and precaches it for offline use", async
     for (const character of characterResults) {
       assert.ok(character.ok && character.width > 0 && character.height > character.width * 0.7,
         `full-body character failed to load: ${JSON.stringify(character)}`);
-      assert.match(character.type, /image\/svg\+xml/);
+      assert.match(character.type, /image\/webp/);
     }
     const cachedCharacters = await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
@@ -326,7 +326,7 @@ test("loads all original mascot artwork and precaches it for offline use", async
       const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
       if (!appCacheName) return [];
       const cache = await caches.open(appCacheName);
-      return Promise.all(["Orbi.webp", "Milo.webp", "success-full.svg", "Tiko.webp"].map(async file => {
+      return Promise.all(["Orbi.webp", "Milo.webp", "Nora.webp", "Tiko.webp"].map(async file => {
         const url = new URL(`assets/characters/${file}`, registration.scope).href;
         return { file, cached: Boolean(await cache.match(url)) };
       }));
@@ -334,7 +334,7 @@ test("loads all original mascot artwork and precaches it for offline use", async
     assert.deepEqual(cachedCharacters, [
       { file: "Orbi.webp", cached: true },
       { file: "Milo.webp", cached: true },
-      { file: "success-full.svg", cached: true },
+      { file: "Nora.webp", cached: true },
       { file: "Tiko.webp", cached: true }
     ], "all four full-body character assets must be available offline");
     assert.deepEqual(pageErrors, []);
