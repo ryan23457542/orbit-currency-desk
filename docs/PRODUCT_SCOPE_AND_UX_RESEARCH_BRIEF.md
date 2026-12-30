@@ -204,3 +204,20 @@ For each significant change:
 5. Validate technical correctness, mobile usability, and—where the claim concerns learning—actual comprehension through suitable voluntary research.
 
 Do not use psychological language to justify manipulation. The target is user autonomy, competence, understanding, and independence—not time-in-app, compulsive return, or dependence.
+
+
+## 11. Full-spectrum psychology and visual/functional decision-making
+
+Apply psychology across the complete product—not UX alone. Every relevant decision about UI, color, design composition, feature/function placement, layout, navigation, icons, typography, visual hierarchy, interaction, logic, defaults, feedback, automation, architecture, and code should be informed by relevant evidence and user context.
+
+For each component, ask what people are likely to notice first, what they may infer it means, what familiar mental model it connects to, what they expect to happen, and whether its placement and behavior reduce or increase cognitive effort. Consider local cultural associations, language, literacy, age, device familiarity, and accessibility. Do not treat any psychological theory or visual convention as universally applicable.
+
+## 12. Founder review and community-grounded feedback
+
+The founder does not want to design every component or choose every small detail. The product development process is responsible for research, synthesis, rationale, implementation, and validation. The founder's primary role is to inspect the mobile preview and provide high-level feedback grounded in observing people in their neighborhood/community and understanding their practical preferences.
+
+Present coherent proposals with concise explanations of the reasoning, trade-offs, and uncertainties. Use founder feedback as valuable local-context evidence, then combine it with research and testing. Ask for decisions only when founder authority or local knowledge is genuinely needed.
+
+## 13. Preserve and improve existing work
+
+Existing features, UI, artwork, and code are the baseline and must not be removed wholesale as a shortcut to applying the philosophy. Audit first. Preserve what works. Refine or restructure components where justified by evidence, user outcomes, and regression-safe implementation. Any significant removal or replacement must have a documented reason, dependency and user-impact assessment, and appropriate tests/rollback plan.
