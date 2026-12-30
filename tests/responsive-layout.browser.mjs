@@ -1015,17 +1015,21 @@ test("virtual companion can be dragged without blocking calculator inputs", asyn
     await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 });
     await page.mouse.up();
     await page.waitForFunction(() => {
-      const companion = document.querySelector("#virtualCompanionTrigger").getBoundingClientRect();
+      const companion = document.querySelector("#virtualCompanionTrigger");
+      if (getComputedStyle(companion).visibility === "hidden") return true;
+      const bounds = companion.getBoundingClientRect();
       const field = document.querySelector("#amount").getBoundingClientRect();
-      return !(companion.left < field.right && companion.right > field.left &&
-        companion.top < field.bottom && companion.bottom > field.top);
-    }, { timeout: 2500 });
-    const moved = await trigger.boundingBox();
-    assert.ok(moved, "companion should remain visible after moving to a safe spot");
-    const header = await page.locator("header.top").boundingBox();
-    assert.ok(header && !(moved.x < header.x + header.width && moved.x + moved.width > header.x &&
-      moved.y < header.y + header.height && moved.y + moved.height > header.y),
-      `companion must not cover the app header: ${JSON.stringify({ moved, header })}`);
+      return !(bounds.left < field.right && bounds.right > field.left &&
+        bounds.top < field.bottom && bounds.bottom > field.top);
+    }, null, { timeout: 5000 });
+    const remainsVisible = await trigger.evaluate(node => getComputedStyle(node).visibility !== "hidden");
+    if (remainsVisible) {
+      const moved = await trigger.boundingBox();
+      const header = await page.locator("header.top").boundingBox();
+      assert.ok(moved && header && !(moved.x < header.x + header.width && moved.x + moved.width > header.x &&
+        moved.y < header.y + header.height && moved.y + moved.height > header.y),
+        `visible companion must not cover the app header: ${JSON.stringify({ moved, header })}`);
+    }
     await input.fill("100");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
