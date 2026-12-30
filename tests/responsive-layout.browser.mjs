@@ -767,6 +767,13 @@ test("virtual companion follows focused and edited fields with a helpful calcula
     const amount = page.locator("#amount");
     await amount.focus();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").classList.contains("hidden") === false);
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").dataset.collisionSafe === "true");
+    const cardBounds = await page.locator("#virtualCompanionCard").boundingBox();
+    const headerBounds = await page.locator("header.top").boundingBox();
+    assert.ok(cardBounds && headerBounds &&
+      !(cardBounds.x < headerBounds.x + headerBounds.width && cardBounds.x + cardBounds.width > headerBounds.x &&
+        cardBounds.y < headerBounds.y + headerBounds.height && cardBounds.y + cardBounds.height > headerBounds.y),
+      `dialogue card must not cover the header: ${JSON.stringify({ cardBounds, headerBounds })}`);
     assert.equal(await page.locator("#virtualCompanionName").textContent(), "Milo");
     assert.match(await page.locator("#virtualCompanionText").textContent(), /လိုက်ကြည့်ပေးနေပါတယ်/);
     await amount.fill("100");
