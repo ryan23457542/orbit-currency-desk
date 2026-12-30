@@ -898,8 +898,35 @@ test("virtual companion follows focused and edited fields with a helpful calcula
     await page.locator('[data-go="converter"]').first().click();
     const amount = page.locator("#amount");
     await amount.focus();
-    await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").classList.contains("hidden") === false);
-    await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").dataset.collisionSafe === "true");
+    await page.waitForTimeout(1200);
+    const focusPlacement = await page.evaluate(() => {
+      const rect = element => {
+        const r = element?.getBoundingClientRect();
+        return r ? { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) } : null;
+      };
+      const card = document.querySelector("#virtualCompanionCard");
+      const trigger = document.querySelector("#virtualCompanionTrigger");
+      const amountField = document.querySelector("#amount");
+      return {
+        cardHidden: card.classList.contains("hidden"),
+        collisionSafe: card.dataset.collisionSafe ?? null,
+        collisionCount: card.dataset.collisionCount ?? null,
+        expanded: trigger.getAttribute("aria-expanded"),
+        activeScreen: document.querySelector(".screen.active")?.id ?? null,
+        activeElement: document.activeElement?.id ?? document.activeElement?.tagName ?? null,
+        amount: rect(amountField),
+        trigger: rect(trigger),
+        card: rect(card),
+        viewport: { width: innerWidth, height: innerHeight },
+        visibleObstacles: [...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,.screen.active .home-action,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine")]
+          .filter(node => !node.closest("#virtualCompanion") && !node.disabled && node.getClientRects().length)
+          .map(node => ({ selector: node.id ? "#" + node.id : node.tagName.toLowerCase() + (node.className && typeof node.className === "string" ? "." + node.className.trim().replace(/\\s+/g, ".") : ""), rect: rect(node) }))
+      };
+    });
+    assert.equal(focusPlacement.cardHidden, false,
+      `focused calculator field should open the companion dialogue: ${JSON.stringify(focusPlacement)}`);
+    assert.equal(focusPlacement.collisionSafe, "true",
+      `dialogue placement should avoid visible controls: ${JSON.stringify(focusPlacement)}`);
     const cardBounds = await page.locator("#virtualCompanionCard").boundingBox();
     const headerBounds = await page.locator("header.top").boundingBox();
     assert.ok(cardBounds && headerBounds &&
