@@ -385,7 +385,11 @@ function showCharacter(screen,force=false){
  const companionAvatar=$("virtualCompanionAvatar");
  companionAvatar.parentElement.classList.remove("mascot-image-fallback");
  companionAvatar.hidden=false;
- if(companionAvatar.getAttribute("src")!==config.image)companionAvatar.src=config.image;
+ if(companionAvatar.getAttribute("src")!==config.image){
+  companionAvatar.classList.remove("companion-enter");
+  companionAvatar.src=config.image;
+  companionAvatar.dataset.enterPending="true";
+ }
  $("virtualCompanion").dataset.role=config.speaker;
  $("virtualCompanionName").textContent=$( "characterName").textContent;
  $("virtualCompanionText").textContent=$( "characterText").textContent;
@@ -434,7 +438,15 @@ function fitCompanionArtwork(){
   companionAvatar.dataset.visualFit="ready";
  }catch(error){companionAvatar.dataset.visualFit="fallback"}
 }
-companionAvatar.addEventListener("load",fitCompanionArtwork);
+companionAvatar.addEventListener("load",()=>{
+ fitCompanionArtwork();
+ if(companionAvatar.dataset.enterPending==="true"){
+  delete companionAvatar.dataset.enterPending;
+  companionAvatar.classList.remove("companion-enter");
+  void companionAvatar.offsetWidth;
+  companionAvatar.classList.add("companion-enter");
+ }
+});
 if(companionAvatar.complete)fitCompanionArtwork();
 // Observe the component box itself. It becomes measurable when onboarding hides
 // and the app shell is revealed, even though the viewport did not resize.
@@ -512,26 +524,26 @@ function positionCompanionCard(){
  return true;
 }
 function findCompanionSpot(){
- const b=companionBounds(),candidates=[];
- // Search corners first, then scan at 8px intervals so narrow safe gaps are not missed.
- for(const [x,y] of [[b.maxX,b.maxY],[b.maxX,12],[12,b.maxY],[12,12],[Math.round(b.maxX/2),12],[Math.round(b.maxX/2),b.maxY]]){
-  candidates.push({x,y});
- }
- for(let y=8;y<=b.maxY;y+=8)for(let x=8;x<=b.maxX;x+=8)candidates.push({x,y});
- const current=companionPoint;
- candidates.sort((a,b2)=>current?Math.hypot(b2.x-current.x,b2.y-current.y)-Math.hypot(a.x-current.x,a.y-current.y):0);
- for(const point of candidates)if(companionSafe(point.x,point.y))return point;
- // Never return an overlapping fallback. The caller must keep the companion hidden
- // until a genuinely collision-free position becomes available.
+ const b=companionBounds(),current=companionPoint;
+ const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine,.home-action")]
+  .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length&&!(node.matches(".card")&&node.querySelector("input,select,textarea")));
+ const obstacles=controls.map(node=>node.getBoundingClientRect());
+ const safe=(x,y)=>{
+  if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
+  const right=x+b.width,bottom=y+b.height;
+  return !obstacles.some(r=>x<r.right&&right>r.left&&y<r.bottom&&bottom>r.top);
+ };
+ const corners=[[b.maxX,b.maxY],[b.maxX,12],[12,b.maxY],[12,12],[Math.round(b.maxX/2),12],[Math.round(b.maxX/2),b.maxY]];
+ // Check the closest corner first; avoid allocating and sorting tens of thousands
+ // of points or repeatedly querying layout for every candidate on mobile.
+ if(current)corners.sort((a,z)=>Math.hypot(a[0]-current.x,a[1]-current.y)-Math.hypot(z[0]-current.x,z[1]-current.y));
+ for(const [x,y] of corners)if(safe(x,y))return {x,y};
+ for(let y=8;y<=b.maxY;y+=24)for(let x=8;x<=b.maxX;x+=24)if(safe(x,y))return {x,y};
  return null;
 }
 function scheduleCompanionRoam(){
+ // The companion stays anchored; navigation, not a timer, controls its position.
  clearTimeout(companionRoamTimer);
- if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- companionRoamTimer=setTimeout(()=>{
-  if(document.hidden||companionDrag||!$("virtualCompanionCard").classList.contains("hidden")){scheduleCompanionRoam();return}
-  const spot=findCompanionSpot();if(spot)setCompanionPoint(spot.x,spot.y);else companionTrigger.style.visibility="hidden";scheduleCompanionRoam();
- },7000+Math.random()*9000);
 }
 function startCompanionRoaming(){
  // Do not calculate a viewport position while onboarding keeps the app shell hidden.
@@ -699,7 +711,7 @@ document.addEventListener("keydown",event=>{
   closeVirtualCompanion();
  }
 });
-function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"){renderCalendar();refreshCalendarDifference()}showCharacter(name);companionTrigger.dataset.positionReady="false";companionTrigger.style.visibility="hidden";requestAnimationFrame(()=>{if(!companionTrigger.dataset.userPlaced||!companionPoint||!companionSafe(companionPoint.x,companionPoint.y)){const spot=findCompanionSpot();if(spot){setCompanionPoint(spot.x,spot.y);companionTrigger.style.visibility="visible"}else{companionPoint=null;companionTrigger.style.visibility="hidden"}}else{positionCompanionCard();companionTrigger.style.visibility="visible"}companionTrigger.dataset.positionReady="true"});if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
+function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"){renderCalendar();refreshCalendarDifference()}showCharacter(name);requestAnimationFrame(()=>{if(!companionPoint||!companionSafe(companionPoint.x,companionPoint.y)){const spot=findCompanionSpot();if(spot){setCompanionPoint(spot.x,spot.y);companionTrigger.style.visibility="visible"}else{companionPoint=null;companionTrigger.style.visibility="hidden"}}else{positionCompanionCard();companionTrigger.style.visibility="visible"}companionTrigger.dataset.positionReady="true"});if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
 function chooseLanguage(code,returnHome=true){if(!["en","my","hi"].includes(code))return;const previous=currentScreen;language=code;try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}try{refreshCharacterLanguage()}catch(error){console.error("Character language update failed",error)}goScreen(returnHome?"home":(previous||"home"));activateCompanionAfterLayout();try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
 window.setInterval(()=>{if(currentScreen==="datetime"&&document.visibilityState==="visible")updateLocalDateTime()},1000);
 document.addEventListener("visibilitychange",()=>{if(currentScreen==="datetime"&&document.visibilityState==="visible")updateLocalDateTime()});
