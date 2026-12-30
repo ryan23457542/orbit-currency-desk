@@ -439,7 +439,7 @@ html[lang="my"] .calendar-month-button{min-height:44px;padding-block:10px;line-h
  from{opacity:0;transform:translate3d(22px,0,0) scale(.96)}
  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }
-@media(max-width:420px){.virtual-companion-card{width:min(260px,calc(100vw - 24px));padding:11px 12px}.virtual-companion-card p{font-size:.9rem;line-height:1.65}}
+@media(max-width:420px){.virtual-companion-card{width:min(220px,calc(100vw - 24px));padding:11px 12px}.virtual-companion-card p{font-size:.9rem;line-height:1.65}}
 @media(max-height:620px){.virtual-companion-trigger{transform:scale(.86);transform-origin:bottom right}.virtual-companion-card{max-height:34vh;overflow:auto}}
 @media(prefers-reduced-motion:reduce){.virtual-companion[data-role] .virtual-companion-trigger img{animation:none!important;transform:none!important}}
 
