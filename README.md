@@ -11,6 +11,7 @@ An offline-first everyday utility app for currency, weight and trade calculation
 - [Human-Centered UX, Visual Design & Accessibility Standard](docs/UX_DESIGN_STANDARD.md) — evidence-informed rules for cognitive load, color, typography, layout, motion, accessibility, privacy, and usability testing.
 - [Psychology-Informed Product & Experience Framework](docs/PSYCHOLOGY_INFORMED_PRODUCT_FRAMEWORK.md) — how motivation, cognitive load, self-efficacy, contextual learning, character behavior, tone, visual design, engineering, and ethical safeguards connect across ORBIT.
 - [Defined Feature Scope & UX Research Brief](docs/PRODUCT_SCOPE_AND_UX_RESEARCH_BRIEF.md) — the six agreed tools grouped into Money & Trade, Personal & Dates, and Time, plus the app-wide UX audit and validation plan.
+- [Evidence-First Engineering & Debugging Standard](docs/ENGINEERING_DEBUGGING_STANDARD.md) — investigate root causes and search authoritative sources before changing code; then add regression coverage and verify the fix.
 
 ## Features
 
