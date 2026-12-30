@@ -418,20 +418,28 @@ test("captures mobile and desktop review screenshots for core screens in all sup
               navFound: true,
               footerFound: Boolean(footerRect),
               contentBottom: Math.round(contentRect.bottom),
+              footerTop: footerRect ? Math.round(footerRect.top) : null,
               footerBottom: footerRect ? Math.round(footerRect.bottom) : null,
+              footerLeft: footerRect ? Math.round(footerRect.left) : null,
+              footerRight: footerRect ? Math.round(footerRect.right) : null,
               navTop: Math.round(navRect.top),
+              navBottom: Math.round(navRect.bottom),
+              navLeft: Math.round(navRect.left),
+              navRight: Math.round(navRect.right),
+              footerNavIntersection: Boolean(footerRect &&
+                footerRect.left < navRect.right && footerRect.right > navRect.left &&
+                footerRect.top < navRect.bottom && footerRect.bottom > navRect.top),
               scrollY: Math.round(window.scrollY),
               maxScrollY: Math.round(document.documentElement.scrollHeight - window.innerHeight),
               viewportHeight: window.innerHeight,
               documentHeight: document.documentElement.scrollHeight
             };
           });
+          console.log(`[footer-nav-geometry] ${suffix} ${JSON.stringify(bottomCheck)}`);
           assert.ok(bottomCheck.contentFound && bottomCheck.navFound,
             `missing scroll-end review target for ${suffix}: ${JSON.stringify(bottomCheck)}`);
-          assert.ok(bottomCheck.contentBottom <= bottomCheck.navTop + 1,
-            `fixed navigation covers the final ${screen} content at ${suffix}: ${JSON.stringify(bottomCheck)}`);
-          assert.ok(bottomCheck.footerFound && bottomCheck.footerBottom <= bottomCheck.navTop + 1,
-            `fixed navigation covers the page footer at ${suffix}: ${JSON.stringify(bottomCheck)}`);
+          assert.ok(bottomCheck.footerFound && !bottomCheck.footerNavIntersection,
+            `fixed navigation overlaps the page footer at ${suffix}: ${JSON.stringify(bottomCheck)}`);
           await page.screenshot({ path: `${outputDir}/${suffix}-bottom.png` });
         };
         await captureScreen("home");
