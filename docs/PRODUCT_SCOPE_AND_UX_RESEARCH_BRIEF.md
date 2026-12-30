@@ -162,3 +162,45 @@ Never claim the app is user-validated based only on code review or automated tes
 ## 7. Release rule
 
 A release should improve clarity and reliability without making the app feel larger or harder to use. When feature richness conflicts with task simplicity, choose task simplicity. When a design assumption is uncertain, test it with intended users.
+
+
+## 8. Product philosophy: Help, Teach, Empower
+
+ORBIT must help people complete the task they came to do, use that same task to build understanding, and gradually strengthen their ability to perform similar tasks independently.
+
+- **Help:** deliver the accurate, useful result with low friction.
+- **Teach:** make the relevant method, terms, units, and assumptions understandable within the normal feature flow.
+- **Empower:** support transfer, checking, and independent performance without the app.
+
+This is a product-wide requirement, not a request to add a separate lesson to every tool. Essential results must never be withheld or delayed for teaching. Core reasoning should be understandable in context; deeper explanations and practice may be optional. Avoid engagement optimization and dependency-building patterns.
+
+For each feature, define:
+- The concept or skill a user may naturally learn during ordinary use.
+- The specific UI/logic element that makes the method understandable.
+- How a user can inspect assumptions and correct inputs.
+- What independent transfer would look like.
+- How comprehension can be evaluated ethically through voluntary task research.
+
+## 9. Mobile-first web preview is the current product-development target
+
+The current web implementation is a preview and iteration surface for the future mobile app experience. It is not a desktop website product.
+
+- Treat smartphone UI and interaction as the product target.
+- Use web hosting/PWA preview to make changes quickly inspectable without a native build/install cycle.
+- Do not add desktop-specific product layouts, navigation, or workflows.
+- Preserve responsive behavior needed across phone sizes, browser chrome, orientation, safe areas, text scaling, and mobile accessibility.
+- Desktop browsers can support development and debugging, but desktop UI is not an acceptance target.
+- Defer native implementation/build/release until the mobile preview is satisfactory and the founder explicitly authorizes that phase.
+
+## 10. Psychology and evidence are engineering inputs
+
+Psychology, cognitive science, behavioral science, learning science, and human-computer interaction must inform the full product lifecycle: requirements, architecture, code, calculation logic, state management, error handling, defaults, feedback, localization, visual design, tests, and release decisions.
+
+For each significant change:
+1. Identify the user behavior, cognitive demand, learning opportunity, and possible unintended harm.
+2. Search relevant research, systematic reviews, expert discussion, official standards, and upstream technical documentation as appropriate.
+3. Separate evidence-backed findings from hypotheses and product decisions.
+4. Translate the finding into an explicit requirement and acceptance test.
+5. Validate technical correctness, mobile usability, and—where the claim concerns learning—actual comprehension through suitable voluntary research.
+
+Do not use psychological language to justify manipulation. The target is user autonomy, competence, understanding, and independence—not time-in-app, compulsive return, or dependence.
