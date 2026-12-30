@@ -384,6 +384,7 @@ table{min-width:32rem}
 /* Separate, frameless floating companion: full body remains visible and tappable. */
 .virtual-companion{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
 .virtual-companion-trigger{pointer-events:auto;position:absolute;left:calc(100% - 112px);top:calc(100% - 238px);display:grid;place-items:center;width:104px;height:138px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:grab;perspective:700px;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;transition:left 1.15s ease-in-out,top 1.15s ease-in-out}
+.virtual-companion-trigger:not([data-position-ready="true"]){visibility:hidden;transition:none!important}
 .virtual-companion-trigger:active{cursor:grabbing}
 .virtual-companion-trigger[data-dragging="true"]{transition:none;cursor:grabbing}
 .virtual-companion-trigger img{pointer-events:none;position:relative;z-index:2;display:block;width:100px;height:132px;max-width:none;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(22,67,56,.24));transform:translateZ(18px) rotateY(-7deg) rotateX(3deg);transform-style:preserve-3d;animation:virtual-companion-float 3.4s ease-in-out infinite}
