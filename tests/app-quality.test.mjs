@@ -85,10 +85,9 @@ test("Myanmar number words are not shown in other language modes", () => {
   const myanmarWords = (value) => String(value) + "မြန်မာ";
   assert.equal(words("my", myanmarWords)(1000, "MMK"), "1000မြန်မာကျပ်");
   assert.equal(words("en", myanmarWords)(1000, "MMK"), "");
-  assert.equal(words("hi", myanmarWords)(1000, "MMK"), "");
 });
 
-test("every visible translation key exists in English, Myanmar and Hindi", () => {
+test("every visible translation key exists in English and Myanmar", () => {
   const start = html.indexOf("const I18N=") + 11;
   const end = html.indexOf(";\nconst $=", start);
   assert.ok(start >= 11 && end > start, "Translation dictionary not found");
@@ -99,13 +98,13 @@ test("every visible translation key exists in English, Myanmar and Hindi", () =>
     ...[...html.matchAll(/data-i18n-aria="([^"]+)"/g)].map((m) => m[1]),
     ...[...html.matchAll(/\btr\("([^"]+)"\)/g)].map((m) => m[1])
   ];
-  for (const language of ["en", "my", "hi"]) {
+  for (const language of ["en", "my"]) {
     for (const key of keys) assert.ok(dictionary[language]?.[key], "Missing " + language + " translation: " + key);
   }
 });
 
 test("onboarding uses one delegated handler without forcing a screen visible", () => {
-  assert.equal([...html.matchAll(/data-language="/g)].length, 3);
+  assert.equal([...html.matchAll(/data-language="/g)].length, 2);
   assert.doesNotMatch(html, /onclick="orbitPickLanguage/);
   assert.doesNotMatch(html, /screen-home[^>]*style=/);
 });
