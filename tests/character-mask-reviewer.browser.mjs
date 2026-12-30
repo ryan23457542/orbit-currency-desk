@@ -189,6 +189,7 @@ test("mask reviewer accepts current full-body artwork dimensions instead of lega
     await page.waitForFunction(() => !document.querySelector("#save").disabled);
     assert.equal(await page.locator("#view").evaluate(el => el.height), 1400);
     assert.match(await page.locator("#status").textContent(), /Mask JSON loaded/);
+    await page.screenshot({ path: "artifacts/character-mask-reviewer/full-body-reviewer.png", fullPage: true });
     const mismatch = { ...masks, coordinate_space: { width: 1199, height: 1400, units: "source pixels" } };
     await page.locator("#json").setInputFiles({
       name: "wrong-size-mask.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(mismatch))
