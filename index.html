@@ -425,6 +425,8 @@ function fitCompanionArtwork(){
 }
 companionAvatar.addEventListener("load",fitCompanionArtwork);
 if(companionAvatar.complete)fitCompanionArtwork();
+window.addEventListener("resize",fitCompanionArtwork);
+if(window.visualViewport)window.visualViewport.addEventListener("resize",fitCompanionArtwork);
 
 function companionBounds(){
  const rect=companionTrigger.getBoundingClientRect(),viewport=window.visualViewport,width=rect.width||92,height=rect.height||122;
