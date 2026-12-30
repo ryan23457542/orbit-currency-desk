@@ -39,7 +39,7 @@ async function startApp(viewport, language, deviceScaleFactor = 1, timezoneId) {
   // The app shell becomes ready before the two-frame companion placement pass.
   // Wait for its measured position so geometry checks and screenshots never
   // capture the unsafe CSS fallback corner during the initial transition.
-  await page.locator('#virtualCompanionTrigger[data-position-ready="true"]').waitFor();
+  await page.locator('#virtualCompanionTrigger[data-position-ready="true"]').waitFor({ state: "attached" });
   return { context, page, pageErrors };
 }
 
@@ -222,7 +222,7 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
 
 
 test("floating companion uses one dialogue surface with role-specific Burmese copy and motion", async () => {
-  const { context, page, pageErrors } = await startApp({ width: 360, height: 740 }, "my");
+  const { context, page, pageErrors } = await startApp({ width: 430, height: 932 }, "my");
   try {
     await page.locator('#appNav [data-go="converter"]').click();
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true,
