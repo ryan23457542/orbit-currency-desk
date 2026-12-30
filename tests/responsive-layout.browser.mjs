@@ -251,8 +251,11 @@ test("floating companion uses one dialogue surface with role-specific Burmese co
     await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.role==="success"&&document.querySelector("#virtualCompanion").dataset.action==="result");
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Nora");
     assert.match(await page.locator("#virtualCompanionText").textContent(),/Nora/);
+    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"companion-enter-once",
+      "a role change may use the one-time entrance, not a looping character motion");
+    await page.waitForFunction(()=>!document.querySelector("#virtualCompanionAvatar").classList.contains("companion-enter"));
     assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
-      "character artwork must remain still for result feedback");
+      "character artwork must return to a still pose after its one-time entrance");
     const cardRect=await card.boundingBox(),viewport=page.viewportSize();
     assert.ok(cardRect.x>=0&&cardRect.x+cardRect.width<=viewport.width+1,
       "speech card should remain within narrow phone width");
