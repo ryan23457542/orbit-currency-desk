@@ -1,10 +1,12 @@
 # ORBIT Currency Desk
 
-> **Why ORBIT exists:** to make everyday cross-border money and price calculations clearer for ordinary people who depend on daily trade between Myanmar and Moreh, while gently building practical digital and language confidence. Read the [Founder’s Mission & Community Goal](docs/PRODUCT_MISSION.md) for the project’s purpose, intended users, principles, and long-term direction.
+> **Why ORBIT exists:** to make everyday cross-border money and price calculations clearer for ordinary people who depend on daily trade between Myanmar and Moreh—and to help people build understanding and practical independence through ordinary use. **We don't build dependency. We build understanding.** Read the [Founder’s Mission & Community Goal](docs/PRODUCT_MISSION.md) for the project’s purpose, intended users, principles, and long-term direction.
 
 An offline-first everyday utility app for currency, weight and trade calculations, age, calendar dates, and a local clock. Manual rates power calculations; external market references remain separate.
 
 ## Product direction and design standards
+
+- [Whole-Product Philosophy & Mobile Preview Standard](docs/PRODUCT_PHILOSOPHY_AND_MOBILE_PREVIEW_STANDARD.md) — the governing Help → Teach → Empower philosophy, psychology-informed engineering, evidence discipline, mobile-app-first web preview, and native-app transition gate.
 
 - [Founder’s Mission & Community Goal](docs/PRODUCT_MISSION.md) — who ORBIT serves and why it exists.
 - [Everyday Utility Product Roadmap](docs/PRODUCT_ROADMAP.md) — priorities for time, date, age, and later everyday tools.

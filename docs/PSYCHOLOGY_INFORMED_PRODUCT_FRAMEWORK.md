@@ -6,9 +6,9 @@
 
 ## 1. Product promise
 
-ORBIT exists to help people complete useful everyday tasks with less confusion, then—when they choose—help them build practical understanding, digital confidence, and useful knowledge through those same tasks.
+ORBIT helps people complete useful everyday tasks accurately and with less confusion, while deliberately designing ordinary use to build practical understanding, digital confidence, and transferable skills. The goal is not to make people dependent on ORBIT. It is to help them become more capable, including when ORBIT is not available.
 
-The product is a **psychology-informed everyday utility platform**, not a therapy product, a school that users must attend, or an engagement-maximization system. Its first duty is to be accurate, understandable, respectful, and useful. Learning is a supportive layer, never a toll gate.
+The product is a **psychology-informed everyday utility platform**, not a therapy product, a school that users must attend, or an engagement-maximization system. Its first duty is to be accurate, understandable, respectful, and useful. Learning is woven into the task experience where it can help, but never becomes a toll gate or delays an essential result.
 
 Do not claim that ORBIT can treat mental-health conditions, diagnose users, change personality, guarantee motivation, create fluency, or overcome structural hardship. ORBIT is not a substitute for qualified psychological or educational professionals.
 
@@ -40,7 +40,7 @@ Product implications:
 - Keep labels, units, selected currencies, rate direction, and results visible together.
 - Use familiar words before technical vocabulary.
 - Break unfamiliar processes into small steps only when the task genuinely requires them.
-- Use progressive disclosure for optional explanations and advanced controls.
+- Use progressive disclosure for deeper explanations and advanced controls; do not hide the basic reasoning users need to understand the result.
 - Do not hide essential information to achieve a visually minimal screen.
 - Keep input defaults empty when a value is not genuinely known; never invent a quantity or price on the user's behalf.
 
@@ -79,7 +79,7 @@ Product implications:
 
 ## 3. The ORBIT experience loop
 
-Every optional learning interaction should follow a calm, repeatable pattern:
+Every task should be designed with an appropriate opportunity for understanding, whether or not the user opens a separate explanation. Any additional learning interaction should follow a calm, repeatable pattern:
 
 1. **Need:** the user arrives to complete a real task.
 2. **Orient:** show the purpose, relevant inputs, units, and next step.
@@ -137,7 +137,7 @@ Mother tongue remains the primary path. English is a contextual bridge, never a 
 
 ## 6. Lessons, tasks, and practice
 
-Learning features are optional and should be introduced only after the core utility experience is reliable.
+Core learning-through-use is part of the product experience, not a separate feature that must be opted into. Deeper lessons and practice remain optional and should be introduced only after the core utility experience is reliable.
 
 ### Micro-lesson structure
 - One practical concept.
@@ -175,7 +175,7 @@ Learning features are optional and should be introduced only after the core util
 - Keep input, result, and explanation visually connected.
 - Put the result where it is easy to find.
 - Use spacing and grouping to communicate relationships.
-- Keep secondary learning content collapsed or optional until requested.
+- Keep deeper or extended learning content collapsed or optional until requested, while keeping essential calculation reasoning, units, and terminology understandable in the primary flow.
 - Design for short viewports, on-screen keyboards, and touch use.
 
 ### Motion and sound
@@ -259,3 +259,96 @@ These references inform the framework; they do not constitute a claim that ORBIT
 ---
 
 **Guiding principle:** Help people do what they came to do. Help them understand it if they wish. Leave them more capable and still fully in control.
+
+
+## 12. Learning without dependency: product-wide requirement
+
+**We don't build dependency. We build understanding.**
+
+The desired progression is **Help → Teach → Empower**:
+
+1. **Help:** let the person complete the real task accurately and with minimal friction.
+2. **Teach:** use the task itself to make relevant concepts, terms, units, and reasoning understandable.
+3. **Empower:** help the person recognize patterns, check results, transfer the method to new situations, and perform familiar tasks independently.
+
+This is not permission to force instruction into every interaction. The utility must remain fast and complete; learning should be proportionate to the task, embedded naturally, and never used to delay, gate, or withhold the answer. A short worked calculation, visible formula, meaningful labels, a contextual hint, or an optional deeper explanation may be more appropriate than a lesson screen.
+
+For a currency conversion, for example, the interface can show the entered rate direction, the operation used, and a concise worked relationship. A user should be able to understand why multiplication or division was used, not merely receive a number. The same principle should be adapted to weight pricing, totals, profit/loss, date calculations, and future utilities.
+
+Design for transfer, not just completion:
+- Make the method and relevant assumptions inspectable.
+- Use examples that users can edit and compare.
+- Offer low-pressure opportunities to try a similar calculation.
+- Give informative feedback that explains the method, not just right/wrong.
+- Help users learn to check plausibility and detect common input mistakes.
+- Respect the user's choice to move quickly or explore further.
+
+Do not infer learning from repeated use, session length, or engagement. Evaluate understanding and independence through voluntary, consent-based task studies, with privacy-minimizing methods and no shaming or high-stakes testing.
+
+## 13. Psychology-informed engineering and code
+
+Psychology is not confined to visual design. It informs requirements, data flow, domain logic, state transitions, error handling, defaults, feedback, persistence, testing, and architecture.
+
+For each significant implementation decision, ask:
+- What cognitive work does this require the user to do or remember?
+- Does the code preserve user agency, make the system state understandable, and support correction?
+- Does the logic expose enough of its method and assumptions for the interface to explain it accurately?
+- Could a default, notification, reward, or persistence rule create pressure, confusion, or unnecessary dependence?
+- Can the behavior be tested for both correctness and understandable outcomes?
+
+Keep domain calculations deterministic and independently testable. Represent calculation direction, units, rounding, assumptions, and invalid states explicitly so the UI does not need to guess. Avoid hidden state changes and opaque automatic substitutions. Tests should cover not only numeric outputs but also explanation consistency, language keys, error recovery, and important state transitions.
+
+## 14. Research discipline
+
+For product decisions with meaningful psychological or learning implications:
+- Search for relevant primary research, systematic reviews, reputable expert discussion, and applicable accessibility/HCI standards.
+- Prefer evidence that matches the intended task, population, language, and context.
+- Record source links, publication dates, limitations, disagreements, and how the evidence changes a concrete design decision.
+- Separate established findings from hypotheses and founder/product choices.
+- Do not treat a named theory, popular framework, or single expert opinion as universal proof.
+- Validate with intended users where feasible and disclose what has not been tested.
+
+
+## 15. Full-spectrum psychology: beyond UX
+
+Psychology is a foundation for every product dimension—not a synonym for UX. Apply relevant evidence and hypotheses to the whole experience and the systems that produce it.
+
+### Visual perception and first-glance understanding
+Study how users recognize purpose and meaning through visual hierarchy, grouping, contrast, shape, typography, iconography, imagery, color, placement, and familiar conventions. A person should be able to form a reasonably correct first impression of what an element does and what action is expected, without needing to decode an arbitrary design.
+
+### Color and emotional/cultural associations
+Choose colors based on semantic clarity, contrast, accessibility, cultural context, consistency, and the meaning users are likely to infer. Check whether color could falsely imply success, danger, profit, loss, buy, sell, or a system state. Never rely on color alone to communicate essential information. Validate assumptions with the intended community; color meanings are not universal.
+
+### Layout, placement, and mental models
+Treat placement as a cognitive and behavioral decision. Consider where people naturally look, what they expect to find together, how proximity and order shape meaning, how frequently a task is performed, and whether the interface matches familiar real-world or digital mental models. A feature's location should be justified by task context and evidence, not personal taste alone.
+
+### Function, logic, and system behavior
+Apply psychology-informed reasoning to feature purpose, flow, defaults, timing, feedback, calculation explanations, error states, automation, notifications, and data persistence. Consider what users infer about the system, what they must remember, and whether behavior increases clarity and control or creates confusion and dependency.
+
+### Internal engineering
+Architecture and code should support predictable, transparent, explainable, reversible, accessible behavior. Keep user-facing explanations consistent with domain logic. Make important states explicit and testable. The internal implementation matters because it determines what users experience, even when they never see the code.
+
+No discipline or visual technique should be applied mechanically. Treat psychological claims as context-dependent and testable. Include perception, cultural, accessibility, and community factors alongside usability.
+
+## 16. Research-led proposals and founder's role
+
+The team/assistant responsible for product development should proactively research and synthesize relevant evidence, then propose and implement coherent solutions. The founder should not need to repeatedly prompt for psychology research or specify each component's design.
+
+The founder's intended role is primarily to inspect the mobile preview and provide grounded feedback from observing people in their neighborhood/community: what looks immediately understandable, what feels familiar, what is confusing, and what would be more convenient in their real context. This local judgment is valuable evidence about the intended audience, but it does not transfer the responsibility for detailed design, research, or engineering to the founder.
+
+Workflow:
+1. Research the relevant psychological, cognitive, perceptual, behavioral, learning, HCI, accessibility, and cultural evidence.
+2. Identify user needs and local-context assumptions; state what is known versus hypothesized.
+3. Propose the most coherent evidence-informed solution with rationale and trade-offs.
+4. Implement it in the mobile web preview, retaining existing work unless change is justified.
+5. Test the code, logic, accessibility, and real mobile presentation.
+6. Show the founder the preview and invite high-level community/context feedback.
+7. Iterate and record what was learned.
+
+Ask the founder for decisions only when the issue requires their product authority, community knowledge, or a meaningful trade-off—not for every color value, spacing token, button position, or component detail.
+
+## 17. Preserve existing product work while improving it
+
+The philosophy is a standard for evaluating and improving the existing product, not an instruction to erase it. Existing features, UI, design assets, and code remain the baseline. Review each component and preserve what works. Make changes incrementally and with evidence.
+
+Before removing or replacing a significant existing part, assess purpose, dependencies, user impact, data/state implications, accessibility, regression risk, and rollback. Document why a change is necessary and test the replacement. Do not assume that “new psychology” automatically means “new design.”
