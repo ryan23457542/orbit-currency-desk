@@ -4,6 +4,10 @@
 **Applies to:** Product strategy, feature scope, UX, learning, brand, mascot/character system, architecture, code, data, tests, and release decisions  
 **Related:** [Founder’s Mission](PRODUCT_MISSION.md) · [Psychology-Informed Framework](PSYCHOLOGY_INFORMED_PRODUCT_FRAMEWORK.md) · [UX Standard](UX_DESIGN_STANDARD.md) · [Feature Scope & Research Brief](PRODUCT_SCOPE_AND_UX_RESEARCH_BRIEF.md) · [Roadmap](PRODUCT_ROADMAP.md)
 
+## 0. Foundational human-purpose authority
+
+The founder-designated [verbatim conversation record](conversation-records/2026-12-30-formula-and-human-understanding.txt) is a foundational expression of ORBIT's human purpose, not an optional UX reference. The [Foundational Human Purpose & Engineering Guardrails](FOUNDATIONAL_HUMAN_PURPOSE_AND_ENGINEERING_GUARDRAILS.md) translate that source into mandatory requirements across product direction, architecture, code, logic, behavior, design, research, tests, CI, review, and release. Every change must preserve the source's emphasis on human dignity, subtlety, clarity, confidence, and independence. The source record is immutable; add context separately rather than rewriting it.
+
 ## 1. The central philosophy
 
 **We don't build dependency. We build understanding.**
