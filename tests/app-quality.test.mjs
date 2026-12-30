@@ -567,3 +567,41 @@ test("character gallery uses only static character artwork and companion entranc
  assert.match(styles,/@keyframes companion-enter-once/);
  assert.match(html,/companionAvatar\.dataset\.enterPending="true"/);
 });
+
+
+test("stylesheet blocks and comments remain structurally valid", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  const lines = css.split("\n");
+  let depth = 0;
+  let inComment = false;
+  let quote = null;
+  let escaped = false;
+  for (const [index, line] of lines.entries()) {
+    assert.ok(!(depth === 0 && /^\s+[a-z-]+\s*:\s*[^;]+;\s*$/.test(line)),
+      "CSS declaration outside a rule at line " + (index + 1) + ": " + line);
+    for (let cursor = 0; cursor < line.length; cursor++) {
+      const char = line[cursor];
+      const next = line[cursor + 1];
+      if (inComment) {
+        if (char === "*" && next === "/") { inComment = false; cursor++; }
+        continue;
+      }
+      if (quote) {
+        if (escaped) { escaped = false; continue; }
+        if (char === "\\\\") { escaped = true; continue; }
+        if (char === quote) quote = null;
+        continue;
+      }
+      if (char === "/" && next === "*") { inComment = true; cursor++; continue; }
+      assert.ok(!(char === "*" && next === "/"), "orphan CSS comment terminator at line " + (index + 1));
+      if (char === '"' || char === "'") { quote = char; continue; }
+      if (char === "{") depth++;
+      if (char === "}") {
+        depth--;
+        assert.ok(depth >= 0, "unmatched CSS closing brace at line " + (index + 1));
+      }
+    }
+  }
+  assert.equal(inComment, false, "CSS contains an unclosed comment");
+  assert.equal(depth, 0, "CSS blocks must be balanced");
+});
