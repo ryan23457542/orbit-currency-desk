@@ -684,10 +684,10 @@ test("normalizes the visible full-body size of all four floating characters", as
     for (const item of cases) {
       await page.locator(item.button).click();
       const avatar = page.locator("#virtualCompanionAvatar");
-      await page.waitForFunction(() => {
+      await page.waitForFunction(file => {
         const image = document.querySelector("#virtualCompanionAvatar");
-        return image.complete && image.dataset.visualFit === "ready";
-      });
+        return image.complete && image.dataset.visualFit === "ready" && image.src.endsWith(file);
+      }, item.file);
       if (item.file === "Tiko.webp" && sizes.some(size => size.file === "Tiko.webp")) continue;
       const metrics = await avatar.evaluate(image => {
         const box = image.getBoundingClientRect();
