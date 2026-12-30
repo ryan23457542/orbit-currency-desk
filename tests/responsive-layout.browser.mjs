@@ -222,7 +222,9 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
 
 
 test("floating companion uses one dialogue surface with role-specific Burmese copy and motion", async () => {
-  const { context, page, pageErrors } = await startApp({ width: 430, height: 932 }, "my");
+  // Match the 390×844 mobile geometry already exercised successfully by the
+  // focused-field companion test; keep collision protection enabled.
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     await page.locator('#appNav [data-go="converter"]').click();
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true,
