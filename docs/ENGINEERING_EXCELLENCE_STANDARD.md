@@ -127,7 +127,9 @@ Use OWASP ASVS 5.0.0 as a security verification reference and select controls ap
 - Review browser storage, service-worker caching, external navigation, and any future API integration for data exposure.
 - Minimize workflow token permissions and avoid exposing secrets to untrusted pull-request code.
 - Review dependency provenance, update history, advisories, and transitive dependency changes.
-- Pin workflow actions and review third-party action source.
+- Use Dependabot for routine npm and GitHub Actions update proposals; keep major updates separate for deliberate review, and run the full required CI suite on every update.
+- Use CodeQL or an equivalent maintained static-analysis tool for supported application languages. Review alerts and document any accepted risk with rationale and a review date.
+- Pin workflow actions and review third-party action source. Where GitHub workflow dependency lockfiles are available, evaluate adopting them to lock transitive action dependencies as well.
 - Add threat-model notes for new authentication, sensitive data, external API, payment, or privileged deployment features.
 - Define a responsible update/remediation path when a vulnerability is found.
 
@@ -238,6 +240,9 @@ This document is the umbrella engineering standard. Apply it together with:
 - GitHub, [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use)
 - GitHub, [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)
 - Node.js, [Release schedule and supported versions](https://nodejs.org/en/about/previous-releases)
+- GitHub, [Maintaining dependencies securely](https://docs.github.com/en/code-security/concepts/supply-chain-security/best-practices-for-maintaining-dependencies)
+- GitHub, [CodeQL code scanning](https://docs.github.com/en/code-security/concepts/code-scanning/codeql/codeql-code-scanning)
+- GitHub, [Dependabot configuration options](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file)
 - Playwright, [Continuous Integration](https://playwright.dev/docs/ci)
 - Playwright, [Test sharding](https://playwright.dev/docs/test-sharding)
 - Google SRE Workbook, [Canarying Releases](https://sre.google/workbook/canarying-releases/)
