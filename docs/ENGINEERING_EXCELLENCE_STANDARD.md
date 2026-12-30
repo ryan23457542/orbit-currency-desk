@@ -160,7 +160,8 @@ These are goals for observed user experience, not guarantees inferred from a sin
 - Log enough context to reproduce issues: operation, relevant state, error category, and correlation context where appropriate.
 - Monitor user-visible health and define service-level objectives when meaningful usage/operational data exists.
 - Keep changes small and deployable. Use preview environments for PR validation where configured.
-- Production deployment must be gated by required checks and follow the explicitly approved automation policy.
+- Production deployment must be triggered only after the required quality workflow succeeds on `main`; deploy the exact commit SHA that passed those checks, not an unverified later branch head.
+- Serialize production deployments and do not cancel an in-progress deployment. Failed or cancelled quality runs must never deploy.
 - For higher-risk releases, use staged rollout/canary or a reversible release strategy when the hosting platform supports it.
 - Maintain a known-good revision and a documented rollback path. Verify rollback feasibility before high-impact changes.
 - Releases, native builds, and production actions remain subject to their separate authorization requirements.
