@@ -106,7 +106,7 @@ The single large HTML/inline-script structure limits isolation. First strengthen
 Worked examples can help novices understand solution procedures by making steps and relationships inspectable, and research has examined their effects on retention and transfer. This evidence comes mainly from structured learning tasks, not from ORBIT's exact field setting; therefore it supports a cautious design hypothesis rather than a guaranteed outcome.
 
 - Renkl & Atkinson, *Learning from Worked-Out Examples and Problem Solving*, Cambridge University Press: https://www.cambridge.org/core/books/abs/cognitive-load-theory/learning-from-workedout-examples-and-problem-solving/DBA85CE81E9A7B1B090547D12E2F2A04
-- Barbieri et al., *A Meta-Analysis of the Worked Examples Effect on Mathematics Performance* (2023): https://link.springer.com/article/10.1007/s10648-022-09606-5
+- Barbieri et al., *A Meta-Analysis of the Worked Examples Effect on Mathematics Performance* (2023): https://link.springer.com/article/10.1007/s10648-023-09745-1
 - Chen et al., *The Effect of Worked Examples on Learning Solution Steps and Knowledge Transfer* (2023): https://doi.org/10.1080/01443410.2023.2273762
 
 Design implication: show a correct, concise worked relationship near the result; do not add forced practice or extra steps to the calculator flow. Test comprehension and transfer with users before claiming learning impact.
