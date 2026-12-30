@@ -326,8 +326,13 @@ test("loads all original mascot artwork and precaches it for offline use", async
       const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
       if (!appCacheName) return [];
       const cache = await caches.open(appCacheName);
-      return Promise.all(["Orbi.webp", "Milo.webp", "Nora.webp", "Tiko.webp"].map(async file => {
-        const url = new URL(`assets/characters/${file}`, registration.scope).href;
+      return Promise.all([
+        ["Orbi.webp", "Orbi/Orbi.webp"],
+        ["Milo.webp", "Milo/Milo.webp"],
+        ["Nora.webp", "Nora/Nora.webp"],
+        ["Tiko.webp", "Tiko/Tiko.webp"]
+      ].map(async ([file, path]) => {
+        const url = new URL(`assets/characters/${path}`, registration.scope).href;
         return { file, cached: Boolean(await cache.match(url)) };
       }));
     });
