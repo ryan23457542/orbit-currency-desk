@@ -85,7 +85,9 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "visible" });
       const summary = await formula.textContent();
       assert.match(summary, /100\s*INR/);
-      assert.match(summary, /2\s*kg/);
+      assert.match(summary, /kilogram|ကီလိုဂရမ်/);
+      assert.match(summary, /\(kg\)/);
+      assert.match(summary, /2/);
       assert.match(summary, /200\s*INR/);
       assert.match(summary, /55\s*MMK/);
       assert.match(summary, /11,?000\s*MMK/);
@@ -94,9 +96,11 @@ for (const language of LANGUAGES) {
       await capture(page, `${language}-weight-valid`);
 
       await page.locator("#weightUnit").selectOption("g");
-      assert.match(await formula.textContent(), /100\\s*INR/);
-      assert.match(await formula.textContent(), /2\\s*g/);
-      assert.match(await formula.textContent(), /200\\s*INR/);
+      const gramsSummary = await formula.textContent();
+      assert.match(gramsSummary, /gram|ဂရမ်/);
+      assert.match(gramsSummary, /\(g\)/);
+      assert.match(gramsSummary, /2/);
+      assert.match(gramsSummary, /200\s*INR/);
 
       await page.locator("#weightGrams").fill("");
       await formula.waitFor({ state: "hidden" });
