@@ -478,7 +478,7 @@ function positionCompanionCard(){
  const width=card.offsetWidth||Math.min(270,viewWidth-28),height=card.offsetHeight||112;
  const trigger={left:companionPoint.x,top:companionPoint.y,right:companionPoint.x+b.width,bottom:companionPoint.y+b.height};
  const minX=viewLeft+8,minY=viewTop+8,maxX=Math.max(minX,viewLeft+viewWidth-width-8),maxY=Math.max(minY,viewTop+viewHeight-height-8);
- const obstacles=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active h3,.screen.active label,.screen.active .result,.screen.active .status,.screen.active .home-action,input,select,textarea,button,a,[role=button],.nav-item")]
+ const obstacles=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,.screen.active .home-action,#appNav,.screen.active input:focus,.screen.active select:focus,.screen.active textarea:focus,#amountLabel,#manualRateLabel")]
   .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length)
   .map(node=>node.getBoundingClientRect());
  const overlaps=(point,rect)=>point.left<rect.right&&point.left+width>rect.left&&point.top<rect.bottom&&point.top+height>rect.top;
