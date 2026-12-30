@@ -485,7 +485,21 @@ test("explains currency results from the active manual rate in all three languag
     await t.test(language.name, async () => {
       const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
       try {
-        await page.locator('[data-go="converter"]').first().click();
+        const trigger = page.locator("#virtualCompanionTrigger");
+    await page.waitForFunction(() => {
+      const shell = document.querySelector("#appShell");
+      const trigger = document.querySelector("#virtualCompanionTrigger");
+      const rect = trigger.getBoundingClientRect();
+      return shell.classList.contains("ready") && rect.width > 0 && rect.height > 0 &&
+        Number.isFinite(rect.left) && rect.top < window.innerHeight;
+    });
+    const initialTrigger = await trigger.boundingBox();
+    const headerBefore = await page.locator("header.top").boundingBox();
+    assert.ok(initialTrigger && headerBefore &&
+      !(initialTrigger.x < headerBefore.x + headerBefore.width && initialTrigger.x + initialTrigger.width > headerBefore.x &&
+        initialTrigger.y < headerBefore.y + headerBefore.height && initialTrigger.y + initialTrigger.height > headerBefore.y),
+      `companion must be placed after onboarding without covering the header: ${JSON.stringify({ initialTrigger, headerBefore })}`);
+    await page.locator('[data-go="converter"]').first().click();
         await page.locator("#amount").fill("100");
         await page.locator("#manualRate").fill("55");
         await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
