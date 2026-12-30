@@ -850,8 +850,8 @@ test("virtual companion avoids home actions and trade form controls", async () =
       assert.ok(bounds && triggerBounds && !overlaps(triggerBounds, bounds), `companion must avoid home action ${await action.innerText()}`);
     }
     await page.locator('[data-go="trade"]').first().click();
-    await page.locator("#tradeAmount").focus();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
+    await page.locator("#tradeAmount").focus();
     const triggerVisibleAfterTrade = await trigger.evaluate(node => getComputedStyle(node).visibility === "visible");
     if (triggerVisibleAfterTrade) {
       const triggerBoundsAfterTrade = await trigger.boundingBox();
@@ -896,9 +896,17 @@ test("virtual companion follows focused and edited fields with a helpful calcula
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     await page.locator('[data-go="converter"]').first().click();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
     const amount = page.locator("#amount");
     await amount.focus();
-    await page.waitForTimeout(1200);
+    try {
+      await page.waitForFunction(() => {
+        const card = document.querySelector("#virtualCompanionCard");
+        return card && !card.classList.contains("hidden");
+      }, null, { timeout: 3000 });
+    } catch {
+      // Capture the actual placement state below so a missing dialogue has actionable geometry.
+    }
     const focusPlacement = await page.evaluate(() => {
       const rect = element => {
         const r = element?.getBoundingClientRect();
