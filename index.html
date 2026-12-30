@@ -399,6 +399,33 @@ $("characterClose").addEventListener("click",()=>{
 $("characterReopen").addEventListener("click",()=>showCharacter(characterCurrentScreen,true));
 const companionLayer=$("virtualCompanion"),companionTrigger=$("virtualCompanionTrigger");
 let companionPoint=null,companionDrag=null,companionRoamTimer=null,companionSuppressClick=false;
+const companionAvatar=$("virtualCompanionAvatar");
+function fitCompanionArtwork(){
+ if(!companionAvatar.complete||!companionAvatar.naturalWidth||!companionAvatar.naturalHeight)return;
+ try{
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+  canvas.width=companionAvatar.naturalWidth;canvas.height=companionAvatar.naturalHeight;
+  ctx.drawImage(companionAvatar,0,0);
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  let left=canvas.width,top=canvas.height,right=-1,bottom=-1;
+  for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
+   if(pixels[(y*canvas.width+x)*4+3]>20){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y)}
+  }
+  if(right<left||bottom<top)return;
+  const trigger=companionTrigger,boxWidth=trigger.clientWidth||104,boxHeight=trigger.clientHeight||138;
+  const contentWidth=right-left+1,contentHeight=bottom-top+1;
+  const scale=Math.min(boxWidth*.84/contentWidth,boxHeight*.84/contentHeight);
+  const width=canvas.width*scale,height=canvas.height*scale;
+  companionAvatar.style.width=width.toFixed(2)+"px";
+  companionAvatar.style.height=height.toFixed(2)+"px";
+  companionAvatar.style.marginLeft=(((canvas.width/2-(left+right)/2)*scale)).toFixed(2)+"px";
+  companionAvatar.style.marginTop=(((canvas.height/2-(top+bottom)/2)*scale)).toFixed(2)+"px";
+  companionAvatar.dataset.visualFit="ready";
+ }catch(error){companionAvatar.dataset.visualFit="fallback"}
+}
+companionAvatar.addEventListener("load",fitCompanionArtwork);
+if(companionAvatar.complete)fitCompanionArtwork();
+
 function companionBounds(){
  const rect=companionTrigger.getBoundingClientRect(),viewport=window.visualViewport,width=rect.width||92,height=rect.height||122;
  const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
