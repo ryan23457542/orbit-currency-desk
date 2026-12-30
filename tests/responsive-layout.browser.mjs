@@ -320,6 +320,33 @@ test("loads all original mascot artwork and precaches it for offline use", async
         `full-body character failed to load: ${JSON.stringify(character)}`);
       assert.match(character.type, /image\/webp/);
     }
+    const alphaChecks = await page.evaluate(async () => {
+      const paths = ["Orbi/Orbi.webp", "Milo/Milo.webp", "Nora/Nora.webp", "Tiko/Tiko.webp"];
+      return Promise.all(paths.map(async path => {
+        const response = await fetch(new URL(`assets/characters/${path}`, document.baseURI));
+        if (!response.ok) return { path, ok: false };
+        const bitmap = await createImageBitmap(await response.blob());
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width; canvas.height = bitmap.height;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(bitmap, 0, 0);
+        const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+        let transparent = 0, opaque = 0;
+        for (let i = 3; i < pixels.length; i += 4) {
+          if (pixels[i] === 0) transparent++;
+          if (pixels[i] === 255) opaque++;
+        }
+        bitmap.close();
+        return { path, ok: true, width: canvas.width, height: canvas.height, transparent, opaque };
+      }));
+    });
+    for (const alpha of alphaChecks) {
+      assert.ok(alpha.ok && alpha.width > 0 && alpha.height > 0,
+        `character alpha image failed to decode: ${JSON.stringify(alpha)}`);
+      assert.ok(alpha.transparent > 0 && alpha.opaque > 0,
+        `character image must contain both transparent and opaque pixels: ${JSON.stringify(alpha)}`);
+    }
+
     const cachedCharacters = await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       const cacheNames = await caches.keys();
