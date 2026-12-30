@@ -87,7 +87,8 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "hidden" });
       assert.equal((await formula.textContent()).trim(), "");
       assert.equal((await page.locator("#converted").textContent()).trim(), "—");
-      await assertCompanionDoesNotCoverControls(page);\n      await assertNoHorizontalOverflow(page);
+      await assertCompanionDoesNotCoverControls(page);\n      await assertCompanionDoesNotCoverControls(page);
+      await assertNoHorizontalOverflow(page);
       assert.deepEqual(pageErrors, []);
     } finally {
       await context.close();
@@ -128,6 +129,7 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "hidden" });
       assert.equal((await formula.textContent()).trim(), "");
       assert.equal((await page.locator("#weightINR").textContent()).trim(), "—");
+      await assertCompanionDoesNotCoverControls(page);
       await assertNoHorizontalOverflow(page);
       assert.deepEqual(pageErrors, []);
     } finally {
@@ -164,6 +166,7 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "hidden" });
       assert.equal((await formula.textContent()).trim(), "");
       assert.equal((await page.locator("#plAmount").textContent()).trim(), "—");
+      await assertCompanionDoesNotCoverControls(page);
       await assertNoHorizontalOverflow(page);
       assert.deepEqual(pageErrors, []);
     } finally {
