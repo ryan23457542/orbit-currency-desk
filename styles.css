@@ -499,8 +499,14 @@ html[lang="my"] .calendar-month-button{min-height:44px;padding-block:10px;line-h
 /* Mobile performance and deliberate character motion.
    Keep mascots still between screens; only the newly selected companion enters once. */
 .guide-mascot,.home-mascot img,.character-avatar,
-.character-avatar-wrap::before,.virtual-companion-trigger img{
+.character-avatar-wrap::before{
  animation:none!important;
+}
+/* The floating companion stays still while idle, but keeps deliberate
+   interaction feedback such as listening, thinking and result gestures. */
+.virtual-companion[data-action="idle"] .virtual-companion-trigger img,
+.virtual-companion:not([data-action]) .virtual-companion-trigger img{
+ animation:none;
 }
 .virtual-companion-trigger img{
  transform:translateZ(0);
