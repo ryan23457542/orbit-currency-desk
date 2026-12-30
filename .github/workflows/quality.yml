@@ -40,6 +40,8 @@ jobs:
           exit 1
       - name: Run responsive browser checks
         run: node --test tests/responsive-layout.browser.mjs
+      - name: Run populated calculation formula browser checks
+        run: node --test tests/calculation-formulas.browser.mjs
       - name: Run character mask reviewer browser checks
         run: node --test tests/character-mask-reviewer.browser.mjs
       - name: Upload responsive review screenshots
