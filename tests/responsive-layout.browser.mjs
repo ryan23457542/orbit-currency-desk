@@ -151,16 +151,14 @@ test("preserves 320 CSS-pixel reflow across high-density rendering", async t => 
 
 
 
-test("shows a separate interactive 2.5D virtual companion without replacing the static mascot cards", async () => {
+test("shows a separate interactive 2.5D virtual companion alongside the static character gallery", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     const companion = page.locator("#virtualCompanion");
     const trigger = page.locator("#virtualCompanionTrigger");
     const card = page.locator("#virtualCompanionCard");
     await assert.doesNotReject(() => companion.waitFor({ state: "visible" }));
-    assert.equal(await page.locator(".guide-mascot").count(), 4,
-      "the four original static mascot cards must remain");
-    assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
+assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
       "assets/characters/Orbi/Orbi.webp");
     const styles = await trigger.evaluate(element => {
       const style = getComputedStyle(element);
@@ -235,7 +233,7 @@ test("floating companion uses one dialogue surface with role-specific Burmese co
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"listening");
     await page.waitForFunction(()=>!document.querySelector("#virtualCompanionAvatar").classList.contains("companion-enter"));
     assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
-      "character artwork must not inherit mascot-style listening motion");
+      "character artwork must not inherit character-style listening motion");
     await page.locator("#amount").fill("100");
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"thinking");
     assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
@@ -254,61 +252,21 @@ test("floating companion uses one dialogue surface with role-specific Burmese co
   } finally { await context.close(); }
 });
 
-test("loads all original mascot artwork and precaches it for offline use", async () => {
-  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
-  try {
-    const imageResults = await page.evaluate(async () => {
-      const images = [...document.querySelectorAll('img[src*="/assets/mascots/"], img[src^="assets/mascots/"]')];
-      return await Promise.all(images.map(async image => {
-        image.loading = "eager";
-        let decodeError = null;
-        try { await image.decode(); } catch (error) { decodeError = String(error); }
-        let response = null;
-        try {
-          const fetched = await fetch(image.currentSrc || image.src, { cache: "no-store" });
-          response = { status: fetched.status, contentType: fetched.headers.get("content-type"), bytes: (await fetched.arrayBuffer()).byteLength };
-        } catch (error) { response = { error: String(error) }; }
-        return {
-          src: new URL(image.getAttribute("src"), document.baseURI).pathname,
-          width: image.naturalWidth,
-          height: image.naturalHeight,
-          complete: image.complete,
-          decodeError,
-          response,
-          fallback: image.parentElement.classList.contains("mascot-image-fallback")
-        };
-      }));
-    });
-    assert.equal(imageResults.length, 5, "expected home mascot and the four unchanged static guide-card images");
-    for (const image of imageResults) {
-      assert.ok(image.width > 0 && image.height > 0, `mascot did not decode: ${JSON.stringify(image)}`);
-      assert.equal(image.fallback, false, `mascot fallback appeared despite expected image: ${image.src}`);
-    }
-
-    const guideSources = await page.locator(".guide-mascot").evaluateAll(images =>
-      images.map(image => new URL(image.getAttribute("src"), document.baseURI).pathname.split("/").pop())
-    );
-    assert.deepEqual(guideSources, [
-      "welcome.webp", "calculator-guide.webp", "success.webp", "help.webp"
-    ], "the four static mascot role cards must retain their original artwork order");
-
-    const cachedMascots = await page.evaluate(async () => {
-      const registration = await navigator.serviceWorker.ready;
-      const cacheNames = await caches.keys();
-      const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
-      if (!appCacheName) return [];
-      const cache = await caches.open(appCacheName);
-      return Promise.all(["welcome.webp", "calculator-guide.webp", "success.webp", "help.webp"].map(async file => {
-        const url = new URL(`assets/mascots/${file}`, registration.scope).href;
-        return { file, cached: Boolean(await cache.match(url)) };
-      }));
-    });
-    assert.deepEqual(cachedMascots, [
-      { file: "welcome.webp", cached: true },
-      { file: "calculator-guide.webp", cached: true },
-      { file: "success.webp", cached: true },
-      { file: "help.webp", cached: true }
-    ], "all four mascot assets must be present in the service-worker app-shell cache");
+test("shows all four character artworks as static gallery images", async () => {
+ const {context,page,pageErrors}=await startApp({width:390,height:844},"my");
+ try {
+  const images=page.locator(".character-gallery-image");
+  assert.equal(await images.count(),4);
+  const results=await images.evaluateAll(async nodes=>Promise.all(nodes.map(async image=>{
+   image.loading="eager";await image.decode();const response=await fetch(image.currentSrc||image.src,{cache:"no-store"});
+   return {name:image.alt,path:new URL(image.getAttribute("src"),document.baseURI).pathname,width:image.naturalWidth,height:image.naturalHeight,ok:response.ok,animation:getComputedStyle(image).animationName};
+  })));
+  assert.deepEqual(results.map(x=>x.name),["Orbi","Milo","Nora","Tiko"]);
+  assert.deepEqual(results.map(x=>x.path.split("/").slice(-2).join("/")),["Orbi/Orbi.webp","Milo/Milo.webp","Nora/Nora.webp","Tiko/Tiko.webp"]);
+  for(const item of results){assert.ok(item.ok&&item.width>0&&item.height>0,`character image failed: ${JSON.stringify(item)}`);assert.equal(item.animation,"none");}
+  assert.deepEqual(pageErrors,[]);
+ } finally {await context.close();}
+});
 
     const characterResults = await page.evaluate(async () => {
       const images = [document.querySelector("#characterAvatar"), document.querySelector("#virtualCompanionAvatar")];
@@ -842,7 +800,7 @@ test("normalizes the visible full-body size of all four floating characters", as
     assert.equal(unique.length, 4, "expected to measure Orbi, Milo, Tiko and Nora");
     const heights = unique.map(item => item.height);
     assert.ok(unique.every(item => item.fitBoxWidth === item.actualBoxWidth && item.fitBoxHeight === item.actualBoxHeight),
-      `each mascot must be fitted using the visible trigger's measured box: ${JSON.stringify(unique)}`);
+      `each character must be fitted using the visible trigger's measured box: ${JSON.stringify(unique)}`);
     assert.ok(Math.max(...heights) - Math.min(...heights) <= 3,
       `visible character heights should be normalized within 3px: ${JSON.stringify(unique)}`);
     const visualWidthLimit = await page.locator("#virtualCompanionTrigger").evaluate(trigger => trigger.clientWidth * .90);
@@ -854,38 +812,17 @@ test("normalizes the visible full-body size of all four floating characters", as
   }
 });
 
-test("character artwork stays separate from the four mascot illustrations and has no mascot-style looping motion", async () => {
-  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
-  try {
-    const result = await page.evaluate(() => {
-      const mascotImages = [...document.querySelectorAll(".guide-mascot, .home-mascot img")];
-      const character = document.querySelector("#virtualCompanionAvatar");
-      const mascotSources = mascotImages.map(image => new URL(image.getAttribute("src"), location.href).pathname);
-      const characterSource = new URL(character.getAttribute("src"), location.href).pathname;
-      const roles = ["welcome", "guide", "success", "help"];
-      const actions = ["idle", "listening", "thinking", "explaining", "result"];
-      const animationNames = [];
-      const layer = document.querySelector("#virtualCompanion");
-      for (const role of roles) {
-        for (const action of actions) {
-          layer.dataset.role = role;
-          layer.dataset.action = action;
-          animationNames.push(getComputedStyle(character).animationName);
-        }
-      }
-      return { mascotSources, characterSource, animationNames, mascotCount: document.querySelectorAll(".guide-mascot").length };
-    });
-    assert.equal(result.mascotCount, 4, "the four mascot illustrations remain a separate set");
-    assert.ok(result.mascotSources.every(source => source.includes("/assets/mascots/")),
-      "home and guide mascot elements must only reference mascot artwork");
-    assert.ok(result.characterSource.includes("/assets/characters/"),
-      "the virtual companion must only reference character artwork");
-    assert.ok(result.animationNames.every(name => name === "none"),
-      "mascot-style role/action loops must not be applied to character artwork");
-    assert.deepEqual(pageErrors, []);
-  } finally {
-    await context.close();
-  }
+test("character gallery and virtual companion reference only character artwork", async () => {
+ const {context,page,pageErrors}=await startApp({width:390,height:844},"en");
+ try {
+  const result=await page.evaluate(()=>{const images=[...document.querySelectorAll(".character-gallery-image")];return {count:images.length,sources:images.map(x=>new URL(x.getAttribute("src"),location.href).pathname),companion:new URL(document.querySelector("#virtualCompanionAvatar").getAttribute("src"),location.href).pathname,animations:images.map(x=>getComputedStyle(x).animationName)};});
+  assert.equal(result.count,4);
+  assert.deepEqual(result.sources.map(x=>x.split("/").pop()),["Orbi.webp","Milo.webp","Nora.webp","Tiko.webp"]);
+  assert.ok(result.sources.every(x=>x.includes("/assets/characters/")));
+  assert.ok(result.companion.includes("/assets/characters/"));
+  assert.ok(result.animations.every(x=>x==="none"));
+  assert.deepEqual(pageErrors,[]);
+ } finally {await context.close();}
 });
 
 test("virtual companion avoids home actions and trade form controls", async () => {
