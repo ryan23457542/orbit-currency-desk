@@ -109,7 +109,8 @@ Maintain coverage for:
 - Keep permissions least-privilege at workflow and job level. Use read-only defaults; grant write permissions only to the job that needs them.
 - Pin third-party GitHub Actions to verified full commit SHAs, or use GitHub's workflow dependency lockfile where available. Review action source and update pins deliberately.
 - Commit the package-manager lockfile when introducing npm-managed dependencies; use `npm ci` in CI for reproducible installs. Do not claim reproducibility while installing untracked, unpinned packages.
-- Cache package downloads and browser binaries with keys that include operating system and relevant tool versions. Treat caches as disposable optimizations, never as required build inputs.
+- Cache package-manager download data with the package manager's supported setup action (for npm, `actions/setup-node` with `cache: npm`) and a lockfile-based key. This does not cache `node_modules`.
+- Do not cache Playwright browser binaries by default. Playwright's CI guidance notes that restoring browser binaries can take as long as downloading them, while Linux system dependencies are not cached. Consider browser caching only after measuring a repeatable net time saving; if enabled, key it by OS and the exact Playwright version. Treat every cache as disposable and never as a required build input.
 - Use workflow concurrency groups to cancel superseded PR runs when safe.
 - Split independent test groups into separate jobs only when measurements show a net improvement and resource contention does not reduce stability. Playwright's CI guidance recommends conservative worker counts for reproducibility; use sharding or parallel jobs only after measuring.
 - Keep artifacts useful: upload screenshots, traces, logs, and reports on failure or when a reviewer needs them. Set sensible retention.
