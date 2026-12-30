@@ -1,0 +1,78 @@
+name: ORBIT character cutout preview
+
+on:
+  push:
+    branches:
+      - tools/free-character-cutout-workflow
+    paths:
+      - ".github/workflows/character-cutout-preview.yml"
+      - "tools/character-assets/**"
+      - "assets/characters/Orbi/Orbi.webp"
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install open-source image tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "rembg[cpu]" pillow opencv-python-headless numpy cairosvg
+      - name: Create transparent Orbi preview
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from rembg import remove, new_session
+          from PIL import Image
+          import io
+
+          source = Path("assets/characters/Orbi/Orbi.webp")
+          if not source.exists():
+              raise SystemExit(f"Missing source image: {source}")
+
+          original = Image.open(source).convert("RGBA")
+          source_bytes = source.read_bytes()
+          session = new_session("u2net")
+          cutout = remove(
+              source_bytes,
+              session=session,
+              post_process_mask=True,
+              alpha_matting=True,
+              alpha_matting_foreground_threshold=240,
+              alpha_matting_background_threshold=10,
+              alpha_matting_erode_size=10,
+          )
+          result = Image.open(io.BytesIO(cutout)).convert("RGBA")
+          if result.size != original.size:
+              result = result.resize(original.size, Image.Resampling.LANCZOS)
+
+          out = Path("artifacts/orbi-transparent-preview.png")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          result.save(out, format="PNG", optimize=True)
+
+          alpha = result.getchannel("A")
+          amin, amax = alpha.getextrema()
+          transparent = sum(1 for value in alpha.getdata() if value == 0)
+          total = result.width * result.height
+          print(f"Dimensions: {result.width}x{result.height}")
+          print(f"Alpha range: {amin}..{amax}")
+          print(f"Fully transparent pixels: {transparent}/{total} ({transparent/total:.1%})")
+          if amax == 0 or transparent == 0:
+              raise SystemExit("Cutout did not produce usable transparency.")
+          PY
+      - name: Upload preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbi-transparent-preview
+          path: artifacts/orbi-transparent-preview.png
+          if-no-files-found: error
+          retention-days: 7
