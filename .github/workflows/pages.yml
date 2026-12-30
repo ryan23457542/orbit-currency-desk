@@ -1,34 +1,51 @@
 name: Deploy ORBIT Currency Desk to GitHub Pages
 on:
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["ORBIT quality checks"]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Checkout the exact commit that passed quality checks
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Stamp the service worker with this commit
-        run: sed -i "s/__ORBIT_BUILD_ID__/${GITHUB_SHA}/g" sw.js
+        # GITHUB_SHA is the workflow_run context; head_sha is the exact upstream commit that passed CI.
+        env:
+          ORBIT_BUILD_ID: ${{ github.event.workflow_run.head_sha }}
+        run: sed -i "s/__ORBIT_BUILD_ID__/${ORBIT_BUILD_ID}/g" sw.js
       - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: .
+          include-hidden-files: true
   deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

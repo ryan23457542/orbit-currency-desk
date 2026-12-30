@@ -280,8 +280,20 @@ test("currency picker exposes dialog state and restores keyboard focus", () => {
   assert.match(html, /else if\(!e\.shiftKey&&document\.activeElement===last\)/);
 });
 
-test("deployed service worker is stamped with the commit and Pages build", () => {
+test("production Pages deployment waits for successful main CI and stamps the verified commit", () => {
   const workflow = readFileSync(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
+  assert.match(workflow, /workflow_run:/);
+  assert.match(workflow, /branches: \[main\]/);
+  assert.match(workflow, /github\.event\.workflow_run\.conclusion == 'success'/);
+  assert.match(workflow, /github\.event\.workflow_run\.event == 'push'/);
+  assert.match(workflow, /ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.match(workflow, /cancel-in-progress: false/);
+  assert.match(workflow, /include-hidden-files: true/);
+  assert.match(workflow, /pages: read/);
+  assert.match(workflow, /pages: write/);
+  assert.match(workflow, /id-token: write/);
+  assert.match(workflow, /actions: read/);
+  assert.doesNotMatch(workflow, /workflow_dispatch:/);
   assert.match(workflow, /Stamp the service worker with this commit/);
   assert.match(workflow, /__ORBIT_BUILD_ID__/);
   assert.match(workflow, /GITHUB_SHA/);
