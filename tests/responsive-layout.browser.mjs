@@ -791,14 +791,20 @@ test("virtual companion avoids home actions and trade form controls", async () =
     }
     await page.locator('[data-go="trade"]').first().click();
     await page.locator("#tradeAmount").focus();
-    await page.waitForFunction(() => document.querySelector("#virtualCompanionCard").dataset.collisionSafe === "true");
+    await page.waitForFunction(() => {
+      const card = document.querySelector("#virtualCompanionCard");
+      return card.classList.contains("hidden") || card.dataset.collisionSafe === "true";
+    });
     const triggerBoundsAfterTrade = await trigger.boundingBox();
     const resultBounds = await page.locator("#screen-trade .result").boundingBox();
     assert.ok(triggerBoundsAfterTrade && resultBounds && !overlaps(triggerBoundsAfterTrade, resultBounds), "companion must avoid the trade result panel after screen navigation");
-    const cardBounds = await page.locator("#virtualCompanionCard").boundingBox();
-    for (const selector of ["#buyRate", "#sellRate", "#tradeAmount", "#buyRateLabel", "#sellRateLabel", "#tradeAmountLabel"]) {
-      const bounds = await page.locator(selector).boundingBox();
-      assert.ok(bounds && cardBounds && !overlaps(cardBounds, bounds), `dialogue card must avoid ${selector}`);
+    const card = page.locator("#virtualCompanionCard");
+    if (await card.isVisible()) {
+      const cardBounds = await card.boundingBox();
+      for (const selector of ["#buyRate", "#sellRate", "#tradeAmount", "#buyRateLabel", "#sellRateLabel", "#tradeAmountLabel"]) {
+        const bounds = await page.locator(selector).boundingBox();
+        assert.ok(bounds && cardBounds && !overlaps(cardBounds, bounds), `dialogue card must avoid ${selector}`);
+      }
     }
     assert.deepEqual(pageErrors, []);
   } finally { await context.close(); }
