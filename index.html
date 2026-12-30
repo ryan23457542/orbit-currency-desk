@@ -400,6 +400,7 @@ $("characterReopen").addEventListener("click",()=>showCharacter(characterCurrent
 const companionLayer=$("virtualCompanion"),companionTrigger=$("virtualCompanionTrigger");
 let companionPoint=null,companionDrag=null,companionRoamTimer=null,companionSuppressClick=false;
 const companionAvatar=$("virtualCompanionAvatar");
+let companionFitObserver=null;
 function fitCompanionArtwork(){
  if(!companionAvatar.complete||!companionAvatar.naturalWidth||!companionAvatar.naturalHeight)return;
  const trigger=companionTrigger,boxWidth=trigger.clientWidth,boxHeight=trigger.clientHeight;
@@ -438,7 +439,7 @@ if(companionAvatar.complete)fitCompanionArtwork();
 // Observe the component box itself. It becomes measurable when onboarding hides
 // and the app shell is revealed, even though the viewport did not resize.
 if(typeof ResizeObserver==="function"){
- const companionFitObserver=new ResizeObserver(fitCompanionArtwork);
+ companionFitObserver=new ResizeObserver(fitCompanionArtwork);
  companionFitObserver.observe(companionTrigger);
 }
 window.addEventListener("resize",fitCompanionArtwork);
