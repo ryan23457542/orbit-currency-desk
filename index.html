@@ -494,6 +494,9 @@ function positionCompanionCard(){
   .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length)
   .map(node=>node.getBoundingClientRect());
  const overlaps=(point,rect)=>point.left<rect.right&&point.left+width>rect.left&&point.top<rect.bottom&&point.top+height>rect.top;
+ // Evaluate likely positions first, then use a bounded coarse scan only if
+ // necessary. The former 12px full-viewport grid sorted every candidate and
+ // repeatedly rescored it, making field focus and dragging expensive on phones.
  const candidates=[];
  const add=(left,top)=>{
   const point={left:Math.max(minX,Math.min(maxX,left)),top:Math.max(minY,Math.min(maxY,top))};
@@ -503,18 +506,23 @@ function positionCompanionCard(){
  add(trigger.right-width,trigger.bottom+12);
  add(trigger.left-width-12,trigger.top);
  add(trigger.right+12,trigger.top);
- for(let y=minY;y<=maxY;y+=12)for(let x=minX;x<=maxX;x+=12)add(x,y);
- const score=point=>{
-  const hits=obstacles.reduce((count,rect)=>count+(overlaps(point,rect)?1:0),0);
-  return hits+(overlaps(point,trigger)?10000:0);
- };
- candidates.sort((a,b2)=>score(a)-score(b2));
- const chosen=candidates[0],collisionCount=score(chosen);
- card.dataset.collisionSafe=String(collisionCount===0);
- card.dataset.collisionCount=String(collisionCount);
- // A least-bad overlap is still an overlap. Never cover calculator content:
- // keep the dialogue closed until a genuinely clear viewport position exists.
- if(collisionCount!==0){
+ add(minX,minY);add(maxX,minY);add(minX,maxY);add(maxX,maxY);
+ const safe=point=>!overlaps(point,trigger)&&!obstacles.some(rect=>overlaps(point,rect));
+ let chosen=candidates.find(safe);
+ if(!chosen){
+  outer: for(let y=minY;y<=maxY;y+=24){
+   for(let x=minX;x<=maxX;x+=24){
+    const point={left:x,top:y};
+    if(safe(point)){chosen=point;break outer}
+   }
+  }
+ }
+ const collisionSafe=Boolean(chosen);
+ card.dataset.collisionSafe=String(collisionSafe);
+ card.dataset.collisionCount=String(collisionSafe?0:1);
+ // Never cover calculator content: keep the dialogue closed until a clear
+ // position exists. No candidate sorting or repeated layout reads are needed.
+ if(!chosen){
   card.classList.add("hidden");
   companionTrigger.setAttribute("aria-expanded","false");
   return false;
