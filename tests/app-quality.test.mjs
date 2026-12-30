@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -290,13 +294,20 @@ test("production Pages deployment waits for successful main CI and stamps the ve
   assert.match(workflow, /include-hidden-files: true/);
   assert.match(workflow, /actions\/configure-pages@[0-9a-f]{40} # v6\.0\.0/);
   assert.match(workflow, /actions\/upload-pages-artifact@[0-9a-f]{40} # v5\.0\.1/);
+  assert.match(workflow, /Stamp the service worker with this commit and assemble site/);
+  assert.match(workflow, /bash scripts\/build-site\.sh _site/);
+  assert.match(workflow, /path: _site/);
+  assert.doesNotMatch(workflow, /path: \./);
+  assert.doesNotMatch(workflow, /cp -R (docs|tests|tools)/);
   assert.match(workflow, /pages: read/);
   assert.match(workflow, /pages: write/);
   assert.match(workflow, /id-token: write/);
   assert.match(workflow, /actions: read/);
   assert.doesNotMatch(workflow, /workflow_dispatch:/);
   assert.match(workflow, /Stamp the service worker with this commit/);
-  assert.match(workflow, /__ORBIT_BUILD_ID__/);
+  const stagingScript = readFileSync(new URL("../scripts/build-site.sh", import.meta.url), "utf8");
+  assert.match(stagingScript, /__ORBIT_BUILD_ID__/);
+  assert.match(stagingScript, /ORBIT_BUILD_ID/);
   assert.match(workflow, /GITHUB_SHA/);
 });
 
@@ -621,4 +632,35 @@ test("stylesheet blocks and comments remain structurally valid", () => {
   }
   assert.equal(inComment, false, "CSS contains an unclosed comment");
   assert.equal(depth, 0, "CSS blocks must be balanced");
+});
+
+
+test("production site staging includes only runtime files and stamps the verified commit", () => {
+  const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
+  const destination = mkdtempSync(join(tmpdir(), "orbit-pages-site-"));
+  const buildId = "0123456789abcdef0123456789abcdef01234567";
+  try {
+    execFileSync("bash", [join(repositoryRoot, "scripts", "build-site.sh"), destination], {
+      cwd: repositoryRoot,
+      env: { ...process.env, ORBIT_BUILD_ID: buildId },
+      stdio: "pipe"
+    });
+    for (const path of [
+      "index.html", "styles.css", "manifest.webmanifest", "sw.js", ".nojekyll",
+      "assets", "icons/icon.svg", "previews/pr-66/index.html"
+    ]) {
+      assert.ok(existsSync(join(destination, path)), "missing production site path: " + path);
+    }
+    for (const path of [
+      "README.md", "SECURITY.md", "capacitor.config.ts", "package.json",
+      "docs", "tests", "tools"
+    ]) {
+      assert.equal(existsSync(join(destination, path)), false, "development-only path staged: " + path);
+    }
+    const stagedWorker = readFileSync(join(destination, "sw.js"), "utf8");
+    assert.ok(stagedWorker.includes(buildId), "service worker must contain the verified build SHA");
+    assert.ok(!stagedWorker.includes("__ORBIT_BUILD_ID__"), "service worker build placeholder must be replaced");
+  } finally {
+    rmSync(destination, { recursive: true, force: true });
+  }
 });
