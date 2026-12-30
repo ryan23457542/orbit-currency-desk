@@ -468,7 +468,7 @@ function companionSafe(x,y){
  const b=companionBounds();
  if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
  const candidate={left:x,top:y,right:x+b.width,bottom:y+b.height};
- const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine,.home-action")]
+ const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active .currency-trigger,.screen.active .swap-button,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine,.home-action")]
   .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length&&!(node.matches(".card")&&node.querySelector("input,select,textarea")));
  const obstacles=controls.flatMap(companionObstacleRects);
  if(obstacles.some(r=>candidate.left<r.right&&candidate.right>r.left&&candidate.top<r.bottom&&candidate.bottom>r.top))return false;
@@ -490,7 +490,7 @@ function positionCompanionCard(){
  const width=card.offsetWidth||Math.min(270,viewWidth-28),height=card.offsetHeight||112;
  const trigger={left:companionPoint.x,top:companionPoint.y,right:companionPoint.x+b.width,bottom:companionPoint.y+b.height};
  const minX=viewLeft+8,minY=viewTop+8,maxX=Math.max(minX,viewLeft+viewWidth-width-8),maxY=Math.max(minY,viewTop+viewHeight-height-8);
- const obstacles=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,.screen.active .home-action,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine")]
+ const obstacles=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,.screen.active .home-action,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active .currency-trigger,.screen.active .swap-button,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine")]
   .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length)
   .flatMap(companionObstacleRects);
  const overlaps=(point,rect)=>point.left<rect.right&&point.left+width>rect.left&&point.top<rect.bottom&&point.top+height>rect.top;
@@ -533,7 +533,7 @@ function positionCompanionCard(){
 }
 function findCompanionSpot(){
  const b=companionBounds(),current=companionPoint;
- const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine,.home-action")]
+ const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active .currency-trigger,.screen.active .swap-button,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine,.home-action")]
   .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length&&!(node.matches(".card")&&node.querySelector("input,select,textarea")));
  const obstacles=controls.flatMap(companionObstacleRects);
  const safe=(x,y)=>{
