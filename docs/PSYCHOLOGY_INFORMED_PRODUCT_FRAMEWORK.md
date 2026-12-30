@@ -6,9 +6,9 @@
 
 ## 1. Product promise
 
-ORBIT exists to help people complete useful everyday tasks with less confusion, then—when they choose—help them build practical understanding, digital confidence, and useful knowledge through those same tasks.
+ORBIT helps people complete useful everyday tasks accurately and with less confusion, while deliberately designing ordinary use to build practical understanding, digital confidence, and transferable skills. The goal is not to make people dependent on ORBIT. It is to help them become more capable, including when ORBIT is not available.
 
-The product is a **psychology-informed everyday utility platform**, not a therapy product, a school that users must attend, or an engagement-maximization system. Its first duty is to be accurate, understandable, respectful, and useful. Learning is a supportive layer, never a toll gate.
+The product is a **psychology-informed everyday utility platform**, not a therapy product, a school that users must attend, or an engagement-maximization system. Its first duty is to be accurate, understandable, respectful, and useful. Learning is woven into the task experience where it can help, but never becomes a toll gate or delays an essential result.
 
 Do not claim that ORBIT can treat mental-health conditions, diagnose users, change personality, guarantee motivation, create fluency, or overcome structural hardship. ORBIT is not a substitute for qualified psychological or educational professionals.
 
@@ -40,7 +40,7 @@ Product implications:
 - Keep labels, units, selected currencies, rate direction, and results visible together.
 - Use familiar words before technical vocabulary.
 - Break unfamiliar processes into small steps only when the task genuinely requires them.
-- Use progressive disclosure for optional explanations and advanced controls.
+- Use progressive disclosure for deeper explanations and advanced controls; do not hide the basic reasoning users need to understand the result.
 - Do not hide essential information to achieve a visually minimal screen.
 - Keep input defaults empty when a value is not genuinely known; never invent a quantity or price on the user's behalf.
 
@@ -79,7 +79,7 @@ Product implications:
 
 ## 3. The ORBIT experience loop
 
-Every optional learning interaction should follow a calm, repeatable pattern:
+Every task should be designed with an appropriate opportunity for understanding, whether or not the user opens a separate explanation. Any additional learning interaction should follow a calm, repeatable pattern:
 
 1. **Need:** the user arrives to complete a real task.
 2. **Orient:** show the purpose, relevant inputs, units, and next step.
@@ -137,7 +137,7 @@ Mother tongue remains the primary path. English is a contextual bridge, never a 
 
 ## 6. Lessons, tasks, and practice
 
-Learning features are optional and should be introduced only after the core utility experience is reliable.
+Core learning-through-use is part of the product experience, not a separate feature that must be opted into. Deeper lessons and practice remain optional and should be introduced only after the core utility experience is reliable.
 
 ### Micro-lesson structure
 - One practical concept.
@@ -175,7 +175,7 @@ Learning features are optional and should be introduced only after the core util
 - Keep input, result, and explanation visually connected.
 - Put the result where it is easy to find.
 - Use spacing and grouping to communicate relationships.
-- Keep secondary learning content collapsed or optional until requested.
+- Keep deeper or extended learning content collapsed or optional until requested, while keeping essential calculation reasoning, units, and terminology understandable in the primary flow.
 - Design for short viewports, on-screen keyboards, and touch use.
 
 ### Motion and sound
@@ -259,3 +259,51 @@ These references inform the framework; they do not constitute a claim that ORBIT
 ---
 
 **Guiding principle:** Help people do what they came to do. Help them understand it if they wish. Leave them more capable and still fully in control.
+
+
+## 12. Learning without dependency: product-wide requirement
+
+**We don't build dependency. We build understanding.**
+
+The desired progression is **Help → Teach → Empower**:
+
+1. **Help:** let the person complete the real task accurately and with minimal friction.
+2. **Teach:** use the task itself to make relevant concepts, terms, units, and reasoning understandable.
+3. **Empower:** help the person recognize patterns, check results, transfer the method to new situations, and perform familiar tasks independently.
+
+This is not permission to force instruction into every interaction. The utility must remain fast and complete; learning should be proportionate to the task, embedded naturally, and never used to delay, gate, or withhold the answer. A short worked calculation, visible formula, meaningful labels, a contextual hint, or an optional deeper explanation may be more appropriate than a lesson screen.
+
+For a currency conversion, for example, the interface can show the entered rate direction, the operation used, and a concise worked relationship. A user should be able to understand why multiplication or division was used, not merely receive a number. The same principle should be adapted to weight pricing, totals, profit/loss, date calculations, and future utilities.
+
+Design for transfer, not just completion:
+- Make the method and relevant assumptions inspectable.
+- Use examples that users can edit and compare.
+- Offer low-pressure opportunities to try a similar calculation.
+- Give informative feedback that explains the method, not just right/wrong.
+- Help users learn to check plausibility and detect common input mistakes.
+- Respect the user's choice to move quickly or explore further.
+
+Do not infer learning from repeated use, session length, or engagement. Evaluate understanding and independence through voluntary, consent-based task studies, with privacy-minimizing methods and no shaming or high-stakes testing.
+
+## 13. Psychology-informed engineering and code
+
+Psychology is not confined to visual design. It informs requirements, data flow, domain logic, state transitions, error handling, defaults, feedback, persistence, testing, and architecture.
+
+For each significant implementation decision, ask:
+- What cognitive work does this require the user to do or remember?
+- Does the code preserve user agency, make the system state understandable, and support correction?
+- Does the logic expose enough of its method and assumptions for the interface to explain it accurately?
+- Could a default, notification, reward, or persistence rule create pressure, confusion, or unnecessary dependence?
+- Can the behavior be tested for both correctness and understandable outcomes?
+
+Keep domain calculations deterministic and independently testable. Represent calculation direction, units, rounding, assumptions, and invalid states explicitly so the UI does not need to guess. Avoid hidden state changes and opaque automatic substitutions. Tests should cover not only numeric outputs but also explanation consistency, language keys, error recovery, and important state transitions.
+
+## 14. Research discipline
+
+For product decisions with meaningful psychological or learning implications:
+- Search for relevant primary research, systematic reviews, reputable expert discussion, and applicable accessibility/HCI standards.
+- Prefer evidence that matches the intended task, population, language, and context.
+- Record source links, publication dates, limitations, disagreements, and how the evidence changes a concrete design decision.
+- Separate established findings from hypotheses and founder/product choices.
+- Do not treat a named theory, popular framework, or single expert opinion as universal proof.
+- Validate with intended users where feasible and disclose what has not been tested.
