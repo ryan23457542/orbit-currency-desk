@@ -455,16 +455,23 @@ function companionBounds(){
  const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
  return {width,height,maxX:Math.max(8,viewWidth-width-8),maxY:Math.max(8,viewHeight-height-96)};
 }
+function companionObstacleRects(node){
+ if(node.tagName==="LABEL"){
+  const range=document.createRange();
+  range.selectNodeContents(node);
+  const rects=[...range.getClientRects()].filter(rect=>rect.width>0&&rect.height>0);
+  if(rects.length)return rects;
+ }
+ return [node.getBoundingClientRect()];
+}
 function companionSafe(x,y){
  const b=companionBounds();
  if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
  const candidate={left:x,top:y,right:x+b.width,bottom:y+b.height};
  const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine,.home-action")]
   .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length&&!(node.matches(".card")&&node.querySelector("input,select,textarea")));
- if(controls.some(node=>{
-  const r=node.getBoundingClientRect();
-  return candidate.left<r.right&&candidate.right>r.left&&candidate.top<r.bottom&&candidate.bottom>r.top;
- }))return false;
+ const obstacles=controls.flatMap(companionObstacleRects);
+ if(obstacles.some(r=>candidate.left<r.right&&candidate.right>r.left&&candidate.top<r.bottom&&candidate.bottom>r.top))return false;
  return true;
 }
 function setCompanionPoint(x,y){
@@ -485,7 +492,7 @@ function positionCompanionCard(){
  const minX=viewLeft+8,minY=viewTop+8,maxX=Math.max(minX,viewLeft+viewWidth-width-8),maxY=Math.max(minY,viewTop+viewHeight-height-8);
  const obstacles=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,.screen.active .home-action,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine")]
   .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length)
-  .map(node=>node.getBoundingClientRect());
+  .flatMap(companionObstacleRects);
  const overlaps=(point,rect)=>point.left<rect.right&&point.left+width>rect.left&&point.top<rect.bottom&&point.top+height>rect.top;
  // Evaluate likely positions first, then use a bounded coarse scan only if
  // necessary. The former 12px full-viewport grid sorted every candidate and
@@ -528,7 +535,7 @@ function findCompanionSpot(){
  const b=companionBounds(),current=companionPoint;
  const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine,.home-action")]
   .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length&&!(node.matches(".card")&&node.querySelector("input,select,textarea")));
- const obstacles=controls.map(node=>node.getBoundingClientRect());
+ const obstacles=controls.flatMap(companionObstacleRects);
  const safe=(x,y)=>{
   if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
   const right=x+b.width,bottom=y+b.height;
