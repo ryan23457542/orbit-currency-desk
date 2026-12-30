@@ -671,6 +671,6 @@ test("core calculators expose a concise worked calculation in the primary result
   assert.match(html, /currencyFormulaNormal/);
   assert.match(html, /currencyFormulaReverse/);
   assert.match(html, /tradeFormulaText/);
-  assert.match(html, /formula\\.hidden=false/);
-  assert.match(html, /formula\\.hidden=true/);
+  assert.match(html, /formula\.hidden=false/);
+  assert.match(html, /formula\.hidden=true/);
 });
