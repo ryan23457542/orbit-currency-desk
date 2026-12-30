@@ -213,3 +213,12 @@ This philosophy governs product strategy, feature scope, information architectur
 Psychology and learning science are foundational design inputs throughout implementation. Apply relevant evidence from psychology, cognitive science, behavioral science, education, and human-computer interaction as testable hypotheses. Search and critically assess primary research, reputable expert discussion, standards, and current evidence; record limitations and conflicting findings. Do not cite a theory as proof that a particular interface will work for every user.
 
 Engineering choices must support user agency and growing competence. Keep calculation logic transparent and testable, separate domain rules from presentation, preserve user control, avoid manipulative engagement mechanics, and validate both technical correctness and actual comprehension.
+
+
+## 13. Founder’s intended design and decision-making relationship
+
+The founder expects psychology to be applied comprehensively—not only to UX or learning content, but to UI, color, visual design, feature/function design, logic, placement, layout, interaction, and internal implementation.
+
+The founder is not asking to decide every detail of the product's appearance or behavior. The development/research process should independently investigate relevant psychology and related disciplines, synthesize evidence, and produce thoughtful, coherent proposals. The founder's primary contribution at the preview stage is to inspect the result and offer grounded observations based on the real-world perspective of people in their neighborhood/community—for example, whether something is immediately recognizable, intuitive, familiar, or convenient.
+
+Existing work should not be deleted by default. Preserve current features and implementation as the baseline; inspect and improve individual parts where research, testing, and product goals justify changes. Major removals or replacements require an explicit rationale and regression safeguards.
