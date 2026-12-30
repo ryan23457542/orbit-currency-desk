@@ -6,6 +6,8 @@ An offline-first everyday utility app for currency, weight and trade calculation
 
 ## Product direction and design standards
 
+- [Foundational Human Purpose & Engineering Guardrails](docs/FOUNDATIONAL_HUMAN_PURPOSE_AND_ENGINEERING_GUARDRAILS.md) — the founder-designated human-purpose source and mandatory implementation, review, testing, and release requirements. The original [verbatim conversation record](docs/conversation-records/2026-12-30-formula-and-human-understanding.txt) is preserved as the foundational source.
+
 - [Whole-Product Philosophy & Mobile Preview Standard](docs/PRODUCT_PHILOSOPHY_AND_MOBILE_PREVIEW_STANDARD.md) — the governing Help → Teach → Empower philosophy, psychology-informed engineering, evidence discipline, mobile-app-first web preview, and native-app transition gate.
 
 - [Founder’s Mission & Community Goal](docs/PRODUCT_MISSION.md) — who ORBIT serves and why it exists.
