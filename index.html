@@ -467,12 +467,43 @@ function setCompanionPoint(x,y){
  companionPoint={x:Math.max(8,Math.min(b.maxX,x)),y:Math.max(8,Math.min(b.maxY,y))};
  companionTrigger.style.left=companionPoint.x+"px";
  companionTrigger.style.top=companionPoint.y+"px";
- const card=$("virtualCompanionCard"),viewport=window.visualViewport,viewWidth=viewport?.width||innerWidth,viewTop=viewport?.offsetTop||0,viewHeight=viewport?.height||innerHeight,cardWidth=Math.min(270,viewWidth-28),cardHeight=card.offsetHeight||112;
- const left=Math.max(8,Math.min(viewWidth-cardWidth-8,companionPoint.x+b.width-cardWidth));
- const above=companionPoint.y-cardHeight-12,below=companionPoint.y+b.height+12;
- const top=above>=viewTop+8?above:Math.min(below,viewTop+viewHeight-cardHeight-8);
- card.style.left=(left+(viewport?.offsetLeft||0))+"px";
- card.style.top=Math.max(viewTop+8,top)+"px";
+ positionCompanionCard();
+}
+function positionCompanionCard(){
+ const card=$("virtualCompanionCard");
+ if(card.classList.contains("hidden")||!companionPoint)return;
+ const b=companionBounds(),viewport=window.visualViewport;
+ const viewLeft=viewport?.offsetLeft||0,viewTop=viewport?.offsetTop||0;
+ const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
+ const width=card.offsetWidth||Math.min(270,viewWidth-28),height=card.offsetHeight||112;
+ const trigger={left:companionPoint.x,top:companionPoint.y,right:companionPoint.x+b.width,bottom:companionPoint.y+b.height};
+ const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+ const raw=[
+  {left:trigger.right-width,top:trigger.top-height-12},
+  {left:trigger.right-width,top:trigger.bottom+12},
+  {left:trigger.left-width-12,top:trigger.top},
+  {left:trigger.right+12,top:trigger.top}
+ ];
+ const obstacles=[...document.querySelectorAll("header.top,.screen.active .card,.screen.active .result,.screen.active .settings-card,.screen.active .source-card,.screen.active .home-actions,.screen.active .home-action,input,select,textarea,button,a,[role=button],.nav-item")]
+  .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length)
+  .map(node=>node.getBoundingClientRect());
+ const candidates=raw.map(point=>({
+  left:clamp(point.left,viewLeft+8,viewLeft+viewWidth-width-8),
+  top:clamp(point.top,viewTop+8,viewTop+viewHeight-height-8)
+ }));
+ const overlaps=(a,r)=>a.left<r.right&&a.left+width>r.left&&a.top<r.bottom&&a.top+height>r.top;
+ const score=point=>{
+  const rect={left:point.left,top:point.top,right:point.left+width,bottom:point.top+height};
+  const hits=obstacles.reduce((count,r)=>count+(overlaps(point,r)?1:0),0);
+  const hitsTrigger=rect.left<trigger.right&&rect.right>trigger.left&&rect.top<trigger.bottom&&rect.bottom>trigger.top;
+  return hits+(hitsTrigger?1000:0);
+ };
+ candidates.sort((a,b2)=>score(a)-score(b2));
+ const chosen=candidates[0],collisionCount=score(chosen);
+ card.style.left=chosen.left+"px";
+ card.style.top=chosen.top+"px";
+ card.dataset.collisionSafe=String(collisionCount===0);
+ card.dataset.collisionCount=String(collisionCount);
 }
 function findCompanionSpot(){
  const b=companionBounds(),candidates=[];
