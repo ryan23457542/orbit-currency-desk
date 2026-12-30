@@ -157,7 +157,7 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.equal(await page.locator(".guide-mascot").count(), 4,
       "the four original static mascot cards must remain");
     assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
-      "assets/characters/welcome-full.svg");
+      "assets/characters/Orbi/Orbi.webp");
     const styles = await trigger.evaluate(element => {
       const style = getComputedStyle(element);
       return { position: getComputedStyle(element.parentElement).position, zIndex: getComputedStyle(element.parentElement).zIndex,
@@ -173,9 +173,9 @@ test("shows a separate interactive 2.5D virtual companion without replacing the 
     assert.equal(styles.backgroundColor, "rgba(0, 0, 0, 0)", "the character trigger must have no enclosing background");
     assert.ok(styles.imageHeight > styles.imageWidth, "the assistant artwork must show a full-body portrait, not a square avatar");
     const roleChecks = [
-      { button: '#appNav [data-go="weight"]', role: "guide", image: "calculator-guide-full.svg" },
-      { button: '#appNav [data-go="settings"]', role: "help", image: "help-full.svg" },
-      { button: '#appNav [data-go="home"]', role: "welcome", image: "welcome-full.svg" }
+      { button: '#appNav [data-go="weight"]', role: "guide", image: "Milo.webp" },
+      { button: '#appNav [data-go="settings"]', role: "help", image: "Tiko.webp" },
+      { button: '#appNav [data-go="home"]', role: "welcome", image: "Orbi.webp" }
     ];
     for (const item of roleChecks) {
       await page.locator(item.button).click();
@@ -318,24 +318,56 @@ test("loads all original mascot artwork and precaches it for offline use", async
     for (const character of characterResults) {
       assert.ok(character.ok && character.width > 0 && character.height > character.width * 0.7,
         `full-body character failed to load: ${JSON.stringify(character)}`);
-      assert.match(character.type, /image\/svg\+xml/);
+      assert.match(character.type, /image\/webp/);
     }
+    const alphaChecks = await page.evaluate(async () => {
+      const paths = ["Orbi/Orbi.webp", "Milo/Milo.webp", "Nora/Nora.webp", "Tiko/Tiko.webp"];
+      return Promise.all(paths.map(async path => {
+        const response = await fetch(new URL(`assets/characters/${path}`, document.baseURI));
+        if (!response.ok) return { path, ok: false };
+        const bitmap = await createImageBitmap(await response.blob());
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width; canvas.height = bitmap.height;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(bitmap, 0, 0);
+        const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+        let transparent = 0, opaque = 0;
+        for (let i = 3; i < pixels.length; i += 4) {
+          if (pixels[i] === 0) transparent++;
+          if (pixels[i] === 255) opaque++;
+        }
+        bitmap.close();
+        return { path, ok: true, width: canvas.width, height: canvas.height, transparent, opaque };
+      }));
+    });
+    for (const alpha of alphaChecks) {
+      assert.ok(alpha.ok && alpha.width > 0 && alpha.height > 0,
+        `character alpha image failed to decode: ${JSON.stringify(alpha)}`);
+      assert.ok(alpha.transparent > 0 && alpha.opaque > 0,
+        `character image must contain both transparent and opaque pixels: ${JSON.stringify(alpha)}`);
+    }
+
     const cachedCharacters = await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       const cacheNames = await caches.keys();
       const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
       if (!appCacheName) return [];
       const cache = await caches.open(appCacheName);
-      return Promise.all(["welcome-full.svg", "calculator-guide-full.svg", "success-full.svg", "help-full.svg"].map(async file => {
-        const url = new URL(`assets/characters/${file}`, registration.scope).href;
+      return Promise.all([
+        ["Orbi.webp", "Orbi/Orbi.webp"],
+        ["Milo.webp", "Milo/Milo.webp"],
+        ["Nora.webp", "Nora/Nora.webp"],
+        ["Tiko.webp", "Tiko/Tiko.webp"]
+      ].map(async ([file, path]) => {
+        const url = new URL(`assets/characters/${path}`, registration.scope).href;
         return { file, cached: Boolean(await cache.match(url)) };
       }));
     });
     assert.deepEqual(cachedCharacters, [
-      { file: "welcome-full.svg", cached: true },
-      { file: "calculator-guide-full.svg", cached: true },
-      { file: "success-full.svg", cached: true },
-      { file: "help-full.svg", cached: true }
+      { file: "Orbi.webp", cached: true },
+      { file: "Milo.webp", cached: true },
+      { file: "Nora.webp", cached: true },
+      { file: "Tiko.webp", cached: true }
     ], "all four full-body character assets must be available offline");
     assert.deepEqual(pageErrors, []);
   } finally {
@@ -438,7 +470,7 @@ test("screen character hand-offs keep the legacy dock hidden and update the role
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true);
     assert.equal(await page.locator("#characterDock").getAttribute("data-screen"), "weight");
     assert.equal(await page.locator("#characterName").textContent(), "Milo");
-    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/calculator-guide-full.svg");
+    assert.equal(await page.locator("#characterAvatar").getAttribute("src"), "assets/characters/Milo/Milo.webp");
     await page.locator('[data-go="settings"]').first().click();
     assert.equal(await page.locator("#characterName").textContent(), "Tiko");
     assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true);
