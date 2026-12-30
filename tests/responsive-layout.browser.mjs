@@ -531,7 +531,7 @@ test("screen character hand-offs keep the legacy dock hidden and update the role
   } finally { await context.close(); }
 });
 
-test("explains currency results from the active manual rate in all three languages", async t => {
+test("explains currency results from the active manual rate in both supported languages", async t => {
   for (const language of LANGUAGES) {
     await t.test(language.name, async () => {
       const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
@@ -580,7 +580,7 @@ test("explains currency results from the active manual rate in all three languag
   }
 });
 
-test("explains weight totals and INR / MMK conversion from active inputs in all languages", async t => {
+test("explains weight totals and INR / MMK conversion from active inputs in both supported languages", async t => {
   for (const language of LANGUAGES) {
     await t.test(language.name, async () => {
       const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
