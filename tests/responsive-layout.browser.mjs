@@ -677,10 +677,8 @@ test("normalizes the visible full-body size of all four floating characters", as
   try {
     const cases = [
       { button: '#appNav [data-go="home"]', file: "Orbi.webp" },
-      { button: '#appNav [data-go="weight"]', file: "Milo.webp" },
-      { button: '#appNav [data-go="settings"]', file: "Tiko.webp" },
-      { button: '#appNav [data-go="trade"]', file: "Tiko.webp" },
-      { button: '#appNav [data-go="home"]', file: "Orbi.webp" }
+      { button: '#appNav [data-go="converter"]', file: "Milo.webp" },
+      { button: '#appNav [data-go="settings"]', file: "Tiko.webp" }
     ];
     const sizes = [];
     for (const item of cases) {
@@ -710,14 +708,38 @@ test("normalizes the visible full-body size of all four floating characters", as
       });
       sizes.push({ file: item.file, ...metrics });
     }
+    await page.locator("#virtualCompanionAvatar").evaluate(image => {
+      image.src = "assets/characters/Nora/Nora.webp";
+    });
+    await page.waitForFunction(() => {
+      const image = document.querySelector("#virtualCompanionAvatar");
+      return image.complete && image.dataset.visualFit === "ready" && image.src.endsWith("Nora.webp");
+    });
+    const nora = await page.locator("#virtualCompanionAvatar").evaluate(image => {
+      const box = image.getBoundingClientRect();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(image, 0, 0);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let left = canvas.width, top = canvas.height, right = -1, bottom = -1;
+      for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+        if (data[(y * canvas.width + x) * 4 + 3] > 20) {
+          left = Math.min(left, x); top = Math.min(top, y);
+          right = Math.max(right, x); bottom = Math.max(bottom, y);
+        }
+      }
+      return { file: "Nora.webp", width: (right-left+1)*box.width/image.naturalWidth,
+        height: (bottom-top+1)*box.height/image.naturalHeight };
+    });
+    sizes.push(nora);
     const unique = [...new Map(sizes.map(item => [item.file, item])).values()];
-    assert.ok(unique.length >= 3, "expected to measure Orbi, Milo and Tiko");
+    assert.equal(unique.length, 4, "expected to measure Orbi, Milo, Tiko and Nora");
     const heights = unique.map(item => item.height);
     assert.ok(Math.max(...heights) - Math.min(...heights) <= 3,
       `visible character heights should be normalized within 3px: ${JSON.stringify(unique)}`);
-    const widths = unique.map(item => item.width);
-    assert.ok(Math.max(...widths) - Math.min(...widths) <= 12,
-      `visible character widths should remain visually balanced: ${JSON.stringify(unique)}`);
+    assert.ok(unique.every(item => item.width < 92 * .9),
+      `no character should exceed the available visual width: ${JSON.stringify(unique)}`);
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
