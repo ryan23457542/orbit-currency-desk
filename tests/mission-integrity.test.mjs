@@ -42,10 +42,10 @@ test('pull requests require explicit mission review', async () => {
   const template = await read('.github/PULL_REQUEST_TEMPLATE.md');
   for (const phrase of [
     'Foundational human purpose',
-    'Clarity without condescension',
-    'Autonomy and independence',
-    'Architecture, code, logic, and failure behavior',
-    'evidence, assumptions, and limitations',
+    'preserves dignity, clarity, autonomy, and independence.',
+    'Simplicity does not become childish, patronizing, or condescending.',
+    'architecture, code, logic, defaults, data behavior, and failure paths',
+    'Relevant evidence, assumptions, limitations, and trade-offs are recorded.',
     'real-phone or community validation'
   ]) {
     assert.ok(template.includes(phrase), `Missing required PR review prompt: ${phrase}`);
