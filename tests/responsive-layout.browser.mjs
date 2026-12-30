@@ -438,6 +438,8 @@ test("captures mobile and desktop review screenshots for core screens in all sup
           console.log(`[footer-nav-geometry] ${suffix} ${JSON.stringify(bottomCheck)}`);
           assert.ok(bottomCheck.contentFound && bottomCheck.navFound,
             `missing scroll-end review target for ${suffix}: ${JSON.stringify(bottomCheck)}`);
+          assert.ok(bottomCheck.contentBottom <= bottomCheck.navTop + 1,
+            `fixed navigation covers the final ${screen} content at ${suffix}: ${JSON.stringify(bottomCheck)}`);
           assert.ok(bottomCheck.footerFound && !bottomCheck.footerNavIntersection,
             `fixed navigation overlaps the page footer at ${suffix}: ${JSON.stringify(bottomCheck)}`);
           await page.screenshot({ path: `${outputDir}/${suffix}-bottom.png` });
