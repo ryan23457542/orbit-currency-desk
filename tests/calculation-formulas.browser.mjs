@@ -23,18 +23,34 @@ async function startApp(language) {
   await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
   await page.locator(`[data-language="${language}"]`).click();
   await page.locator("#appShell.ready").waitFor();
-  for (const closeSelector of ["#virtualCompanionClose", "#characterClose"]) {
-    const close = page.locator(closeSelector);
-    if (await close.isVisible()) await close.click();
-  }
-  await page.locator("#virtualCompanion").evaluate(element => { element.style.visibility = "hidden"; });
   return { context, page, pageErrors };
 }
 
 async function capture(page, name, targetSelector) {
   await mkdir("artifacts/calculation-formulas", { recursive: true });
-  await page.locator(targetSelector).scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `artifacts/calculation-formulas/${name}.png`, fullPage: false });
+  const resultPanel = page.locator(targetSelector).locator("xpath=..");
+  await resultPanel.scrollIntoViewIfNeeded();
+  await resultPanel.screenshot({ path: `artifacts/calculation-formulas/${name}.png` });
+}
+
+async function assertCompanionDoesNotCoverControls(page) {
+  const collisions = await page.evaluate(() => {
+    const companion = document.querySelector("#virtualCompanionTrigger");
+    if (!companion || getComputedStyle(companion).visibility === "hidden" ||
+        getComputedStyle(companion).display === "none") return [];
+    const a = companion.getBoundingClientRect();
+    const selectors = ".screen.active input, .screen.active select, .screen.active textarea, " +
+      ".screen.active .currency-trigger, .screen.active .swap-button, .screen.active .result, " +
+      ".screen.active .status, .screen.active label, #appNav";
+    return [...document.querySelectorAll(selectors)]
+      .filter(node => node.getClientRects().length)
+      .filter(node => {
+        const b = node.getBoundingClientRect();
+        return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      })
+      .map(node => node.id || node.className || node.tagName);
+  });
+  assert.deepEqual(collisions, [], `virtual companion overlaps active controls: ${collisions.join(", ")}`);
 }
 
 async function assertNoHorizontalOverflow(page) {
@@ -71,7 +87,7 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "hidden" });
       assert.equal((await formula.textContent()).trim(), "");
       assert.equal((await page.locator("#converted").textContent()).trim(), "—");
-      await assertNoHorizontalOverflow(page);
+      await assertCompanionDoesNotCoverControls(page);\n      await assertNoHorizontalOverflow(page);
       assert.deepEqual(pageErrors, []);
     } finally {
       await context.close();
