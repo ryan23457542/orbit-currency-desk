@@ -622,7 +622,7 @@ test("explains weight totals and INR / MMK conversion from active inputs in both
   }
 });
 
-test("explains profit and loss from active buy, sell and quantity inputs in all three languages", async t => {
+test("explains profit and loss from active buy, sell and quantity inputs in both supported languages", async t => {
   for (const language of LANGUAGES) {
     await t.test(language.name, async () => {
       const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
@@ -658,7 +658,7 @@ test("explains profit and loss from active buy, sell and quantity inputs in all 
 });
 
 
-test("age calculator handles calendar dates and all supported languages", async t => {
+test("age calculator handles calendar dates in both supported languages", async t => {
   for (const language of LANGUAGES) {
     await t.test(language.name, async () => {
       const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
