@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 
@@ -35,6 +35,7 @@ test("phone-sized GitHub Pages project subpath loads all four production WebP as
   try {
     const page = await browser.newPage({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     const assets = await emulateProjectPages(page);
+    await mkdir("artifacts/sam2-mobile-pages", { recursive: true });
 
     await page.goto(ORIGIN + PREFIX + "tools/sam2-prompt-author.html");
     for (const character of CHARACTERS) {
@@ -44,6 +45,7 @@ test("phone-sized GitHub Pages project subpath loads all four production WebP as
       assert.ok(assets.includes(PREFIX + character.asset), `prompt author failed to resolve ${character.id} beneath the Pages project prefix`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
         `prompt author has horizontal overflow at 360px for ${character.id}`);
+      await page.screenshot({ path: `artifacts/sam2-mobile-pages/prompt-author-${character.id}.png`, fullPage: true });
     }
 
     await page.goto(ORIGIN + PREFIX + "tools/character-mask-reviewer.html");
@@ -55,6 +57,7 @@ test("phone-sized GitHub Pages project subpath loads all four production WebP as
         `reviewer failed to resolve ${character.id} beneath the Pages project prefix`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
         `reviewer has horizontal overflow at 360px for ${character.id}`);
+      await page.screenshot({ path: `artifacts/sam2-mobile-pages/mask-reviewer-${character.id}.png`, fullPage: true });
     }
   } finally {
     await browser.close();
