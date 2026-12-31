@@ -674,11 +674,11 @@ test("virtual companion follows focused and edited fields with a helpful calcula
     await amount.focus();
     await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.role==="guide");
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Milo");
-    assert.match(await page.locator("#virtualCompanionText").textContent(),/လိုက်ကြည့်ပေးနေပါတယ်/);
+    assert.match(await page.locator("#virtualCompanionText").textContent(),/ဒီအဆင့်ကို အေးအေးဆေးဆေး ဆက်လုပ်နိုင်ပါတယ်။ လိုအပ်ရင် Milo ကူညီပေးမယ်။/);
     if(await card.isVisible()) assert.equal(await card.getAttribute("data-collision-safe"),"true");
     else assert.equal(await trigger.evaluate(node=>getComputedStyle(node).visibility),"hidden");
     await amount.fill("100");
-    assert.match(await page.locator("#virtualCompanionText").textContent(),/ကိန်းဂဏန်းလေးတွေ စစ်ပြီး တွက်ကြည့်နေပါတယ်/);
+    assert.match(await page.locator("#virtualCompanionText").textContent(),/ကိန်းဂဏန်းတွေကို တစ်ဆင့်ချင်း စစ်ကြည့်ရအောင်။/);
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"thinking");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("5,500"));
