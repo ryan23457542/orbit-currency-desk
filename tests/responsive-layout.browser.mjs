@@ -672,7 +672,7 @@ test("handles a viewport with no safe companion position without runtime errors"
   }
 });
 
-test("virtual companion follows focused and edited fields with a helpful calculator role", async () => {
+test("virtual companion offers focus help, then stays quiet while the user edits", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     await page.locator('[data-go="converter"]').first().click();
@@ -684,9 +684,12 @@ test("virtual companion follows focused and edited fields with a helpful calcula
     assert.match(await page.locator("#virtualCompanionText").textContent(),/ဒီအဆင့်ကို အေးအေးဆေးဆေး ဆက်လုပ်နိုင်ပါတယ်။ လိုအပ်ရင် Milo ကူညီပေးမယ်။/);
     if(await card.isVisible()) assert.equal(await card.getAttribute("data-collision-safe"),"true");
     else assert.equal(await trigger.evaluate(node=>getComputedStyle(node).visibility),"hidden");
+    const focusMessage=await page.locator("#virtualCompanionText").textContent();
     await amount.fill("100");
-    assert.match(await page.locator("#virtualCompanionText").textContent(),/ကိန်းဂဏန်းတွေကို တစ်ဆင့်ချင်း စစ်ကြည့်ရအောင်။/);
-    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"thinking");
+    await card.waitFor({state:"hidden"});
+    assert.equal(await page.locator("#virtualCompanionText").textContent(),focusMessage,
+      "typing must not replace the initial help message with a thinking response");
+    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),null);
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("5,500"));
     await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.action==="result");
