@@ -24,6 +24,12 @@ canvas{display:block;width:min(100%,900px);height:auto;touch-action:none}#status
 <p id="diagnostics" aria-live="polite">Polygon diagnostics will appear after loading a mask.</p>
 <small>Blue fill/red outline show the selected polygon. Yellow marks the active vertex. Inspect the exported composite separately; geometry alone is not visual approval.</small>
 <div id="stage"><canvas id="view" width="606" height="648"></canvas></div>
+<script src="../src/characters/core/character-contract.js"></script>
+<script src="../src/characters/orbi/profile.js"></script>
+<script src="../src/characters/milo/profile.js"></script>
+<script src="../src/characters/tiko/profile.js"></script>
+<script src="../src/characters/nora/profile.js"></script>
+<script src="../src/characters/core/character-registry.js"></script>
 <script>
 (()=>{"use strict";
 const $=s=>document.querySelector(s),canvas=$("#view"),ctx=canvas.getContext("2d"),status=$("#status"),which=$("#which"),productionCharacter=$("#productionCharacter");
