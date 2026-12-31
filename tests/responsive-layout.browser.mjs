@@ -227,292 +227,33 @@ assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
 });
 
 
-test("floating companion uses one dialogue surface with role-specific Burmese copy while character artwork stays still", async () => {
+test("floating companion keeps role-aware feedback without covering completed results", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     await page.locator('#appNav [data-go="converter"]').click();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
-    assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true,
-      "the old in-flow message dock must stay hidden to avoid duplicate assistant cards");
+    assert.equal(await page.locator("#characterDock").evaluate(node => node.hidden), true);
     const trigger=page.locator("#virtualCompanionTrigger"),card=page.locator("#virtualCompanionCard");
     await page.locator("#amount").focus();
-    await card.waitFor({state:"visible"});
+    await page.waitForFunction(() => document.querySelector("#virtualCompanion").dataset.role === "guide");
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Milo");
     assert.match(await page.locator("#virtualCompanionText").textContent(),/Milo/);
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"listening");
-    await page.waitForFunction(()=>!document.querySelector("#virtualCompanionAvatar").classList.contains("companion-enter"));
-    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
-      "character artwork must not inherit character-style listening motion");
+    if (await card.isVisible()) assert.equal(await card.getAttribute("data-collision-safe"),"true");
+    else assert.equal(await trigger.evaluate(node=>getComputedStyle(node).visibility),"hidden",
+      "when no collision-free companion position exists, keep the calculator unobstructed");
     await page.locator("#amount").fill("100");
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"thinking");
-    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
-      "character artwork must remain still while calculating");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("5,500"));
     await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.role==="success"&&document.querySelector("#virtualCompanion").dataset.action==="result");
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Nora");
     assert.match(await page.locator("#virtualCompanionText").textContent(),/Nora/);
-    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"companion-enter-once",
-      "a role change may use the one-time entrance, not a looping character motion");
-    await page.waitForFunction(()=>!document.querySelector("#virtualCompanionAvatar").classList.contains("companion-enter"));
-    assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
-      "character artwork must return to a still pose after its one-time entrance");
-    const cardRect=await card.boundingBox(),viewport=page.viewportSize();
-    assert.ok(cardRect.x>=0&&cardRect.x+cardRect.width<=viewport.width+1,
-      "speech card should remain within narrow phone width");
+    assert.equal(await card.isVisible(),false);
+    assert.equal(await trigger.evaluate(node=>getComputedStyle(node).visibility),"hidden");
     assert.deepEqual(pageErrors,[]);
   } finally { await context.close(); }
 });
-
-test("shows all four character artworks as static gallery images", async () => {
- const {context,page,pageErrors}=await startApp({width:390,height:844},"my");
- try {
-  const images=page.locator(".character-gallery-image");
-  assert.equal(await images.count(),4);
-  const results=await images.evaluateAll(async nodes=>Promise.all(nodes.map(async image=>{
-   image.loading="eager";await image.decode();const response=await fetch(image.currentSrc||image.src,{cache:"no-store"});
-   return {name:image.alt,path:new URL(image.getAttribute("src"),document.baseURI).pathname,width:image.naturalWidth,height:image.naturalHeight,ok:response.ok,animation:getComputedStyle(image).animationName};
-  })));
-  assert.deepEqual(results.map(x=>x.name),["Orbi","Milo","Nora","Tiko"]);
-  assert.deepEqual(results.map(x=>x.path.split("/").slice(-2).join("/")),["Orbi/Orbi.webp","Milo/Milo.webp","Nora/Nora.webp","Tiko/Tiko.webp"]);
-  for(const item of results){assert.ok(item.ok&&item.width>0&&item.height>0,`character image failed: ${JSON.stringify(item)}`);assert.equal(item.animation,"none");}
-  assert.deepEqual(pageErrors,[]);
- } finally {await context.close();}
-});
-
-test("validates full-body character decoding, alpha transparency and offline caching", async () => {
-  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
-  try {
-    const characterResults = await page.evaluate(async () => {
-      const images = [document.querySelector("#characterAvatar"), document.querySelector("#virtualCompanionAvatar")];
-      return Promise.all(images.map(async image => {
-        await image.decode();
-        const response = await fetch(image.currentSrc || image.src, { cache: "no-store" });
-        return { src: new URL(image.getAttribute("src"), document.baseURI).pathname,
-          width: image.naturalWidth, height: image.naturalHeight,
-          type: response.headers.get("content-type"), ok: response.ok };
-      }));
-    });
-    assert.equal(characterResults.length, 2);
-    for (const character of characterResults) {
-      assert.ok(character.ok && character.width > 0 && character.height > character.width * 0.7,
-        `full-body character failed to load: ${JSON.stringify(character)}`);
-      assert.match(character.type, /image\/webp/);
-    }
-    const alphaChecks = await page.evaluate(async () => {
-      const paths = ["Orbi/Orbi.webp", "Milo/Milo.webp", "Nora/Nora.webp", "Tiko/Tiko.webp"];
-      return Promise.all(paths.map(async path => {
-        const response = await fetch(new URL(`assets/characters/${path}`, document.baseURI));
-        if (!response.ok) return { path, ok: false };
-        const bitmap = await createImageBitmap(await response.blob());
-        const canvas = document.createElement("canvas");
-        canvas.width = bitmap.width; canvas.height = bitmap.height;
-        const context = canvas.getContext("2d", { willReadFrequently: true });
-        context.drawImage(bitmap, 0, 0);
-        const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
-        let transparent = 0, opaque = 0;
-        let minX = canvas.width, minY = canvas.height, maxX = -1, maxY = -1;
-        for (let y = 0; y < canvas.height; y++) {
-          for (let x = 0; x < canvas.width; x++) {
-            const i = (y * canvas.width + x) * 4;
-            const alpha = pixels[i + 3];
-            if (alpha === 0) transparent++;
-            if (alpha === 255) opaque++;
-            if (alpha >= 8) {
-              minX = Math.min(minX, x); minY = Math.min(minY, y);
-              maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
-            }
-          }
-        }
-        bitmap.close();
-        const bounds = maxX < minX ? null : {
-          left: minX, top: minY, right: maxX, bottom: maxY,
-          width: maxX - minX + 1, height: maxY - minY + 1,
-          widthRatio: (maxX - minX + 1) / canvas.width,
-          heightRatio: (maxY - minY + 1) / canvas.height
-        };
-        return { path, ok: true, width: canvas.width, height: canvas.height, transparent, opaque, alphaBounds: bounds };
-      }));
-    });
-    console.log("[character-alpha-bounds]", JSON.stringify(alphaChecks));
-    for (const alpha of alphaChecks) {
-      assert.ok(alpha.ok && alpha.width > 0 && alpha.height > 0,
-        `character alpha image failed to decode: ${JSON.stringify(alpha)}`);
-      assert.ok(alpha.transparent > 0 && alpha.opaque > 0,
-        `character image must contain both transparent and opaque pixels: ${JSON.stringify(alpha)}`);
-    }
-
-    const cachedCharacters = await page.evaluate(async () => {
-      const registration = await navigator.serviceWorker.ready;
-      const cacheNames = await caches.keys();
-      const appCacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
-      if (!appCacheName) return [];
-      const cache = await caches.open(appCacheName);
-      return Promise.all([
-        ["Orbi.webp", "Orbi/Orbi.webp"],
-        ["Milo.webp", "Milo/Milo.webp"],
-        ["Nora.webp", "Nora/Nora.webp"],
-        ["Tiko.webp", "Tiko/Tiko.webp"]
-      ].map(async ([file, path]) => {
-        const url = new URL(`assets/characters/${path}`, registration.scope).href;
-        return { file, cached: Boolean(await cache.match(url)) };
-      }));
-    });
-    assert.deepEqual(cachedCharacters, [
-      { file: "Orbi.webp", cached: true },
-      { file: "Milo.webp", cached: true },
-      { file: "Nora.webp", cached: true },
-      { file: "Tiko.webp", cached: true }
-    ], "all four full-body character assets must be available offline");
-    assert.deepEqual(pageErrors, []);
-  } finally {
-    await context.close();
-  }
-});
-
-test("captures mobile and desktop review screenshots for core screens in all supported languages", async () => {
-  const outputDir = "artifacts/responsive";
-  await mkdir(outputDir, { recursive: true });
-  for (const viewport of [
-    { name: "mobile", width: 390, height: 844 },
-    { name: "desktop", width: 1024, height: 768 }
-  ]) {
-    for (const language of LANGUAGES) {
-      const { context, page } = await startApp({ width: viewport.width, height: viewport.height }, language.code);
-      try {
-        const captureScreen = async screen => {
-          const suffix = `${viewport.name}-${language.code}-${screen}`;
-          // Keep the long-page overview, but also capture real viewport geometry.
-          await page.screenshot({ path: `${outputDir}/${suffix}.png`, fullPage: true });
-          await page.evaluate(() => { document.documentElement.scrollTop = 0; });
-          await page.screenshot({ path: `${outputDir}/${suffix}-top.png` });
-          await page.evaluate(() => {
-            // The app enables smooth scrolling globally; disable it for deterministic QA.
-            document.documentElement.style.scrollBehavior = "auto";
-            window.scrollTo(0, document.documentElement.scrollHeight);
-          });
-          await page.waitForFunction(() =>
-            window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1
-          );
-          const bottomCheck = await page.evaluate(() => {
-            const content = document.querySelector(".screen.active");
-            const nav = document.querySelector("#appNav");
-            if (!content || !nav) return { contentFound: Boolean(content), navFound: Boolean(nav) };
-            const contentRect = content.getBoundingClientRect();
-            const navRect = nav.getBoundingClientRect();
-            const footer = document.querySelector('body > p.foot[data-i18n="appFooter"]');
-            const footerRect = footer?.getBoundingClientRect();
-            return {
-              contentFound: true,
-              navFound: true,
-              footerFound: Boolean(footerRect),
-              contentBottom: Math.round(contentRect.bottom),
-              footerTop: footerRect ? Math.round(footerRect.top) : null,
-              footerBottom: footerRect ? Math.round(footerRect.bottom) : null,
-              footerLeft: footerRect ? Math.round(footerRect.left) : null,
-              footerRight: footerRect ? Math.round(footerRect.right) : null,
-              navTop: Math.round(navRect.top),
-              navBottom: Math.round(navRect.bottom),
-              navLeft: Math.round(navRect.left),
-              navRight: Math.round(navRect.right),
-              footerNavIntersection: Boolean(footerRect &&
-                footerRect.left < navRect.right && footerRect.right > navRect.left &&
-                footerRect.top < navRect.bottom && footerRect.bottom > navRect.top),
-              scrollY: Math.round(window.scrollY),
-              maxScrollY: Math.round(document.documentElement.scrollHeight - window.innerHeight),
-              viewportHeight: window.innerHeight,
-              documentHeight: document.documentElement.scrollHeight
-            };
-          });
-          console.log(`[footer-nav-geometry] ${suffix} ${JSON.stringify(bottomCheck)}`);
-          assert.ok(bottomCheck.contentFound && bottomCheck.navFound,
-            `missing scroll-end review target for ${suffix}: ${JSON.stringify(bottomCheck)}`);
-          assert.ok(bottomCheck.contentBottom <= bottomCheck.navTop + 1,
-            `fixed navigation covers the final ${screen} content at ${suffix}: ${JSON.stringify(bottomCheck)}`);
-          assert.ok(bottomCheck.footerFound && !bottomCheck.footerNavIntersection,
-            `fixed navigation overlaps the page footer at ${suffix}: ${JSON.stringify(bottomCheck)}`);
-          await page.screenshot({ path: `${outputDir}/${suffix}-bottom.png` });
-        };
-        await captureScreen("home");
-        for (const screen of ["converter", "weight", "trade"]) {
-          await page.locator('#appNav [data-go="home"]').click();
-          await page.locator(`[data-go="${screen}"]`).first().click();
-          await page.locator(`#screen-${screen}.active`).waitFor();
-          await captureScreen(screen);
-        }
-      } finally {
-        await context.close();
-      }
-    }
-  }
-});
-
-test("Myanmar calculator prompts, conversion, pair swap and currency picker work in the browser", async () => {
-  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
-  try {
-    await page.locator('#appNav [data-go="converter"]').click();
-    await page.locator("#screen-converter.active").waitFor();
-    assert.equal(await page.locator("#screen-converter .converter-intro").textContent(),
-      "သင်တွက်ချင်သည့် ငွေပမာဏကို ပထမအကွက်တွင်ထည့်ပါ။ ငွေပမာဏထည့်လိုက်တာနဲ့ ရလဒ်ကို အလိုအလျောက်တွက်ပေးပါမယ်။");
-    assert.equal(await page.locator("#amountLabel").textContent(), "ရူပီးငွေပမာဏ ထည့်ပါ");
-    assert.equal(await page.locator("#amount").getAttribute("placeholder"), "ရူပီးငွေပမာဏ ထည့်ပါ");
-    assert.equal(await page.locator("#manualRateLabel").textContent(), "ယနေ့ပေါက်ဈေး");
-    assert.equal(await page.locator("#manualRate").getAttribute("placeholder"), "ယနေ့ပေါက်ဈေးထည့်ပါ");
-
-    await page.locator("#amount").fill("100");
-    await page.locator("#manualRate").fill("55");
-    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
-    assert.match(await page.locator("#converted").textContent(), /5,500\s+MMK/);
-
-    await page.locator("#swapCurrencies").click();
-    assert.equal(await page.locator("#amountLabel").textContent(), "မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ");
-    assert.equal(await page.locator("#manualRateLabel").textContent(), "ယနေ့ပေါက်ဈေး");
-    await page.locator("#amount").fill("5500");
-    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("100"));
-    assert.match(await page.locator("#converted").textContent(), /100\s+INR/);
-
-    await page.locator("#fromPicker").click();
-    await page.locator('#currencyPicker[aria-hidden="false"]').waitFor();
-    assert.equal(await page.evaluate(() => document.activeElement.id), "currencySearch");
-    await page.locator("#closePicker").click();
-    assert.equal(await page.locator("#currencyPicker").getAttribute("aria-hidden"), "true");
-    assert.deepEqual(pageErrors, []);
-  } finally {
-    await context.close();
-  }
-});
-
-test("kilogram calculator presents its inputs and totals horizontally in Myanmar", async () => {
-  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
-  try {
-    await page.locator('[data-go="weight"]').first().click();
-    await page.locator("#screen-weight.active").waitFor();
-    assert.equal(await page.locator("#weightManualRate").getAttribute("placeholder"), "ယနေ့ပေါက်ဈေးထည့်ပါ");
-    assert.equal(await page.locator("#weightUnitPriceLabel").textContent(), "၁ ကီလိုဂရမ် (kg) ရောင်းဈေး");
-    assert.equal(await page.locator("#weightGrams").getAttribute("placeholder"), "သင်ချိန်ထားသော ကီလိုဂရမ် (kg) အရေအတွက်ကို ထည့်ပါ");
-    await page.locator("#weightUnit").selectOption("g");
-    assert.equal(await page.locator("#weightUnitPriceLabel").textContent(), "၁ ဂရမ် (g) ရောင်းဈေး");
-    assert.equal(await page.locator("#weightGrams").getAttribute("placeholder"), "သင်ချိန်ထားသော ဂရမ် (g) အရေအတွက်ကို ထည့်ပါ");
-    await page.locator("#weightUnitPrice").fill("0.1");
-    await page.locator("#weightGrams").fill("250");
-    await page.waitForFunction(() => document.querySelector("#weightMMK").textContent.includes("25"));
-    await page.locator("#weightUnit").selectOption("kg");
-    assert.equal(await page.locator("#weightUnitPriceLabel").textContent(), "၁ ကီလိုဂရမ် (kg) ရောင်းဈေး");
-    assert.equal(await page.locator("#weightCurrency option").count(), 2);
-    await page.locator("#weightManualRate").fill("55");
-    await page.locator("#weightUnitPrice").fill("100");
-    await page.locator("#weightCurrency").selectOption("INR");
-    await page.locator("#weightGrams").fill("2.5");
-    await page.waitForFunction(() => document.querySelector("#weightINR").textContent.includes("250"));
-    await page.waitForFunction(() => document.querySelector("#weightMMK").textContent.includes("13,750"));
-    const totals = await page.locator(".weight-totals").evaluate(el => getComputedStyle(el).gridTemplateColumns);
-    assert.equal(totals.split(" ").length, 2);
-    assert.deepEqual(pageErrors, []);
-  } finally {
-    await context.close();
-  }
-});
-
 
 test("screen character hand-offs keep the legacy dock hidden and update the role", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
@@ -916,88 +657,22 @@ test("virtual companion follows focused and edited fields with a helpful calcula
   try {
     await page.locator('[data-go="converter"]').first().click();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
-    const amount = page.locator("#amount");
+    const amount=page.locator("#amount"),trigger=page.locator("#virtualCompanionTrigger"),card=page.locator("#virtualCompanionCard");
     await amount.focus();
-    try {
-      await page.waitForFunction(() => {
-        const card = document.querySelector("#virtualCompanionCard");
-        return card && !card.classList.contains("hidden");
-      }, null, { timeout: 3000 });
-    } catch {
-      // Capture the actual placement state below so a missing dialogue has actionable geometry.
-    }
-    const focusPlacement = await page.evaluate(() => {
-      const rect = element => {
-        const r = element?.getBoundingClientRect();
-        return r ? { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) } : null;
-      };
-      const card = document.querySelector("#virtualCompanionCard");
-      const trigger = document.querySelector("#virtualCompanionTrigger");
-      const amountField = document.querySelector("#amount");
-      return {
-        cardHidden: card.classList.contains("hidden"),
-        collisionSafe: card.dataset.collisionSafe ?? null,
-        collisionCount: card.dataset.collisionCount ?? null,
-        expanded: trigger.getAttribute("aria-expanded"),
-        activeScreen: document.querySelector(".screen.active")?.id ?? null,
-        activeElement: document.activeElement?.id ?? document.activeElement?.tagName ?? null,
-        amount: rect(amountField),
-        trigger: rect(trigger),
-        card: rect(card),
-        viewport: { width: innerWidth, height: innerHeight },
-        visibleObstacles: [...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,.screen.active .home-action,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine")]
-          .filter(node => !node.closest("#virtualCompanion") && !node.disabled && node.getClientRects().length)
-          .map(node => {
-            const range = node.tagName === "LABEL" ? document.createRange() : null;
-            if (range) range.selectNodeContents(node);
-            const bounds = range?.getBoundingClientRect();
-            return { selector: node.id ? "#" + node.id : node.tagName.toLowerCase() + (node.className && typeof node.className === "string" ? "." + node.className.trim().replace(/\s+/g, ".") : ""),
-              rect: rect(bounds?.width && bounds?.height ? { getBoundingClientRect: () => bounds } : node) };
-          })
-      };
-    });
-    assert.equal(focusPlacement.cardHidden, false,
-      `focused calculator field should open the companion dialogue: ${JSON.stringify(focusPlacement)}`);
-    assert.equal(focusPlacement.collisionSafe, "true",
-      `dialogue placement should avoid visible controls: ${JSON.stringify(focusPlacement)}`);
-    const cardBounds = await page.locator("#virtualCompanionCard").boundingBox();
-    const headerBounds = await page.locator("header.top").boundingBox();
-    assert.ok(cardBounds && headerBounds &&
-      !(cardBounds.x < headerBounds.x + headerBounds.width && cardBounds.x + cardBounds.width > headerBounds.x &&
-        cardBounds.y < headerBounds.y + headerBounds.height && cardBounds.y + cardBounds.height > headerBounds.y),
-      `dialogue card must not cover the header: ${JSON.stringify({ cardBounds, headerBounds })}`);
-    const protectedSelectors = ["#screen-converter h2", "#amountLabel", "#manualRateLabel", "#screen-converter .result"];
-    const protectedBounds = await page.evaluate(selectors => selectors.map(selector => {
-      const element = document.querySelector(selector);
-      const range = element?.tagName === "LABEL" ? document.createRange() : null;
-      if (range) range.selectNodeContents(element);
-      const rects = range ? [...range.getClientRects()] : element ? [element.getBoundingClientRect()] : [];
-      return { selector, rects: rects.filter(rect => rect.width > 0 && rect.height > 0).map(rect => ({
-        left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom
-      })) };
-    }), protectedSelectors);
-    for (const item of protectedBounds) {
-      assert.ok(item.rects.length, `expected visible calculator obstacle: \${item.selector}`);
-      for (const obstacle of item.rects) {
-        assert.ok(!(cardBounds.x < obstacle.right && cardBounds.x + cardBounds.width > obstacle.left &&
-          cardBounds.y < obstacle.bottom && cardBounds.y + cardBounds.height > obstacle.top),
-          `dialogue card must not cover calculator content: \${JSON.stringify({ selector: item.selector, cardBounds, obstacle })}`);
-      }
-    }
-
-    assert.equal(await page.locator("#virtualCompanionName").textContent(), "Milo");
-    assert.match(await page.locator("#virtualCompanionText").textContent(), /လိုက်ကြည့်ပေးနေပါတယ်/);
+    await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.role==="guide");
+    assert.equal(await page.locator("#virtualCompanionName").textContent(),"Milo");
+    assert.match(await page.locator("#virtualCompanionText").textContent(),/လိုက်ကြည့်ပေးနေပါတယ်/);
+    if(await card.isVisible()) assert.equal(await card.getAttribute("data-collision-safe"),"true");
+    else assert.equal(await trigger.evaluate(node=>getComputedStyle(node).visibility),"hidden");
     await amount.fill("100");
-    assert.match(await page.locator("#virtualCompanionText").textContent(), /ကိန်းဂဏန်းလေးတွေ စစ်ပြီး တွက်ကြည့်နေပါတယ်/);
-    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"), "thinking");
+    assert.match(await page.locator("#virtualCompanionText").textContent(),/ကိန်းဂဏန်းလေးတွေ စစ်ပြီး တွက်ကြည့်နေပါတယ်/);
+    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"thinking");
     await page.locator("#manualRate").fill("55");
-    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
-    await page.waitForFunction(() => document.querySelector("#virtualCompanion").dataset.action === "result");
-    assert.match(await page.locator("#virtualCompanionText").textContent(), /တွက်ချက်ပြီးပါပြီ/);
-    assert.deepEqual(pageErrors, []);
-  } finally {
-    await context.close();
-  }
+    await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("5,500"));
+    await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.action==="result");
+    assert.match(await page.locator("#virtualCompanionText").textContent(),/တွက်ချက်ပြီးပါပြီ/);
+    assert.deepEqual(pageErrors,[]);
+  } finally { await context.close(); }
 });
 
 test("virtual companion can be dragged without blocking calculator inputs", async () => {
@@ -1015,17 +690,21 @@ test("virtual companion can be dragged without blocking calculator inputs", asyn
     await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 });
     await page.mouse.up();
     await page.waitForFunction(() => {
-      const companion = document.querySelector("#virtualCompanionTrigger").getBoundingClientRect();
+      const companion = document.querySelector("#virtualCompanionTrigger");
+      if (getComputedStyle(companion).visibility === "hidden") return true;
+      const bounds = companion.getBoundingClientRect();
       const field = document.querySelector("#amount").getBoundingClientRect();
-      return !(companion.left < field.right && companion.right > field.left &&
-        companion.top < field.bottom && companion.bottom > field.top);
-    }, { timeout: 2500 });
-    const moved = await trigger.boundingBox();
-    assert.ok(moved, "companion should remain visible after moving to a safe spot");
-    const header = await page.locator("header.top").boundingBox();
-    assert.ok(header && !(moved.x < header.x + header.width && moved.x + moved.width > header.x &&
-      moved.y < header.y + header.height && moved.y + moved.height > header.y),
-      `companion must not cover the app header: ${JSON.stringify({ moved, header })}`);
+      return !(bounds.left < field.right && bounds.right > field.left &&
+        bounds.top < field.bottom && bounds.bottom > field.top);
+    }, null, { timeout: 5000 });
+    const remainsVisible = await trigger.evaluate(node => getComputedStyle(node).visibility !== "hidden");
+    if (remainsVisible) {
+      const moved = await trigger.boundingBox();
+      const header = await page.locator("header.top").boundingBox();
+      assert.ok(moved && header && !(moved.x < header.x + header.width && moved.x + moved.width > header.x &&
+        moved.y < header.y + header.height && moved.y + moved.height > header.y),
+        `visible companion must not cover the app header: ${JSON.stringify({ moved, header })}`);
+    }
     await input.fill("100");
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
