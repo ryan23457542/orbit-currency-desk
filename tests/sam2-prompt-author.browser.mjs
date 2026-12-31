@@ -31,28 +31,28 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await placeSourcePoint(page, 10, 10);
     assert.match(await page.locator("#points").textContent(), /Positive points: 1 · Negative points: 1/);
     assert.match(await page.locator("#points").textContent(), /positive \[401, 400\]/);
-    assert.match(await page.locator("#points").textContent(), /negative \[10, 10\]/);
+    assert.match(await page.locator("#points").textContent(), /negative \[10, 10\]/);\n    assert.equal(await page.locator("#export").isDisabled(), true, "Export must remain disabled until every character has a positive point");
 
     await page.locator("#character").selectOption("milo");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1207);
     await page.getByRole("button", { name: "Positive point" }).click();
     await placeSourcePoint(page, 500, 500);
-    const miloPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);
+    const miloPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);\n    assert.equal(await page.locator("#export").isDisabled(), true, "Milo alone must not unlock export");
 
     await page.locator("#character").selectOption("tiko");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1228);
     await page.getByRole("button", { name: "Positive point" }).click();
     await placeSourcePoint(page, 300, 300);
-    const tikoPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);
+    const tikoPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);\n    assert.equal(await page.locator("#export").isDisabled(), true, "Milo and Tiko must not unlock export while Nora is missing");
 
     await page.locator("#character").selectOption("nora");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1212);
     await page.getByRole("button", { name: "Positive point" }).click();
     await placeSourcePoint(page, 350, 350);
-    const noraPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);
+    const noraPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);\n    assert.equal(await page.locator("#export").isDisabled(), false, "Export should unlock after all four characters have positive points");
 
     await page.locator("#character").selectOption("orbi");
     await page.getByRole("button", { name: "Load production WebP" }).click();
