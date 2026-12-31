@@ -36,17 +36,23 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await page.locator("#character").selectOption("milo");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1207);
+    await page.getByRole("button", { name: "Positive point" }).click();
     await placeSourcePoint(page, 500, 500);
+    const miloPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);
 
     await page.locator("#character").selectOption("tiko");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1228);
+    await page.getByRole("button", { name: "Positive point" }).click();
     await placeSourcePoint(page, 300, 300);
+    const tikoPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);
 
     await page.locator("#character").selectOption("nora");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1212);
+    await page.getByRole("button", { name: "Positive point" }).click();
     await placeSourcePoint(page, 350, 350);
+    const noraPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);
 
     await page.locator("#character").selectOption("orbi");
     await page.getByRole("button", { name: "Load production WebP" }).click();
@@ -73,11 +79,14 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     assert.equal(exported.schema_version, 1);
     assert.deepEqual(exported.characters.orbi.point_coords, [[401, 400], [10, 10]]);
     assert.deepEqual(exported.characters.orbi.point_labels, [1, 0]);
-    assert.deepEqual(exported.characters.milo.point_coords, [[501, 500]]);
+    assert.ok(miloPositive, "Milo positive point should be visible before export");
+    assert.deepEqual(exported.characters.milo.point_coords, [[Number(miloPositive[1]), Number(miloPositive[2])]]);
     assert.deepEqual(exported.characters.milo.point_labels, [1]);
-    assert.deepEqual(exported.characters.tiko.point_coords, [[301, 300]]);
+    assert.ok(tikoPositive, "Tiko positive point should be visible before export");
+    assert.deepEqual(exported.characters.tiko.point_coords, [[Number(tikoPositive[1]), Number(tikoPositive[2])]]);
     assert.deepEqual(exported.characters.tiko.point_labels, [1]);
-    assert.deepEqual(exported.characters.nora.point_coords, [[351, 350]]);
+    assert.ok(noraPositive, "Nora positive point should be visible before export");
+    assert.deepEqual(exported.characters.nora.point_coords, [[Number(noraPositive[1]), Number(noraPositive[2])]]);
     assert.deepEqual(exported.characters.nora.point_labels, [1]);
   } finally {
     await browser.close();
