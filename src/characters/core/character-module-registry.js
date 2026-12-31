@@ -11,11 +11,12 @@
   const snapshot=Array.isArray(value)?[]:Object.create(prototype);
   seen.set(value,snapshot);
   active.add(value);
-  for(const key of Object.keys(value)){
+  for(const key of Reflect.ownKeys(value)){
    if(Array.isArray(value)&&key==="length")continue;
    const descriptor=Object.getOwnPropertyDescriptor(value,key);
    if(!descriptor||!("value" in descriptor))throw new TypeError("Character module data must not contain accessor properties");
-   Object.defineProperty(snapshot,key,{value:immutableSnapshot(descriptor.value,seen,active),enumerable:descriptor.enumerable,writable:false,configurable:false});
+   if(!descriptor.enumerable)throw new TypeError("Character module data must not contain non-enumerable properties");
+   Object.defineProperty(snapshot,key,{value:immutableSnapshot(descriptor.value,seen,active),enumerable:true,writable:false,configurable:false});
   }
   if(Array.isArray(value))snapshot.length=value.length;
   active.delete(value);
