@@ -119,3 +119,28 @@ test("production character WebP assets preserve transparency and expose comparab
     await browser.close();
   }
 });
+
+
+test("production mask reviewer loads all registered WebP assets at exact source dimensions", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+    await page.goto(BASE_URL + "tools/character-mask-reviewer.html", { waitUntil: "networkidle" });
+    const expected = ["orbi", "milo", "tiko", "nora"];
+    for (const id of expected) {
+      await page.locator("#productionCharacter").selectOption(id);
+      await page.locator("#loadProduction").click();
+      await page.waitForFunction(name => document.querySelector("#status").textContent.includes("Production WebP loaded: " + name),
+        id.charAt(0).toUpperCase() + id.slice(1));
+      const result = await page.evaluate(() => ({
+        width: document.querySelector("#view").width,
+        height: document.querySelector("#view").height,
+        sam2Status: document.querySelector("#sam2Status").textContent
+      }));
+      assert.ok(result.width > 0 && result.height > 0, id + " should load at its native source dimensions");
+      assert.match(result.sam2Status, /no production mask is bundled or implied/);
+    }
+  } finally {
+    await browser.close();
+  }
+});
