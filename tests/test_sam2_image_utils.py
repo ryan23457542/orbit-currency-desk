@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
+import sys
 
 import numpy as np
 from PIL import Image
 
-from tools.sam2_image_utils import constrain_mask_to_alpha, prepare_model_rgb
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from sam2_image_utils import constrain_mask_to_alpha, prepare_model_rgb
 
 
 class Sam2ImageUtilsTests(unittest.TestCase):
