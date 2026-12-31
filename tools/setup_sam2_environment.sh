@@ -24,9 +24,11 @@ PY="$ENV_DIR/bin/python"
 PIP="$ENV_DIR/bin/pip"
 
 "$PY" -m pip install --upgrade pip
-"$PIP" install numpy pillow
+# Match Meta's required dependencies while deliberately excluding torch and
+# torchvision: those must be selected for the operator's actual CPU/CUDA stack.
+"$PIP" install "numpy>=1.24.4" "tqdm>=4.66.1" "hydra-core>=1.3.2" "iopath>=0.1.10" "pillow>=9.4.0"
 
-if ! "$PY" -c 'import torch, torchvision; assert tuple(map(int, torch.__version__.split("+")[0].split(".")[:2])) >= (2, 5); assert tuple(map(int, torchvision.__version__.split("+")[0].split(".")[:2])) >= (0, 20)' >/dev/null 2>&1; then
+if ! "$PY" -c 'import re, torch, torchvision; ver=lambda s: tuple(map(int, re.match(r"^(\\d+)\\.(\\d+)\\.(\\d+)", s).groups())); assert ver(torch.__version__) >= (2, 5, 1); assert ver(torchvision.__version__) >= (0, 20, 1)' >/dev/null 2>&1; then
   cat >&2 <<'EOF'
 A compatible PyTorch/TorchVision pair is missing from this isolated environment.
 Install the correct CPU/CUDA build from https://pytorch.org/get-started/locally/
@@ -62,7 +64,7 @@ PY
 
 cat <<EOF
 SAM2.1 environment prepared.
-Python: $("$PY" --version)
+Python: $(" $PY" --version)
 Environment: $ENV_DIR
 SAM2 source: $SAM2_DIR
 SAM2 commit: $ACTUAL_COMMIT
