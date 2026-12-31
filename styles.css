@@ -364,12 +364,11 @@ table{min-width:32rem}
 .virtual-companion-trigger:not([data-position-ready="true"]){visibility:hidden;transition:none!important}
 .virtual-companion-trigger:active{cursor:grabbing}
 .virtual-companion-trigger[data-dragging="true"]{transition:none;cursor:grabbing}
-.virtual-companion-trigger img{pointer-events:none;position:relative;z-index:2;display:block;width:100px;height:132px;max-width:none;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(22,67,56,.24));transform:translateZ(0);transform-origin:50% 94%;backface-visibility:hidden;animation:orbit-companion-idle 4.8s ease-in-out infinite}
+.virtual-companion-trigger img{pointer-events:none;position:relative;z-index:2;display:block;width:100px;height:132px;max-width:none;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(22,67,56,.24));transform:translateZ(0);transform-origin:50% 94%;backface-visibility:hidden}
 .virtual-companion-trigger[data-action="listening"] img{animation:orbit-companion-attend .72s cubic-bezier(.2,.75,.25,1) both}
 .virtual-companion-trigger[data-action="thinking"] img{animation:orbit-companion-think 2.1s ease-in-out infinite}
 .virtual-companion-trigger[data-action="explaining"] img{animation:orbit-companion-explain 1.8s ease-in-out infinite}
 .virtual-companion-trigger[data-dragging="true"] img{animation-play-state:paused}
-@keyframes orbit-companion-idle{0%,100%{transform:translate3d(0,0,0) rotate(0) scale(1)}28%{transform:translate3d(0,-2px,0) rotate(-.65deg) scale(1.006,1)}58%{transform:translate3d(0,-.5px,0) rotate(.45deg) scale(1.004,1)}}
 @keyframes orbit-companion-attend{0%{transform:translate3d(0,0,0) rotate(0) scale(1)}42%{transform:translate3d(0,-5px,0) rotate(-1.4deg) scale(1.025)}100%{transform:translate3d(0,0,0) rotate(0) scale(1)}}
 @keyframes orbit-companion-think{0%,100%{transform:translate3d(0,0,0) rotate(0)}35%{transform:translate3d(1px,-2px,0) rotate(1.1deg)}68%{transform:translate3d(-1px,-1px,0) rotate(-.8deg)}}
 @keyframes orbit-companion-explain{0%,100%{transform:translate3d(0,0,0) rotate(0)}30%{transform:translate3d(0,-3px,0) rotate(-.8deg)}65%{transform:translate3d(0,0,0) rotate(.7deg)}}
