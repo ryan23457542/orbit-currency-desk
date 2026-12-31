@@ -68,5 +68,6 @@ jobs:
             artifacts/calculation-formulas/
             artifacts/character-mask-reviewer/
             artifacts/character-assets/
+            artifacts/sam2-prompt-author/
           if-no-files-found: ignore
           retention-days: 14
