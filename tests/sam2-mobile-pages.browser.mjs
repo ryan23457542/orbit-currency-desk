@@ -51,7 +51,7 @@ test("phone-sized GitHub Pages project subpath loads all four production WebP as
     // Verify that phone users can enlarge the source image before placing source-pixel prompts.
     await page.locator("#character").selectOption("orbi");
     await page.getByRole("button", { name: "Load production WebP" }).click();
-    await page.locator("#zoom").fill("200");
+    await page.locator("#zoom").evaluate(input => { input.value = "200"; input.dispatchEvent(new Event("input", { bubbles: true })); });
     const zoomedWidth = await page.locator("#view").evaluate(canvas => canvas.getBoundingClientRect().width);
     const stageWidth = await page.locator("#stage").evaluate(stage => stage.clientWidth);
     assert.ok(zoomedWidth > stageWidth, "prompt author zoom must enlarge the source image beyond the phone viewport");
