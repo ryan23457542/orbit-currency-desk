@@ -950,6 +950,7 @@ test("living companion uses calm idle motion and explicit interaction reactions"
   try {
     const trigger = page.locator("#virtualCompanionTrigger");
     const avatar = page.locator("#virtualCompanionAvatar");
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#virtualCompanionAvatar")).animationName === "orbit-companion-idle");
     await page.locator('#screen-home [data-go="converter"]').click();
     await page.locator("#amount").focus();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.action === "listening");
@@ -959,7 +960,6 @@ test("living companion uses calm idle motion and explicit interaction reactions"
     await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.action === "thinking");
     assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-think");
 
-    await page.locator("#virtualCompanionClose").evaluate(node => node.click()).catch(() => {});
     assert.equal(await trigger.getAttribute("aria-label"), "Open ORBIT virtual assistant");
     assert.deepEqual(pageErrors, []);
   } finally {
