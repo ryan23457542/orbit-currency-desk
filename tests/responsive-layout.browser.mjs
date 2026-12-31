@@ -1111,6 +1111,32 @@ test("living companion stays still at rest and uses only explicit interaction re
   }
 });
 
+test("companion thinking and explaining reactions are finite one-shot animations", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 768, height: 1024 }, "en");
+  try {
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const avatar = page.locator("#virtualCompanionAvatar");
+    for (const [state, expectedName] of [
+      ["thinking", "orbit-companion-think"],
+      ["explaining", "orbit-companion-explain"]
+    ]) {
+      await trigger.evaluate((node, action) => { node.dataset.action = action; }, state);
+      const motion = await avatar.evaluate(node => {
+        const style = getComputedStyle(node);
+        return { name: style.animationName, iterations: style.animationIterationCount };
+      });
+      assert.equal(motion.name, expectedName);
+      assert.equal(motion.iterations, "1", `${state} must end after one deliberate reaction`);
+    }
+    await trigger.evaluate(node => { delete node.dataset.action; });
+    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "none",
+      "the companion returns to a still resting state after a reaction");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("living companion fully respects reduced-motion preference", async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   const page = await context.newPage();

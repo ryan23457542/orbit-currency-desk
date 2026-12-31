@@ -139,7 +139,7 @@ Do not assume CSS animations or browser APIs can run inside an Android home-scre
 
 ## 8. Migration sequence
 
-1. Complete and validate the current low-amplitude browser motion without changing approved artwork or calculator behavior.
+1. Preserve the current static-at-rest, one-shot browser motion contract without changing approved artwork or calculator behavior.
 2. Introduce the character contract, immutable registry, optional-module registry, and browser adapter with isolation tests before moving more runtime ownership.
 3. Move the existing screen-to-character mapping out of the monolithic inline app script into a shared app-context adapter.
 4. Create one isolated character profile and behavior implementation at a time, beginning with Orbi as the pilot; do not invent personality content to fill files.
