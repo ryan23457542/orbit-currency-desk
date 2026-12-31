@@ -630,7 +630,7 @@ function companionReact(target,phase){
  if(!config)return;
  const names={welcome:"Orbi",guide:"Milo",success:"Nora",help:"Tiko"};
  const avatar=$("virtualCompanionAvatar"),language=document.documentElement.lang==="my"?"my":"en";
- const baseRole=["converter","weight","trade","age","calendar","datetime"].includes(screenName)?"guide":config.speaker;
+ const baseRole=config.speaker;
  const role=phase==="result"?"success":baseRole;
  const copy=companionInteractionCopy[language][baseRole];
  const image=role==="guide"?"assets/characters/Milo/Milo.webp":role==="success"?"assets/characters/Nora/Nora.webp":role==="welcome"?"assets/characters/Orbi/Orbi.webp":"assets/characters/Tiko/Tiko.webp";
@@ -757,22 +757,14 @@ document.addEventListener("keydown",event=>{
  }
 });
 function resetVirtualCompanionForScreen(screenName){
- const config=characterConfig[screenName];
- if(!config)return;
+ if(!characterConfig[screenName])return;
  clearTimeout(companionInteractionTimer);
  companionInteractionTimer=null;
- const baseRole=["converter","weight","trade","age","calendar","datetime"].includes(screenName)?"guide":config.speaker;
- const names={welcome:"Orbi",guide:"Milo",success:"Nora",help:"Tiko"};
- const image=baseRole==="guide"?"assets/characters/Milo/Milo.webp":baseRole==="success"?"assets/characters/Nora/Nora.webp":baseRole==="welcome"?"assets/characters/Orbi/Orbi.webp":"assets/characters/Tiko/Tiko.webp";
- const companion=$("virtualCompanion"),card=$("virtualCompanionCard"),avatar=$("virtualCompanionAvatar");
+ const card=$("virtualCompanionCard");
  card.classList.add("hidden");
  companionTrigger.setAttribute("aria-expanded","false");
- delete companion.dataset.action;
+ delete $("virtualCompanion").dataset.action;
  delete companionTrigger.dataset.action;
- companion.dataset.role=baseRole;
- $("virtualCompanionName").textContent=names[baseRole];
- $("virtualCompanionText").textContent=companionInteractionCopy[document.documentElement.lang==="my"?"my":"en"][baseRole].focus;
- if(avatar.getAttribute("src")!==image)avatar.src=image;
 }
 function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;resetVirtualCompanionForScreen(name);if(name==="datetime")updateLocalDateTime();if(name==="calendar"){renderCalendar();refreshCalendarDifference()}showCharacter(name);companionTrigger.dataset.positionReady="false";companionTrigger.style.visibility="hidden";requestAnimationFrame(()=>{if(!companionPoint||!companionSafe(companionPoint.x,companionPoint.y)){const spot=findCompanionSpot();if(spot){setCompanionPoint(spot.x,spot.y);companionTrigger.style.visibility="visible"}else{companionPoint=null;companionTrigger.style.visibility="hidden"}}else{positionCompanionCard();companionTrigger.style.visibility="visible"}companionTrigger.dataset.positionReady="true"});if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
 function chooseLanguage(code,returnHome=true){if(!["en","my"].includes(code))return;const previous=currentScreen;language=code;try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}try{refreshCharacterLanguage()}catch(error){console.error("Character language update failed",error)}goScreen(returnHome?"home":(previous||"home"));activateCompanionAfterLayout();try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}

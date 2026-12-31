@@ -778,6 +778,46 @@ test("screen transitions reset transient companion state and select the new scre
   }
 });
 
+test("floating companion follows the registered character adapter on every screen", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 768, height: 1024 }, "en");
+  try {
+    const expected = [
+      ["home", "welcome", "Orbi", "Orbi.webp"],
+      ["converter", "guide", "Milo", "Milo.webp"],
+      ["weight", "guide", "Milo", "Milo.webp"],
+      ["trade", "help", "Tiko", "Tiko.webp"],
+      ["history", "help", "Tiko", "Tiko.webp"],
+      ["market", "help", "Tiko", "Tiko.webp"],
+      ["age", "guide", "Milo", "Milo.webp"],
+      ["datetime", "help", "Tiko", "Tiko.webp"],
+      ["calendar", "guide", "Milo", "Milo.webp"],
+      ["settings", "help", "Tiko", "Tiko.webp"]
+    ];
+    for (const [screen, role, name, asset] of expected) {
+      await page.evaluate(screenName => {
+        const navItem = document.querySelector('#appNav [data-go="' + screenName + '"]');
+        if (navItem) navItem.click();
+        else goScreen(screenName);
+      }, screen);
+      // Navigation can immediately recalculate populated tools and present Nora's
+      // result state. Exercise the active screen's focus reaction explicitly so
+      // this assertion verifies the registered screen speaker, not result phase.
+      await page.evaluate(screenName => {
+        const screenElement = document.querySelector("#screen-" + screenName);
+        companionReact(screenElement, "focus");
+      }, screen);
+      await page.waitForFunction(expectedRole => document.querySelector("#virtualCompanion").dataset.role === expectedRole, role);
+      assert.equal(await page.locator("#virtualCompanionName").textContent(), name, screen + " should use its registered character name");
+      assert.match(await page.locator("#virtualCompanionAvatar").getAttribute("src"), new RegExp(asset.replace(".", "\\.") + "$"), screen + " should use its registered artwork");
+      await page.keyboard.press("Escape");
+      assert.equal(await page.locator("#virtualCompanionCard").isVisible(), false, screen + " should close the explicit identity-check dialogue cleanly");
+    }
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("virtual companion offers focus help, then stays quiet while the user edits", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
