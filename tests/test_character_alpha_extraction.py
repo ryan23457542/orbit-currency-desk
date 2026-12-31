@@ -35,6 +35,12 @@ class CharacterAlphaExtractionTests(unittest.TestCase):
                 self.assertEqual(list(saved.getdata()), [
                     255 if value > 0 else 0 for value in image.getchannel("A").getdata()
                 ])
+            with Image.open(output / "Test-mask-alpha-gt-16.png") as saved:
+                self.assertEqual(list(saved.getdata()), [
+                    255 if value > 16 else 0 for value in image.getchannel("A").getdata()
+                ])
+            with Image.open(output / "Test-preview-alpha-gt-16.png") as saved:
+                self.assertEqual(saved.size, image.size)
             self.assertEqual(record["alpha_pixels"]["transparent"], 12)
             self.assertEqual(record["alpha_pixels"]["partially_transparent"], 2)
             self.assertEqual(record["nontransparent_bbox_xyxy"], [0, 0, 5, 3])
