@@ -1081,7 +1081,7 @@ test("localizes virtual companion controls in English and Myanmar", async t => {
 });
 
 
-test("living companion uses calm idle motion and explicit interaction reactions", async () => {
+test("living companion stays still at rest and uses only explicit interaction reactions", async () => {
   // At narrow phone widths the collision policy may correctly hide the companion.
   // Use a roomy mobile/tablet viewport to validate the visible motion states.
   const { context, page, pageErrors } = await startApp({ width: 768, height: 1024 }, "en");
@@ -1090,7 +1090,8 @@ test("living companion uses calm idle motion and explicit interaction reactions"
     const avatar = page.locator("#virtualCompanionAvatar");
     await page.locator('#screen-home [data-go="converter"]').click();
     await page.locator("#virtualCompanionTrigger[data-position-ready=\"true\"]").waitFor({ state: "visible" });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector("#virtualCompanionAvatar")).animationName === "orbit-companion-idle");
+    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "none",
+      "the companion should remain still at rest rather than loop or bob");
     await page.locator("#amount").focus();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.action === "listening");
     assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-attend");
