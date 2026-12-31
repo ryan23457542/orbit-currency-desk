@@ -27,9 +27,9 @@ The existing interaction controller already exposes presentation-only states thr
 | Listening | One short, gentle attentive lift | Acknowledge focus |
 | Thinking | Small, slow directional sway | Suggest consideration without implying real cognition |
 | Explaining | Subtle one-shot/short repeat movement | Keep the character engaged while guidance is shown |
-| Result | Brief celebratory nod/bounce when the result state is visible | Quiet confirmation, never obscures the result |
+| Result | The companion stays out of the way while the result is displayed | Protect the calculation and worked explanation; no celebration over the result |
 
-The current result path hides the companion to protect the result and worked formula. The result motion is therefore only visible if the user deliberately opens the companion while the result state remains active; no change to that safe placement rule is made here.
+The current result path hides the companion to protect the result and worked formula. This milestone deliberately does not animate over the completed result; the existing safe placement rule remains unchanged.
 
 ## Accessibility and performance
 
