@@ -141,8 +141,8 @@ Do not assume CSS animations or browser APIs can run inside an Android home-scre
 
 1. Preserve the current static-at-rest, one-shot browser motion contract without changing approved artwork or calculator behavior.
 2. Introduce the character contract, immutable registry, optional-module registry, and browser adapter with isolation tests before moving more runtime ownership.
-3. Move the existing screen-to-character mapping out of the monolithic inline app script into a shared app-context adapter.
-4. Create one isolated character profile and behavior implementation at a time, beginning with Orbi as the pilot; do not invent personality content to fill files.
+3. Keep the browser screen adapter as the single screen-to-character routing source. Runtime rendering and companion reactions must consume the resolved immutable profile's identity, speaker, and approved asset path; result presentation must resolve Nora through the same registry. Do not add parallel role-to-name or role-to-asset maps.
+4. Create one isolated character behavior implementation at a time, beginning with Orbi as the pilot; do not invent personality content to fill files.
 5. Add a rigged 2D animation pipeline only after testing a single character's asset fidelity, visual scale, export size, offline support, and low-end device performance.
 6. Port the semantic contract to Android only when the native app stage is authorized.
 

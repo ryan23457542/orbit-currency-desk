@@ -679,6 +679,18 @@ test("core calculators expose a concise worked calculation in the primary result
 });
 
 
+test("companion runtime derives identity and artwork from registered character profiles", () => {
+  const start = html.indexOf("function companionReact(");
+  const end = html.indexOf("\n}", start);
+  assert.ok(start >= 0 && end > start, "companion runtime should exist");
+  const runtime = html.slice(start, end);
+  assert.match(runtime, /config\.profile\.speaker/);
+  assert.match(runtime, /activeProfile\.name/);
+  assert.match(runtime, /activeProfile\.assetPath/);
+  assert.doesNotMatch(runtime, /const names=\{/);
+  assert.doesNotMatch(runtime, /assets\/characters\/(?:Milo|Nora|Orbi|Tiko)\//);
+});
+
 test("companion interaction copy avoids surveillance and false claims of internal cognition", () => {
   const start = html.indexOf("const companionInteractionCopy=");
   const end = html.indexOf("\n};", start);

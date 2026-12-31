@@ -340,13 +340,11 @@ const characterBrowserAdapter=window.ORBITCharacterBrowserAdapter;
 if(!characterBrowserAdapter)throw new Error("ORBIT character browser adapter did not load");
 const characterConfig=Object.freeze(Object.fromEntries(Object.keys(characterBrowserAdapter.screens()).map(screen=>{
  const resolved=characterBrowserAdapter.resolve(screen);
- return [screen,{speaker:resolved.speaker,image:resolved.profile.assetPath,key:resolved.dialogueKey,characterId:resolved.profile.id}];
+ return [screen,{profile:resolved.profile,speaker:resolved.speaker,image:resolved.profile.assetPath,key:resolved.dialogueKey,characterId:resolved.profile.id}];
 })));
 function refreshCharacterLanguage(){
  const config=characterConfig[characterCurrentScreen]||characterConfig.home;
- const companionNames={welcome:"Orbi",guide:"Milo",success:"Nora",help:"Tiko"};
- const nameKey=config.speaker==="welcome"?"characterWelcome":config.speaker==="guide"?"characterGuide":config.speaker==="success"?"characterSuccessName":"characterHelp";
- $("characterName").textContent=companionNames[config.speaker]||tr(nameKey);
+ $("characterName").textContent=config.profile.name;
  $("characterText").textContent=tr(config.key);
  $("characterClose").setAttribute("aria-label",tr("characterClose"));
  $("characterReopen").textContent=tr("characterMore");
@@ -628,16 +626,16 @@ function companionReact(target,phase){
  if(!screen||!screen.id.startsWith("screen-"))return;
  const screenName=screen.id.slice(7),config=characterConfig[screenName];
  if(!config)return;
- const names={welcome:"Orbi",guide:"Milo",success:"Nora",help:"Tiko"};
  const avatar=$("virtualCompanionAvatar"),language=document.documentElement.lang==="my"?"my":"en";
- const baseRole=config.speaker;
- const role=phase==="result"?"success":baseRole;
+ const baseRole=config.profile.speaker;
+ const activeProfile=phase==="result"?characterBrowserAdapter.resolve("success").profile:config.profile;
+ const role=activeProfile.speaker;
  const copy=companionInteractionCopy[language][baseRole];
- const image=role==="guide"?"assets/characters/Milo/Milo.webp":role==="success"?"assets/characters/Nora/Nora.webp":role==="welcome"?"assets/characters/Orbi/Orbi.webp":"assets/characters/Tiko/Tiko.webp";
+ const image=activeProfile.assetPath;
  $("virtualCompanion").dataset.role=role;
  $("virtualCompanion").dataset.action=phase==="input"?"thinking":phase==="result"?"result":phase==="focus"?"listening":"explaining";
  companionTrigger.dataset.action=$("virtualCompanion").dataset.action;
- $("virtualCompanionName").textContent=names[role];
+ $("virtualCompanionName").textContent=activeProfile.name;
  $("virtualCompanionText").textContent=phase==="input"?copy.thinking:phase==="result"?companionInteractionCopy[language].success.result:phase==="focus"?copy.listening:copy.focus;
  if(avatar.getAttribute("src")!==image)avatar.src=image;
  const card=$("virtualCompanionCard");
