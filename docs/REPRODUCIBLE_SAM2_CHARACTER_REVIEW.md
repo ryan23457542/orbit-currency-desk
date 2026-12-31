@@ -1,6 +1,6 @@
 # Reproducible SAM2.1 production-character segmentation review
 
-**Status:** Pipeline and source-pixel prompt authoring tool are available; no SAM2 inference or mask approval is claimed until an operator runs it with reviewed prompts and a pinned checkpoint.
+**Status:** The four-character source-pixel prompt set has been structurally validated and visually accepted by the user. This is not SAM2 inference or mask approval; no inference is claimed until an operator runs the pipeline with the reviewed prompts and a pinned checkpoint.
 
 ## Why this is separate
 
@@ -27,7 +27,7 @@ Use the in-repository visual authoring tool at `tools/sam2-prompt-author.html`:
 4. Switch between characters; points remain in the page's in-memory working set. Add at least one positive point for every character.
 5. Export `sam2-prompts.json`, then inspect its coordinates and labels before running inference.
 
-The tool maps clicks to original source-pixel coordinates, not CSS/display pixels. It does not infer prompts or run SAM2. Its checkerboard is a display aid; the current SAM2 runner converts transparent source pixels to black RGB. The example file `tools/sam2-prompts.example.json` is intentionally empty. Do not run it as if it were a valid segmentation prompt. The tool's in-memory prompts are not persisted; export the JSON before closing or refreshing the page.
+The tool maps clicks to original source-pixel coordinates, not CSS/display pixels. It does not infer prompts or run SAM2. Its checkerboard is a display aid; the current SAM2 runner composites RGBA artwork over neutral gray and clips candidate masks to nonzero-alpha support. Fully transparent pixels cannot be selected, while partially transparent antialiased rim pixels remain eligible. Nora's four decorative stars are intentionally included in her special-character prompt set. The example file `tools/sam2-prompts.example.json` is intentionally empty. Do not run it as if it were a valid segmentation prompt. The tool's in-memory prompts are not persisted; export the JSON before closing or refreshing the page.
 
 For manual authoring, each character needs positive points (label 1) inside the intended character and negative points (label 0) outside it, or a source-pixel box `[x1,y1,x2,y2]`. Coordinates refer to the original registered WebP dimensions; do not resize, crop, pad, or normalize the source.
 
