@@ -8,7 +8,12 @@ from typing import Any
 
 
 def _finite_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError):
+        return False
 
 
 def load_prompts(path: Path, character_id: str, width: int, height: int) -> dict:
@@ -18,7 +23,7 @@ def load_prompts(path: Path, character_id: str, width: int, height: int) -> dict
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"Cannot read prompt JSON: {exc}") from exc
 
-    if not isinstance(data, dict) or data.get("schema_version") != 1:
+    if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] != 1:
         raise ValueError("Prompt file must declare schema_version: 1.")
     characters = data.get("characters")
     if not isinstance(characters, dict):
