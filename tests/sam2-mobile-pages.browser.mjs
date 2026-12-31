@@ -6,6 +6,12 @@ import { chromium } from "playwright";
 
 const ORIGIN = "http://127.0.0.1:4173";
 const PREFIX = "/orbit-currency-desk/";
+const CHARACTERS = [
+  { id: "orbi", width: 1239, asset: "assets/characters/Orbi/Orbi.webp" },
+  { id: "milo", width: 1207, asset: "assets/characters/Milo/Milo.webp" },
+  { id: "tiko", width: 1228, asset: "assets/characters/Tiko/Tiko.webp" },
+  { id: "nora", width: 1212, asset: "assets/characters/Nora/Nora.webp" }
+];
 const mime = path => path.endsWith(".html") ? "text/html" : path.endsWith(".js") ? "text/javascript" : path.endsWith(".webp") ? "image/webp" : "application/octet-stream";
 
 async function emulateProjectPages(page) {
@@ -24,24 +30,32 @@ async function emulateProjectPages(page) {
   return assets;
 }
 
-test("phone-sized GitHub Pages project subpath loads production character assets in both SAM2 review tools", async () => {
+test("phone-sized GitHub Pages project subpath loads all four production WebP assets in both SAM2 tools", async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     const assets = await emulateProjectPages(page);
 
     await page.goto(ORIGIN + PREFIX + "tools/sam2-prompt-author.html");
-    await page.locator("#character").selectOption("orbi");
-    await page.getByRole("button", { name: "Load production WebP" }).click();
-    await page.waitForFunction(() => document.querySelector("#view").width === 1239);
-    assert.ok(assets.includes(PREFIX + "assets/characters/Orbi/Orbi.webp"), "prompt author must resolve the WebP beneath the Pages project prefix");
+    for (const character of CHARACTERS) {
+      await page.locator("#character").selectOption(character.id);
+      await page.getByRole("button", { name: "Load production WebP" }).click();
+      await page.waitForFunction(expected => document.querySelector("#view").width === expected, character.width);
+      assert.ok(assets.includes(PREFIX + character.asset), `prompt author failed to resolve ${character.id} beneath the Pages project prefix`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+        `prompt author has horizontal overflow at 360px for ${character.id}`);
+    }
 
     await page.goto(ORIGIN + PREFIX + "tools/character-mask-reviewer.html");
-    await page.locator("#productionCharacter").selectOption("orbi");
-    await page.getByRole("button", { name: "Load registered production WebP" }).click();
-    await page.waitForFunction(() => document.querySelector("#view").width === 1239);
-    assert.ok(assets.filter(path => path === PREFIX + "assets/characters/Orbi/Orbi.webp").length >= 2,
-      "reviewer must resolve the WebP beneath the Pages project prefix too");
+    for (const character of CHARACTERS) {
+      await page.locator("#productionCharacter").selectOption(character.id);
+      await page.getByRole("button", { name: "Load registered production WebP" }).click();
+      await page.waitForFunction(expected => document.querySelector("#view").width === expected, character.width);
+      assert.ok(assets.filter(path => path === PREFIX + character.asset).length >= 2,
+        `reviewer failed to resolve ${character.id} beneath the Pages project prefix`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+        `reviewer has horizontal overflow at 360px for ${character.id}`);
+    }
   } finally {
     await browser.close();
   }
