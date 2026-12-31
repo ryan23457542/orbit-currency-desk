@@ -27,6 +27,8 @@ The script:
 - Clones or checks out the exact Meta SAM2 commit into `.cache/sam2/` (or `ORBIT_SAM2_SOURCE`).
 - Verifies PyTorch 2.5.1+ and TorchVision 0.20.1+ before installing the pinned SAM2 source without allowing pip to replace the selected PyTorch stack.
 - Verifies imports and reports CUDA availability.
+- The inference runner uses hardware-aware CUDA autocast: BF16 when the GPU supports it, otherwise FP16; CPU inference remains FP32. Both image embedding and prompt prediction run inside the same autocast and inference-mode contexts, matching Meta's documented image-predictor example.
+- Records the selected autocast dtype in the review manifest.
 - Does not download checkpoints, prompts, or generated masks.
 
 If the environment already exists but does not have PyTorch/TorchVision, install them with the official PyTorch selector using `.venv-sam2/bin/python -m pip`, then rerun the script.
