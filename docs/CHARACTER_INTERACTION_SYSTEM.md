@@ -1,6 +1,6 @@
 # ORBIT Character Interaction & Entertainment Design
 
-**Status:** Design specification plus browser-preview implementation. The contextual assistant uses the approved full-body transparent WebP character artwork with a frameless floating presentation, screen-aware hand-offs, and reduced-motion support. The four original square role cards remain unchanged and static. The active floating companion now has a restrained CSS motion layer with reduced-motion support.  
+**Status:** Design specification plus browser-preview implementation. The contextual assistant uses the approved full-body transparent WebP character artwork with a frameless floating presentation, screen-aware hand-offs, and reduced-motion support. The four original square role cards remain unchanged and static. The active floating companion stays still at rest; only a one-time entrance and brief, explicit interaction reactions use CSS motion. Reduced-motion preferences disable these effects.  
 **Scope:** Existing four character roles, their placement, contextual dialogue, lightweight entertainment, accessibility, and behavioral guardrails.  
 **Languages:** English, Myanmar, Hindi.  
 **Implementation note:** The repository now includes the four founder-selected transparent WebP mascot assets (Welcome, Calculator Guide, Success, Help). Their original designs are retained. The four square role cards remain a static overview, while the interactive contextual assistant and the separate floating virtual companion are independent UI elements.
@@ -141,7 +141,7 @@ No character should cover an input, result, keyboard, navigation, or system acce
 
 ### A. Character reactions
 
-Use a small set of static expressions or a brief one-shot motion:
+Use a small set of static expressions or a brief one-shot motion. Never loop character motion while the user is idle or reading:
 - Welcome: gentle wave on first setup.
 - Guide: point toward the relevant input or unit selector.
 - Success: small nod or short sparkle beside—not over—the result.
@@ -413,9 +413,10 @@ Do not infer character availability from timers, network state, or background ta
 The active-screen assistant implementation uses a restrained CSS composition:
 - a soft, low-opacity shadow below the character;
 - subtle highlights and layered shading baked into the illustration;
-- CSS perspective and a slight 3D transform for the active assistant only, plus a very small vertical range (approximately 3–5 CSS px);
-- a slow, calm cycle (approximately 3–5 seconds), with subtle depth rotation only and no exaggerated bounce;
-- pause or remove motion when the character is off-screen, or when reduced motion is requested.
+- CSS perspective and a slight 3D transform for the active assistant only;
+- no looping idle cycle, breathing loop, bobbing, or repeated sway;
+- brief one-shot reactions only after explicit interaction, with no motion while the user is typing;
+- remove motion when reduced motion is requested.
 
 The character must not move in a way that distracts from reading, obscure an input, or imply that the app is tracking the user's gaze or activity.
 
@@ -440,7 +441,7 @@ The founder-provided concept direction is a 2.5D illustration with soft volume a
 
 - The assistant dock is moved into the currently active screen container, rather than remaining in one fixed global position above every screen. This keeps the character close to the task it is explaining while preserving normal document flow.
 - Screen transitions select a restrained entrance direction: converter/weight from the left, trade/market from the right, history/settings from above, and Home/success with a soft fade-and-rise.
-- The avatar uses CSS perspective, a small Z translation, soft drop shadow, and a low-opacity animated contact shadow. No WebGL, canvas, external animation library, or full 3D model is used.
+- The avatar uses CSS perspective, a small Z translation, a soft drop shadow, and a low-opacity static contact shadow. No WebGL, canvas, external animation library, or full 3D model is used.
 - The four square character overview cards remain a separate static section and are not modified by the assistant placement behavior.
 - Reduced-motion preference disables all assistant/avatar motion and shadow animation.
 - Browser regression coverage checks that the assistant moves into Home, Weight, and Settings containers as navigation changes.
