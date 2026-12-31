@@ -79,7 +79,7 @@ test("data modules are deeply immutable snapshots isolated from caller mutation"
   assert.throws(() => { registered.states.push("surprise"); }, TypeError);
 });
 
-test("data modules reject circular, accessor, symbol-keyed and non-plain data", () => {
+test("data modules reject circular, accessor, hidden, symbol-keyed and non-plain data", () => {
   const registry = registryCore.createRegistry([orbi, milo, tiko, nora]);
   const modules = moduleRegistryCore.createModuleRegistry(registry);
   const circular = {};
@@ -87,6 +87,10 @@ test("data modules reject circular, accessor, symbol-keyed and non-plain data", 
   assert.throws(() => modules.register("orbi", "dialogue", circular), /circular references/);
   const accessor = Object.defineProperty({}, "secret", { enumerable: true, get() { return "value"; } });
   assert.throws(() => modules.register("milo", "dialogue", accessor), /accessor properties/);
-  assert.throws(() => modules.register("tiko", "dialogue", { [Symbol("private")]: "value" }), /symbol keys/);
-  assert.throws(() => modules.register("nora", "dialogue", { date: new Date() }), /plain objects and arrays/);
+  const hiddenAccessor = Object.defineProperty({}, "secret", { enumerable: false, get() { return "value"; } });
+  assert.throws(() => modules.register("tiko", "dialogue", hiddenAccessor), /accessor properties/);
+  const hiddenValue = Object.defineProperty({}, "secret", { enumerable: false, value: "hidden" });
+  assert.throws(() => modules.register("nora", "dialogue", hiddenValue), /non-enumerable properties/);
+  assert.throws(() => modules.register("orbi", "animationMap", { [Symbol("private")]: "value" }), /symbol keys/);
+  assert.throws(() => modules.register("milo", "animationMap", { date: new Date() }), /plain objects and arrays/);
 });
