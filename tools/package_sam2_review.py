@@ -88,11 +88,11 @@ def main() -> None:
             raise ValueError("ZIP output must be outside the SAM2 input directory.")
         output.parent.mkdir(parents=True, exist_ok=True)
         readme = (
-            "ORBIT SAM2.1 review-only output\\n"
-            "All 12 candidates remain PENDING. No mask is production-approved.\\n"
-            "Inspect every character/candidate on checker, light, and dark backgrounds.\\n"
-            "Preserve original silhouette, details, transparency, and intentional colored rim lighting.\\n"
-            "A model score or geometric statistic is not a quality verdict.\\n"
+            "ORBIT SAM2.1 review-only output\n"
+            "All 12 candidates remain PENDING. No mask is production-approved.\n"
+            "Inspect every character/candidate on checker, light, and dark backgrounds.\n"
+            "Preserve original silhouette, details, transparency, and intentional colored rim lighting.\n"
+            "A model score or geometric statistic is not a quality verdict.\n"
         )
         with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
             archive.write(root / "manifest.json", "manifest.json")
