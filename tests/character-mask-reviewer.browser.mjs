@@ -144,7 +144,7 @@ test("mask reviewer edits source-pixel vertices, undoes, and exports JSON locall
     await page.locator("#json").setInputFiles({
       name: "wrong-dimensions.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(mismatched))
     });
-    await page.waitForFunction(() => /does not match the loaded source PNG/.test(document.querySelector("#status").textContent));
+    await page.waitForFunction(() => /does not match the loaded source image/.test(document.querySelector("#status").textContent));
     assert.equal(await page.locator("#save").isDisabled(), false, "the last valid mask remains loaded after rejecting a mismatch");
 
     const wrongSource = await page.evaluate(() => {
