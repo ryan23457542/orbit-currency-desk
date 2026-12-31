@@ -86,7 +86,7 @@ Every character should implement the same small contract, while its own behavior
 - dialogue keys, not hard-coded localized strings;
 - reduced-motion and low-performance fallbacks.
 
-The character registry exposes read-only definitions. A separate optional-module registry provides isolated slots for behavior, emotionalStates, animationMap, and dialogue. Modules are registered by character ID and type, and duplicate or cross-character registration is rejected. A character must not mutate another character's profile or runtime state.
+The character registry exposes read-only definitions. A separate optional-module registry provides isolated slots for behavior, emotionalStates, animationMap, and dialogue. Modules are registered by character ID and type, and duplicate or cross-character registration is rejected. Data modules are copied into deeply immutable snapshots, so later changes to the caller's source object cannot mutate registered configuration. Data snapshots accept plain objects and arrays with enumerable string-keyed data properties only; circular references, accessors (including non-enumerable accessors), symbol keys, non-enumerable properties, and class instances are rejected. Function modules remain executable application code and are not treated as immutable data.
 
 The current implementation includes the profile contract, immutable character registry, optional-module registry, and browser screen adapter. Character-specific behavior/emotional/dialogue modules are intentionally not prefilled: add a real module only when its design is approved and needed.
 
@@ -152,6 +152,8 @@ Every migration step must preserve the current app behavior and remain reversibl
 
 - Contract/schema validation for all four character definitions.
 - Registry uniqueness and immutability tests.
+- Deep immutability and input-isolation tests for registered data modules.
+- Rejection tests for circular, accessor, non-enumerable, symbol-keyed, and non-plain module data.
 - Cross-character isolation tests.
 - State-transition and interruption tests.
 - Unknown-state and missing-asset fallback tests.

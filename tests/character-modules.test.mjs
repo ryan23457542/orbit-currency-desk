@@ -45,14 +45,14 @@ test("browser screen adapter maps app context without mixing character profiles"
   assert.equal(adapter.resolve("unknown"), null);
 });
 
-
 test("optional character modules register independently without cross-character leakage", () => {
   const registry = registryCore.createRegistry([orbi, milo, tiko, nora]);
   const modules = moduleRegistryCore.createModuleRegistry(registry);
   const orbiBehavior = Object.freeze({ decide: () => "listening" });
   modules.register("orbi", "behavior", orbiBehavior);
   modules.register("milo", "dialogue", { en: { greeting: "Hello" } });
-  assert.equal(modules.get("orbi", "behavior"), orbiBehavior);
+  assert.equal(modules.get("orbi", "behavior").decide, orbiBehavior.decide);
+  assert.ok(Object.isFrozen(modules.get("orbi", "behavior")));
   assert.equal(modules.get("orbi", "dialogue"), null);
   assert.equal(modules.get("milo", "behavior"), null);
   assert.deepEqual(Object.keys(modules.list("tiko")), []);
@@ -61,4 +61,48 @@ test("optional character modules register independently without cross-character 
   assert.throws(() => modules.register("unknown", "behavior", {}), /Unknown character/);
   assert.throws(() => modules.register("nora", "mood", {}), /Unsupported character module type/);
   assert.throws(() => modules.register("nora", "animationMap", null), /must be an object or function/);
+});
+
+test("data modules are deeply immutable snapshots isolated from caller mutation", () => {
+  const registry = registryCore.createRegistry([orbi, milo, tiko, nora]);
+  const modules = moduleRegistryCore.createModuleRegistry(registry);
+  const source = { en: { greeting: "Hello" }, states: ["idle", "thinking"] };
+  const registered = modules.register("milo", "dialogue", source);
+  source.en.greeting = "Changed outside";
+  source.states.push("surprise");
+  assert.equal(registered.en.greeting, "Hello");
+  assert.deepEqual(registered.states, ["idle", "thinking"]);
+  assert.ok(Object.isFrozen(registered));
+  assert.ok(Object.isFrozen(registered.en));
+  assert.ok(Object.isFrozen(registered.states));
+  assert.throws(() => { registered.en.greeting = "Changed inside"; }, TypeError);
+  assert.throws(() => { registered.states.push("surprise"); }, TypeError);
+});
+
+test("immutable snapshots preserve shared references without retaining caller objects", () => {
+  const registry = registryCore.createRegistry([orbi, milo, tiko, nora]);
+  const modules = moduleRegistryCore.createModuleRegistry(registry);
+  const shared = { label: "same" };
+  const source = { first: shared, second: shared };
+  const snapshot = modules.register("tiko", "dialogue", source);
+  assert.equal(snapshot.first, snapshot.second);
+  assert.notEqual(snapshot.first, shared);
+  assert.ok(Object.isFrozen(snapshot.first));
+  assert.ok(Object.isFrozen(snapshot));
+});
+
+test("data modules reject circular, accessor, hidden, symbol-keyed and non-plain data", () => {
+  const registry = registryCore.createRegistry([orbi, milo, tiko, nora]);
+  const modules = moduleRegistryCore.createModuleRegistry(registry);
+  const circular = {};
+  circular.self = circular;
+  assert.throws(() => modules.register("orbi", "dialogue", circular), /circular references/);
+  const accessor = Object.defineProperty({}, "secret", { enumerable: true, get() { return "value"; } });
+  assert.throws(() => modules.register("milo", "dialogue", accessor), /accessor properties/);
+  const hiddenAccessor = Object.defineProperty({}, "secret", { enumerable: false, get() { return "value"; } });
+  assert.throws(() => modules.register("tiko", "dialogue", hiddenAccessor), /accessor properties/);
+  const hiddenValue = Object.defineProperty({}, "secret", { enumerable: false, value: "hidden" });
+  assert.throws(() => modules.register("nora", "dialogue", hiddenValue), /non-enumerable properties/);
+  assert.throws(() => modules.register("orbi", "animationMap", { [Symbol("private")]: "value" }), /symbol keys/);
+  assert.throws(() => modules.register("milo", "animationMap", { date: new Date() }), /plain objects and arrays/);
 });
