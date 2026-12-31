@@ -458,3 +458,8 @@ The interactive contextual helper and the separate floating assistant use four n
 - All four full-body SVGs are included in the service-worker app shell so they remain available offline.
 - Motion is restrained and disabled when the operating system requests reduced motion.
 - The new SVGs are small, local assets; there is no 3D runtime, remote asset dependency, or native-app requirement.
+
+
+### Screen-transition state isolation
+
+When navigation changes the active screen, close any floating-companion dialogue, cancel pending interaction timers, clear transient presentation actions, and reset the avatar, speaker name, and localized prompt to the new screen's default character. A previous screen's temporary interaction must never leak into the next screen. A valid calculation on the destination screen may then produce its own explicit result reaction.

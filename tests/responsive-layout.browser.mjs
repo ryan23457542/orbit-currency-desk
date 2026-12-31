@@ -752,6 +752,32 @@ test("restores a hidden companion trigger after a later screen has a safe positi
   }
 });
 
+test("screen transitions reset transient companion state and select the new screen character", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 768, height: 1024 }, "en");
+  try {
+    await page.locator('#screen-home [data-go="converter"]').click();
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const card = page.locator("#virtualCompanionCard");
+    await page.locator("#amount").focus();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanion").dataset.role === "guide");
+    assert.equal(await card.isVisible(), true, "focus help should open before the transition");
+    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"), "listening");
+
+    await page.locator('#appNav [data-go="settings"]').click();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanion").dataset.role === "help");
+    assert.equal(await card.isVisible(), false, "screen changes must close stale dialogue");
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"), null,
+      "screen changes must clear the previous transient presentation action");
+    assert.equal(await page.locator("#virtualCompanionName").textContent(), "Tiko");
+    assert.match(await page.locator("#virtualCompanionText").textContent(), /Tiko|help|setting/i);
+    assert.match(await page.locator("#virtualCompanionAvatar").getAttribute("src"), /Tiko\.webp$/);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("virtual companion offers focus help, then stays quiet while the user edits", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
