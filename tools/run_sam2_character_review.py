@@ -16,6 +16,7 @@ import torch
 from PIL import Image, ImageDraw
 from sam2.build_sam import build_sam2
 from sam2.sam2_image_predictor import SAM2ImagePredictor
+from sam2_prompt_validation import load_prompts
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
@@ -32,28 +33,6 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def load_prompts(path: Path, character_id: str, width: int, height: int) -> dict:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if data.get("schema_version") != 1:
-        raise ValueError("Prompt file must declare schema_version: 1.")
-    item = data.get("characters", {}).get(character_id)
-    if not isinstance(item, dict):
-        raise ValueError(f"Missing prompt entry for {character_id}.")
-    points = item.get("point_coords", [])
-    labels = item.get("point_labels", [])
-    box = item.get("box")
-    if not points and box is None:
-        raise ValueError(f"{character_id}: provide positive/negative points or a box.")
-    if points and (len(points) != len(labels) or any(label not in (0, 1) for label in labels)):
-        raise ValueError(f"{character_id}: point_labels must match point_coords and contain only 0/1.")
-    for point in points:
-        if len(point) != 2 or not (0 <= point[0] < width and 0 <= point[1] < height):
-            raise ValueError(f"{character_id}: point is outside source image bounds.")
-    if box is not None and (len(box) != 4 or not (0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height)):
-        raise ValueError(f"{character_id}: box must be [x1,y1,x2,y2] within source bounds.")
-    return item
 
 
 def make_overlay(source: Image.Image, mask: np.ndarray, background: str) -> Image.Image:
