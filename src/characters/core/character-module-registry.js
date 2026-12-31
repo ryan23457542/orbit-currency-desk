@@ -16,7 +16,7 @@
     if(!MODULE_TYPES.includes(type))throw new TypeError("Unsupported character module type: "+type);
     if(module===null||module===undefined||(typeof module!=="object"&&typeof module!=="function"))throw new TypeError("Character module must be an object or function");
     if(slots.has(type))throw new Error("Character module already registered: "+characterId+"/"+type);
-    const value=typeof module==="function"?module:Object.freeze({...module});
+    const value=typeof module==="function"||Object.isFrozen(module)?module:Object.freeze({...module});
     slots.set(type,value);
     return value;
    },
@@ -29,7 +29,11 @@
     const slots=requireCharacter(characterId);
     return Object.freeze(Object.fromEntries(slots));
    },
-   has(characterId,type){return this.get(characterId,type)!==null;},
+   has(characterId,type){
+    const slots=requireCharacter(characterId);
+    if(!MODULE_TYPES.includes(type))throw new TypeError("Unsupported character module type: "+type);
+    return slots.has(type);
+   },
    types(){return MODULE_TYPES;}
   });
  }
