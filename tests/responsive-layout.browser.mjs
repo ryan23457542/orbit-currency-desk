@@ -943,3 +943,47 @@ test("localizes virtual companion controls in English and Myanmar", async t => {
     });
   }
 });
+
+
+test("living companion uses calm idle motion and explicit interaction reactions", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const avatar = page.locator("#virtualCompanionAvatar");
+    await page.locator('#screen-home [data-go="converter"]').click();
+    await page.locator("#amount").focus();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.action === "listening");
+    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-attend");
+
+    await page.locator("#amount").fill("125");
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.action === "thinking");
+    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-think");
+
+    await page.locator("#virtualCompanionClose").evaluate(node => node.click()).catch(() => {});
+    assert.equal(await trigger.getAttribute("aria-label"), "Open ORBIT virtual assistant");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("living companion fully respects reduced-motion preference", async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  try {
+    await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-language="en"]').click();
+    await page.locator("#appShell.ready").waitFor();
+    await page.locator('#virtualCompanionTrigger[data-position-ready="true"]').waitFor({ state: "attached" });
+    const avatar = page.locator("#virtualCompanionAvatar");
+    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "none");
+    await page.locator('#screen-home [data-go="converter"]').click();
+    await page.locator("#amount").focus();
+    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "none");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
