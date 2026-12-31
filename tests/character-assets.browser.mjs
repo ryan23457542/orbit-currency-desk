@@ -15,7 +15,7 @@ test("production character WebP assets preserve transparency and expose comparab
       const registry = window.ORBITCharacterRegistry;
       if (!registry || typeof registry.list !== "function") throw new Error("Production character registry is unavailable.");
       const profiles = registry.list();
-      const expected = ["orbi", "milo", "tiko", "nora"];
+      const expected = ["milo", "nora", "orbi", "tiko"];
       const ids = profiles.map(profile => profile.id).sort();
       if (JSON.stringify(ids) !== JSON.stringify(expected)) throw new Error("Expected exactly the four registered production characters.");
       const records = [];
