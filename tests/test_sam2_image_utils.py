@@ -15,7 +15,7 @@ class Sam2ImageUtilsTests(unittest.TestCase):
         image = Image.new("RGBA", (3, 1))
         image.putdata([(240, 20, 10, 0), (240, 20, 10, 128), (240, 20, 10, 255)])
         rgb, support = prepare_model_rgb(image)
-        self.assertEqual(rgb.tolist(), [[[127, 127, 127], [183, 73, 68], [240, 20, 10]]])
+        self.assertEqual(rgb.tolist(), [[[127, 127, 127], [184, 73, 68], [240, 20, 10]]])
         self.assertEqual(support.tolist(), [[False, True, True]])
 
     def test_hidden_rgb_under_zero_alpha_does_not_change_model_input(self) -> None:
