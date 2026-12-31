@@ -6,7 +6,7 @@
 
 Use an on-demand Linux/NVIDIA cloud instance for the short SAM2.1 inference task. Keep the existing midrange 32-bit Android phone as the browser-based prompt/review device; it does not run PyTorch, CUDA, or SAM2.
 
-- First price target: an RTX 3060-class 12 GB listing around ₹9/hour, as observed on 2026-12-31. Recheck the live listing, billing granularity, disk charges, taxes, minimum rental, and availability before starting. Price is not guaranteed.
+- First provider to evaluate: [PowerPod India GPU board](https://powerpod.si/in/gpus). Its live board showed RTX 3060 12 GB from ₹9/hour on 2026-12-31; the provider says GPU time is billed by the second and India accounts can add credits by UPI. Recheck the exact host price, billing granularity, disk charges, network transfer, taxes/payment terms, and availability before starting. Price and host availability can change.
 - 12 GB is a low-cost trial target, not a guarantee that the large checkpoint will fit. Prefer 16 GB if the 12 GB instance reports CUDA out-of-memory.
 - Do not rent a GPU while prompts, scripts, or the review plan are still being prepared.
 - Start the instance only when ready to work. Stop/terminate it immediately after packaging and downloading the review bundle. Confirm that persistent disks and reserved IPs are not continuing to bill.
@@ -16,7 +16,7 @@ Use an on-demand Linux/NVIDIA cloud instance for the short SAM2.1 inference task
 
 The production GitHub Pages build deliberately excludes the development-only `tools/` directory. Do not weaken that boundary or publish QA tools into the production PWA just to make them reachable.
 
-Instead, use the cloud provider's authenticated Jupyter/HTTP port preview (or an equivalent authenticated temporary tunnel) to view the cloned repository's local review tools from the phone. Serve the repository only through a protected provider preview. Do not expose an unauthenticated `python -m http.server` port to the public internet.
+PowerPod lists ready-made PyTorch + JupyterLab and a browser-based Linux desktop. Prefer JupyterLab for terminal/file upload/download; first verify whether the rented image has authenticated local-port proxy support (for example, Jupyter Server Proxy). If it does, use that authenticated proxy to view the cloned repository's local review tools from the phone. If it does not, use the provider's browser-based Linux desktop to open the tools inside the remote machine and interact with that desktop from the phone. An equivalent authenticated temporary tunnel is also acceptable. Do not expose an unauthenticated `python -m http.server` port to the public internet.
 
 1. From the phone browser, open the provider's authenticated preview for the cloud instance and load `tools/sam2-prompt-author.html`.
 2. Author real source-pixel positive/negative prompts for Orbi, Milo, Tiko, and Nora. Inspect each point against the original image. The prompt author is not a segmentation tool.
@@ -30,6 +30,8 @@ The review tools resolve asset URLs relative to their own page, so they work und
 ## Cloud instance preparation
 
 Choose a Linux x86_64 image with a working NVIDIA driver and a GPU listing whose VRAM and hourly price have been checked. A 12 GB RTX 3060 is the first low-cost trial; a 16 GB GPU is the fallback if memory is insufficient.
+
+Before renting, compare the live RTX 3060 12 GB offer with the RTX A4000 16 GB offer; the latter may cost only a little more and offers extra memory headroom. Prefer a reliable host and a browser-access method that works on the phone over the absolute lowest price. Select the ready-made **PyTorch + JupyterLab** image if using the notebook workflow.
 
 After the instance is ready, open its authenticated terminal:
 
@@ -99,6 +101,13 @@ For all four characters and all three candidates:
 ## Stop conditions
 
 Stop the cloud instance without proceeding if CUDA is unavailable, the checkpoint/config do not match, the prompt JSON is incomplete or out of bounds, the model repeatedly runs out of memory, or the provider cannot offer authenticated phone access to the review tools. Diagnose first; do not spend by repeatedly retrying.
+
+## Provider and browser references
+
+- PowerPod India GPU board and current INR prices: https://powerpod.si/in/gpus
+- PowerPod JupyterLab workflow and ready-made PyTorch environment: https://powerpod.si/use-cases/jupyter-notebook
+- Jupyter Server Proxy authenticated local-port routing: https://jupyter-server-proxy.readthedocs.io/latest/arbitrary-ports-hosts.html
+- JupyterLab HTML and file handling: https://jupyterlab.readthedocs.io/en/stable/user/file_formats.html and https://jupyterlab.readthedocs.io/en/stable/user/files.html
 
 ## Current evidence state
 
