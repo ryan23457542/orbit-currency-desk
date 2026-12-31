@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 
 const BASE_URL = "http://127.0.0.1:4173/tools/sam2-prompt-author.html";
 
@@ -21,11 +21,13 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
   try {
     const page = await browser.newPage({ viewport: { width: 1100, height: 950 } });
     await page.goto(BASE_URL);
+    await mkdir("artifacts/sam2-prompt-author", { recursive: true });
     await page.locator("#character").selectOption("orbi");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width > 606);
     const dimensions = await page.locator("#view").evaluate(el => [el.width, el.height]);
     assert.deepEqual(dimensions, [1239, 1270]);
+    await page.screenshot({ path: "artifacts/sam2-prompt-author/orbi-source-preview.png", fullPage: true });
     await placeSourcePoint(page, 400, 400);
     await page.getByRole("button", { name: "Negative point" }).click();
     await placeSourcePoint(page, 10, 10);
@@ -37,6 +39,7 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await page.locator("#character").selectOption("milo");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1207);
+    await page.screenshot({ path: "artifacts/sam2-prompt-author/milo-source-preview.png", fullPage: true });
     await page.getByRole("button", { name: "Positive point" }).click();
     await placeSourcePoint(page, 500, 500);
     const miloPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);
@@ -45,6 +48,7 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await page.locator("#character").selectOption("tiko");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1228);
+    await page.screenshot({ path: "artifacts/sam2-prompt-author/tiko-source-preview.png", fullPage: true });
     await page.getByRole("button", { name: "Positive point" }).click();
     await placeSourcePoint(page, 300, 300);
     const tikoPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);
@@ -53,6 +57,7 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await page.locator("#character").selectOption("nora");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1212);
+    await page.screenshot({ path: "artifacts/sam2-prompt-author/nora-source-preview.png", fullPage: true });
     await page.getByRole("button", { name: "Positive point" }).click();
     await placeSourcePoint(page, 350, 350);
     const noraPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);
