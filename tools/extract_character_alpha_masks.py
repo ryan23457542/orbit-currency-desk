@@ -44,6 +44,9 @@ def extract_one(root: Path, name: str, source_rel: Path, output: Path) -> dict:
     semitransparent = sum(histogram[1:255])
     opaque = histogram[255]
     bbox = alpha.getbbox()
+    exact_support_pixels = total = rgba.width * rgba.height
+    threshold_support_pixels = sum(histogram[17:])
+    removed_by_threshold = exact_support_pixels - transparent - threshold_support_pixels
 
     output.mkdir(parents=True, exist_ok=True)
     soft_path = output / f"{name}-alpha.png"
@@ -83,6 +86,9 @@ def extract_one(root: Path, name: str, source_rel: Path, output: Path) -> dict:
             "nontransparent": total - transparent,
             "total": total,
             "nontransparent_fraction": round((total - transparent) / total, 8),
+            "threshold_gt_16_support": threshold_support_pixels,
+            "threshold_gt_16_removed_from_exact_support": removed_by_threshold,
+            "threshold_gt_16_removed_fraction_of_exact_support": round(removed_by_threshold / max(1, total - transparent), 8),
         },
         "nontransparent_bbox_xyxy": list(bbox) if bbox else None,
         "outputs": {
