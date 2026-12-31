@@ -1,6 +1,6 @@
 # Cloud GPU workflow for phone-accessible SAM2.1 review
 
-**Status:** The source-pixel prompt JSON has been authored and structurally validated. No cloud instance has been rented, no checkpoint has been downloaded, and no SAM2 inference or mask approval has occurred.
+**Status:** The source-pixel prompt JSON has been authored, structurally validated, and visually reviewed by the user for all four characters. The user confirmed all character placements, including Nora's four intentional decorative-star positive points. No cloud instance has been rented, no checkpoint has been downloaded, and no SAM2 inference or mask approval has occurred.
 
 ## Goal and cost boundary
 
@@ -28,7 +28,7 @@ Do not rent a GPU just to author prompts. The prompt-author page uses browser ca
 
 GitHub documents a personal-account allowance of 120 Codespaces core-hours and 15 GB-month storage on Free accounts (180 core-hours and 20 GB-month on Pro). A 2-core Codespace consumes two core-hours per active hour. This quota is shared across Codespaces on the account, and organization-owned repositories may have different billing. Check the account's current usage before creating one; do not enable paid overage merely for this workflow. See [GitHub Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces) and [private port forwarding](https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace).
 
-This is a proposed access route, not yet verified on the user's Android browser. The browser regression suite verifies the tools at phone viewport sizes and under a GitHub Pages project prefix, but it does not prove that GitHub's Codespaces editor, authentication flow, or private forwarded port works on every mobile browser. Verify access before authoring production prompts. If Codespaces is unavailable or awkward on the phone, use the authenticated Jupyter Server Proxy or provider browser desktop described below. Never publish these development tools as a public GitHub Pages page.
+The private Codespaces port workflow has now been used successfully from the user's Android phone. All four registered production WebP files loaded, and the user visually confirmed the prompt placements for Orbi, Milo, Tiko, and Nora, including all four Nora stars. This verifies the user's actual device/browser and this private Codespaces setup; it is not a claim of universal mobile-browser compatibility. The browser regression suite separately verifies phone-sized layouts and the GitHub Pages project-prefix path. If Codespaces is unavailable in a future session, use the authenticated Jupyter Server Proxy or provider browser desktop described below. Never publish these development tools as a public GitHub Pages page.
 
 ## Phone workflow and secure access
 
@@ -129,4 +129,4 @@ Stop the cloud instance without proceeding if CUDA is unavailable, the checkpoin
 
 ## Current evidence state
 
-The CI suite can validate the scripts, packaging gate, and phone-sized project-path loading. CI does not prove cloud GPU availability, successful inference, good masks, or human approval. Those require an actual paid run and visual review.
+The user has visually accepted all 83 prompt points across the four characters; this is prompt-placement acceptance only. The CI suite validates scripts, packaging gates, and phone-sized project-path loading. CI and prompt review do not prove cloud GPU availability, successful inference, mask quality, or mask approval. Those require an actual GPU run and a separate human review of all candidate masks.
