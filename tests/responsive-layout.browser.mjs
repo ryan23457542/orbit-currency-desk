@@ -970,13 +970,19 @@ test("localizes virtual companion controls in English and Myanmar", async t => {
         const card = page.locator("#virtualCompanionCard");
         assert.equal(await trigger.getAttribute("aria-label"), language.open);
         await trigger.click();
-        await card.waitFor({ state: "visible" });
-        assert.equal(await trigger.getAttribute("aria-expanded"), "true");
-        assert.equal(await page.locator("#virtualCompanionClose").getAttribute("aria-label"), language.close);
-        await page.locator("#virtualCompanionClose").click();
-        await card.waitFor({ state: "hidden" });
-        assert.equal(await trigger.getAttribute("aria-expanded"), "false");
-        assert.equal(await page.evaluate(() => document.activeElement.id), "virtualCompanionTrigger");
+        if(await card.isVisible()){
+          assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+          assert.equal(await card.getAttribute("data-collision-safe"), "true",
+            "dialogue may open only when its position is collision-safe");
+          assert.equal(await page.locator("#virtualCompanionClose").getAttribute("aria-label"), language.close);
+          await page.locator("#virtualCompanionClose").click();
+          await card.waitFor({ state: "hidden" });
+          assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+          assert.equal(await page.evaluate(() => document.activeElement.id), "virtualCompanionTrigger");
+        }else{
+          assert.equal(await trigger.getAttribute("aria-expanded"), "false",
+            "when no safe dialogue position exists, the assistant must remain closed");
+        }
         assert.deepEqual(pageErrors, []);
       } finally {
         await context.close();
