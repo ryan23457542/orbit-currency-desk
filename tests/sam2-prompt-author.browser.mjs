@@ -10,8 +10,8 @@ async function placeSourcePoint(page, x, y) {
     const rect = canvas.getBoundingClientRect();
     canvas.dispatchEvent(new MouseEvent("click", {
       bubbles: true,
-      clientX: rect.left + (point.x + 0.25) * rect.width / canvas.width,
-      clientY: rect.top + (point.y + 0.25) * rect.height / canvas.height
+      clientX: rect.left + (point.x + 0.75) * rect.width / canvas.width,
+      clientY: rect.top + (point.y + 0.75) * rect.height / canvas.height
     }));
   }, { x, y });
 }
