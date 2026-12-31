@@ -236,9 +236,9 @@ test("calendar screen, month navigation, and offline date tool are present",()=>
  assert.match(html,/function renderCalendar\(\)/);
  assert.match(html,/function refreshCalendarDifference\(\)/);
  assert.match(html,/data-go="calendar"/);
- assert.match(html,/character-screen-adapter\\.js/);
- assert.match(html,/characterBrowserAdapter\\.resolve\\(screen\\)/);
- assert.doesNotMatch(html,/const characterConfig=\\{\\s*home:/);
+ assert.match(html,/character-screen-adapter\.js/);
+ assert.match(html,/characterBrowserAdapter\.resolve\(screen\)/);
+ assert.doesNotMatch(html,/const characterConfig=\{\s*home:/);
 });
 test("local history and weight settings tolerate unavailable storage", () => {
   assert.match(html, /const read=\(\)=>\{try\{const value=JSON\.parse\(localStorage\.getItem\("orbit-rates"\)/);
