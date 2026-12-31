@@ -22,10 +22,10 @@ bash tools/setup_sam2_environment.sh
 
 The script:
 - Creates `.venv-sam2/` (or `ORBIT_SAM2_ENV`) without changing system Python.
-- Installs NumPy and Pillow.
+- Installs the pinned upstream minimum runtime dependencies: NumPy, tqdm, Hydra Core, iopath, and Pillow.
 - Requires the operator to install a platform-compatible PyTorch/TorchVision pair in that environment; it will not guess CPU/CUDA wheels.
 - Clones or checks out the exact Meta SAM2 commit into `.cache/sam2/` (or `ORBIT_SAM2_SOURCE`).
-- Installs the pinned SAM2 source without allowing pip to replace the selected PyTorch stack.
+- Verifies PyTorch 2.5.1+ and TorchVision 0.20.1+ before installing the pinned SAM2 source without allowing pip to replace the selected PyTorch stack.
 - Verifies imports and reports CUDA availability.
 - Does not download checkpoints, prompts, or generated masks.
 
