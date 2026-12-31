@@ -16,6 +16,7 @@ import torch
 from PIL import Image, ImageDraw
 from sam2.build_sam import build_sam2
 from sam2.sam2_image_predictor import SAM2ImagePredictor
+from sam2_image_utils import constrain_mask_to_alpha, prepare_model_rgb
 from sam2_prompt_validation import load_prompts
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,7 +97,8 @@ def main() -> None:
         source = Image.open(asset_path).convert("RGBA")
         width, height = source.size
         prompt = validated_prompts[character_id]
-        rgb = np.asarray(source.convert("RGB"))
+        # Explicitly composite transparency; direct RGBA-to-RGB conversion drops alpha.
+        rgb, alpha_support = prepare_model_rgb(source)
         predictor.set_image(rgb)
         kwargs = {"multimask_output": True}
         if prompt.get("point_coords"):
@@ -111,7 +113,8 @@ def main() -> None:
         char_dir.mkdir(parents=True, exist_ok=True)
         candidates = []
         for index, (mask, score) in enumerate(zip(masks, scores)):
-            binary = np.asarray(mask).astype(bool)
+            # Never select fully transparent pixels; retain partially transparent rim pixels.
+            binary = constrain_mask_to_alpha(mask, alpha_support)
             mask_path = char_dir / f"candidate-{index}.png"
             Image.fromarray(binary.astype(np.uint8) * 255, "L").save(mask_path)
             overlays = {}
