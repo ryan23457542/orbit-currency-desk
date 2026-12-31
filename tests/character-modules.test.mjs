@@ -16,11 +16,35 @@ test("registers four independent immutable character profiles", () => {
   for (const profile of profiles) {
     assert.ok(Object.isFrozen(profile));
     assert.ok(Object.isFrozen(profile.presentationStates));
-    assert.equal(registry.get(profile.id), profile);
-    assert.ok(profile.assetPath.startsWith("assets/characters/" + profile.folder + "/"));
-    assert.deepEqual(profile.presentationStates, [...core.STATES]);
+    const registered = registry.get(profile.id);
+    assert.notEqual(registered, profile);
+    assert.ok(Object.isFrozen(registered));
+    assert.ok(Object.isFrozen(registered.presentationStates));
+    assert.deepEqual(registered, profile);
+    assert.ok(registered.assetPath.startsWith("assets/characters/" + registered.folder + "/"));
+    assert.deepEqual(registered.presentationStates, [...core.STATES]);
   }
   assert.equal(registry.get("unknown"), null);
+});
+
+
+test("registry owns profile snapshots isolated from caller mutation", () => {
+  const source = {
+    id: "pilot", name: "Pilot", folder: "Orbi",
+    assetPath: "assets/characters/Orbi/Orbi.webp",
+    speaker: "guide", dialogueKey: "characterGuide",
+    presentationStates: ["idle", "thinking"], defaultPresentationState: "idle"
+  };
+  const registry = registryCore.createRegistry([source]);
+  const registered = registry.get("pilot");
+  source.name = "Changed outside";
+  source.presentationStates.push("explaining");
+  assert.equal(registered.name, "Pilot");
+  assert.deepEqual(registered.presentationStates, ["idle", "thinking"]);
+  assert.ok(Object.isFrozen(registered));
+  assert.ok(Object.isFrozen(registered.presentationStates));
+  assert.throws(() => { registered.name = "Changed inside"; }, TypeError);
+  assert.throws(() => { registered.presentationStates.push("explaining"); }, TypeError);
 });
 
 test("rejects invalid profiles, unsafe asset paths and duplicate registrations", () => {
