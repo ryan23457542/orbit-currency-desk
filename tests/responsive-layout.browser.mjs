@@ -720,6 +720,38 @@ test("handles a viewport with no safe companion position without runtime errors"
   }
 });
 
+test("restores a hidden companion trigger after a later screen has a safe position", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    await page.evaluate(() => {
+      const header = document.querySelector("header.top");
+      header.style.cssText += ";position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none";
+    });
+    await page.locator('[data-go="age"]').click();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
+    const trigger = page.locator("#virtualCompanionTrigger");
+    assert.equal(await trigger.evaluate(node => getComputedStyle(node).visibility), "hidden",
+      "the trigger must stay hidden while every avatar position is obstructed");
+
+    await page.evaluate(() => document.querySelector("header.top").removeAttribute("style"));
+    await page.locator('.nav-item[data-go="settings"]').click();
+    await page.waitForFunction(() => {
+      const node = document.querySelector("#virtualCompanionTrigger");
+      return node.dataset.positionReady === "true" && getComputedStyle(node).visibility === "visible";
+    });
+    const geometry = await trigger.evaluate(node => {
+      const r = node.getBoundingClientRect();
+      return { left:r.left, top:r.top, right:r.right, bottom:r.bottom };
+    });
+    assert.ok(geometry.left >= 0 && geometry.top >= 0 &&
+      geometry.right <= 390 && geometry.bottom <= 844,
+      `recovered trigger must remain inside the viewport: ${JSON.stringify(geometry)}`);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("virtual companion offers focus help, then stays quiet while the user edits", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
