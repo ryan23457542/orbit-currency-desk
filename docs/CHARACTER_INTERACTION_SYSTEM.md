@@ -1,6 +1,6 @@
 # ORBIT Character Interaction & Entertainment Design
 
-**Status:** Design specification plus browser-preview implementation. The contextual assistant now uses lightweight full-body SVG character art with a frameless floating presentation, screen-aware hand-offs, and reduced-motion support. The four original square role cards remain unchanged and static.  
+**Status:** Design specification plus browser-preview implementation. The contextual assistant now uses lightweight full-body SVG character art with a frameless floating presentation, screen-aware hand-offs, and reduced-motion support. The four original square role cards remain unchanged and static. The active floating companion now has a restrained CSS motion layer with reduced-motion support.  
 **Scope:** Existing four character roles, their placement, contextual dialogue, lightweight entertainment, accessibility, and behavioral guardrails.  
 **Languages:** English, Myanmar, Hindi.  
 **Implementation note:** The repository now includes the four founder-selected transparent WebP mascot assets (Welcome, Calculator Guide, Success, Help). Their original designs are retained. The four square role cards remain a static overview, while the interactive contextual assistant and the separate floating virtual companion are independent UI elements.
