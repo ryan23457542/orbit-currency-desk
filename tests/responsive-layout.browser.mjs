@@ -177,7 +177,7 @@ assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
     });
     assert.equal(styles.position, "fixed");
     assert.ok(Number(styles.zIndex) >= 40);
-    assert.equal(styles.animation, "none", "the companion should stay still while idle");
+    assert.equal(styles.animation, "orbit-companion-idle", "the companion should use restrained idle motion while active");
     assert.equal(styles.borderWidth, "0px", "the floating character must not sit inside a circular border");
     assert.equal(styles.backgroundColor, "rgba(0, 0, 0, 0)", "the character trigger must have no enclosing background");
     assert.ok(styles.imageHeight > styles.imageWidth, "the assistant artwork must show a full-body portrait, not a square avatar");
@@ -941,5 +941,85 @@ test("localizes virtual companion controls in English and Myanmar", async t => {
         await context.close();
       }
     });
+  }
+});
+
+
+test("living companion uses calm idle motion and explicit interaction reactions", async () => {
+  // At narrow phone widths the collision policy may correctly hide the companion.
+  // Use a roomy mobile/tablet viewport to validate the visible motion states.
+  const { context, page, pageErrors } = await startApp({ width: 768, height: 1024 }, "en");
+  try {
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const avatar = page.locator("#virtualCompanionAvatar");
+    await page.locator('#screen-home [data-go="converter"]').click();
+    await page.locator("#virtualCompanionTrigger[data-position-ready=\"true\"]").waitFor({ state: "visible" });
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#virtualCompanionAvatar")).animationName === "orbit-companion-idle");
+    await page.locator("#amount").focus();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.action === "listening");
+    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-attend");
+
+    await page.locator("#amount").fill("125");
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.action === "thinking");
+    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-think");
+
+    assert.equal(await trigger.getAttribute("aria-label"), "Open ORBIT virtual assistant");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("living companion fully respects reduced-motion preference", async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  try {
+    await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-language="en"]').click();
+    await page.locator("#appShell.ready").waitFor();
+    await page.locator('#virtualCompanionTrigger[data-position-ready="true"]').waitFor({ state: "attached" });
+    const avatar = page.locator("#virtualCompanionAvatar");
+    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "none");
+    await page.locator('#screen-home [data-go="converter"]').click();
+    await page.locator("#amount").focus();
+    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "none");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+
+test("loads the modular character registry and resolves isolated screen profiles", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    const result = await page.evaluate(() => {
+      const registry = window.ORBITCharacterRegistry;
+      const adapter = window.ORBITCharacterBrowserAdapter;
+      return {
+        names: registry.list().map(profile => profile.name),
+        immutable: registry.list().every(profile => Object.isFrozen(profile) && Object.isFrozen(profile.presentationStates)),
+        moduleTypes: window.ORBITCharacterModules.types(),
+        emptySlots: registry.list().every(profile => Object.keys(window.ORBITCharacterModules.list(profile.id)).length === 0),
+        routes: ["home", "converter", "trade", "success"].map(screen => {
+          const resolved = adapter.resolve(screen);
+          return { screen, id: resolved.profile.id, asset: resolved.profile.assetPath, key: resolved.dialogueKey };
+        }),
+        unknown: adapter.resolve("not-a-screen")
+      };
+    });
+    assert.deepEqual(result.names, ["Orbi", "Milo", "Tiko", "Nora"]);
+    assert.equal(result.immutable, true);
+    assert.deepEqual(result.moduleTypes, ["behavior", "emotionalStates", "animationMap", "dialogue"]);
+    assert.equal(result.emptySlots, true);
+    assert.deepEqual(result.routes.map(item => item.id), ["orbi", "milo", "tiko", "nora"]);
+    assert.deepEqual(result.routes.map(item => item.key), ["characterHome", "characterConverter", "characterTrade", "characterSuccess"]);
+    assert.ok(result.routes.every(item => item.asset.startsWith("assets/characters/")));
+    assert.equal(result.unknown, null);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
   }
 });

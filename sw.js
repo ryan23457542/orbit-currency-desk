@@ -1,6 +1,6 @@
 const BUILD_ID="__ORBIT_BUILD_ID__";
 const CACHE="orbit-currency-desk-"+BUILD_ID;
-const CORE_SHELL=["./","./index.html","./styles.css","./manifest.webmanifest","./icons/icon.svg"];
+const CORE_SHELL=["./","./index.html","./styles.css","./manifest.webmanifest","./icons/icon.svg","./src/characters/core/character-contract.js","./src/characters/orbi/profile.js","./src/characters/milo/profile.js","./src/characters/tiko/profile.js","./src/characters/nora/profile.js","./src/characters/core/character-registry.js","./src/characters/core/character-module-registry.js","./src/adapters/browser/character-screen-adapter.js"];
 const OPTIONAL_ASSETS=["./assets/characters/Orbi/Orbi.webp","./assets/characters/Milo/Milo.webp","./assets/characters/Nora/Nora.webp","./assets/characters/Tiko/Tiko.webp"];
 const APP_SCOPE=new URL(self.registration.scope);
 self.addEventListener("install",event=>{
