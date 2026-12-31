@@ -32,6 +32,11 @@ jobs:
           python3 -m venv /tmp/orbit-sam2-tests
           /tmp/orbit-sam2-tests/bin/python -m pip install --disable-pip-version-check numpy pillow
           /tmp/orbit-sam2-tests/bin/python tests/test_sam2_image_utils.py
+      - name: Test CPU-only source alpha mask extraction
+        run: |
+          /tmp/orbit-sam2-tests/bin/python tests/test_character_alpha_extraction.py
+          /tmp/orbit-sam2-tests/bin/python tools/extract_character_alpha_masks.py
+          python3 -c "import json; p='artifacts/character-alpha-review/manifest.json'; m=json.load(open(p)); assert m['status']=='REVIEW_REQUIRED_NOT_PRODUCTION_APPROVED'; assert m['production_assets_modified'] is False; assert len(m['characters'])==4; print('Review-only alpha extraction manifest validated')"
       - name: Test SAM2 inference precision selection
         run: python3 tests/test_sam2_inference_context.py
       - name: Validate SAM2 environment setup script syntax
@@ -83,6 +88,7 @@ jobs:
             artifacts/calculation-formulas/
             artifacts/character-mask-reviewer/
             artifacts/character-assets/
+            artifacts/character-alpha-review/
             artifacts/sam2-prompt-author/
             artifacts/sam2-mobile-pages/
           if-no-files-found: ignore
