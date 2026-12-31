@@ -20,7 +20,7 @@ Review outputs are written to `artifacts/character-alpha-review/`:
 - `*-mask-alpha-gt-16.png`: separate conservative comparison candidate (`alpha > 16`).
 - `*-preview.png`: original artwork composited over a checkerboard.
 - `*-preview-alpha-gt-16.png`: threshold-candidate preview using the original soft alpha above 16.
-- `manifest.json`: dimensions, alpha pixel counts, bounding boxes, and pending review status.
+- `manifest.json`: dimensions, exact and thresholded support-pixel counts, the number/fraction removed by the threshold, bounding boxes, and pending review status.
 
 To choose another review directory, pass `--output PATH`. The tool refuses to
 write inside `assets/characters`.
