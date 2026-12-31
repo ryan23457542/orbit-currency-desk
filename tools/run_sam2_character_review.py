@@ -69,6 +69,15 @@ def main() -> None:
         raise SystemExit(f"Checkpoint not found: {args.checkpoint}")
     if args.device == "cuda" and not torch.cuda.is_available():
         raise SystemExit("CUDA requested but unavailable; use a supported GPU environment.")
+    # Validate every source asset and prompt before loading the model or spending GPU time.
+    validated_prompts = {}
+    for character_id, asset_path in ASSETS.items():
+        if not asset_path.is_file():
+            raise SystemExit(f"Production asset missing: {asset_path}")
+        with Image.open(asset_path) as source_image:
+            width, height = source_image.size
+        validated_prompts[character_id] = load_prompts(args.prompts, character_id, width, height)
+
     args.output.mkdir(parents=True, exist_ok=True)
     predictor = SAM2ImagePredictor(build_sam2(args.config, str(args.checkpoint), device=args.device))
     manifest = {
@@ -84,11 +93,9 @@ def main() -> None:
     }
 
     for character_id, asset_path in ASSETS.items():
-        if not asset_path.is_file():
-            raise SystemExit(f"Production asset missing: {asset_path}")
         source = Image.open(asset_path).convert("RGBA")
         width, height = source.size
-        prompt = load_prompts(args.prompts, character_id, width, height)
+        prompt = validated_prompts[character_id]
         rgb = np.asarray(source.convert("RGB"))
         predictor.set_image(rgb)
         kwargs = {"multimask_output": True}
