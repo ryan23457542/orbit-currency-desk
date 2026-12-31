@@ -1,6 +1,6 @@
 # Reproducible SAM2.1 production-character segmentation review
 
-**Status:** Pipeline added; no SAM2 inference or mask approval is claimed until an operator runs it with reviewed prompts and a pinned checkpoint.
+**Status:** Pipeline and source-pixel prompt authoring tool are available; no SAM2 inference or mask approval is claimed until an operator runs it with reviewed prompts and a pinned checkpoint.
 
 ## Why this is separate
 
@@ -19,9 +19,17 @@ Official checkpoint directory and config names are documented upstream. Default 
 
 ## Prepare source-pixel prompts
 
-Copy `tools/sam2-prompts.example.json` to a private working file. For each character, enter one or more positive points (label 1) inside the intended character and negative points (label 0) outside it, or a source-pixel box `[x1,y1,x2,y2]`. Coordinates refer to the original registered WebP dimensions; do not resize, crop, pad, or normalize the source. A few positive and negative points are preferable to a loose box when nearby artwork/background could be included.
+Use the in-repository visual authoring tool at `tools/sam2-prompt-author.html`:
 
-The example file is intentionally empty. Do not run it as if it were a valid segmentation prompt.
+1. Serve the repository locally (for example, `python3 -m http.server 4173`) and open `http://127.0.0.1:4173/tools/sam2-prompt-author.html`.
+2. Select each registered production character and load its production WebP.
+3. Choose **Positive point** and click clearly visible pixels inside the intended character. Choose **Negative point** and click clearly outside the intended character. Place enough points to disambiguate nearby artwork, thin structures, or background.
+4. Switch between characters; points remain in the page's in-memory working set. Add at least one positive point for every character.
+5. Export `sam2-prompts.json`, then inspect its coordinates and labels before running inference.
+
+The tool maps clicks to original source-pixel coordinates, not CSS/display pixels. It does not infer prompts or run SAM2. Its checkerboard is a display aid; the current SAM2 runner converts transparent source pixels to black RGB. The example file `tools/sam2-prompts.example.json` is intentionally empty. Do not run it as if it were a valid segmentation prompt. The tool's in-memory prompts are not persisted; export the JSON before closing or refreshing the page.
+
+For manual authoring, each character needs positive points (label 1) inside the intended character and negative points (label 0) outside it, or a source-pixel box `[x1,y1,x2,y2]`. Coordinates refer to the original registered WebP dimensions; do not resize, crop, pad, or normalize the source.
 
 ## Run
 
