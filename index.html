@@ -649,7 +649,10 @@ function companionReact(target,phase){
   card.classList.add("hidden");
   companionTrigger.setAttribute("aria-expanded","false");
   const safeSpot=findCompanionSpot();
-  if(safeSpot&&setCompanionPoint(safeSpot.x,safeSpot.y)){
+  if(safeSpot){
+   // setCompanionPoint also tries to place the dialogue card; that returns
+   // false while the card is intentionally closed, so use the safe spot itself.
+   setCompanionPoint(safeSpot.x,safeSpot.y);
    companionTrigger.style.visibility="visible";
   }else{
    companionTrigger.style.visibility="hidden";
