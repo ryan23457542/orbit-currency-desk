@@ -70,8 +70,8 @@ test("SAM2 review packager validates all 12 candidates and writes a portable rev
     const listing = execFileSync("python3", ["-c", "import sys,zipfile; print('\\n'.join(zipfile.ZipFile(sys.argv[1]).namelist()))", output], { encoding: "utf8" });
     assert.match(listing, /manifest.json/);
     assert.match(listing, /REVIEW-INSTRUCTIONS.txt/);
-    assert.match(listing, /orbi\\/candidate-0-checker.png/);
-    assert.match(listing, /nora\\/candidate-2-dark.png/);
+    assert.ok(listing.includes("orbi/candidate-0-checker.png"));
+    assert.ok(listing.includes("nora/candidate-2-dark.png"));
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
