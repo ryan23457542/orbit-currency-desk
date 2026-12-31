@@ -24,11 +24,13 @@ jobs:
       - name: Enforce foundational mission integrity
         run: node --test tests/mission-integrity.test.mjs
       - name: Validate SAM2 review runner syntax
-        run: python3 -m py_compile tools/run_sam2_character_review.py
+        run: python3 -m py_compile tools/run_sam2_character_review.py tools/package_sam2_review.py
       - name: Validate SAM2 environment setup script syntax
         run: bash -n tools/setup_sam2_environment.sh
       - name: Run regression tests
         run: npm test
+      - name: Run SAM2 review package regression tests
+        run: node --test tests/sam2-review-package.test.mjs
       - name: Install pinned browser test runner
         run: npm install --no-save --package-lock=false playwright@1.56.1
       - name: Install Chromium
@@ -58,6 +60,8 @@ jobs:
         run: node --test tests/character-mask-reviewer.browser.mjs
       - name: Run SAM2 source-pixel prompt author browser checks
         run: node --test tests/sam2-prompt-author.browser.mjs
+      - name: Run phone-sized GitHub Pages path checks for SAM2 tools
+        run: node --test tests/sam2-mobile-pages.browser.mjs
       - name: Run production character asset integrity checks
         run: node --test tests/character-assets.browser.mjs
       - name: Upload responsive review screenshots
@@ -71,5 +75,6 @@ jobs:
             artifacts/character-mask-reviewer/
             artifacts/character-assets/
             artifacts/sam2-prompt-author/
+            artifacts/sam2-mobile-pages/
           if-no-files-found: ignore
           retention-days: 14

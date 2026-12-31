@@ -6,6 +6,7 @@ An offline-first everyday utility app for currency, weight and trade calculation
 
 ## Product direction and design standards
 
+- [Low-cost cloud GPU and phone-based SAM2 review workflow](docs/CLOUD_GPU_SAM2_WORKFLOW.md) — on-demand inference, protected phone access, provenance-checked review bundles, and explicit human-approval gates.
 - [Foundational Human Purpose & Engineering Guardrails](docs/FOUNDATIONAL_HUMAN_PURPOSE_AND_ENGINEERING_GUARDRAILS.md) — the founder-designated human-purpose source and mandatory implementation, review, testing, and release requirements. The original [verbatim conversation record](docs/conversation-records/2026-12-30-formula-and-human-understanding.txt) is preserved as the foundational source.
 
 - [Whole-Product Philosophy & Mobile Preview Standard](docs/PRODUCT_PHILOSOPHY_AND_MOBILE_PREVIEW_STANDARD.md) — the governing Help → Teach → Empower philosophy, psychology-informed engineering, evidence discipline, mobile-app-first web preview, and native-app transition gate.
