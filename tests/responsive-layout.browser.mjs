@@ -243,9 +243,17 @@ test("floating companion keeps role-aware feedback without covering completed re
     else assert.equal(await trigger.evaluate(node=>getComputedStyle(node).visibility),"hidden",
       "when no collision-free companion position exists, keep the calculator unobstructed");
     await page.locator("#amount").fill("100");
-    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"thinking");
+    await card.waitFor({ state: "hidden" });
+    assert.equal(await trigger.getAttribute("aria-expanded"),"false",
+      "the companion should step aside as soon as the user starts entering a value");
+    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),null,
+      "typing must not trigger a thinking animation or repeated companion response");
+    const messageAfterEditing=await page.locator("#virtualCompanionText").textContent();
+    await page.locator("#amount").fill("125");
+    assert.equal(await page.locator("#virtualCompanionText").textContent(),messageAfterEditing,
+      "further input edits must not rewrite companion dialogue");
     await page.locator("#manualRate").fill("55");
-    await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("5,500"));
+    await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("6,875"));
     await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.role==="success"&&document.querySelector("#virtualCompanion").dataset.action==="result");
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Nora");
     assert.match(await page.locator("#virtualCompanionText").textContent(),/Nora/);
@@ -665,7 +673,7 @@ test("handles a viewport with no safe companion position without runtime errors"
   }
 });
 
-test("virtual companion follows focused and edited fields with a helpful calculator role", async () => {
+test("virtual companion offers focus help, then stays quiet while the user edits", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
     await page.locator('[data-go="converter"]').first().click();
@@ -677,9 +685,12 @@ test("virtual companion follows focused and edited fields with a helpful calcula
     assert.match(await page.locator("#virtualCompanionText").textContent(),/ဒီအဆင့်ကို အေးအေးဆေးဆေး ဆက်လုပ်နိုင်ပါတယ်။ လိုအပ်ရင် Milo ကူညီပေးမယ်။/);
     if(await card.isVisible()) assert.equal(await card.getAttribute("data-collision-safe"),"true");
     else assert.equal(await trigger.evaluate(node=>getComputedStyle(node).visibility),"hidden");
+    const focusMessage=await page.locator("#virtualCompanionText").textContent();
     await amount.fill("100");
-    assert.match(await page.locator("#virtualCompanionText").textContent(),/ကိန်းဂဏန်းတွေကို တစ်ဆင့်ချင်း စစ်ကြည့်ရအောင်။/);
-    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"thinking");
+    await card.waitFor({state:"hidden"});
+    assert.equal(await page.locator("#virtualCompanionText").textContent(),focusMessage,
+      "typing must not replace the initial help message with a thinking response");
+    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),null);
     await page.locator("#manualRate").fill("55");
     await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("5,500"));
     await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.action==="result");
@@ -973,8 +984,11 @@ test("living companion uses calm idle motion and explicit interaction reactions"
     assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-attend");
 
     await page.locator("#amount").fill("125");
-    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.action === "thinking");
-    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-think");
+    await page.locator("#virtualCompanionCard").waitFor({ state: "hidden" });
+    assert.equal(await trigger.getAttribute("data-action"), null,
+      "editing should dismiss the companion instead of starting a thinking reaction");
+    assert.notEqual(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-think",
+      "the character should not animate over the user's active input");
 
     assert.equal(await trigger.getAttribute("aria-label"), "Open ORBIT virtual assistant");
     assert.deepEqual(pageErrors, []);
