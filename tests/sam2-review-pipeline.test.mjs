@@ -21,7 +21,10 @@ test("SAM2 review runner preserves source assets and requires provenance plus hu
   assert.match(source, /human_decision.*PENDING/);
   assert.match(source, /REVIEW_REQUIRED_NOT_PRODUCTION_APPROVED/);
   assert.match(source, /candidate-\{index\}-\{background\}\.png/);
-  assert.match(source, /if not points and box is None/);
+  assert.match(source, /from sam2_prompt_validation import load_prompts/);
+  const validator = await readFile("tools/sam2_prompt_validation.py", "utf8");
+  assert.match(validator, /at least one positive point is required/);
+  assert.match(validator, /math\.isfinite/);
 });
 
 test("SAM2 setup reuses the selected PyTorch stack and skips the optional CUDA extension build", async () => {
