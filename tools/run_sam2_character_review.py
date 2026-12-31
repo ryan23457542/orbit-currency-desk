@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw
 from sam2.build_sam import build_sam2
 from sam2.sam2_image_predictor import SAM2ImagePredictor
 from sam2_image_utils import constrain_mask_to_alpha, prepare_model_rgb
+from sam2_inference_context import autocast_context, select_autocast_dtype
 from sam2_prompt_validation import load_prompts
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,7 +69,7 @@ def main() -> None:
 
     if not args.checkpoint.is_file():
         raise SystemExit(f"Checkpoint not found: {args.checkpoint}")
-    if args.device == "cuda" and not torch.cuda.is_available():
+    if args.device.startswith("cuda") and not torch.cuda.is_available():
         raise SystemExit("CUDA requested but unavailable; use a supported GPU environment.")
     # Validate every source asset and prompt before loading the model or spending GPU time.
     validated_prompts = {}
@@ -79,6 +80,8 @@ def main() -> None:
             width, height = source_image.size
         validated_prompts[character_id] = load_prompts(args.prompts, character_id, width, height)
 
+    autocast_dtype = select_autocast_dtype(torch, args.device)
+    autocast_dtype_name = None if autocast_dtype is None else str(autocast_dtype).removeprefix("torch.")
     args.output.mkdir(parents=True, exist_ok=True)
     predictor = SAM2ImagePredictor(build_sam2(args.config, str(args.checkpoint), device=args.device))
     manifest = {
@@ -89,6 +92,7 @@ def main() -> None:
         "checkpoint": str(args.checkpoint),
         "checkpoint_sha256": sha256(args.checkpoint),
         "device": args.device,
+        "autocast_dtype": autocast_dtype_name,
         "prompt_file_sha256": sha256(args.prompts),
         "characters": {},
     }
@@ -99,14 +103,15 @@ def main() -> None:
         prompt = validated_prompts[character_id]
         # Explicitly composite transparency; direct RGBA-to-RGB conversion drops alpha.
         rgb, alpha_support = prepare_model_rgb(source)
-        predictor.set_image(rgb)
         kwargs = {"multimask_output": True}
         if prompt.get("point_coords"):
             kwargs["point_coords"] = np.asarray(prompt["point_coords"], dtype=np.float32)
             kwargs["point_labels"] = np.asarray(prompt["point_labels"], dtype=np.int32)
         if prompt.get("box") is not None:
             kwargs["box"] = np.asarray(prompt["box"], dtype=np.float32)
-        with torch.inference_mode():
+        # Match Meta’s inference guidance: autocast both image embedding and prediction.
+        with torch.inference_mode(), autocast_context(torch, args.device, autocast_dtype):
+            predictor.set_image(rgb)
             masks, scores, _ = predictor.predict(**kwargs)
 
         char_dir = args.output / character_id
