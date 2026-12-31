@@ -54,6 +54,15 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     assert.match(await page.locator("#points").textContent(), /Positive points: 1 · Negative points: 1/);
     assert.match(await page.locator("#points").textContent(), /positive \[401, 400\]/);
 
+    for (const [id, width] of [["milo", 1207], ["tiko", 1228], ["nora", 1212], ["orbi", 1239]]) {
+      await page.locator("#character").selectOption(id);
+      await page.getByRole("button", { name: "Load production WebP" }).click();
+      await page.waitForFunction(expected => document.querySelector("#view").width === expected, width);
+      const summary = await page.locator("#points").textContent();
+      assert.match(summary, /Positive points: 1/, `${id} positive prompt was not retained: ${summary}`);
+    }
+    assert.equal(await page.locator("#export").isEnabled(), true, "Export must be enabled after every registered character has a positive point");
+
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export SAM2 prompts JSON" }).click();
     const download = await downloadPromise;
