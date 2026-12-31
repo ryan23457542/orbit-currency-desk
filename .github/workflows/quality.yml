@@ -52,6 +52,8 @@ jobs:
         run: node --test tests/calculation-formulas.browser.mjs
       - name: Run character mask reviewer browser checks
         run: node --test tests/character-mask-reviewer.browser.mjs
+      - name: Run production character asset integrity checks
+        run: node --test tests/character-assets.browser.mjs
       - name: Upload responsive review screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -61,5 +63,6 @@ jobs:
             artifacts/responsive/
             artifacts/calculation-formulas/
             artifacts/character-mask-reviewer/
+            artifacts/character-assets/
           if-no-files-found: ignore
           retention-days: 14
