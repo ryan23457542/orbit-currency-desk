@@ -43,6 +43,9 @@ class CharacterAlphaExtractionTests(unittest.TestCase):
                 self.assertEqual(saved.size, image.size)
             self.assertEqual(record["alpha_pixels"]["transparent"], 12)
             self.assertEqual(record["alpha_pixels"]["partially_transparent"], 2)
+            self.assertEqual(record["alpha_pixels"]["threshold_gt_16_support"], 2)
+            self.assertEqual(record["alpha_pixels"]["threshold_gt_16_removed_from_exact_support"], 1)
+            self.assertEqual(record["alpha_pixels"]["threshold_gt_16_removed_fraction_of_exact_support"], 1 / 3)
             self.assertEqual(record["nontransparent_bbox_xyxy"], [0, 0, 5, 3])
 
     def test_actual_character_sources_extract_with_native_dimensions(self) -> None:
