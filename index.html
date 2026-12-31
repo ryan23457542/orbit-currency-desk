@@ -608,9 +608,9 @@ startCompanionRoaming();
 // Interaction awareness is local to the active screen; no keystrokes or personal data are stored.
 const companionInteractionCopy={
  en:{
-  welcome:{focus:"Hi, I’m Orbi. What would you like to work on?",listening:"I’m following along. Take your time.",thinking:"Let’s take this one step at a time.",result:"That’s ready. You’re all set."},
+  welcome:{focus:"Hi, I’m Orbi. What would you like to work on?",listening:"Take your time. I can help if you need me.",thinking:"Let’s take this one step at a time.",result:"That’s ready. You’re all set."},
   guide:{focus:"I’m Milo. Enter an amount and I’ll help with the calculation.",listening:"Take your time. I can help with this step.",thinking:"Let’s check the numbers step by step.",result:"Nora has the result ready for you."},
-  success:{focus:"I’m Nora. I’ll help you check the result.",listening:"Almost there. I’m following along.",thinking:"Let’s check that result carefully.",result:"All done! Here’s your result."},
+  success:{focus:"I’m Nora. I’ll help you check the result.",listening:"Take your time. I can help you check the result.",thinking:"Let’s check that result carefully.",result:"All done! Here’s your result."},
   help:{focus:"I’m Tiko. I can show you where to go next.",listening:"I’m right here if you need a hand.",thinking:"Let’s make this clearer, one step at a time.",result:"There we go. You can continue whenever you’re ready."}
  },
  my:{
@@ -691,11 +691,24 @@ function handleCompanionFieldInteraction(event,phase){
  const target=event.target;
  if(!(target instanceof Element)||!target.matches("input,select,textarea"))return;
  const screen=document.querySelector(".screen.active");
- if(screen&&screen.contains(target))companionReact(target,phase);
+ if(!screen||!screen.contains(target))return;
+ if(phase==="focus"){
+  companionReact(target,"focus");
+  return;
+ }
+ // Once the user starts editing, get the character out of the way.
+ // Do not change its dialogue or presentation state for every keystroke.
+ const card=$("virtualCompanionCard");
+ if(card.classList.contains("hidden"))return;
+ clearTimeout(companionInteractionTimer);
+ card.classList.add("hidden");
+ companionTrigger.setAttribute("aria-expanded","false");
+ delete $("virtualCompanion").dataset.action;
+ delete companionTrigger.dataset.action;
+ scheduleCompanionRoam();
 }
 document.addEventListener("focusin",event=>handleCompanionFieldInteraction(event,"focus"),true);
 document.addEventListener("input",event=>handleCompanionFieldInteraction(event,"input"),true);
-document.addEventListener("change",event=>handleCompanionFieldInteraction(event,"input"),true);
 const companionResultIds=["converted","weightINR","weightMMK","plAmount","plPercent","ageOutput","calendarDifferenceOutput"];
 const companionResultObserver=new MutationObserver(records=>{
  const activeScreen=document.querySelector(".screen.active");
