@@ -734,7 +734,7 @@ test("restores a hidden companion trigger after a later screen has a safe positi
       "the trigger must stay hidden while every avatar position is obstructed");
 
     await page.evaluate(() => document.querySelector("header.top").removeAttribute("style"));
-    await page.locator('[data-go="converter"]').click();
+    await page.locator('.nav-item[data-go="converter"]').click();
     await page.waitForFunction(() => {
       const node = document.querySelector("#virtualCompanionTrigger");
       return node.dataset.positionReady === "true" && getComputedStyle(node).visibility === "visible";
