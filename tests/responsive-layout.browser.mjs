@@ -778,6 +778,33 @@ test("virtual companion offers focus help, then stays quiet while the user edits
   } finally { await context.close(); }
 });
 
+test("virtual companion can reopen safe help after a result and restore keyboard focus", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 768, height: 1024 }, "en");
+  try {
+    await page.locator('#screen-home [data-go="converter"]').click();
+    await page.locator("#amount").fill("100");
+    await page.locator("#manualRate").fill("55");
+    await page.waitForFunction(() => document.querySelector("#converted").textContent.includes("5,500"));
+    await page.waitForFunction(() => document.querySelector("#virtualCompanion").dataset.action === "result");
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const card = page.locator("#virtualCompanionCard");
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#virtualCompanionTrigger")).visibility === "visible");
+    assert.equal(await card.isVisible(), false, "result feedback must not cover the completed calculation");
+    await trigger.click();
+    assert.equal(await card.isVisible(), true, "the user should be able to request help again after a result");
+    assert.equal(await card.getAttribute("data-collision-safe"), "true");
+    assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "virtualCompanionClose",
+      "opening help should move keyboard focus into the dialogue");
+    await page.keyboard.press("Escape");
+    assert.equal(await card.isVisible(), false, "Escape should close the reopened dialogue");
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "virtualCompanionTrigger",
+      "closing help should restore focus to its trigger");
+    assert.deepEqual(pageErrors, []);
+  } finally { await context.close(); }
+});
+
 test("virtual companion can be dragged without blocking calculator inputs", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
   try {
