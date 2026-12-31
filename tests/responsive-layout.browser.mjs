@@ -249,10 +249,11 @@ test("floating companion keeps role-aware feedback without covering completed re
     assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),null,
       "typing must not trigger a thinking animation or repeated companion response");
     const messageAfterEditing=await page.locator("#virtualCompanionText").textContent();
-    await page.locator("#manualRate").fill("55");
+    await page.locator("#amount").fill("125");
     assert.equal(await page.locator("#virtualCompanionText").textContent(),messageAfterEditing,
-      "further edits must not rewrite companion dialogue");
-    await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("5,500"));
+      "further input edits must not rewrite companion dialogue");
+    await page.locator("#manualRate").fill("55");
+    await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("6,875"));
     await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.role==="success"&&document.querySelector("#virtualCompanion").dataset.action==="result");
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Nora");
     assert.match(await page.locator("#virtualCompanionText").textContent(),/Nora/);
