@@ -48,7 +48,15 @@ test("phone-sized GitHub Pages project subpath loads all four production WebP as
       await page.screenshot({ path: `artifacts/sam2-mobile-pages/prompt-author-${character.id}.png`, fullPage: true });
     }
 
-    // Verify that phone users can enlarge the source image before placing source-pixel prompts.\n    await page.locator("#character").selectOption("orbi");\n    await page.getByRole("button", { name: "Load production WebP" }).click();\n    await page.locator("#zoom").fill("200");\n    const zoomedWidth = await page.locator("#view").evaluate(canvas => canvas.getBoundingClientRect().width);\n    const stageWidth = await page.locator("#stage").evaluate(stage => stage.clientWidth);\n    assert.ok(zoomedWidth > stageWidth, "prompt author zoom must enlarge the source image beyond the phone viewport");\n\n    await page.goto(ORIGIN + PREFIX + "tools/character-mask-reviewer.html");
+    // Verify that phone users can enlarge the source image before placing source-pixel prompts.
+    await page.locator("#character").selectOption("orbi");
+    await page.getByRole("button", { name: "Load production WebP" }).click();
+    await page.locator("#zoom").fill("200");
+    const zoomedWidth = await page.locator("#view").evaluate(canvas => canvas.getBoundingClientRect().width);
+    const stageWidth = await page.locator("#stage").evaluate(stage => stage.clientWidth);
+    assert.ok(zoomedWidth > stageWidth, "prompt author zoom must enlarge the source image beyond the phone viewport");
+
+    await page.goto(ORIGIN + PREFIX + "tools/character-mask-reviewer.html");
     for (const character of CHARACTERS) {
       await page.locator("#productionCharacter").selectOption(character.id);
       await page.getByRole("button", { name: "Load registered production WebP" }).click();
