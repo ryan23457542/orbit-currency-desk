@@ -983,8 +983,11 @@ test("living companion uses calm idle motion and explicit interaction reactions"
     assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-attend");
 
     await page.locator("#amount").fill("125");
-    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.action === "thinking");
-    assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-think");
+    await page.locator("#virtualCompanionCard").waitFor({ state: "hidden" });
+    assert.equal(await trigger.getAttribute("data-action"), undefined,
+      "editing should dismiss the companion instead of starting a thinking reaction");
+    assert.notEqual(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-think",
+      "the character should not animate over the user's active input");
 
     assert.equal(await trigger.getAttribute("aria-label"), "Open ORBIT virtual assistant");
     assert.deepEqual(pageErrors, []);
