@@ -49,7 +49,7 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1228);
     await page.getByRole("button", { name: "Positive point" }).click();
-    await placeSourcePoint(page, 300, 300);
+    await placeSourcePoint(page, 600, 600);
     await page.screenshot({ path: "artifacts/sam2-prompt-author/tiko-source-preview.png", fullPage: true });
     const tikoPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);
     assert.equal(await page.locator("#export").isDisabled(), true, "Milo and Tiko must not unlock export while Nora is missing");
@@ -58,7 +58,7 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1212);
     await page.getByRole("button", { name: "Positive point" }).click();
-    await placeSourcePoint(page, 350, 350);
+    await placeSourcePoint(page, 600, 600);
     await page.screenshot({ path: "artifacts/sam2-prompt-author/nora-source-preview.png", fullPage: true });
     const noraPositive = (await page.locator("#points").textContent()).match(/positive \[(\d+), (\d+)\]/);
     assert.equal(await page.locator("#export").isDisabled(), false, "Export should unlock after all four characters have positive points");
