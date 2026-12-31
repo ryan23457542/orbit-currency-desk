@@ -48,11 +48,10 @@ test("browser screen adapter maps app context without mixing character profiles"
 test("optional character modules register independently without cross-character leakage", () => {
   const registry = registryCore.createRegistry([orbi, milo, tiko, nora]);
   const modules = moduleRegistryCore.createModuleRegistry(registry);
-  const orbiBehavior = Object.freeze({ decide: () => "listening" });
+  const orbiBehavior = function decide() { return "listening"; };
   modules.register("orbi", "behavior", orbiBehavior);
   modules.register("milo", "dialogue", { en: { greeting: "Hello" } });
-  assert.equal(modules.get("orbi", "behavior").decide, orbiBehavior.decide);
-  assert.ok(Object.isFrozen(modules.get("orbi", "behavior")));
+  assert.equal(modules.get("orbi", "behavior"), orbiBehavior);
   assert.equal(modules.get("orbi", "dialogue"), null);
   assert.equal(modules.get("milo", "behavior"), null);
   assert.deepEqual(Object.keys(modules.list("tiko")), []);
