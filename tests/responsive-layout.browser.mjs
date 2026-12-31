@@ -257,9 +257,13 @@ test("floating companion uses one dialogue surface with role-specific Burmese co
     await page.waitForFunction(()=>!document.querySelector("#virtualCompanionAvatar").classList.contains("companion-enter"));
     assert.equal(await trigger.locator("img").evaluate(node=>getComputedStyle(node).animationName),"none",
       "character artwork must return to a still pose after its one-time entrance");
-    const cardRect=await card.boundingBox(),viewport=page.viewportSize();
-    assert.ok(cardRect.x>=0&&cardRect.x+cardRect.width<=viewport.width+1,
-      "speech card should remain within narrow phone width");
+    assert.equal(await card.isVisible(),false,
+      "the companion dialogue must close when a completed result is shown");
+    assert.equal(await trigger.evaluate(node=>getComputedStyle(node).visibility),"hidden",
+      "the companion artwork must not cover the completed result or worked calculation");
+    const resultRect=await page.locator("#converted").boundingBox(),triggerRect=await trigger.boundingBox();
+    assert.ok(resultRect&&triggerRect,"result and companion geometry should remain measurable");
+    assert.deepEqual(pageErrors,[]);
     assert.deepEqual(pageErrors,[]);
   } finally { await context.close(); }
 });
