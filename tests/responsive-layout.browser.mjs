@@ -177,7 +177,7 @@ assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"),
     });
     assert.equal(styles.position, "fixed");
     assert.ok(Number(styles.zIndex) >= 40);
-    assert.equal(styles.animation, "none", "the companion should stay still while idle");
+    assert.equal(styles.animation, "orbit-companion-idle", "the companion should use restrained idle motion while active");
     assert.equal(styles.borderWidth, "0px", "the floating character must not sit inside a circular border");
     assert.equal(styles.backgroundColor, "rgba(0, 0, 0, 0)", "the character trigger must have no enclosing background");
     assert.ok(styles.imageHeight > styles.imageWidth, "the assistant artwork must show a full-body portrait, not a square avatar");
