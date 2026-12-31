@@ -6,11 +6,29 @@
 
 Use an on-demand Linux/NVIDIA cloud instance for the short SAM2.1 inference task. Keep the existing midrange 32-bit Android phone as the browser-based prompt/review device; it does not run PyTorch, CUDA, or SAM2.
 
-- First provider to evaluate: [PowerPod India GPU board](https://powerpod.si/in/gpus). Its live board showed RTX 3060 12 GB from ₹9/hour on 2026-12-31; the provider says GPU time is billed by the second and India accounts can add credits by UPI. Recheck the exact host price, billing granularity, disk charges, network transfer, taxes/payment terms, and availability before starting. Price and host availability can change.
+- GPU provider to evaluate only after prompts are ready: [PowerPod India GPU board](https://powerpod.si/in/gpus). On 2026-12-31 its live board listed RTX 3060 12 GB from ₹9/hour and RTX A4000 16 GB from ₹13/hour. These are lowest listed host prices, not guaranteed quotes. The provider says GPU time is billed by the second and India accounts can add credits by UPI. Recheck the exact host price, billing granularity, disk charges, network transfer, taxes/payment terms, and availability before starting. Price and host availability can change.
 - 12 GB is a low-cost trial target, not a guarantee that the large checkpoint will fit. Prefer 16 GB if the 12 GB instance reports CUDA out-of-memory.
 - Do not rent a GPU while prompts, scripts, or the review plan are still being prepared.
 - Start the instance only when ready to work. Stop/terminate it immediately after packaging and downloading the review bundle. Confirm that persistent disks and reserved IPs are not continuing to bill.
 - Set a small prepaid balance or spending limit where the provider supports it. Never leave an instance running idle.
+
+## Prompt authoring before GPU rental (CPU-only)
+
+Do not rent a GPU just to author prompts. The prompt-author page uses browser canvas and the registered production WebP files; it does not need PyTorch, CUDA, or SAM2 inference. Use a short-lived, CPU-only GitHub Codespace as the first option when the phone cannot access a trusted local copy of the tools.
+
+1. Open the repository's [Create a codespace page](https://github.com/codespaces/new?repo=1514536669) while signed in to the GitHub account that owns the repository. Choose the `main` branch and the smallest available machine (2 cores is sufficient for serving static files). Do not select a GPU or install model weights.
+2. In the Codespaces terminal, run:
+   ```bash
+   python3 -m http.server 8000 --bind 0.0.0.0
+   ```
+3. Open the **Ports** panel, add port `8000` if it is not detected, and confirm its visibility is **Private**. Never change it to Public. GitHub's private forwarded ports require GitHub authentication and are accessible only to the Codespace creator.
+4. Open the private forwarded HTTPS URL and append `/tools/sam2-prompt-author.html`. Sign in to GitHub in the phone browser if prompted. Confirm all four registered production WebP files load before placing any points.
+5. Author and review source-pixel prompts for Orbi, Milo, Tiko, and Nora. Export `sam2-prompts.json` to the phone. Keep the file private; it contains the manually selected coordinates.
+6. Stop the Codespace when finished. Do not leave it running in the background.
+
+GitHub documents a personal-account allowance of 120 Codespaces core-hours and 15 GB-month storage on Free accounts (180 core-hours and 20 GB-month on Pro). A 2-core Codespace consumes two core-hours per active hour. This quota is shared across Codespaces on the account, and organization-owned repositories may have different billing. Check the account's current usage before creating one; do not enable paid overage merely for this workflow. See [GitHub Codespaces billing](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces) and [private port forwarding](https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace).
+
+This is a proposed access route, not yet verified on the user's Android browser. The browser regression suite verifies the tools at phone viewport sizes and under a GitHub Pages project prefix, but it does not prove that GitHub's Codespaces editor, authentication flow, or private forwarded port works on every mobile browser. Verify access before authoring production prompts. If Codespaces is unavailable or awkward on the phone, use the authenticated Jupyter Server Proxy or provider browser desktop described below. Never publish these development tools as a public GitHub Pages page.
 
 ## Phone workflow and secure access
 
