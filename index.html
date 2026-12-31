@@ -699,10 +699,11 @@ function handleCompanionFieldInteraction(event,phase){
  // Once the user starts editing, get the character out of the way.
  // Do not change its dialogue or presentation state for every keystroke.
  const card=$("virtualCompanionCard");
- if(card.classList.contains("hidden"))return;
  clearTimeout(companionInteractionTimer);
  card.classList.add("hidden");
  companionTrigger.setAttribute("aria-expanded","false");
+ // Clear the transient focus state even when collision handling already hid
+ // the card before the user began typing.
  delete $("virtualCompanion").dataset.action;
  delete companionTrigger.dataset.action;
  scheduleCompanionRoam();
