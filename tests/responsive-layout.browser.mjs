@@ -771,7 +771,7 @@ test("screen transitions reset transient companion state and select the new scre
       "screen changes must clear the previous transient presentation action");
     assert.equal(await page.locator("#virtualCompanionName").textContent(), "Tiko");
     assert.match(await page.locator("#virtualCompanionText").textContent(), /Tiko|help|setting/i);
-    assert.match(await page.locator("#virtualCompanionAvatar").getAttribute("src"), /Tiko\\.webp$/);
+    assert.match(await page.locator("#virtualCompanionAvatar").getAttribute("src"), /Tiko\.webp$/);
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
