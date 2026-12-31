@@ -946,7 +946,9 @@ test("localizes virtual companion controls in English and Myanmar", async t => {
 
 
 test("living companion uses calm idle motion and explicit interaction reactions", async () => {
-  const { context, page, pageErrors } = await startApp({ width: 430, height: 932 }, "en");
+  // At narrow phone widths the collision policy may correctly hide the companion.
+  // Use a roomy mobile/tablet viewport to validate the visible motion states.
+  const { context, page, pageErrors } = await startApp({ width: 768, height: 1024 }, "en");
   try {
     const trigger = page.locator("#virtualCompanionTrigger");
     const avatar = page.locator("#virtualCompanionAvatar");
