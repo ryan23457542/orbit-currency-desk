@@ -109,3 +109,22 @@ test("SAM2 mobile review tools resolve project-relative production assets", asyn
   assert.ok(author.includes(expected), "prompt author must retain the GitHub Pages project prefix");
   assert.ok(reviewer.includes(expected), "reviewer must retain the GitHub Pages project prefix");
 });
+
+test("SAM2 review packager rejects files that escape the review output directory", async () => {
+  const temp = await mkdtemp(join(tmpdir(), "orbit-sam2-path-escape-"));
+  try {
+    const input = join(temp, "review");
+    await mkdir(input);
+    const manifest = await fixture(input);
+    const outside = join(temp, "outside-mask.png");
+    await writeFile(outside, "outside-mask");
+    manifest.characters.orbi.candidates[0].mask_path = outside;
+    manifest.characters.orbi.candidates[0].mask_sha256 = hash("outside-mask");
+    await writeFile(join(input, "manifest.json"), JSON.stringify(manifest));
+    const result = run(input, join(temp, "escaped.zip"));
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /path escapes the package directory/);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
