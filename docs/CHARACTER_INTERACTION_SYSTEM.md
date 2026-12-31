@@ -147,7 +147,7 @@ Use a small set of static expressions or a brief one-shot motion:
 - Success: small nod or short sparkle beside—not over—the result.
 - Help: attentive expression; no alarm face or red flashing.
 
-No looping idle animation, surprise audio, flashing, confetti covering results, or motion that delays a calculation. Respect reduced-motion settings.
+No looping idle animation or bobbing. The companion remains still while the user reads, thinks, or enters information. Use only brief, purposeful one-shot reactions to explicit interaction, never surprise audio, flashing, confetti covering results, or motion that delays a calculation. Respect reduced-motion settings.
 
 ### B. “Why this result?” mini-explanation
 
