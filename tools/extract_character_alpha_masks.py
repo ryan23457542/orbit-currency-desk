@@ -48,16 +48,27 @@ def extract_one(root: Path, name: str, source_rel: Path, output: Path) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     soft_path = output / f"{name}-alpha.png"
     binary_path = output / f"{name}-mask.png"
+    threshold_path = output / f"{name}-mask-alpha-gt-16.png"
     preview_path = output / f"{name}-preview.png"
+    threshold_preview_path = output / f"{name}-preview-alpha-gt-16.png"
 
     # Keep both the exact soft alpha and a binary support mask. No morphology,
     # hole filling, threshold tuning, or RGB-based segmentation is applied.
     alpha.save(soft_path)
     binary = alpha.point(lambda value: 255 if value > 0 else 0, mode="L")
     binary.save(binary_path)
+    # A separate conservative candidate suppresses very faint alpha noise.
+    # Keep the original soft channel untouched and expose this threshold for
+    # human comparison; it is not an approval or an automatic cleanup rule.
+    threshold_mask = alpha.point(lambda value: 255 if value > 16 else 0, mode="L")
+    threshold_mask.save(threshold_path)
+    threshold_alpha = alpha.point(lambda value: value if value > 16 else 0, mode="L")
     preview = checkerboard(rgba.size)
     preview.paste(rgba.convert("RGB"), mask=alpha)
     preview.save(preview_path)
+    threshold_preview = checkerboard(rgba.size)
+    threshold_preview.paste(rgba.convert("RGB"), mask=threshold_alpha)
+    threshold_preview.save(threshold_preview_path)
 
     width, height = rgba.size
     total = width * height
@@ -77,7 +88,9 @@ def extract_one(root: Path, name: str, source_rel: Path, output: Path) -> dict:
         "outputs": {
             "soft_alpha": soft_path.name,
             "binary_mask_alpha_gt_zero": binary_path.name,
+            "threshold_candidate_mask_alpha_gt_16": threshold_path.name,
             "checkerboard_preview": preview_path.name,
+            "threshold_candidate_preview_alpha_gt_16": threshold_preview_path.name,
         },
         "mask_source": "original_webp_alpha_channel",
         "approval": "PENDING_HUMAN_REVIEW",
@@ -107,8 +120,11 @@ def main() -> int:
         "schema_version": 1,
         "status": STATUS,
         "method": "lossless extraction of existing WebP alpha channel; CPU only",
-        "threshold": "binary support is alpha > 0; soft alpha is also preserved exactly",
-        "postprocessing": "none",
+        "threshold": {
+            "exact_support": "alpha > 0",
+            "noise_suppression_candidate": "alpha > 16 (strict); compare visually with exact support",
+        },
+        "postprocessing": "none; threshold candidate is a separate review output",
         "production_assets_modified": False,
         "characters": entries,
     }
