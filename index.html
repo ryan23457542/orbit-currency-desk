@@ -370,7 +370,7 @@ function showCharacter(screen,force=false){
 
  avatar.hidden=false;
  if(avatar.getAttribute("src")!==config.image)avatar.src=config.image;
- // Character artwork remains still; only the separate virtual companion gets a one-time entry.
+ // Keep the legacy in-flow dock hidden; the floating companion owns its presentation motion.
  refreshCharacterLanguage();
  const companionAvatar=$("virtualCompanionAvatar");
 
