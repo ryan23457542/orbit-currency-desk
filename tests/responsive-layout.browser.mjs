@@ -950,8 +950,9 @@ test("living companion uses calm idle motion and explicit interaction reactions"
   try {
     const trigger = page.locator("#virtualCompanionTrigger");
     const avatar = page.locator("#virtualCompanionAvatar");
-    await page.waitForFunction(() => getComputedStyle(document.querySelector("#virtualCompanionAvatar")).animationName === "orbit-companion-idle");
     await page.locator('#screen-home [data-go="converter"]').click();
+    await page.locator("#virtualCompanionTrigger[data-position-ready=\"true\"]").waitFor({ state: "visible" });
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#virtualCompanionAvatar")).animationName === "orbit-companion-idle");
     await page.locator("#amount").focus();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.action === "listening");
     assert.equal(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-attend");
