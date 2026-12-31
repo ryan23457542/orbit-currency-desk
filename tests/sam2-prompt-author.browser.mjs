@@ -1,0 +1,77 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { readFile } from "node:fs/promises";
+
+const BASE_URL = "http://127.0.0.1:4173/tools/sam2-prompt-author.html";
+
+test("SAM2 prompt author records source-pixel positive and negative points for registered assets", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1100, height: 950 } });
+    await page.goto(BASE_URL);
+    await page.locator("#character").selectOption("orbi");
+    await page.getByRole("button", { name: "Load production WebP" }).click();
+    await page.waitForFunction(() => document.querySelector("#view").width > 606);
+    const dimensions = await page.locator("#view").evaluate(el => [el.width, el.height]);
+    assert.deepEqual(dimensions, [1239, 1270]);
+    const bounds = await page.locator("#view").boundingBox();
+    assert.ok(bounds);
+    const scale = bounds.width / dimensions[0];
+    const tap = async (x, y) => page.mouse.click(bounds.x + x * scale, bounds.y + y * scale);
+    await tap(400, 400);
+    await page.getByRole("button", { name: "Negative point" }).click();
+    await tap(10, 10);
+    assert.match(await page.locator("#points").textContent(), /Positive points: 1 · Negative points: 1/);
+    assert.match(await page.locator("#points").textContent(), /positive \[400, 400\]/);
+    assert.match(await page.locator("#points").textContent(), /negative \[10, 10\]/);
+
+    await page.locator("#character").selectOption("milo");
+    await page.getByRole("button", { name: "Load production WebP" }).click();
+    await page.waitForFunction(() => document.querySelector("#view").width === 1207);
+    const miloBounds = await page.locator("#view").boundingBox();
+    assert.ok(miloBounds);
+    const miloScale = miloBounds.width / 1207;
+    await page.mouse.click(miloBounds.x + 500 * miloScale, miloBounds.y + 500 * miloScale);
+    await page.locator("#character").selectOption("orbi");
+    await page.getByRole("button", { name: "Load production WebP" }).click();
+    await page.waitForFunction(() => document.querySelector("#view").width === 1239);
+    assert.match(await page.locator("#points").textContent(), /Positive points: 1 · Negative points: 1/);
+    assert.match(await page.locator("#points").textContent(), /positive \[400, 400\]/);
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export SAM2 prompts JSON" }).click();
+    const download = await downloadPromise;
+    assert.equal(download.suggestedFilename(), "sam2-prompts.json");
+    const path = await download.path();
+    assert.ok(path);
+    const exported = JSON.parse(await readFile(path, "utf8"));
+    assert.equal(exported.schema_version, 1);
+    assert.deepEqual(exported.characters.orbi.point_coords, [[400, 400], [10, 10]]);
+    assert.deepEqual(exported.characters.orbi.point_labels, [1, 0]);
+    assert.deepEqual(exported.characters.milo.point_coords, [[500, 500]]);
+    assert.deepEqual(exported.characters.milo.point_labels, [1]);
+    assert.deepEqual(exported.characters.tiko.point_coords, []);
+    assert.deepEqual(exported.characters.nora.point_coords, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("SAM2 prompt author does not export until every character has a positive prompt", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 900, height: 800 } });
+    await page.goto(BASE_URL);
+    await page.locator("#character").selectOption("orbi");
+    await page.getByRole("button", { name: "Load production WebP" }).click();
+    await page.waitForFunction(() => document.querySelector("#view").width === 1239);
+    const bounds = await page.locator("#view").boundingBox();
+    assert.ok(bounds);
+    await page.mouse.click(bounds.x + 200, bounds.y + 200);
+    await page.getByRole("button", { name: "Export SAM2 prompts JSON" }).click();
+    assert.match(await page.locator("#status").textContent(), /Add at least one positive point for each character/);
+  } finally {
+    await browser.close();
+  }
+});
