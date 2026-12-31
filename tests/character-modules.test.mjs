@@ -79,6 +79,18 @@ test("data modules are deeply immutable snapshots isolated from caller mutation"
   assert.throws(() => { registered.states.push("surprise"); }, TypeError);
 });
 
+test("immutable snapshots preserve shared references without retaining caller objects", () => {
+  const registry = registryCore.createRegistry([orbi, milo, tiko, nora]);
+  const modules = moduleRegistryCore.createModuleRegistry(registry);
+  const shared = { label: "same" };
+  const source = { first: shared, second: shared };
+  const snapshot = modules.register("tiko", "dialogue", source);
+  assert.equal(snapshot.first, snapshot.second);
+  assert.notEqual(snapshot.first, shared);
+  assert.ok(Object.isFrozen(snapshot.first));
+  assert.ok(Object.isFrozen(snapshot));
+});
+
 test("data modules reject circular, accessor, hidden, symbol-keyed and non-plain data", () => {
   const registry = registryCore.createRegistry([orbi, milo, tiko, nora]);
   const modules = moduleRegistryCore.createModuleRegistry(registry);
