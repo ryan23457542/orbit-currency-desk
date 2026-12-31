@@ -644,11 +644,16 @@ function companionReact(target,phase){
  if(avatar.getAttribute("src")!==image)avatar.src=image;
  const card=$("virtualCompanionCard");
  if(phase==="result"){
-  // Keep the result and its worked explanation unobstructed. The companion
-  // can still be opened deliberately with its trigger after the result is read.
+  // Keep the result and its worked explanation unobstructed. Leave the
+  // companion available only when a fresh collision check finds a safe slot.
   card.classList.add("hidden");
   companionTrigger.setAttribute("aria-expanded","false");
-  companionTrigger.style.visibility="hidden";
+  const safeSpot=findCompanionSpot();
+  if(safeSpot&&setCompanionPoint(safeSpot.x,safeSpot.y)){
+   companionTrigger.style.visibility="visible";
+  }else{
+   companionTrigger.style.visibility="hidden";
+  }
   return;
  }
  const rect=target.getBoundingClientRect(),bounds=companionBounds();
