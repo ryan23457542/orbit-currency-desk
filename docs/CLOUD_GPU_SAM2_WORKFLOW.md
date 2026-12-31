@@ -63,7 +63,7 @@ Download the official matching SAM2.1 large checkpoint following Meta's instruct
 
 ## Inference and packaging
 
-Upload the reviewed `sam2-prompts.json` to the cloud instance. Do not use test fixture coordinates from CI as production prompts.
+Upload the reviewed `sam2-prompts.json` to the cloud instance. Do not use test fixture coordinates from CI as production prompts. Before loading the SAM2 model, the runner validates all four character entries, positive-point requirements, label/coordinate pairing, finite source-pixel bounds, and any bounding boxes. A malformed entry stops the run before model initialization or GPU inference.
 
 ```bash
 .venv-sam2/bin/python tools/run_sam2_character_review.py \
