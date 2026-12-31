@@ -946,7 +946,7 @@ test("localizes virtual companion controls in English and Myanmar", async t => {
 
 
 test("living companion uses calm idle motion and explicit interaction reactions", async () => {
-  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  const { context, page, pageErrors } = await startApp({ width: 430, height: 932 }, "en");
   try {
     const trigger = page.locator("#virtualCompanionTrigger");
     const avatar = page.locator("#virtualCompanionAvatar");
