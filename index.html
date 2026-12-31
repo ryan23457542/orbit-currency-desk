@@ -448,12 +448,8 @@ function companionBounds(){
  return {width,height,maxX:Math.max(8,viewWidth-width-8),maxY:Math.max(8,viewHeight-height-96)};
 }
 function companionObstacleRects(node){
- if(node.tagName==="LABEL"){
-  const range=document.createRange();
-  range.selectNodeContents(node);
-  const rects=[...range.getClientRects()].filter(rect=>rect.width>0&&rect.height>0);
-  if(rects.length)return rects;
- }
+ // Treat the complete label box as protected. Text-only ranges can leave
+ // clickable/associated label space uncovered and disagree with browser QA.
  return [node.getBoundingClientRect()];
 }
 function companionSafe(x,y){
