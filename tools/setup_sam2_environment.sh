@@ -26,7 +26,7 @@ PIP="$ENV_DIR/bin/pip"
 "$PY" -m pip install --upgrade pip
 # Match Meta's required dependencies while deliberately excluding torch and
 # torchvision: those must be selected for the operator's actual CPU/CUDA stack.
-"$PIP" install "numpy>=1.24.4" "tqdm>=4.66.1" "hydra-core>=1.3.2" "iopath>=0.1.10" "pillow>=9.4.0"
+"$PIP" install "numpy>=1.24.4" "tqdm>=4.66.1" "hydra-core>=1.3.2" "iopath>=0.1.10" "pillow>=9.4.0" "setuptools>=61"
 
 if ! "$PY" -c 'import torch, torchvision; ver=lambda s: tuple(map(int, s.split("+")[0].split(".")[:3])); assert ver(torch.__version__) >= (2, 5, 1); assert ver(torchvision.__version__) >= (0, 20, 1)' >/dev/null 2>&1; then
   cat >&2 <<'EOF'
@@ -50,7 +50,7 @@ ACTUAL_COMMIT="$(git -C "$SAM2_DIR" rev-parse HEAD)"
   exit 3
 }
 
-"$PIP" install --no-deps -e "$SAM2_DIR"
+SAM2_BUILD_CUDA=0 "$PIP" install --no-deps --no-build-isolation -e "$SAM2_DIR"
 "$PY" - <<'PY'
 import torch
 import torchvision
