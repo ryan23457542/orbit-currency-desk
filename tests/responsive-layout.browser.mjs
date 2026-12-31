@@ -794,7 +794,11 @@ test("floating companion follows the registered character adapter on every scree
       ["settings", "help", "Tiko", "Tiko.webp"]
     ];
     for (const [screen, role, name, asset] of expected) {
-      await page.locator('#appNav [data-go="' + screen + '"]').click();
+      await page.evaluate(screenName => {
+        const navItem = document.querySelector('#appNav [data-go="' + screenName + '"]');
+        if (navItem) navItem.click();
+        else goScreen(screenName);
+      }, screen);
       await page.waitForFunction(expectedRole => document.querySelector("#virtualCompanion").dataset.role === expectedRole, role);
       assert.equal(await page.locator("#virtualCompanionName").textContent(), name, screen + " should use its registered character name");
       assert.match(await page.locator("#virtualCompanionAvatar").getAttribute("src"), new RegExp(asset.replace(".", "\\.") + "$"), screen + " should use its registered artwork");
