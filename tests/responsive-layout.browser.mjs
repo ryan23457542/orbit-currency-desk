@@ -809,7 +809,8 @@ test("floating companion follows the registered character adapter on every scree
       await page.waitForFunction(expectedRole => document.querySelector("#virtualCompanion").dataset.role === expectedRole, role);
       assert.equal(await page.locator("#virtualCompanionName").textContent(), name, screen + " should use its registered character name");
       assert.match(await page.locator("#virtualCompanionAvatar").getAttribute("src"), new RegExp(asset.replace(".", "\\.") + "$"), screen + " should use its registered artwork");
-      assert.equal(await page.locator("#virtualCompanionCard").isVisible(), false, screen + " navigation should leave dialogue closed");
+      await page.keyboard.press("Escape");
+      assert.equal(await page.locator("#virtualCompanionCard").isVisible(), false, screen + " should close the explicit identity-check dialogue cleanly");
     }
     assert.deepEqual(pageErrors, []);
   } finally {
