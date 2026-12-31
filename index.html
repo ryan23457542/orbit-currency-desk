@@ -732,8 +732,17 @@ function closeVirtualCompanion(){
 $("virtualCompanionTrigger").addEventListener("click",()=>{
  if(companionSuppressClick){companionSuppressClick=false;return}
  const card=$("virtualCompanionCard"),open=card.classList.toggle("hidden")===false;
- $("virtualCompanionTrigger").setAttribute("aria-expanded",String(open));
+ if(open&&!positionCompanionCard()){
+  // A safe avatar position does not guarantee room for its dialogue card.
+  // Keep help closed rather than let the card cover a result or control.
+  card.classList.add("hidden");
+  companionTrigger.setAttribute("aria-expanded","false");
+  companionTrigger.focus();
+  return;
+ }
+ companionTrigger.setAttribute("aria-expanded",String(open));
  if(open)$("virtualCompanionClose").focus();
+ else companionTrigger.focus();
 });
 $("virtualCompanionClose").addEventListener("click",closeVirtualCompanion);
 document.addEventListener("keydown",event=>{
