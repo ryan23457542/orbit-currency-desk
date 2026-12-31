@@ -106,8 +106,7 @@ test("SAM2 prompt author does not export until every character has a positive pr
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1239);
     await placeSourcePoint(page, 200, 200);
-    await page.getByRole("button", { name: "Export SAM2 prompts JSON" }).click();
-    assert.match(await page.locator("#status").textContent(), /Add at least one positive point for each character/);
+    assert.equal(await page.locator("#export").isDisabled(), true, "Export must remain disabled until every character has a positive point");
   } finally {
     await browser.close();
   }
