@@ -988,3 +988,32 @@ test("living companion fully respects reduced-motion preference", async () => {
     await context.close();
   }
 });
+
+
+test("loads the modular character registry and resolves isolated screen profiles", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    const result = await page.evaluate(() => {
+      const registry = window.ORBITCharacterRegistry;
+      const adapter = window.ORBITCharacterBrowserAdapter;
+      return {
+        names: registry.list().map(profile => profile.name),
+        immutable: registry.list().every(profile => Object.isFrozen(profile) && Object.isFrozen(profile.presentationStates)),
+        routes: ["home", "converter", "trade", "success"].map(screen => {
+          const resolved = adapter.resolve(screen);
+          return { screen, id: resolved.profile.id, asset: resolved.profile.assetPath, key: resolved.dialogueKey };
+        }),
+        unknown: adapter.resolve("not-a-screen")
+      };
+    });
+    assert.deepEqual(result.names, ["Orbi", "Milo", "Tiko", "Nora"]);
+    assert.equal(result.immutable, true);
+    assert.deepEqual(result.routes.map(item => item.id), ["orbi", "milo", "tiko", "nora"]);
+    assert.deepEqual(result.routes.map(item => item.key), ["characterHome", "characterConverter", "characterTrade", "characterSuccess"]);
+    assert.ok(result.routes.every(item => item.asset.startsWith("assets/characters/")));
+    assert.equal(result.unknown, null);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});

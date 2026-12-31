@@ -12,7 +12,7 @@ fi
 rm -rf "$destination"
 mkdir -p "$destination"
 cp index.html styles.css manifest.webmanifest sw.js .nojekyll "$destination/"
-cp -R assets icons previews "$destination/"
+cp -R assets icons previews src "$destination/"
 sed -i "s/__ORBIT_BUILD_ID__/$build_id/g" "$destination/sw.js"
 
 test -s "$destination/index.html"
@@ -22,6 +22,9 @@ test -s "$destination/sw.js"
 test -f "$destination/.nojekyll"
 test -d "$destination/assets"
 test -d "$destination/icons"
+test -d "$destination/src/characters/core"
+test -s "$destination/src/characters/core/character-contract.js"
+test -s "$destination/src/adapters/browser/character-screen-adapter.js"
 test -d "$destination/previews/pr-66"
 grep -Fq "$build_id" "$destination/sw.js"
 if grep -Fq "__ORBIT_BUILD_ID__" "$destination/sw.js"; then
