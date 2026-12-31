@@ -364,7 +364,17 @@ table{min-width:32rem}
 .virtual-companion-trigger:not([data-position-ready="true"]){visibility:hidden;transition:none!important}
 .virtual-companion-trigger:active{cursor:grabbing}
 .virtual-companion-trigger[data-dragging="true"]{transition:none;cursor:grabbing}
-.virtual-companion-trigger img{pointer-events:none;position:relative;z-index:2;display:block;width:100px;height:132px;max-width:none;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(22,67,56,.24));transform:translateZ(0);animation:none!important}
+.virtual-companion-trigger img{pointer-events:none;position:relative;z-index:2;display:block;width:100px;height:132px;max-width:none;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(22,67,56,.24));transform:translateZ(0);transform-origin:50% 94%;backface-visibility:hidden;animation:orbit-companion-idle 4.8s ease-in-out infinite;will-change:transform}
+.virtual-companion-trigger[data-action="listening"] img{animation:orbit-companion-attend .72s cubic-bezier(.2,.75,.25,1) both}
+.virtual-companion-trigger[data-action="thinking"] img{animation:orbit-companion-think 2.1s ease-in-out infinite}
+.virtual-companion-trigger[data-action="explaining"] img{animation:orbit-companion-explain 1.8s ease-in-out infinite}
+.virtual-companion-trigger[data-action="result"] img{animation:orbit-companion-celebrate .78s cubic-bezier(.2,.8,.25,1) both}
+.virtual-companion-trigger[data-dragging="true"] img{animation-play-state:paused}
+@keyframes orbit-companion-idle{0%,100%{transform:translate3d(0,0,0) rotate(0) scale(1)}28%{transform:translate3d(0,-2px,0) rotate(-.65deg) scale(1.006,1)}58%{transform:translate3d(0,-.5px,0) rotate(.45deg) scale(1.004,1)}}
+@keyframes orbit-companion-attend{0%{transform:translate3d(0,0,0) rotate(0) scale(1)}42%{transform:translate3d(0,-5px,0) rotate(-1.4deg) scale(1.025)}100%{transform:translate3d(0,0,0) rotate(0) scale(1)}}
+@keyframes orbit-companion-think{0%,100%{transform:translate3d(0,0,0) rotate(0)}35%{transform:translate3d(1px,-2px,0) rotate(1.1deg)}68%{transform:translate3d(-1px,-1px,0) rotate(-.8deg)}}
+@keyframes orbit-companion-explain{0%,100%{transform:translate3d(0,0,0) rotate(0)}30%{transform:translate3d(0,-3px,0) rotate(-.8deg)}65%{transform:translate3d(0,0,0) rotate(.7deg)}}
+@keyframes orbit-companion-celebrate{0%{transform:translate3d(0,0,0) rotate(0) scale(1)}35%{transform:translate3d(0,-8px,0) rotate(-3deg) scale(1.045)}65%{transform:translate3d(0,-2px,0) rotate(2deg) scale(1.02)}100%{transform:translate3d(0,0,0) rotate(0) scale(1)}}
 .virtual-companion-card{pointer-events:none}
 .virtual-companion-card-head button{pointer-events:auto}
 .virtual-companion-aura{position:absolute;left:24%;right:24%;bottom:4%;height:9%;border-radius:50%;background:rgba(28,117,92,.22);filter:blur(8px);transform:translateZ(-5px)}
@@ -376,7 +386,7 @@ table{min-width:32rem}
 .virtual-companion-card p{margin:5px 0 0;color:#52655e;line-height:1.55}
 @keyframes virtual-companion-pop{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:420px){.virtual-companion-trigger{width:92px;height:122px}.virtual-companion-trigger img{width:88px;height:116px}}
-@media(prefers-reduced-motion:reduce){.virtual-companion-trigger,.virtual-companion-trigger img{animation:none;transition:none}.virtual-companion-card{animation:none}}
+@media(prefers-reduced-motion:reduce){.virtual-companion-trigger,.virtual-companion-trigger img{animation:none!important;transition:none!important;will-change:auto}.virtual-companion-card{animation:none}}
 /* Optional, plain-language explanation for the live currency calculation. */
 .calculation-explanation{margin-top:12px;padding:10px 12px;border:1px solid #d9e9e1;border-radius:12px;background:#f7fbf8;color:#294b40}
 .calculation-explanation[hidden]{display:none}
