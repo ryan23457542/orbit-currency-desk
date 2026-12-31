@@ -653,14 +653,23 @@ function companionReact(target,phase){
  const right={x:rect.right+12,y:rect.top+(rect.height-bounds.height)/2};
  const left={x:rect.left-bounds.width-12,y:rect.top+(rect.height-bounds.height)/2};
  const spot=companionSafe(right.x,right.y)?right:companionSafe(left.x,left.y)?left:findCompanionSpot();
- if(!spot)return;
  const card=$("virtualCompanionCard");
+ if(!spot){
+  // A changing result can occupy the companion’s previous position. Hide it
+  // rather than leave the character covering a result or its explanation.
+  card.classList.add("hidden");
+  companionTrigger.setAttribute("aria-expanded","false");
+  companionTrigger.style.visibility="hidden";
+  return;
+ }
  card.classList.remove("hidden");
  if(!setCompanionPoint(spot.x,spot.y)){
   card.classList.add("hidden");
   companionTrigger.setAttribute("aria-expanded","false");
+  companionTrigger.style.visibility="hidden";
   return;
  }
+ companionTrigger.style.visibility="visible";
  companionTrigger.setAttribute("aria-expanded","true");
  clearTimeout(companionInteractionTimer);
  companionInteractionTimer=setTimeout(()=>{
