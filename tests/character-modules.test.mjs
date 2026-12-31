@@ -7,6 +7,7 @@ import tiko from "../src/characters/tiko/profile.js";
 import nora from "../src/characters/nora/profile.js";
 import registryCore from "../src/characters/core/character-registry.js";
 import browserAdapter from "../src/adapters/browser/character-screen-adapter.js";
+import moduleRegistryCore from "../src/characters/core/character-module-registry.js";
 
 test("registers four independent immutable character profiles", () => {
   const profiles = [orbi, milo, tiko, nora];
@@ -42,4 +43,22 @@ test("browser screen adapter maps app context without mixing character profiles"
     assert.deepEqual([resolved.profile.id, resolved.speaker, resolved.dialogueKey], values);
   }
   assert.equal(adapter.resolve("unknown"), null);
+});
+
+
+test("optional character modules register independently without cross-character leakage", () => {
+  const registry = registryCore.createRegistry([orbi, milo, tiko, nora]);
+  const modules = moduleRegistryCore.createModuleRegistry(registry);
+  const orbiBehavior = Object.freeze({ decide: () => "listening" });
+  modules.register("orbi", "behavior", orbiBehavior);
+  modules.register("milo", "dialogue", { en: { greeting: "Hello" } });
+  assert.equal(modules.get("orbi", "behavior"), orbiBehavior);
+  assert.equal(modules.get("orbi", "dialogue"), null);
+  assert.equal(modules.get("milo", "behavior"), null);
+  assert.deepEqual(Object.keys(modules.list("tiko")), []);
+  assert.equal(modules.has("milo", "dialogue"), true);
+  assert.throws(() => modules.register("orbi", "behavior", {}), /already registered/);
+  assert.throws(() => modules.register("unknown", "behavior", {}), /Unknown character/);
+  assert.throws(() => modules.register("nora", "mood", {}), /Unsupported character module type/);
+  assert.throws(() => modules.register("nora", "animationMap", null), /must be an object or function/);
 });

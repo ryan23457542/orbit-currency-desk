@@ -27,6 +27,7 @@ src/
       behavior-scheduler.js
       motion-policy.js
       character-registry.js
+      character-module-registry.js
     shared/
       animation-player.js
       asset-loader.js
@@ -85,7 +86,9 @@ Every character should implement the same small contract, while its own behavior
 - dialogue keys, not hard-coded localized strings;
 - reduced-motion and low-performance fallbacks.
 
-The registry should expose read-only character definitions. A character must not mutate another character's profile or runtime state.
+The character registry exposes read-only definitions. A separate optional-module registry provides isolated slots for behavior, emotionalStates, animationMap, and dialogue. Modules are registered by character ID and type, and duplicate or cross-character registration is rejected. A character must not mutate another character's profile or runtime state.
+
+The current implementation includes the profile contract, immutable character registry, optional-module registry, and browser screen adapter. Character-specific behavior/emotional/dialogue modules are intentionally not prefilled: add a real module only when its design is approved and needed.
 
 ## 4. Separate the kinds of state
 
@@ -137,7 +140,7 @@ Do not assume CSS animations or browser APIs can run inside an Android home-scre
 ## 8. Migration sequence
 
 1. Complete and validate the current low-amplitude browser motion without changing approved artwork or calculator behavior.
-2. Introduce the character contract and registry with tests before moving runtime ownership.
+2. Introduce the character contract, immutable registry, optional-module registry, and browser adapter with isolation tests before moving more runtime ownership.
 3. Move the existing screen-to-character mapping out of the monolithic inline app script into a shared app-context adapter.
 4. Create one isolated character profile and behavior implementation at a time, beginning with Orbi as the pilot; do not invent personality content to fill files.
 5. Add a rigged 2D animation pipeline only after testing a single character's asset fidelity, visual scale, export size, offline support, and low-end device performance.
