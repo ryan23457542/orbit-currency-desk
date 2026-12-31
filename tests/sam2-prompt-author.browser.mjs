@@ -37,6 +37,17 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1207);
     await placeSourcePoint(page, 500, 500);
+
+    await page.locator("#character").selectOption("tiko");
+    await page.getByRole("button", { name: "Load production WebP" }).click();
+    await page.waitForFunction(() => document.querySelector("#view").width === 1228);
+    await placeSourcePoint(page, 300, 300);
+
+    await page.locator("#character").selectOption("nora");
+    await page.getByRole("button", { name: "Load production WebP" }).click();
+    await page.waitForFunction(() => document.querySelector("#view").width === 1212);
+    await placeSourcePoint(page, 350, 350);
+
     await page.locator("#character").selectOption("orbi");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1239);
@@ -55,8 +66,10 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     assert.deepEqual(exported.characters.orbi.point_labels, [1, 0]);
     assert.deepEqual(exported.characters.milo.point_coords, [[501, 500]]);
     assert.deepEqual(exported.characters.milo.point_labels, [1]);
-    assert.deepEqual(exported.characters.tiko.point_coords, []);
-    assert.deepEqual(exported.characters.nora.point_coords, []);
+    assert.deepEqual(exported.characters.tiko.point_coords, [[301, 300]]);
+    assert.deepEqual(exported.characters.tiko.point_labels, [1]);
+    assert.deepEqual(exported.characters.nora.point_coords, [[351, 350]]);
+    assert.deepEqual(exported.characters.nora.point_labels, [1]);
   } finally {
     await browser.close();
   }
