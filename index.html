@@ -669,9 +669,11 @@ function companionReact(target,phase){
  }
  card.classList.remove("hidden");
  if(!setCompanionPoint(spot.x,spot.y)){
+  // The avatar itself has a verified safe position. Keep its entry point
+  // available even when the larger dialogue card has nowhere safe to open.
   card.classList.add("hidden");
   companionTrigger.setAttribute("aria-expanded","false");
-  companionTrigger.style.visibility="hidden";
+  companionTrigger.style.visibility="visible";
   return;
  }
  companionTrigger.style.visibility="visible";
