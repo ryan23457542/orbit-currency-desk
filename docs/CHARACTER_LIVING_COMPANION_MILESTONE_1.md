@@ -29,7 +29,7 @@ The existing interaction controller already exposes presentation-only states thr
 | Explaining | Subtle one-shot/short repeat movement | Keep the character engaged while guidance is shown |
 | Result | The companion stays out of the way while the result is displayed | Protect the calculation and worked explanation; no celebration over the result |
 
-The current result path hides the companion to protect the result and worked formula. This milestone deliberately does not animate over the completed result; the existing safe placement rule remains unchanged.
+The result path closes the dialogue and re-runs collision detection. The companion remains visible only if a safe position exists outside the completed result, worked formula, inputs, and navigation; otherwise it is hidden. It never overlays the result, and the calculation remains fully usable without the companion.
 
 ## Accessibility and performance
 

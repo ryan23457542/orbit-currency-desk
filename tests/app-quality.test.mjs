@@ -578,8 +578,9 @@ test("mobile companion placement uses bounded layout work and never roams", () =
   const spotFinder = html.match(/function findCompanionSpot\(\)\{[\s\S]*?\n\}/)?.[0] || "";
   assert.ok(spotFinder, "companion placement finder should exist");
   const obstacleMeasurement = html.match(/function companionObstacleRects\(node\)\{[\s\S]*?\n\}/)?.[0] || "";
-  assert.match(obstacleMeasurement, /node\.tagName==="LABEL"/);
-  assert.match(obstacleMeasurement, /range\.selectNodeContents\(node\)/);
+  assert.match(obstacleMeasurement, /node\.getBoundingClientRect\(\)/);
+  assert.doesNotMatch(obstacleMeasurement, /range\.selectNodeContents\(node\)/,
+    "companion collision checks must protect the full label box, not only its text glyphs");
   assert.match(html, /flatMap\(companionObstacleRects\)/);
   assert.match(spotFinder, /y\+=24/);
   assert.doesNotMatch(spotFinder, /y\+=8|x\+=8|candidates\.sort/);

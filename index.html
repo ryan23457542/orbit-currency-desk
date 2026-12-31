@@ -448,12 +448,8 @@ function companionBounds(){
  return {width,height,maxX:Math.max(8,viewWidth-width-8),maxY:Math.max(8,viewHeight-height-96)};
 }
 function companionObstacleRects(node){
- if(node.tagName==="LABEL"){
-  const range=document.createRange();
-  range.selectNodeContents(node);
-  const rects=[...range.getClientRects()].filter(rect=>rect.width>0&&rect.height>0);
-  if(rects.length)return rects;
- }
+ // Treat the complete label box as protected. Text-only ranges can leave
+ // clickable/associated label space uncovered and disagree with browser QA.
  return [node.getBoundingClientRect()];
 }
 function companionSafe(x,y){
@@ -644,11 +640,19 @@ function companionReact(target,phase){
  if(avatar.getAttribute("src")!==image)avatar.src=image;
  const card=$("virtualCompanionCard");
  if(phase==="result"){
-  // Keep the result and its worked explanation unobstructed. The companion
-  // can still be opened deliberately with its trigger after the result is read.
+  // Keep the result and its worked explanation unobstructed. Leave the
+  // companion available only when a fresh collision check finds a safe slot.
   card.classList.add("hidden");
   companionTrigger.setAttribute("aria-expanded","false");
-  companionTrigger.style.visibility="hidden";
+  const safeSpot=findCompanionSpot();
+  if(safeSpot){
+   // setCompanionPoint also tries to place the dialogue card; that returns
+   // false while the card is intentionally closed, so use the safe spot itself.
+   setCompanionPoint(safeSpot.x,safeSpot.y);
+   companionTrigger.style.visibility="visible";
+  }else{
+   companionTrigger.style.visibility="hidden";
+  }
   return;
  }
  const rect=target.getBoundingClientRect(),bounds=companionBounds();

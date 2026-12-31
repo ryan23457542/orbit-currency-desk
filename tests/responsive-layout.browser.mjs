@@ -250,7 +250,20 @@ test("floating companion keeps role-aware feedback without covering completed re
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Nora");
     assert.match(await page.locator("#virtualCompanionText").textContent(),/Nora/);
     assert.equal(await card.isVisible(),false);
-    assert.equal(await trigger.evaluate(node=>getComputedStyle(node).visibility),"hidden");
+    assert.equal(await trigger.getAttribute("aria-expanded"),"false");
+    const companionGeometry=await trigger.evaluate(node=>{
+      const r=node.getBoundingClientRect();
+      const protectedNodes=[...document.querySelectorAll(".screen.active .result,.screen.active .status,#appNav,.screen.active input,.screen.active select,.screen.active textarea")];
+      return {visibility:getComputedStyle(node).visibility,rect:{left:r.left,top:r.top,right:r.right,bottom:r.bottom},
+        overlaps:protectedNodes.filter(item=>item.getClientRects().length).some(item=>{
+          const p=item.getBoundingClientRect();
+          return r.left<p.right&&r.right>p.left&&r.top<p.bottom&&r.bottom>p.top;
+        })};
+    });
+    if(companionGeometry.visibility!=="hidden"){
+      assert.equal(companionGeometry.overlaps,false,
+        `visible companion must not cover the completed result or controls: ${JSON.stringify(companionGeometry)}`);
+    }
     assert.deepEqual(pageErrors,[]);
   } finally { await context.close(); }
 });
