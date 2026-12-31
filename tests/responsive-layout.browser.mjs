@@ -984,7 +984,7 @@ test("living companion uses calm idle motion and explicit interaction reactions"
 
     await page.locator("#amount").fill("125");
     await page.locator("#virtualCompanionCard").waitFor({ state: "hidden" });
-    assert.equal(await trigger.getAttribute("data-action"), undefined,
+    assert.equal(await trigger.getAttribute("data-action"), null,
       "editing should dismiss the companion instead of starting a thinking reaction");
     assert.notEqual(await avatar.evaluate(node => getComputedStyle(node).animationName), "orbit-companion-think",
       "the character should not animate over the user's active input");
