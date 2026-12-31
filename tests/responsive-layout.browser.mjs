@@ -677,7 +677,12 @@ test("keeps a safe companion trigger available when its dialogue cannot be place
   try {
     await page.locator('#appNav [data-go="converter"]').click();
     await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
-    await page.evaluate(() => { window.positionCompanionCard = () => false; });
+    await page.evaluate(() => {
+      const verifiedAvatarPoint = { ...companionPoint };
+      companionSafe = () => false;
+      findCompanionSpot = () => verifiedAvatarPoint;
+      positionCompanionCard = () => false;
+    });
     await page.locator("#amount").focus();
     const trigger = page.locator("#virtualCompanionTrigger");
     const card = page.locator("#virtualCompanionCard");
