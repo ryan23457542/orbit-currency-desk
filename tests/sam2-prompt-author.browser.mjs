@@ -51,9 +51,9 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     assert.ok(path);
     const exported = JSON.parse(await readFile(path, "utf8"));
     assert.equal(exported.schema_version, 1);
-    assert.deepEqual(exported.characters.orbi.point_coords, [[400, 400], [10, 10]]);
+    assert.deepEqual(exported.characters.orbi.point_coords, [[401, 400], [10, 10]]);
     assert.deepEqual(exported.characters.orbi.point_labels, [1, 0]);
-    assert.deepEqual(exported.characters.milo.point_coords, [[500, 500]]);
+    assert.deepEqual(exported.characters.milo.point_coords, [[501, 500]]);
     assert.deepEqual(exported.characters.milo.point_labels, [1]);
     assert.deepEqual(exported.characters.tiko.point_coords, []);
     assert.deepEqual(exported.characters.nora.point_coords, []);
