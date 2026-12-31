@@ -672,6 +672,36 @@ test("virtual companion avoids home actions and trade form controls", async () =
   } finally { await context.close(); }
 });
 
+test("keeps a safe companion trigger available when its dialogue cannot be placed", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    await page.locator('#appNav [data-go="converter"]').click();
+    await page.waitForFunction(() => document.querySelector("#virtualCompanionTrigger").dataset.positionReady === "true");
+    await page.evaluate(() => {
+      const verifiedAvatarPoint = { ...companionPoint };
+      companionSafe = () => false;
+      findCompanionSpot = () => verifiedAvatarPoint;
+      positionCompanionCard = () => false;
+    });
+    await page.locator("#amount").focus();
+    const trigger = page.locator("#virtualCompanionTrigger");
+    const card = page.locator("#virtualCompanionCard");
+    await page.waitForFunction(() => document.querySelector("#virtualCompanion").dataset.role === "guide");
+    assert.equal(await card.isVisible(), false, "dialogue must fail closed without a safe card position");
+    assert.equal(await trigger.evaluate(node => getComputedStyle(node).visibility), "visible",
+      "a separately verified safe avatar position should remain available");
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    const geometry = await trigger.evaluate(node => {
+      const r = node.getBoundingClientRect();
+      return { left:r.left, top:r.top, right:r.right, bottom:r.bottom };
+    });
+    assert.ok(geometry.left >= 0 && geometry.top >= 0 &&
+      geometry.right <= 390 && geometry.bottom <= 844,
+      `visible trigger must remain inside the viewport: ${JSON.stringify(geometry)}`);
+    assert.deepEqual(pageErrors, []);
+  } finally { await context.close(); }
+});
+
 test("handles a viewport with no safe companion position without runtime errors", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "my");
   try {
