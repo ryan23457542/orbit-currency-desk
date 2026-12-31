@@ -243,8 +243,15 @@ test("floating companion keeps role-aware feedback without covering completed re
     else assert.equal(await trigger.evaluate(node=>getComputedStyle(node).visibility),"hidden",
       "when no collision-free companion position exists, keep the calculator unobstructed");
     await page.locator("#amount").fill("100");
-    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),"thinking");
+    await card.waitFor({ state: "hidden" });
+    assert.equal(await trigger.getAttribute("aria-expanded"),"false",
+      "the companion should step aside as soon as the user starts entering a value");
+    assert.equal(await page.locator("#virtualCompanion").getAttribute("data-action"),null,
+      "typing must not trigger a thinking animation or repeated companion response");
+    const messageAfterEditing=await page.locator("#virtualCompanionText").textContent();
     await page.locator("#manualRate").fill("55");
+    assert.equal(await page.locator("#virtualCompanionText").textContent(),messageAfterEditing,
+      "further edits must not rewrite companion dialogue");
     await page.waitForFunction(()=>document.querySelector("#converted").textContent.includes("5,500"));
     await page.waitForFunction(()=>document.querySelector("#virtualCompanion").dataset.role==="success"&&document.querySelector("#virtualCompanion").dataset.action==="result");
     assert.equal(await page.locator("#virtualCompanionName").textContent(),"Nora");
