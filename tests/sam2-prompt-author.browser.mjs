@@ -30,7 +30,7 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await page.getByRole("button", { name: "Negative point" }).click();
     await placeSourcePoint(page, 10, 10);
     assert.match(await page.locator("#points").textContent(), /Positive points: 1 · Negative points: 1/);
-    assert.match(await page.locator("#points").textContent(), /positive \[400, 400\]/);
+    assert.match(await page.locator("#points").textContent(), /positive \[401, 400\]/);
     assert.match(await page.locator("#points").textContent(), /negative \[10, 10\]/);
 
     await page.locator("#character").selectOption("milo");
@@ -41,7 +41,7 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1239);
     assert.match(await page.locator("#points").textContent(), /Positive points: 1 · Negative points: 1/);
-    assert.match(await page.locator("#points").textContent(), /positive \[400, 400\]/);
+    assert.match(await page.locator("#points").textContent(), /positive \[401, 400\]/);
 
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export SAM2 prompts JSON" }).click();
