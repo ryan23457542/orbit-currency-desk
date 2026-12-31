@@ -2,6 +2,7 @@
  "use strict";
  const MODULE_TYPES=Object.freeze(["behavior","emotionalStates","animationMap","dialogue"]);
  function immutableSnapshot(value,seen=new WeakMap(),active=new WeakSet()){
+  if(typeof value==="function")throw new TypeError("Character module data must not contain function values");
   if(value===null||typeof value!=="object")return value;
   if(active.has(value))throw new TypeError("Character module data must not contain circular references");
   if(seen.has(value))return seen.get(value);
@@ -37,8 +38,8 @@
     if(!MODULE_TYPES.includes(type))throw new TypeError("Unsupported character module type: "+type);
     if(module===null||module===undefined||(typeof module!=="object"&&typeof module!=="function"))throw new TypeError("Character module must be an object or function");
     if(slots.has(type))throw new Error("Character module already registered: "+characterId+"/"+type);
-    // Function modules are executable code supplied by the app. Data modules are copied
-    // into deeply immutable snapshots so callers cannot mutate registered configuration.
+    // Top-level functions are executable application code. Data modules are copied
+    // into deeply immutable snapshots and cannot smuggle executable function values.
     const value=typeof module==="function"?module:immutableSnapshot(module);
     slots.set(type,value);
     return value;
