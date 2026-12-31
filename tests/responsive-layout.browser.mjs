@@ -782,18 +782,18 @@ test("floating companion follows the registered character adapter on every scree
   const { context, page, pageErrors } = await startApp({ width: 768, height: 1024 }, "en");
   try {
     const expected = [
-      ["home", "welcome", "Orbi", "Orbi.webp"],
-      ["converter", "guide", "Milo", "Milo.webp"],
-      ["weight", "guide", "Milo", "Milo.webp"],
-      ["trade", "help", "Tiko", "Tiko.webp"],
-      ["history", "help", "Tiko", "Tiko.webp"],
-      ["market", "help", "Tiko", "Tiko.webp"],
-      ["age", "guide", "Milo", "Milo.webp"],
-      ["datetime", "help", "Tiko", "Tiko.webp"],
-      ["calendar", "guide", "Milo", "Milo.webp"],
-      ["settings", "help", "Tiko", "Tiko.webp"]
+      ["home", "orbi", "welcome"],
+      ["converter", "milo", "guide"],
+      ["weight", "milo", "guide"],
+      ["trade", "tiko", "help"],
+      ["history", "tiko", "help"],
+      ["market", "tiko", "help"],
+      ["age", "milo", "guide"],
+      ["datetime", "tiko", "help"],
+      ["calendar", "milo", "guide"],
+      ["settings", "tiko", "help"]
     ];
-    for (const [screen, role, name, asset] of expected) {
+    for (const [screen, characterId, role] of expected) {
       await page.evaluate(screenName => {
         const navItem = document.querySelector('#appNav [data-go="' + screenName + '"]');
         if (navItem) navItem.click();
@@ -807,8 +807,28 @@ test("floating companion follows the registered character adapter on every scree
         companionReact(screenElement, "focus");
       }, screen);
       await page.waitForFunction(expectedRole => document.querySelector("#virtualCompanion").dataset.role === expectedRole, role);
-      assert.equal(await page.locator("#virtualCompanionName").textContent(), name, screen + " should use its registered character name");
-      assert.match(await page.locator("#virtualCompanionAvatar").getAttribute("src"), new RegExp(asset.replace(".", "\\.") + "$"), screen + " should use its registered artwork");
+      const registered = await page.evaluate(id => {
+        const profile = window.ORBITCharacterRegistry.get(id);
+        return { name: profile.name, assetPath: profile.assetPath, speaker: profile.speaker };
+      }, characterId);
+      assert.equal(registered.speaker, role, screen + " adapter role should match the registered profile");
+      assert.equal(await page.locator("#virtualCompanionName").textContent(), registered.name,
+        screen + " should render the registered character name");
+      assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"), registered.assetPath,
+        screen + " should render the registered artwork path");
+
+      // Result presentation must also resolve Nora through the registry rather
+      // than a second role-to-name or role-to-asset mapping.
+      await page.evaluate(screenName => companionReact(document.querySelector("#screen-" + screenName), "result"), screen);
+      await page.waitForFunction(() => document.querySelector("#virtualCompanion").dataset.role === "success");
+      const nora = await page.evaluate(() => {
+        const profile = window.ORBITCharacterRegistry.get("nora");
+        return { name: profile.name, assetPath: profile.assetPath };
+      });
+      assert.equal(await page.locator("#virtualCompanionName").textContent(), nora.name);
+      assert.equal(await page.locator("#virtualCompanionAvatar").getAttribute("src"), nora.assetPath);
+
+      await page.evaluate(screenName => companionReact(document.querySelector("#screen-" + screenName), "focus"), screen);
       await page.keyboard.press("Escape");
       assert.equal(await page.locator("#virtualCompanionCard").isVisible(), false, screen + " should close the explicit identity-check dialogue cleanly");
     }
