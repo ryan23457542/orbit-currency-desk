@@ -436,10 +436,9 @@ html[lang="my"] .nav-item{line-height:1.45}
 html[lang="my"] :is(.datetime-label,.datetime-zone-label,.datetime-date,.datetime-zone,.calendar-weekday,.calendar-note,.calendar-month-controls strong,.calendar-difference h3,.calculation-explanation summary,.calculation-explanation p,.weight-total-row small){line-height:1.75}
 html[lang="my"] .calendar-weekday{display:grid;place-items:center;min-height:44px;padding:6px 2px;overflow-wrap:anywhere}
 html[lang="my"] .calendar-month-button{min-height:44px;padding-block:10px;line-height:1.55}
-/* Keep character poses still; only a one-time screen-change entrance is allowed. */
+/* Keep the one-time entrance as a short override, then restore the restrained idle and interaction states above. */
 .virtual-companion-trigger img{
  transform:translateZ(0);
- animation:none!important;
 }
 .virtual-companion-trigger img.companion-enter{
  animation:companion-enter-once .38s cubic-bezier(.2,.75,.25,1) both!important;
