@@ -23,3 +23,10 @@ test("SAM2 review runner preserves source assets and requires provenance plus hu
   assert.match(source, /candidate-\{index\}-\{background\}\.png/);
   assert.match(source, /if not points and box is None/);
 });
+
+test("SAM2 setup reuses the selected PyTorch stack and skips the optional CUDA extension build", async () => {
+  const source = await readFile("tools/setup_sam2_environment.sh", "utf8");
+  assert.match(source, /SAM2_BUILD_CUDA=0/);
+  assert.match(source, /--no-deps --no-build-isolation -e/);
+  assert.match(source, /setuptools>=61/);
+});
