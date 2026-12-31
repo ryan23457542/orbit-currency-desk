@@ -24,9 +24,14 @@ jobs:
       - name: Enforce foundational mission integrity
         run: node --test tests/mission-integrity.test.mjs
       - name: Validate SAM2 review runner syntax
-        run: python3 -m py_compile tools/run_sam2_character_review.py tools/package_sam2_review.py tools/sam2_prompt_validation.py tests/test_sam2_prompt_validation.py
+        run: python3 -m py_compile tools/run_sam2_character_review.py tools/package_sam2_review.py tools/sam2_prompt_validation.py tools/sam2_image_utils.py tests/test_sam2_prompt_validation.py tests/test_sam2_image_utils.py
       - name: Test strict SAM2 source-pixel prompt validation
         run: python3 tests/test_sam2_prompt_validation.py
+      - name: Test alpha-aware SAM2 image preprocessing
+        run: |
+          python3 -m venv /tmp/orbit-sam2-tests
+          /tmp/orbit-sam2-tests/bin/python -m pip install --disable-pip-version-check numpy pillow
+          /tmp/orbit-sam2-tests/bin/python tests/test_sam2_image_utils.py
       - name: Validate SAM2 environment setup script syntax
         run: bash -n tools/setup_sam2_environment.sh
       - name: Run regression tests
