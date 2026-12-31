@@ -55,6 +55,27 @@ test("phone-sized GitHub Pages project subpath loads all four production WebP as
     const zoomedWidth = await page.locator("#view").evaluate(canvas => canvas.getBoundingClientRect().width);
     const stageWidth = await page.locator("#stage").evaluate(stage => stage.clientWidth);
     assert.ok(zoomedWidth > stageWidth, "prompt author zoom must enlarge the source image beyond the phone viewport");
+    await page.evaluate(() => {
+      const originalArc = CanvasRenderingContext2D.prototype.arc;
+      window.__orbitMarkerRadii = [];
+      CanvasRenderingContext2D.prototype.arc = function(...args) {
+        window.__orbitMarkerRadii.push(args[2]);
+        return originalArc.apply(this, args);
+      };
+    });
+    await page.locator("#view").click({ position: { x: 80, y: 80 } });
+    const beforeResizeRadius = await page.evaluate(() => window.__orbitMarkerRadii.at(-1));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => window.__orbitMarkerRadii.length > 1);
+    const afterResize = await page.evaluate(() => ({
+      radius: window.__orbitMarkerRadii.at(-1),
+      expected: 7 * document.querySelector("#view").width / document.querySelector("#view").getBoundingClientRect().width
+    }));
+    assert.notEqual(afterResize.radius, beforeResizeRadius, "marker canvas geometry must be redrawn after viewport resize");
+    assert.ok(Math.abs(afterResize.radius - afterResize.expected) < 0.01,
+      "marker radius must remain correctly scaled to the resized source-image display width");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true,
+      "prompt author must remain horizontally responsive after viewport resize");
 
     await page.goto(ORIGIN + PREFIX + "tools/character-mask-reviewer.html");
     for (const character of CHARACTERS) {
