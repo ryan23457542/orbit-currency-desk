@@ -677,3 +677,14 @@ test("core calculators expose a concise worked calculation in the primary result
   assert.match(html, /formula\.hidden=false/);
   assert.match(html, /formula\.hidden=true/);
 });
+
+
+test("companion interaction copy avoids surveillance and false claims of internal cognition", () => {
+  const start = html.indexOf("const companionInteractionCopy=");
+  const end = html.indexOf("\n};", start);
+  assert.ok(start >= 0 && end > start, "companion interaction copy should exist");
+  const copy = html.slice(start, end);
+  assert.doesNotMatch(copy, /\bwatch(?:ing)?\b|\bmonitor(?:ing)?\b|စောင့်ကြည့်|လိုက်ကြည့်|တွက်ကြည့်နေပါတယ်/i);
+  assert.match(copy, /Take your time\. I can help with this step\./);
+  assert.match(copy, /ကိန်းဂဏန်းတွေကို တစ်ဆင့်ချင်း စစ်ကြည့်ရအောင်။/);
+});
