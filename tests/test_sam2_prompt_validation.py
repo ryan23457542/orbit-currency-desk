@@ -44,8 +44,8 @@ class PromptValidationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "label 0"):
                     load_prompts(self.path, "orbi", 200, 200)
 
-    def test_rejects_non_finite_and_non_numeric_coordinates(self):
-        for point in ([[float("nan"), 10]], [[float("inf"), 10]], [["10", 10]], [[True, 10]]):
+    def test_rejects_non_finite_non_numeric_and_extremely_large_coordinates(self):
+        for point in ([[float("nan"), 10]], [[float("inf"), 10]], [["10", 10]], [[True, 10]], [[10 ** 1000, 10]]):
             with self.subTest(point=point):
                 self.write({"point_coords": point, "point_labels": [1], "box": None})
                 with self.assertRaisesRegex(ValueError, "finite numeric"):
@@ -57,6 +57,11 @@ class PromptValidationTests(unittest.TestCase):
             load_prompts(self.path, "orbi", 200, 200)
         self.write({"point_coords": [], "point_labels": [], "box": [10, 10, 10, 20]})
         with self.assertRaisesRegex(ValueError, "box must be"):
+            load_prompts(self.path, "orbi", 200, 200)
+
+    def test_rejects_boolean_schema_version(self):
+        self.path.write_text(json.dumps({"schema_version": True, "characters": {"orbi": self.characters["orbi"]}}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "schema_version: 1"):
             load_prompts(self.path, "orbi", 200, 200)
 
     def test_rejects_missing_or_malformed_character_prompt(self):
