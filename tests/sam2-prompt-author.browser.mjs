@@ -5,6 +5,17 @@ import { readFile } from "node:fs/promises";
 
 const BASE_URL = "http://127.0.0.1:4173/tools/sam2-prompt-author.html";
 
+async function placeSourcePoint(page, x, y) {
+  await page.locator("#view").evaluate((canvas, point) => {
+    const rect = canvas.getBoundingClientRect();
+    canvas.dispatchEvent(new MouseEvent("click", {
+      bubbles: true,
+      clientX: rect.left + (point.x + 0.25) * rect.width / canvas.width,
+      clientY: rect.top + (point.y + 0.25) * rect.height / canvas.height
+    }));
+  }, { x, y });
+}
+
 test("SAM2 prompt author records source-pixel positive and negative points for registered assets", async () => {
   const browser = await chromium.launch({ headless: true });
   try {
@@ -15,13 +26,9 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await page.waitForFunction(() => document.querySelector("#view").width > 606);
     const dimensions = await page.locator("#view").evaluate(el => [el.width, el.height]);
     assert.deepEqual(dimensions, [1239, 1270]);
-    const bounds = await page.locator("#view").boundingBox();
-    assert.ok(bounds);
-    const scale = bounds.width / dimensions[0];
-    const tap = async (x, y) => page.mouse.click(bounds.x + x * scale, bounds.y + y * scale);
-    await tap(400, 400);
+    await placeSourcePoint(page, 400, 400);
     await page.getByRole("button", { name: "Negative point" }).click();
-    await tap(10, 10);
+    await placeSourcePoint(page, 10, 10);
     assert.match(await page.locator("#points").textContent(), /Positive points: 1 · Negative points: 1/);
     assert.match(await page.locator("#points").textContent(), /positive \[400, 400\]/);
     assert.match(await page.locator("#points").textContent(), /negative \[10, 10\]/);
@@ -29,10 +36,7 @@ test("SAM2 prompt author records source-pixel positive and negative points for r
     await page.locator("#character").selectOption("milo");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1207);
-    const miloBounds = await page.locator("#view").boundingBox();
-    assert.ok(miloBounds);
-    const miloScale = miloBounds.width / 1207;
-    await page.mouse.click(miloBounds.x + 500 * miloScale, miloBounds.y + 500 * miloScale);
+    await placeSourcePoint(page, 500, 500);
     await page.locator("#character").selectOption("orbi");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1239);
@@ -66,9 +70,7 @@ test("SAM2 prompt author does not export until every character has a positive pr
     await page.locator("#character").selectOption("orbi");
     await page.getByRole("button", { name: "Load production WebP" }).click();
     await page.waitForFunction(() => document.querySelector("#view").width === 1239);
-    const bounds = await page.locator("#view").boundingBox();
-    assert.ok(bounds);
-    await page.mouse.click(bounds.x + 200, bounds.y + 200);
+    await placeSourcePoint(page, 200, 200);
     await page.getByRole("button", { name: "Export SAM2 prompts JSON" }).click();
     assert.match(await page.locator("#status").textContent(), /Add at least one positive point for each character/);
   } finally {
