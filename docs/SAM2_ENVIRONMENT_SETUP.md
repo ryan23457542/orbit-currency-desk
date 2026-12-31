@@ -27,7 +27,7 @@ The script:
 - Clones or checks out the exact Meta SAM2 commit into `.cache/sam2/` (or `ORBIT_SAM2_SOURCE`).
 - Verifies PyTorch 2.5.1+ and TorchVision 0.20.1+ before installing the pinned SAM2 source without allowing pip to replace the selected PyTorch stack.
 - Verifies imports and reports CUDA availability.
-- The inference runner uses hardware-aware CUDA autocast: BF16 when the GPU supports it, otherwise FP16; CPU inference remains FP32. Both image embedding and prompt prediction run inside the same autocast and inference-mode contexts, matching Meta's documented image-predictor example.
+- The inference runner uses hardware-aware CUDA autocast: native BF16 only when the GPU has native BF16 hardware support; otherwise CUDA FP16; CPU inference remains FP32. This distinction matters on Tesla T4: PyTorch's default `torch.cuda.is_bf16_supported()` includes emulation and may return true even though T4 has no native BF16 Tensor Cores. The selector explicitly checks `including_emulation=False`. Both image embedding and prompt prediction run inside the same autocast and inference-mode contexts, matching Meta's documented image-predictor example.
 - Records the selected autocast dtype in the review manifest.
 - Does not download checkpoints, prompts, or generated masks.
 
@@ -42,10 +42,10 @@ Download the matching official SAM2.1 large checkpoint from the Meta SAM2 reposi
 Export source-pixel prompts from `tools/sam2-prompt-author.html`, then independently inspect every positive/negative point against the original character image. Do not use test fixture coordinates as production prompts.
 
 ```bash
-.venv-sam2/bin/python tools/run_sam2_character_review.py \
-  --prompts /absolute/path/to/reviewed-sam2-prompts.json \
-  --checkpoint /absolute/path/to/sam2.1_hiera_large.pt \
-  --config configs/sam2.1/sam2.1_hiera_l.yaml \
+.venv-sam2/bin/python tools/run_sam2_character_review.py \\
+  --prompts /absolute/path/to/reviewed-sam2-prompts.json \\
+  --checkpoint /absolute/path/to/sam2.1_hiera_large.pt \\
+  --config configs/sam2.1/sam2.1_hiera_l.yaml \\
   --output /absolute/path/to/sam2-review
 ```
 
