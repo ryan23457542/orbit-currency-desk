@@ -56,7 +56,7 @@ $("#undo").addEventListener("click",()=>{prompts[activeId].pop();render()});
 $("#clear").addEventListener("click",()=>{prompts[activeId]=[];render()});
 $("#export").addEventListener("click",()=>{const missing=Object.keys(prompts).filter(id=>!prompts[id].some(p=>p[2]===1));if(missing.length){$("#status").textContent="Add at least one positive point for each character before exporting. Missing: "+missing.join(", ");return}const data={schema_version:1,characters:Object.fromEntries(Object.entries(prompts).map(([id,points])=>[id,{point_coords:points.map(p=>[p[0],p[1]]),point_labels:points.map(p=>p[2]),box:null}]))};const blob=new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sam2-prompts.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("#status").textContent="Prompt JSON exported. Review all coordinates before running SAM2; export is not a mask approval."});
 selector.addEventListener("change",()=>{image=null;activeId="";canvas.width=606;canvas.height=648;$("#zoom").disabled=true;applyZoom();render();$("#status").textContent="Load the selected production WebP. Prompt points already placed for each character are retained until this page is closed.";});
-$("#zoom").addEventListener("input",()=>{applyZoom();render()});window.addEventListener("resize",applyZoom);setMode(1);applyZoom();render();
+$("#zoom").addEventListener("input",()=>{applyZoom();render()});window.addEventListener("resize",()=>{applyZoom();render()});setMode(1);applyZoom();render();
 })();
 </script>
 </body>
