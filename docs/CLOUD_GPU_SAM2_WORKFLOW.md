@@ -1,6 +1,6 @@
 # Cloud GPU workflow for phone-accessible SAM2.1 review
 
-**Status:** Prepared workflow only. No cloud instance has been rented, no checkpoint has been downloaded, no prompts have been authored, and no SAM2 inference or mask approval has occurred.
+**Status:** The source-pixel prompt JSON has been authored and structurally validated. No cloud instance has been rented, no checkpoint has been downloaded, and no SAM2 inference or mask approval has occurred.
 
 ## Goal and cost boundary
 
@@ -81,7 +81,7 @@ Download the official matching SAM2.1 large checkpoint following Meta's instruct
 
 ## Inference and packaging
 
-Upload the reviewed `sam2-prompts.json` to the cloud instance. Do not use test fixture coordinates from CI as production prompts. Before loading the SAM2 model, the runner validates all four character entries, positive-point requirements, label/coordinate pairing, finite source-pixel bounds, and any bounding boxes. A malformed entry stops the run before model initialization or GPU inference.
+Upload the reviewed `sam2-prompts.json` to the cloud instance. Do not use test fixture coordinates from CI as production prompts. Before loading the SAM2 model, the runner validates all four character entries, positive-point requirements, label/coordinate pairing, finite source-pixel bounds, and any bounding boxes. A malformed entry stops the run before model initialization or GPU inference. The runner composites each RGBA source onto a neutral-gray RGB background instead of silently dropping alpha, then constrains every candidate mask to the source's nonzero-alpha support. Partially transparent antialiased rim pixels remain eligible; fully transparent pixels cannot be selected.
 
 ```bash
 .venv-sam2/bin/python tools/run_sam2_character_review.py \
