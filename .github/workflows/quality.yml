@@ -54,6 +54,8 @@ jobs:
         run: node --test tests/calculation-formulas.browser.mjs
       - name: Run character mask reviewer browser checks
         run: node --test tests/character-mask-reviewer.browser.mjs
+      - name: Run SAM2 source-pixel prompt author browser checks
+        run: node --test tests/sam2-prompt-author.browser.mjs
       - name: Run production character asset integrity checks
         run: node --test tests/character-assets.browser.mjs
       - name: Upload responsive review screenshots
