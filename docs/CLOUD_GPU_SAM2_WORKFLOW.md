@@ -1,6 +1,6 @@
 # Cloud GPU workflow for phone-accessible SAM2.1 review
 
-**Status:** Prepared workflow only. No cloud instance has been rented, no checkpoint has been downloaded, no prompts have been authored, and no SAM2 inference or mask approval has occurred.
+**Status:** The source-pixel prompt JSON has been authored and structurally validated. No cloud instance has been rented, no checkpoint has been downloaded, and no SAM2 inference or mask approval has occurred.
 
 ## Goal and cost boundary
 
