@@ -23,6 +23,8 @@ jobs:
           package-manager-cache: false
       - name: Enforce foundational mission integrity
         run: node --test tests/mission-integrity.test.mjs
+      - name: Validate SAM2 review runner syntax
+        run: python3 -m py_compile tools/run_sam2_character_review.py
       - name: Run regression tests
         run: npm test
       - name: Install pinned browser test runner
