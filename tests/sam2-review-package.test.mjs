@@ -89,6 +89,7 @@ test("SAM2 review packager rejects modified masks and any approval-like manifest
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /mask SHA-256 mismatch/);
 
+    await writeFile(manifest.characters.orbi.candidates[0].mask_path, "mask-orbi-0");
     manifest.characters.orbi.candidates[0].human_decision = "APPROVED";
     await writeFile(join(input, "manifest.json"), JSON.stringify(manifest));
     result = run(input, join(temp, "approved.zip"));
