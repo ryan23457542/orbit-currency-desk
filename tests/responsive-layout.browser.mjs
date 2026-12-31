@@ -1001,6 +1001,8 @@ test("loads the modular character registry and resolves isolated screen profiles
       return {
         names: registry.list().map(profile => profile.name),
         immutable: registry.list().every(profile => Object.isFrozen(profile) && Object.isFrozen(profile.presentationStates)),
+        moduleTypes: window.ORBITCharacterModules.types(),
+        emptySlots: registry.list().every(profile => Object.keys(window.ORBITCharacterModules.list(profile.id)).length === 0),
         routes: ["home", "converter", "trade", "success"].map(screen => {
           const resolved = adapter.resolve(screen);
           return { screen, id: resolved.profile.id, asset: resolved.profile.assetPath, key: resolved.dialogueKey };
@@ -1010,6 +1012,8 @@ test("loads the modular character registry and resolves isolated screen profiles
     });
     assert.deepEqual(result.names, ["Orbi", "Milo", "Tiko", "Nora"]);
     assert.equal(result.immutable, true);
+    assert.deepEqual(result.moduleTypes, ["behavior", "emotionalStates", "animationMap", "dialogue"]);
+    assert.equal(result.emptySlots, true);
     assert.deepEqual(result.routes.map(item => item.id), ["orbi", "milo", "tiko", "nora"]);
     assert.deepEqual(result.routes.map(item => item.key), ["characterHome", "characterConverter", "characterTrade", "characterSuccess"]);
     assert.ok(result.routes.every(item => item.asset.startsWith("assets/characters/")));
