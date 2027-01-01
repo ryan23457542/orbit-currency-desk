@@ -279,7 +279,7 @@ test("CSV export neutralizes spreadsheet formulas in untrusted text cells", () =
 });
 
 test("CSV export delays object URL revocation after triggering download", () => {
-  assert.match(historyFeatureSource, /windowRef\.setTimeout\(\(\)=>windowRef\.URL\.revokeObjectURL\(url\), 1000\)/);
+  assert.match(historyFeatureSource, /windowRef\.setTimeout\(\s*\(\)\s*=>\s*windowRef\.URL\.revokeObjectURL\(url\),\s*1000\)/);
 });
 
 
