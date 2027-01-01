@@ -42,6 +42,31 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
       deviceScaleFactor: 1
     });
     await page.goto(BASE_URL + SVG_PATH, { waitUntil: "load" });
+    const svgImage = await page.locator("svg image").evaluate((element) => ({
+      href: element.href.baseVal,
+      x: element.x.baseVal.value,
+      y: element.y.baseVal.value,
+      width: element.width.baseVal.value,
+      height: element.height.baseVal.value,
+      bounds: (() => {
+        const box = element.getBBox();
+        return { x: box.x, y: box.y, width: box.width, height: box.height };
+      })()
+    }));
+    assert.equal(
+      new URL(svgImage.href, BASE_URL).href,
+      new URL("/" + SOURCE_PATH, BASE_URL).href,
+      "the actual SVG image element must resolve to the exact source artwork"
+    );
+    assert.deepEqual(
+      { x: svgImage.x, y: svgImage.y, width: svgImage.width, height: svgImage.height },
+      { x: 0, y: 0, width: manifest.source.width, height: manifest.source.height },
+      "the SVG image element must cover the full native source canvas"
+    );
+    assert.deepEqual(svgImage.bounds, {
+      x: 0, y: 0, width: manifest.source.width, height: manifest.source.height
+    }, "the embedded SVG image must occupy the native source canvas");
+
     const rendered = await page.evaluate(async (sourcePath) => {
       const image = new Image();
       image.src = new URL(sourcePath, location.origin).href;
