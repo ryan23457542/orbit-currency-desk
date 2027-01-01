@@ -32,8 +32,6 @@ jobs:
         run: npm test
       - name: Build production Pages staging output
         run: ORBIT_BUILD_ID="$GITHUB_SHA" bash scripts/build-site.sh _site
-      - name: Install pinned browser test runner
-        run: npm install --no-save --package-lock=false playwright@1.56.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Install Myanmar font for localized screenshot review
