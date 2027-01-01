@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 const BASE_URL = "http://127.0.0.1:4173/";
 const SOURCE_PATH = "assets/characters/Orbi/Orbi.webp";
 const SVG_PATH = "docs/reviews/orbi-rig-hotspot-overlay.svg";
+const DETAIL_SHEET_PATH = "docs/reviews/orbi-rig-hotspot-detail-sheet.svg";
 const MANIFEST_PATH = "docs/reviews/orbi-rig-hotspot-review.json";
 const OUTPUT = "artifacts/orbi-rig-hotspot-review";
 
@@ -164,6 +165,39 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
     assert.deepEqual(compositeCheck.sourceDimensions, [manifest.source.width, manifest.source.height]);
     assert.deepEqual(compositeCheck.compositeDimensions, [manifest.source.width, manifest.source.height]);
  
+    const detailPage = await browser.newPage({
+      viewport: { width: 1170, height: 1170 },
+      deviceScaleFactor: 1
+    });
+    await detailPage.goto(BASE_URL + DETAIL_SHEET_PATH, { waitUntil: "load" });
+    const detailPanels = detailPage.locator('svg > g[id^="marker-"]');
+    assert.equal(await detailPanels.count(), manifest.markers.length,
+      "native-source detail sheet must contain one crop for every hotspot");
+    const detailGeometry = await detailPanels.evaluateAll((panels) => panels.map((panel) => {
+      const viewport = panel.querySelector("svg");
+      const image = viewport?.querySelector("image");
+      return {
+        id: panel.id,
+        viewBox: viewport?.getAttribute("viewBox"),
+        href: image?.getAttribute("href") || image?.getAttributeNS("http://www.w3.org/1999/xlink", "href"),
+        width: image?.getAttribute("width"),
+        height: image?.getAttribute("height")
+      };
+    }));
+    detailGeometry.forEach((panel, index) => {
+      const marker = manifest.markers[index];
+      assert.equal(panel.id, "marker-" + marker.id, "detail crop order must match marker IDs");
+      assert.equal(panel.viewBox, (marker.x - 60) + " " + (marker.y - 60) + " 120 110",
+        "detail crop must use the declared source-coordinate window");
+      assert.equal(panel.href, "../../assets/characters/Orbi/Orbi.webp",
+        "each detail crop must use the original source artwork");
+      assert.equal(panel.width, "1239");
+      assert.equal(panel.height, "1270");
+    });
+    await mkdir(OUTPUT, { recursive: true });
+    const detailScreenshot = await detailPage.locator("svg").screenshot({ type: "png" });
+    await writeFile(OUTPUT + "/orbi-hotspot-detail-sheet.png", detailScreenshot);
+
   } finally {
     await browser.close();
   }
