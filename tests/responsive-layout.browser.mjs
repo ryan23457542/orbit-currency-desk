@@ -594,7 +594,10 @@ test("keeps every primary tool screen within a narrow viewport at 200% text size
         const { context, page, pageErrors } = await startApp({ width: 320, height: 640 }, language.code);
         try {
           await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-          await page.locator(`#appNav [data-go="${screen}"]`).click();
+          const navigation = ["trade", "age", "datetime", "calendar", "market"].includes(screen)
+            ? `#screen-home [data-go="${screen}"]`
+            : `#appNav [data-go="${screen}"]`;
+          await page.locator(navigation).click();
           await page.locator(`#screen-${screen}.active`).waitFor();
           const metrics = await page.evaluate(() => {
             const controls = [...document.querySelectorAll(
