@@ -271,13 +271,16 @@ test("collects repeatable app-only browser performance samples", async () => {
     report.metrics.tradeCalculation = summarize(trade);
 
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    report.observations = await page.evaluate(() => ({
-      longTasks: window.__orbitPerformance.longTasks,
-      layoutShifts: window.__orbitPerformance.layoutShifts,
-      cumulativeLayoutShiftWithoutRecentInput: window.__orbitPerformance.layoutShifts
-        .filter(entry => !entry.hadRecentInput)
-        .reduce((sum, entry) => sum + entry.value, 0)
-    }));
+    report.observations = {
+      ...report.observations,
+      ...(await page.evaluate(() => ({
+        longTasks: window.__orbitPerformance.longTasks,
+        layoutShifts: window.__orbitPerformance.layoutShifts,
+        cumulativeLayoutShiftWithoutRecentInput: window.__orbitPerformance.layoutShifts
+          .filter(entry => !entry.hadRecentInput)
+          .reduce((sum, entry) => sum + entry.value, 0)
+      })))
+    };
     assert.deepEqual(session.errors, [], "browser runtime should not emit page errors");
   } finally {
     await context.close();
