@@ -54,6 +54,8 @@ def extract_one(root: Path, name: str, source_rel: Path, output: Path) -> dict:
     threshold_path = output / f"{name}-mask-alpha-gt-16.png"
     preview_path = output / f"{name}-preview.png"
     threshold_preview_path = output / f"{name}-preview-alpha-gt-16.png"
+    light_preview_path = output / f"{name}-preview-light.png"
+    dark_preview_path = output / f"{name}-preview-dark.png"
 
     # Keep both the exact soft alpha and a binary support mask. No morphology,
     # hole filling, threshold tuning, or RGB-based segmentation is applied.
@@ -72,6 +74,16 @@ def extract_one(root: Path, name: str, source_rel: Path, output: Path) -> dict:
     threshold_preview = checkerboard(rgba.size)
     threshold_preview.paste(rgba.convert("RGB"), mask=threshold_alpha)
     threshold_preview.save(threshold_preview_path)
+
+    # Solid light and dark backgrounds expose edge halos and contrast loss
+    # that can be difficult to judge on a checkerboard alone.
+    rgb = rgba.convert("RGB")
+    light_preview = Image.new("RGB", rgba.size, (245, 245, 245))
+    light_preview.paste(rgb, mask=alpha)
+    light_preview.save(light_preview_path)
+    dark_preview = Image.new("RGB", rgba.size, (32, 32, 32))
+    dark_preview.paste(rgb, mask=alpha)
+    dark_preview.save(dark_preview_path)
 
     width, height = rgba.size
     total = width * height
@@ -97,6 +109,8 @@ def extract_one(root: Path, name: str, source_rel: Path, output: Path) -> dict:
             "threshold_candidate_mask_alpha_gt_16": threshold_path.name,
             "checkerboard_preview": preview_path.name,
             "threshold_candidate_preview_alpha_gt_16": threshold_preview_path.name,
+            "light_background_preview": light_preview_path.name,
+            "dark_background_preview": dark_preview_path.name,
         },
         "mask_source": "original_webp_alpha_channel",
         "approval": "PENDING_HUMAN_REVIEW",
