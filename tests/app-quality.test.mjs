@@ -496,7 +496,7 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   assert.equal(dictionary.my.weightUnitName_g, "ဂရမ် (g)");
   assert.equal(dictionary.my.weightPriceLabel, "၁ {unit} ရောင်းဈေး");
   assert.equal(dictionary.my.weightAmountLabel, "သင်ချိန်ထားသော {unit} အရေအတွက်");
-  assert.ok(html.includes('unit:$("#weightUnit").value'));
+  assert.ok(html.includes('unit:$("weightUnit").value'));
 });
 
 test("every visible form control has a persistent accessible name", () => {
