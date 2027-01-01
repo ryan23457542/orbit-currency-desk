@@ -33,8 +33,7 @@ function summarize(values) {
   };
 }
 
-async function openReadyPage(language = "en") {
-  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+async function openReadyPage(context, language = "en") {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -43,7 +42,7 @@ async function openReadyPage(language = "en") {
   await page.locator(`[data-language="${language}"]`).click();
   await page.locator("#appShell.ready").waitFor();
   const readyMs = performance.now() - started;
-  return { context, page, errors, readyMs };
+  return { page, errors, readyMs };
 }
 
 async function measureInteraction(page, action, readySelector) {
@@ -67,32 +66,45 @@ test("collects repeatable app-only browser performance samples", async () => {
       baseUrl: BASE_URL,
       warmupIterations: WARMUPS,
       measuredIterations: SAMPLES,
+      startupCacheProfile: "One shared browser context; warm-up and measured samples share its HTTP cache. Language/onboarding storage keys are cleared between samples.",
       note: "CI lab measurements; not field Core Web Vitals or real-device Android measurements."
     },
     metrics: {},
     observations: { longTasks: [], layoutShifts: [] }
   };
 
+  // Reuse one context so warm-ups actually prime the same browser HTTP cache
+  // used by measured samples. Clear only app onboarding preferences between runs.
+  const startupContext = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
   const startup = [];
-  for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
-    const session = await openReadyPage();
-    if (index >= WARMUPS) startup.push(session.readyMs);
-    if (index === WARMUPS + SAMPLES - 1) {
-      const navigation = await session.page.evaluate(() => {
-        const entry = performance.getEntriesByType("navigation")[0];
-        return entry ? {
-          responseStartMs: Number(entry.responseStart.toFixed(2)),
-          domContentLoadedMs: Number(entry.domContentLoadedEventEnd.toFixed(2)),
-          loadEventMs: Number(entry.loadEventEnd.toFixed(2))
-        } : null;
+  try {
+    for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+      const session = await openReadyPage(startupContext);
+      if (index >= WARMUPS) startup.push(session.readyMs);
+      if (index === WARMUPS + SAMPLES - 1) {
+        const navigation = await session.page.evaluate(() => {
+          const entry = performance.getEntriesByType("navigation")[0];
+          return entry ? {
+            responseStartMs: Number(entry.responseStart.toFixed(2)),
+            domContentLoadedMs: Number(entry.domContentLoadedEventEnd.toFixed(2)),
+            loadEventMs: Number(entry.loadEventEnd.toFixed(2))
+          } : null;
+        });
+        report.navigationTiming = navigation;
+      }
+      await session.page.evaluate(() => {
+        localStorage.removeItem("orbit-language");
+        localStorage.removeItem("orbit-onboarded");
       });
-      report.navigationTiming = navigation;
+      await session.page.close();
     }
-    await session.context.close();
+  } finally {
+    await startupContext.close();
   }
   report.metrics.appReady = summarize(startup);
 
-  const session = await openReadyPage();
+  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+  const session = await openReadyPage(context);
   try {
     const { page } = session;
     await page.evaluate(() => {
@@ -181,11 +193,11 @@ test("collects repeatable app-only browser performance samples", async () => {
     }));
     assert.deepEqual(session.errors, [], "browser runtime should not emit page errors");
   } finally {
-    await session.context.close();
+    await context.close();
   }
 
   await mkdir("artifacts/performance", { recursive: true });
-  await writeFile("artifacts/performance/browser-baseline.json", `${JSON.stringify(report, null, 2)}\n`);
+  await writeFile("artifacts/performance/browser-baseline.json", `${JSON.stringify(report, null, 2)}\\n`);
   assert.equal(report.metrics.appReady.sampleCount, SAMPLES);
   assert.equal(report.metrics.homeToCurrencyNavigation.sampleCount, SAMPLES);
   assert.equal(report.metrics.currencyCalculation.sampleCount, SAMPLES);
