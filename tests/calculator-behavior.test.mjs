@@ -213,6 +213,29 @@ test("currency UI clears stale results for blank input and rejects overflow", ()
   assert.deepEqual(messages.at(-1), ["rateMissingPair", "error"]);
 });
 
+test("trade feature labels follow the selected currency pair", () => {
+  const ids = ["buyRate", "sellRate", "tradeAmount", "tradePairHint", "buyRateLabel", "sellRateLabel", "tradeAmountLabel"];
+  const nodes = Object.fromEntries(ids.map(id => [id, { value: "", textContent: "", addEventListener() {} }]));
+  let pair = { from: "INR", to: "MMK" };
+  const feature = initializeTradeFeature({
+    getElement: id => nodes[id],
+    translate: key => ({ buyRate: "Buy rate", sellRate: "Sell rate", baseAmount: "Amount" })[key],
+    formatNumber: String,
+    amountWords: () => "",
+    getPair: () => pair
+  });
+  feature.updateTradeLabels();
+  assert.equal(nodes.tradePairHint.textContent, "1 INR → MMK");
+  assert.equal(nodes.buyRateLabel.textContent, "Buy rate (MMK / INR)");
+  assert.equal(nodes.sellRateLabel.textContent, "Sell rate (MMK / INR)");
+  assert.equal(nodes.tradeAmountLabel.textContent, "Amount (INR)");
+
+  pair = { from: "MMK", to: "INR" };
+  feature.updateTradeLabels();
+  assert.equal(nodes.tradePairHint.textContent, "1 MMK → INR");
+  assert.equal(nodes.tradeAmountLabel.textContent, "Amount (MMK)");
+});
+
 test("profit/loss UI clears stale output when fields are invalid or overflow", () => {
   const nodes = Object.fromEntries([
     "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plWords", "plPercent", "spreadLine"
