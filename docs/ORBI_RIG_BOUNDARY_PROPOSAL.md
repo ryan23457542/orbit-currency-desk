@@ -84,16 +84,16 @@ A reviewer must be able to toggle the overlay off and compare the untouched sour
 | Marker | Approximate review target |
 |---:|---|
 | 1 | Lower head / upper torso transition |
-| 2 | Image-left arm root / torso overlap |
+| 2 | Image-left shoulder / arm-root transition |
 | 3 | Image-right arm root / torso overlap |
-| 4 | Image-left wrist / fist-to-forearm transition |
+| 4 | Image-left fist / forearm transition |
 | 5 | Image-right wrist / open-hand-to-forearm transition |
 | 6 | Image-left lower torso / hip overlap |
 | 7 | Image-right lower torso / hip overlap |
-| 8 | Image-left ankle / shoe collar |
-| 9 | Image-right ankle / shoe collar |
+| 8 | Image-left ankle / shoe-collar transition |
+| 9 | Image-right ankle / shoe-collar transition |
 
-These circles were positioned as visual pointers from the source canvas and still require native-resolution human confirmation. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
+The first native-resolution comparison identified several misplaced pointers. Markers 2, 4, 8, and 9 have been repositioned as approximate inspection targets against the exact source canvas. All circles still require human confirmation at native resolution before boundary authoring. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
 
 ## 7. Acceptance checklist
 
