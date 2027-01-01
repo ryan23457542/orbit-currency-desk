@@ -67,17 +67,29 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
       x: 0, y: 0, width: manifest.source.width, height: manifest.source.height
     }, "the embedded SVG image must occupy the native source canvas");
 
-    const rendered = await page.evaluate(async (sourcePath) => {
-      const image = new Image();
-      image.src = new URL(sourcePath, location.origin).href;
-      await image.decode();
-      return { width: image.naturalWidth, height: image.naturalHeight, complete: image.complete };
-    }, "/" + SOURCE_PATH);
-    assert.deepEqual(rendered, {
-      width: manifest.source.width,
-      height: manifest.source.height,
-      complete: true
-    }, "browser must decode the exact source image at native dimensions");
+    const rendered = await page.evaluate(async (relativeHref) => {
+      const sourceUrl = new URL(relativeHref, location.href);
+      const response = await fetch(sourceUrl);
+      if (!response.ok) {
+        throw new Error("Embedded SVG source request failed: " + response.status);
+      }
+      const bitmap = await createImageBitmap(await response.blob());
+      return {
+        url: sourceUrl.href,
+        width: bitmap.width,
+        height: bitmap.height
+      };
+    }, svgImage.href);
+    assert.equal(
+      rendered.url,
+      new URL("/" + SOURCE_PATH, BASE_URL).href,
+      "the embedded SVG source URL must resolve to the manifest source path"
+    );
+    assert.deepEqual(
+      { width: rendered.width, height: rendered.height },
+      { width: manifest.source.width, height: manifest.source.height },
+      "the asset referenced by the SVG must load and decode at native dimensions"
+    );
     await mkdir(OUTPUT, { recursive: true });
     await page.screenshot({ path: OUTPUT + "/orbi-hotspot-overlay.png", fullPage: true });
   } finally {
