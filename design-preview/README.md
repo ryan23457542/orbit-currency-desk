@@ -4,12 +4,14 @@ This directory contains an isolated, dependency-free visual prototype. It is not
 
 ## Open
 
-Serve the repository root with any static HTTP server and open `/design-preview/`. The preview uses only local HTML, CSS, and JavaScript.
+Serve the repository root with any static HTTP server and open `/design-preview/` for Home or `/design-preview/features.html` for the feature-screen preview. The preview uses only local HTML, CSS, and JavaScript.
 
 ## Scope
 
 - Home screen information architecture with the existing four groups and eight tools.
 - Five-item bottom navigation concept.
+- Currency Converter and Weight Calculator screen concepts, with sample values clearly marked as illustrative.
+- Three-language feature-screen copy and responsive feature layouts.
 - English, Myanmar, and Hindi copy preview.
 - Responsive two-column tool grid on phone widths.
 - Keyboard focus styles, reduced-motion support, and reduced-transparency fallback.
