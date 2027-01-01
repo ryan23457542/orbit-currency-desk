@@ -106,6 +106,55 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
       { width: manifest.source.width, height: manifest.source.height },
       "the asset referenced by the SVG must load and decode at native dimensions"
     );
+
+    const compositeCheck = await page.evaluate(async ({ sourcePath, markers, width, height }) => {
+      const loadImage = async (url) => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return image;
+      };
+      const [sourceImage, svgComposite] = await Promise.all([
+        loadImage(new URL("/" + sourcePath, location.href).href),
+        loadImage(location.href)
+      ]);
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      context.drawImage(sourceImage, 0, 0, width, height);
+      const sourcePixels = context.getImageData(0, 0, width, height).data;
+      context.clearRect(0, 0, width, height);
+      context.drawImage(svgComposite, 0, 0, width, height);
+      const compositePixels = context.getImageData(0, 0, width, height).data;
+      const excluded = (x, y) =>
+        (y < 60 && x < 1120) ||
+        markers.some((marker) => Math.hypot(x - marker.x, y - marker.y) <= marker.radius + 3);
+      let compared = 0;
+      for (let y = 73; y < height; y += 17) {
+        for (let x = 13; x < width; x += 17) {
+          if (excluded(x, y)) continue;
+          const offset = (y * width + x) * 4;
+          for (let channel = 0; channel < 4; channel += 1) {
+            if (sourcePixels[offset + channel] !== compositePixels[offset + channel]) {
+              throw new Error("SVG composite changed source pixel at (" + x + ", " + y + "), channel " + channel);
+            }
+          }
+          compared += 1;
+        }
+      }
+      return { compared, sourceDimensions: [sourceImage.naturalWidth, sourceImage.naturalHeight],
+        compositeDimensions: [svgComposite.naturalWidth, svgComposite.naturalHeight] };
+    }, {
+      sourcePath: SOURCE_PATH,
+      markers: manifest.markers.map(({ x, y, radius }) => ({ x, y, radius })),
+      width: manifest.source.width,
+      height: manifest.source.height
+    });
+    assert.ok(compositeCheck.compared >= 1000, "pixel comparison must cover at least 1,000 unannotated source locations");
+    assert.deepEqual(compositeCheck.sourceDimensions, [manifest.source.width, manifest.source.height]);
+    assert.deepEqual(compositeCheck.compositeDimensions, [manifest.source.width, manifest.source.height]);
+
     await mkdir(OUTPUT, { recursive: true });
     await page.screenshot({ path: OUTPUT + "/orbi-hotspot-overlay.png", fullPage: true });
   } finally {
