@@ -149,12 +149,11 @@
     "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
     "note": "The base-workflow blocker was resolved by PR #169. The test passed in quality workflow run #740 on commit accc24e23fb0752ff98984b3a5a169649427cc07. The generated transparent-background PNG was retrieved and visually inspected at native 1239 × 1270 dimensions. All nine approximate hotspot annotations are visible over the exact source artwork, and the cyan rim lighting is retained. The sampled RGBA comparison is not exhaustive and does not replace full-image pixel-difference validation or human anatomical boundary review. No hotspot boundary is approved. The same Orbi browser regression was re-executed successfully on the latest review branch head in quality workflow run #743 (commit 71744cfd2b9cdf49e5741c21a195be2846d034bc); all workflow job steps passed. This confirms repeatability on the latest head but does not expand the sampled pixel-comparison scope or approve any boundary.",
     "pixel_comparison": {
-      "method": "Exact RGBA comparison between the original WebP and a transparent-background PNG screenshot captured from the SVG element's own bounding box in Chromium",
-      "grid_step_pixels": 17,
-      "minimum_sample_count": 1000,
-      "scope": "Sampled locations only; not a full-image pixel-difference test",
-      "purpose": "Detect unintended changes to sampled source pixels in the rendered overlay composite",
-      "capture_bounds": "SVG element locator screenshot; avoids including browser document margins or unrelated viewport area"
+      "method": "Exact RGBA comparison between the original WebP and the transparent-background PNG screenshot captured from the SVG element's own native bounds in Chromium",
+      "scope": "Every pixel on the full 1239 by 1270 canvas outside the explicitly excluded title/annotation regions; no grid sampling",
+      "minimum_compared_pixels": 1000000,
+      "exclusions": "Top-left title text region and a radius+3 disk around each annotation marker",
+      "purpose": "Exhaustively detect any unintended source-pixel changes outside authored annotations"
     },
     "workflow_execution_blocker": {
       "status": "resolved",
@@ -165,12 +164,12 @@
       "tested_commit": "accc24e23fb0752ff98984b3a5a169649427cc07"
     },
     "latest_successful_run": {
-      "run_number": 743,
-      "run_id": 53093791644,
-      "url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53093791644",
-      "tested_commit": "71744cfd2b9cdf49e5741c21a195be2846d034bc",
+      "run_number": 750,
+      "run_id": 53096175063,
+      "url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53096175063",
+      "tested_commit": "bc9830b84da0bba815aca07dcd4f58d5a9a41f92",
       "conclusion": "success",
-      "scope": "All workflow job steps passed, including the Orbi native-resolution hotspot overlay browser regression."
+      "scope": "All workflow job steps passed, including the Orbi hotspot overlay and native-source detail-sheet browser regression."
     }
   },
   "rendered_composite_visual_review": {
@@ -187,5 +186,15 @@
       "Markers remain approximate inspection targets, not approved cut lines."
     ],
     "scope_limit": "Rendered-composite visual inspection only; not anatomical boundary approval, exhaustive layer-composite pixel validation, or rig-source approval."
+  },
+  "locator_review": {
+    "status": "recalibration_required",
+    "reviewed_on": "2027-01-01",
+    "notes": [
+      "The user's earlier comments were informal impressions only, not technical review or boundary confirmation.",
+      "The user is not responsible for specialist technical QA or approval.",
+      "Rendered detail crops show that markers 5, 6, 8, and 9 are not centered on their intended wrist, hip, or ankle/shoe junctions; marker 3 also needs a better-focused crop.",
+      "All marker coordinates remain provisional assistant-authored inspection locators and must not be used as contour, cut-line, pivot, mask, or rigging evidence."
+    ]
   }
 }
