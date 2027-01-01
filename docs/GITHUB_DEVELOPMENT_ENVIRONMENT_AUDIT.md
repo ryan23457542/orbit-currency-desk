@@ -121,3 +121,16 @@ These actions are identified but cannot be performed by the currently connected 
 ## 9. Audit integrity
 
 This is a point-in-time record, not a permanent guarantee. Re-run the inventory after administrative settings or branch cleanup are completed. Never expose secret values in audit notes. Never claim an administrative setting has changed until its new value has been read back and verified.
+
+## 10. Repository pages for independent inspection
+
+- [Repository overview](https://github.com/ryan23457542/orbit-currency-desk)
+- [Main branch ruleset](https://github.com/ryan23457542/orbit-currency-desk/rules/30910504)
+- [Branch inventory](https://github.com/ryan23457542/orbit-currency-desk/branches)
+- [Pull requests](https://github.com/ryan23457542/orbit-currency-desk/pulls)
+- [GitHub Actions runs](https://github.com/ryan23457542/orbit-currency-desk/actions)
+- [Repository branch settings](https://github.com/ryan23457542/orbit-currency-desk/settings/branches)
+- [Repository Actions settings](https://github.com/ryan23457542/orbit-currency-desk/settings/actions)
+- [Repository Actions secrets](https://github.com/ryan23457542/orbit-currency-desk/settings/secrets/actions)
+- [Repository security settings](https://github.com/ryan23457542/orbit-currency-desk/settings/security_analysis)
+- [Current hardening PR #174](https://github.com/ryan23457542/orbit-currency-desk/pull/174)
