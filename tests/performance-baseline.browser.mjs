@@ -124,6 +124,63 @@ test("collects repeatable app-only browser performance samples", async () => {
   report.metrics.appReadyCold = summarize(startupSamples.cold);
   report.metrics.appReadyWarm = summarize(startupSamples.warm);
 
+  // Measure offline reload only after confirming the production service worker
+  // controls the page and its complete declared core shell is cached.
+  const offlineContext = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+  let offlineSession;
+  try {
+    offlineSession = await openReadyPage(offlineContext);
+    await offlineContext.pages()[0].waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    const serviceWorkerState = await offlineContext.pages()[0].evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      const cacheNames = await caches.keys();
+      const cacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
+      if (!registration.active || !cacheName) {
+        throw new Error("active ORBIT service worker and app-shell cache are required");
+      }
+      const cache = await caches.open(cacheName);
+      const cachedUrls = await cache.keys();
+      const requiredPaths = [
+        "./", "./index.html", "./styles.css", "./src/app.js",
+        "./src/i18n/catalog.mjs", "./src/core/format.mjs",
+        "./src/features/currency/calculation.mjs", "./src/features/currency/ui.mjs"
+      ];
+      const missingPaths = requiredPaths.filter(path =>
+        !cachedUrls.some(request => request.url === new URL(path, registration.scope).href)
+      );
+      if (missingPaths.length) {
+        throw new Error("required offline cache entries are missing: " + missingPaths.join(", "));
+      }
+      return {
+        controllerPresent: Boolean(navigator.serviceWorker.controller),
+        activeState: registration.active.state,
+        cacheName,
+        cachedRequestCount: cachedUrls.length,
+        requiredEntryCount: requiredPaths.length
+      };
+    });
+    await offlineContext.setOffline(true);
+    const offlineReloads = [];
+    for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+      const started = performance.now();
+      await offlineSession.page.reload({ waitUntil: "domcontentloaded" });
+      await offlineSession.page.locator("#appShell.ready").waitFor();
+      const duration = performance.now() - started;
+      if (index >= WARMUPS) offlineReloads.push(duration);
+    }
+    report.metrics.offlineReload = summarize(offlineReloads);
+    report.observations.serviceWorker = {
+      ...serviceWorkerState,
+      networkDisabled: true,
+      warmupIterations: WARMUPS,
+      measuredIterations: SAMPLES,
+      readinessSignal: "#appShell.ready"
+    };
+    assert.deepEqual(offlineSession.errors, [], "offline reloads should not emit browser runtime errors");
+  } finally {
+    await offlineContext.close();
+  }
+
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
   const session = await openReadyPage(context);
   try {
@@ -221,6 +278,7 @@ test("collects repeatable app-only browser performance samples", async () => {
   await writeFile("artifacts/performance/browser-baseline.json", `${JSON.stringify(report, null, 2)}\n`);
   assert.equal(report.metrics.appReadyCold.sampleCount, SAMPLES);
   assert.equal(report.metrics.appReadyWarm.sampleCount, SAMPLES);
+  assert.equal(report.metrics.offlineReload.sampleCount, SAMPLES);
   assert.equal(report.metrics.homeToCurrencyNavigation.sampleCount, SAMPLES);
   assert.equal(report.metrics.currencyCalculation.sampleCount, SAMPLES);
   assert.equal(report.metrics.weightCalculation.sampleCount, SAMPLES);
