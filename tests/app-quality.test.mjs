@@ -19,6 +19,7 @@ import { localDateInputValue } from "../src/core/local-date.mjs";
 
 const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const appRuntime = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
+const calendarFeature = readFileSync(new URL("../src/features/calendar/ui.mjs", import.meta.url), "utf8");
 const onboardingRuntime = readFileSync(new URL("../src/onboarding.js", import.meta.url), "utf8");
 const html = markup + "\n" + appRuntime;
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
@@ -236,12 +237,12 @@ test("calendar screen, month navigation, and offline date tool are present",()=>
  assert.match(html,/class="calendar-table" role="table" aria-labelledby="calendarTitle"/);
  assert.match(html,/id="calendarTitle"/);
  assert.match(html,/role="rowgroup"/);
- assert.match(html,/setAttribute\("role","columnheader"\)/);
- assert.match(html,/setAttribute\("role","row"\)/);
- assert.match(html,/setAttribute\("role","cell"\)/);
+ assert.match(calendarFeature,/setAttribute\("role","columnheader"\)/);
+ assert.match(calendarFeature,/setAttribute\("role","row"\)/);
+ assert.match(calendarFeature,/setAttribute\("role","cell"\)/);
  assert.doesNotMatch(html,/id="calendarDays" role="grid"/);
- assert.match(html,/function renderCalendar\(\)/);
- assert.match(html,/function refreshCalendarDifference\(\)/);
+ assert.match(calendarFeature,/function renderCalendar\(\)/);
+ assert.match(calendarFeature,/function refreshCalendarDifference\(\)/);
  assert.match(html,/data-go="calendar"/);
 });
 test("local history and weight settings use the shared storage boundary", () => {
