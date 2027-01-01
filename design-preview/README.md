@@ -20,4 +20,4 @@ Serve the repository root with any static HTTP server and open `/design-preview/
 - Tool and navigation actions are visual placeholders.
 - Sample copy is prototype content; final strings must be reconciled with the production localization dictionary.
 - This preview is not a native iOS screen and does not claim native platform behavior.
-- Color contrast, actual font rendering, assistive-technology behavior, and device screenshots still require browser/device validation.
+- Automated browser checks cover responsive layouts at seven viewport widths in all three languages, keyboard focus, reduced motion, reduced transparency, and WCAG contrast thresholds for the core palette. CI captures viewport-sized English and Myanmar review screenshots. Actual font rendering and assistive-technology behavior still need validation on representative physical devices before production adoption.
