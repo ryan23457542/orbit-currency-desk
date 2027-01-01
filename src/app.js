@@ -4,6 +4,7 @@ import { calculateProfitLoss } from "./features/trade/calculation.mjs";
 import { calculateAgeParts } from "./features/age/calculation.mjs";
 import { initializeCalendarFeature } from "./features/calendar/ui.mjs";
 import { initializeAgeFeature } from "./features/age/ui.mjs";
+import { initializeDateTimeFeature } from "./features/datetime/ui.mjs";
 import { localDateInputValue } from "./core/local-date.mjs";
 import { I18N } from "./i18n/catalog.mjs";
 import { formatNumber as fmt, formatAmountWords } from "./core/format.mjs";
@@ -218,18 +219,10 @@ $("weightReset").onclick=()=>{$("weightUnitPrice").value="";$("weightGrams").val
 loadWeightSettings();applyLanguage();
 let calendarFeature=null;
 let currentScreen=null;
-function updateLocalDateTime(){
- const now=new Date(),locale=language==="my"?"my-MM":"en-IN";
- $("localClock").textContent=new Intl.DateTimeFormat(locale,{hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(now);
- $("localDate").textContent=new Intl.DateTimeFormat(locale,{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now);
- const parts=new Intl.DateTimeFormat(locale,{timeZoneName:"long"}).formatToParts(now);
- $("localTimeZone").textContent=parts.find(part=>part.type==="timeZoneName")?.value||Intl.DateTimeFormat().resolvedOptions().timeZone||"—";
-}
+const updateLocalDateTime=initializeDateTimeFeature({ getElement: $, getLanguage: () => language });
 function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"&&calendarFeature){calendarFeature.renderCalendar();calendarFeature.refreshCalendarDifference()}if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
 function chooseLanguage(code,returnHome=true){if(!["en","my"].includes(code))return;const previous=currentScreen;language=code;try{writeStoredValue("orbit-language",code);writeStoredValue("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}goScreen(returnHome?"home":(previous||"home"));try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
 window.chooseLanguage=chooseLanguage;
-window.setInterval(()=>{if(currentScreen==="datetime"&&document.visibilityState==="visible")updateLocalDateTime()},1000);
-document.addEventListener("visibilitychange",()=>{if(currentScreen==="datetime"&&document.visibilityState==="visible")updateLocalDateTime()});
 // Language buttons use the independent onboarding bridge above.
 document.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>goScreen(x.dataset.go));
 $("languageToggle").onclick=()=>goScreen("settings");
