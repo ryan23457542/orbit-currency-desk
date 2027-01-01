@@ -143,9 +143,17 @@
       "all nine hotspot coordinate pairs, outer radii, center radii, and labels",
       "review approval flags remain false",
       "actual SVG image element resolves to the exact source asset and covers the native canvas",
-      "browser fetches and decodes the exact asset URL referenced by the SVG image element"
+      "browser fetches and decodes the exact asset URL referenced by the SVG image element",
+      "browser draws the source WebP and rendered SVG composite at native dimensions and compares sampled RGBA pixels outside annotation regions"
     ],
     "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
-    "note": "A passing automated browser test verifies the embedded SVG image reference, native-canvas geometry, and fetches and decodes the exact asset URL referenced by the SVG image element. It does not replace human visual review or pixel-difference validation."
+    "note": "The browser test has not yet executed. Its sampled pixel comparison is not exhaustive and does not replace a full-image pixel-difference validation or human native-resolution visual review. It does not approve any hotspot boundary.",
+    "pixel_comparison": {
+      "method": "Exact RGBA comparison on a regular sample grid across unannotated canvas regions",
+      "grid_step_pixels": 17,
+      "minimum_sample_count": 1000,
+      "scope": "Sampled locations only; not a full-image pixel-difference test",
+      "purpose": "Detect unintended changes to sampled source pixels in the rendered overlay composite"
+    }
   }
 }
