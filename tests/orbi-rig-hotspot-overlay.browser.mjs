@@ -61,7 +61,7 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
     });
     await page.goto(BASE_URL + SVG_PATH, { waitUntil: "load" });
     const svgImage = await page.locator("svg image").evaluate((element) => ({
-      href: element.href.baseVal,
+      href: element.getAttribute("href") || element.getAttributeNS("http://www.w3.org/1999/xlink", "href"),
       x: element.x.baseVal.value,
       y: element.y.baseVal.value,
       width: element.width.baseVal.value,
