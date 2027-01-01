@@ -47,10 +47,10 @@ test("every navigation target points to an existing screen", () => {
   for (const target of targets) assert.ok(html.includes('id="screen-' + target + '"'), "Missing screen for nav target: " + target);
 });
 
-test("all inline JavaScript parses without syntax errors", () => {
-  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
-  assert.ok(scripts.length, "No inline scripts found");
-  for (const [index, script] of scripts.entries()) assert.doesNotThrow(() => new Function(script), "Inline script " + index + " has a syntax error");
+test("external runtime scripts load in order and parse without syntax errors", () => {
+  assert.deepEqual([...markup.matchAll(/<script\\s+src="([^"]+)"\\s*>/gi)].map((match) => match[1]), ["./src/onboarding.js", "./src/app.js"]);
+  assert.doesNotThrow(() => new Function(onboardingRuntime), "Onboarding runtime has a syntax error");
+  assert.doesNotThrow(() => new Function(appRuntime), "Application runtime has a syntax error");
 });
 
 test("service worker parses without syntax errors", () => {
