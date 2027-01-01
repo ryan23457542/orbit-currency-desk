@@ -195,7 +195,7 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
       assert.equal(panel.height, "1270");
     });
     await mkdir(OUTPUT, { recursive: true });
-    const detailScreenshot = await detailPage.locator("svg").screenshot({ type: "png" });
+    const detailScreenshot = await detailPage.locator("svg").first().screenshot({ type: "png" });
     await writeFile(OUTPUT + "/orbi-hotspot-detail-sheet.png", detailScreenshot);
 
   } finally {
