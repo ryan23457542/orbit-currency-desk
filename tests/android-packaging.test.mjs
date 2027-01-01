@@ -13,6 +13,7 @@ test("Android APK staging includes the shared stylesheet and app runtime files",
  assert.ok(workflow.includes("test -s www/src/app.js"));
  assert.ok(workflow.includes("test -s www/src/features/currency/calculation.mjs"));
  assert.ok(workflow.includes("test -s www/src/features/weight/calculation.mjs"));
+ assert.ok(workflow.includes("test -s www/src/features/weight/ui.mjs"));
  assert.ok(workflow.includes("test -s www/src/features/trade/calculation.mjs"));
  assert.ok(workflow.includes("test -s www/src/features/trade/ui.mjs"));
  assert.ok(workflow.includes("test -s www/src/features/age/calculation.mjs"));
