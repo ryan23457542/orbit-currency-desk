@@ -27,7 +27,9 @@ export function initializeAgeFeature({
 
     const words = getLanguage() === "my"
       ? ["နှစ်", "လ", "ရက်"]
-      : ["years", "months", "days"];
+      : getLanguage() === "hi"
+        ? ["वर्ष", "महीने", "दिन"]
+        : ["years", "months", "days"];
     $("ageOutput").textContent =
       result.years + " " + words[0] + ", " +
       result.months + " " + words[1] + ", " +
