@@ -97,11 +97,9 @@ Maintain coverage for:
 - Currency and weight calculations, formatting, rounding, and invalid input.
 - English and Myanmar localization, font rendering, line wrapping, and reading comfort.
 - Responsive layouts across narrow phones, common phones, tablets, and desktop.
-- Navigation responsiveness, rapid screen switching, focus handling, and stale asynchronous work.
-- Navigation between the app's utility screens, rapid screen switching, focus handling, and active-screen calculation behavior.
+- Navigation between utility screens, rapid screen switching, focus handling, and stale asynchronous work.
 - Manual-rate entry, currency-pair selection, weight units, trade estimates, saved history, and CSV export.
-- Offline startup, local-data persistence, service-worker updates, and missing/stale asset handling.
-- Offline startup, service-worker cache updates, and missing/stale asset handling.
+- Offline startup, local-data persistence, service-worker cache updates, and missing/stale asset handling.
 - Accessibility basics: keyboard navigation, focus visibility, labels, and reduced-motion behavior.
 
 ## 5. CI and dependency management
