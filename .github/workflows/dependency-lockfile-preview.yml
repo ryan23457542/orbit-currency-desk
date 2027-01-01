@@ -26,7 +26,7 @@ jobs:
           test -s package-lock.json
       - name: Verify clean reproducible installation
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm ls --depth=0
       - name: Audit resolved dependency tree
         run: |
@@ -36,10 +36,28 @@ jobs:
           set -e
           echo "npm audit exit code: $audit_status"
           if [ "$audit_status" -gt 1 ]; then exit "$audit_status"; fi
-      - name: Inspect patched tar exports and capture Capacitor CLI adapter
+      - name: Verify the pinned Capacitor CLI compatibility patch
         run: |
-          node -e "const tar = require('tar'); console.log('tar.extract:', typeof tar.extract)"
-          cp node_modules/@capacitor/cli/dist/util/template.js capacitor-cli-template.js
+          node -e "const fs = require('node:fs'); const s = fs.readFileSync('node_modules/@capacitor/cli/dist/util/template.js','utf8'); if (!s.includes('const tar_1 = require(\"tar\");') || !s.includes('await tar_1.extract(')) process.exit(1);"
+          npx cap --version
+      - name: Set up Java for Android packaging
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare Capacitor web assets
+        run: |
+          mkdir -p www/icons www/src
+          cp index.html styles.css manifest.webmanifest sw.js www/
+          cp -R src/. www/src/
+          cp icons/icon.svg www/icons/
+      - name: Build Android debug APK with pinned Capacitor 6 runtime
+        run: |
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
       - name: Upload dependency audit evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
