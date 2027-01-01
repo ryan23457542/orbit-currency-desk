@@ -650,7 +650,7 @@ test("production site staging includes only runtime files and stamps the verifie
     });
     for (const path of [
       "index.html", "styles.css", "manifest.webmanifest", "sw.js", ".nojekyll",
-      "assets", "icons/icon.svg", "previews/pr-66/index.html"
+      "icons/icon.svg", "previews/pr-66/index.html"
     ]) {
       assert.ok(existsSync(join(destination, path)), "missing production site path: " + path);
     }

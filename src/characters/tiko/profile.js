@@ -1,4 +1,0 @@
-(function(root,factory){const core=typeof module==="object"&&module.exports?require("../core/character-contract.js"):root.ORBITCharacterCore;const profile=factory(core);if(typeof module==="object"&&module.exports)module.exports=profile;root.ORBITCharacterProfiles=root.ORBITCharacterProfiles||{};root.ORBITCharacterProfiles.tiko=profile;})(typeof globalThis!=="undefined"?globalThis:this,function(core){
- "use strict";
- return core.defineCharacter({id:"tiko",name:"Tiko",folder:"Tiko",assetPath:"assets/characters/Tiko/Tiko.webp",speaker:"help",dialogueKey:"characterHelp",presentationStates:["idle","listening","thinking","explaining"],defaultPresentationState:"idle"});
-});

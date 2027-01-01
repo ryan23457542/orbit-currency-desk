@@ -1,4 +1,0 @@
-(function(root,factory){const core=typeof module==="object"&&module.exports?require("../core/character-contract.js"):root.ORBITCharacterCore;const profile=factory(core);if(typeof module==="object"&&module.exports)module.exports=profile;root.ORBITCharacterProfiles=root.ORBITCharacterProfiles||{};root.ORBITCharacterProfiles.orbi=profile;})(typeof globalThis!=="undefined"?globalThis:this,function(core){
- "use strict";
- return core.defineCharacter({id:"orbi",name:"Orbi",folder:"Orbi",assetPath:"assets/characters/Orbi/Orbi.webp",speaker:"welcome",dialogueKey:"characterHome",presentationStates:["idle","listening","thinking","explaining"],defaultPresentationState:"idle"});
-});
