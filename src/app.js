@@ -51,7 +51,8 @@ const tradeFeature=initializeTradeFeature({
  translate:tr,
  formatNumber:fmt,
  amountWords,
- getPair:()=>({from:$("from").value,to:$("to").value})
+ getPair:()=>({from:$("from").value,to:$("to").value}),
+ getLanguage:()=>language
 });
 const updateTradeLabels=tradeFeature.updateTradeLabels;
 const pl=tradeFeature.calculate;
