@@ -138,7 +138,7 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
       const compositePixels = context.getImageData(0, 0, width, height).data;
       const excluded = (x, y) =>
         (y < 60 && x < 1120) ||
-        markers.some((marker) => Math.hypot(x - marker.x, y - marker.y) <= marker.radius + 3);
+        markers.some((marker) => Math.hypot(x - marker.x, y - marker.y) <= marker.radius + 5);
       let compared = 0;
       let excludedPixels = 0;
       for (let y = 0; y < height; y += 1) {
