@@ -178,7 +178,11 @@ for (const language of LANGUAGES) {
       await page.locator("#calendarFrom").fill("2027-01-01");
       await page.locator("#calendarTo").fill("2027-01-11");
       const difference = await page.locator("#calendarDifferenceOutput").textContent();
-      assert.match(difference, /10/);
+      const expectedTen = await page.evaluate(selectedLanguage => {
+        const locale = selectedLanguage === "my" ? "my-MM" : selectedLanguage === "hi" ? "hi-IN" : "en-IN";
+        return new Intl.NumberFormat(locale).format(10);
+      }, language);
+      assert.ok(difference.includes(expectedTen), "calendar difference should use locale-aware digits");
       assert.ok(difference.includes(language === "hi" ? "दिन" : language === "my" ? "ရက်" : "days"),
         "calendar difference should use the selected language");
 
