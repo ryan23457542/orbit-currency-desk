@@ -222,6 +222,21 @@ test("calendar date difference counts date-only days in either direction and val
  assert.equal(helpers.calculateDateDifferenceDays("2023-02-29","2023-03-01"),null);
  assert.equal(helpers.calculateDateDifferenceDays("","2024-03-01"),null);
 });
+test("calendar screen, month navigation, and offline date tool are present",()=>{
+ assert.match(html,/id="screen-calendar"/);
+ assert.match(html,/id="calendarPrev"/);
+ assert.match(html,/id="calendarNext"/);
+ assert.match(html,/class="calendar-table" role="table" aria-labelledby="calendarTitle"/);
+ assert.match(html,/id="calendarTitle"/);
+ assert.match(html,/role="rowgroup"/);
+ assert.match(html,/setAttribute\("role","columnheader"\)/);
+ assert.match(html,/setAttribute\("role","row"\)/);
+ assert.match(html,/setAttribute\("role","cell"\)/);
+ assert.doesNotMatch(html,/id="calendarDays" role="grid"/);
+ assert.match(html,/function renderCalendar\(\)/);
+ assert.match(html,/function refreshCalendarDifference\(\)/);
+ assert.match(html,/data-go="calendar"/);
+});
 test("local history and weight settings tolerate unavailable storage", () => {
   assert.match(html, /const read=\(\)=>\{try\{const value=JSON\.parse\(localStorage\.getItem\("orbit-rates"\)/);
   assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem/);
