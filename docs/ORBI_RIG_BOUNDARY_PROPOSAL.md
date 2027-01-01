@@ -93,6 +93,8 @@ A reviewer must be able to toggle the overlay off and compare the untouched sour
 | 8 | Image-left ankle / shoe-collar transition |
 | 9 | Image-right ankle / shoe-collar transition |
 
+A separate static-integrity pass on 2027-01-01 parsed the JSON manifest and checked the source blob SHA, canvas/viewBox dimensions, relative source reference, nine marker coordinate pairs, paired circle count, marker-number labels, and pending review states. All structural checks passed. This is metadata/vector consistency evidence only; it does not render or visually validate the SVG composite and does not approve any boundary.
+
 The first native-resolution comparison identified several misplaced pointers. Markers 2, 4, 8, and 9 have been repositioned as approximate inspection targets against the exact source canvas. Marker number labels are aligned to their corresponding circle centers for consistent reading. The source blob SHA and both source dimensions have been re-verified. The four-view sheet has been visually inspected. The SVG composite itself has not yet been raster-rendered and visually checked as a combined overlay; that remains an explicit gate. All circles still require human confirmation at native resolution before boundary authoring. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
 
 ## 7. Acceptance checklist
