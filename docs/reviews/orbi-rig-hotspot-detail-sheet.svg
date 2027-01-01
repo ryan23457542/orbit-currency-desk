@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1170" height="1170" viewBox="0 0 1170 1170">
-<title>Orbi native-source hotspot detail sheet — visibility confirmed, boundaries not approved</title>
-<desc>Nine enlarged 120 by 110 source-pixel crops from the exact 1239 by 1270 Orbi.webp. Amber center marks show approximate hotspot centers only; no contour or cut path is drawn.</desc>
+<title>Orbi native-source locator detail sheet — provisional positions, no boundary approval</title>
+<desc>Nine enlarged 120 by 110 source-pixel crops from the exact 1239 by 1270 Orbi.webp. Amber center marks are provisional assistant-authored locator positions only. Some are known to be off-target; no contour or cut path is drawn, and no user technical review or approval is implied.</desc>
 <rect width="1170" height="1170" fill="#0b1220"/>
 <g id="marker-1">
     <rect x="0" y="0" width="370" height="370" rx="8" fill="#101820" stroke="#64748b" stroke-width="2"/>
