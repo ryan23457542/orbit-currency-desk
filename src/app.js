@@ -1,5 +1,6 @@
 import { convertByManualRate } from "./features/currency/calculation.mjs";
 import { initializeWeightFeature } from "./features/weight/ui.mjs";
+import { initializeHistoryFeature } from "./features/history/ui.mjs";
 import { initializeTradeFeature } from "./features/trade/ui.mjs";
 import { initializeCalendarFeature } from "./features/calendar/ui.mjs";
 import { initializeAgeFeature } from "./features/age/ui.mjs";
@@ -33,7 +34,6 @@ const FLAGS={USD:"🇺🇸",EUR:"🇪🇺",GBP:"🇬🇧",INR:"🇮🇳",MMK:"�
 const RATE_CACHE_KEY="orbit-live-rates-v1";
 const readRateCache=()=>{try{return readStoredJson(RATE_CACHE_KEY,{})}catch{return {}}};
 const saveRateCache=(base,data)=>{const all=readRateCache();all[base]={rates:data.rates,updatedAt:data.time_last_update_utc||new Date().toISOString(),savedAt:new Date().toISOString()};writeStoredJson(RATE_CACHE_KEY,all)};
-const read=()=>{try{const value=readStoredJson("orbit-rates",[]);return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"&&!Array.isArray(item)&&typeof item.date==="string"&&Number.isFinite(Date.parse(item.date))&&typeof item.from==="string"&&typeof item.to==="string"&&typeof item.rate!=="boolean"&&item.rate!==null&&String(item.rate).trim()!==""&&Number.isFinite(Number(item.rate))&&Number(item.rate)>0):[]}catch{return []}},write=x=>{try{writeStoredJson("orbit-rates",Array.isArray(x)?x:[]);return true}catch(error){console.warn("ORBIT could not save local history",error);return false}};
 let mode="manual",liveRate=null,manualRateReversed=false;
 for(const id of ["from","to"]){$(id).innerHTML=Object.entries(CUR).map(([c,n])=>'<option value="'+c+'">'+(FLAGS[c]||"🌐")+' '+c+' — '+n+'</option>').join("")}$("from").value="INR";$("to").value="MMK";
 function status(t,c=""){$("rateStatus").textContent=t;$("rateStatus").className="status "+c}
@@ -54,30 +54,6 @@ function calc(){
  $("rateLine").textContent=manualRateReversed?from+" ÷ "+fmt(Number($("manualRate").value))+" = "+to+" · "+tr("reverseDirection"):"1 "+from+" = "+fmt(Number($("manualRate").value))+" "+to;status(tr("rateReady"),"ok");
 }
 function setMode(){mode="manual";calc();calcWeight()}
-function render(){
- const q=$("historySearch").value.trim().toLocaleLowerCase();
- const items=read().map((item,index)=>({...item,index})).filter(item=>[item.from,item.to,item.source].some(value=>String(value??"").toLocaleLowerCase().includes(q))).reverse();
- const body=$("history");
- body.replaceChildren();
- if(!items.length){
-  const row=document.createElement("tr"),cell=document.createElement("td");
-  cell.colSpan=5;cell.className="muted";cell.textContent=tr("historyEmpty");row.append(cell);body.append(row);return;
- }
- const locale=language==="my"?"my-MM":"en-IN";
- for(const item of items){
-  const row=document.createElement("tr");
-  const dateCell=document.createElement("td");
-  const date=new Date(item.date);
-  dateCell.textContent=Number.isNaN(date.getTime())?"—":date.toLocaleString(locale);
-  const pairCell=document.createElement("td");pairCell.textContent=String(item.from??"")+" → "+String(item.to??"");
-  const rateCell=document.createElement("td");rateCell.textContent=Number.isFinite(Number(item.rate))?fmt(item.rate):"—";
-  const sourceCell=document.createElement("td");sourceCell.textContent=String(item.source??"");
-  const actionCell=document.createElement("td"),remove=document.createElement("button");
-  remove.type="button";remove.className="btn danger";remove.dataset.del=String(item.index);remove.textContent=tr("delete");
-  actionCell.append(remove);row.append(dateCell,pairCell,rateCell,sourceCell,actionCell);body.append(row);
- }
-}
-
 let pickerTarget=null,pickerReturnFocus=null;
 function currencyName(code){if(language==="my"&&code==="MMK")return "မြန်မာကျပ်";if(language==="my"&&code==="INR")return "အိန္ဒိယရူပီး";try{return new Intl.DisplayNames([language],{type:"currency"}).of(code)||CUR[code]}catch{return CUR[code]}}
 function updateCurrencyButtons(){
@@ -168,8 +144,7 @@ $("saveRate").onclick=()=>{
  const r=mode==="manual"?Number($("manualRate").value):liveRate;
  if(!(r>0)){status(tr("rateNoValid"),"error");return}
  const effectiveRate=mode==="manual"&&manualRateReversed?1/r:r;
- const h=read();h.push({date:new Date().toISOString(),from:$("from").value,to:$("to").value,rate:effectiveRate,source:mode==="manual"?(manualRateReversed?"Manual (reverse)":"Manual"):"Live"});
- if(!write(h.slice(-500))){status(tr("storageUnavailable"),"error");return}render();status(tr("rateSaved"),"ok");
+ if(!historyFeature.addRate({date:new Date().toISOString(),from:$("from").value,to:$("to").value,rate:effectiveRate,source:mode==="manual"?(manualRateReversed?"Manual (reverse)":"Manual"):"Live"})){status(tr("storageUnavailable"),"error");return}status(tr("rateSaved"),"ok");
 };
 const weightFeature=initializeWeightFeature({
  getElement:$,
@@ -182,6 +157,12 @@ const loadWeightSettings=weightFeature.loadSettings;
 const saveWeightSettings=weightFeature.saveSettings;
 const updateWeightUnitCopy=weightFeature.updateUnitCopy;
 const calcWeight=weightFeature.calculate;
+const historyFeature=initializeHistoryFeature({
+ getElement:$,
+ translate:tr,
+ getLanguage:()=>language,
+ formatNumber:fmt
+});
 const tradeFeature=initializeTradeFeature({
  getElement:$,
  translate:tr,
@@ -195,7 +176,7 @@ loadWeightSettings();applyLanguage();
 let calendarFeature=null;
 let currentScreen=null;
 const updateLocalDateTime=initializeDateTimeFeature({ getElement: $, getLanguage: () => language, isActive: () => currentScreen === "datetime" });
-function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"&&calendarFeature){calendarFeature.renderCalendar();calendarFeature.refreshCalendarDifference()}if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
+function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"&&calendarFeature){calendarFeature.renderCalendar();calendarFeature.refreshCalendarDifference()}if(name==="history")historyFeature.render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
 function chooseLanguage(code,returnHome=true){if(!["en","my"].includes(code))return;const previous=currentScreen;language=code;try{writeStoredValue("orbit-language",code);writeStoredValue("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}goScreen(returnHome?"home":(previous||"home"));try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
 window.chooseLanguage=chooseLanguage;
 // Language buttons use the independent onboarding bridge above.
@@ -204,16 +185,9 @@ $("languageToggle").onclick=()=>goScreen("settings");
 $("settingsLanguage").onchange=e=>chooseLanguage(e.target.value,false);
 try{if(readStoredValue("orbit-onboarded")==="1"&&["en","my"].includes(language))chooseLanguage(language);else{const ob=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(ob){ob.style.display="grid";ob.removeAttribute("aria-hidden")}if(shell)shell.classList.remove("ready");if(nav)nav.classList.remove("ready")}}catch(error){console.warn("ORBIT onboarding state could not be restored",error)}
 
-$("history").onclick=e=>{const button=e.target.closest("[data-del]");if(!button)return;const index=Number(button.dataset.del);if(!Number.isInteger(index)||index<0)return;const history=read();if(index>=history.length)return;history.splice(index,1);if(!write(history)){$("historyStatus").textContent=tr("historyStorageError");return}$("historyStatus").textContent="";render()};$("historySearch").oninput=()=>{ $("historyStatus").textContent="";render()};$("clearHistory").onclick=()=>{if(confirm(tr("clearHistoryConfirm"))){if(!write([])){$("historyStatus").textContent=tr("historyStorageError");return}$("historyStatus").textContent="";render()}};
-function csvSafeCell(value){
- const raw=String(value??"");
- const safe=typeof value==="string"&&/^[\s]*[=+@\-\t\r]/.test(raw)?"'"+raw:raw;
- return '"'+safe.replaceAll('"','""')+'"';
-}
-$("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(csvSafeCell).join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 initializeAgeFeature({ getElement: $, translate: tr, getLanguage: () => language });
 calendarFeature=initializeCalendarFeature({ getElement: $, translate: tr, getLanguage: () => language });
-render();setMode();calcWeight();
+historyFeature.render();setMode();calcWeight();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>{
  const hadController=!!navigator.serviceWorker.controller;
  let refreshing=false;
