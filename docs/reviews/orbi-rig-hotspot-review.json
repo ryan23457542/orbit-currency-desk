@@ -132,5 +132,19 @@
       "marker_review_statuses_remain_pending": true
     },
     "note": "Structural consistency only. This does not render the SVG, inspect the combined artwork, approve boundaries, or validate layer pixels."
+  },
+  "browser_render_regression_test": {
+    "path": "tests/orbi-rig-hotspot-overlay.browser.mjs",
+    "workflow": ".github/workflows/quality.yml",
+    "status": "added_not_yet_executed",
+    "checks": [
+      "source SHA matches manifest",
+      "SVG source reference and native canvas dimensions",
+      "all nine hotspot coordinate pairs and labels",
+      "review approval flags remain false",
+      "browser decodes exact source at native dimensions"
+    ],
+    "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
+    "note": "A passing automated render test confirms the browser can render the SVG and decode the referenced source. It does not replace human visual review or pixel-difference validation."
   }
 }
