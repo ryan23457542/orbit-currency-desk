@@ -124,6 +124,98 @@ test("collects repeatable app-only browser performance samples", async () => {
   report.metrics.appReadyCold = summarize(startupSamples.cold);
   report.metrics.appReadyWarm = summarize(startupSamples.warm);
 
+  // Measure the real settings-driven language switch for the currently
+  // supported runtime locales. Hindi is intentionally excluded until #183
+  // is integrated into this dependency stack.
+  const localeContext = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+  let localeSession;
+  try {
+    localeSession = await openReadyPage(localeContext, "en");
+    const localeSwitches = [];
+    for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+      const targetLanguage = index % 2 === 0 ? "my" : "en";
+      const started = performance.now();
+      await localeSession.page.locator("#languageToggle").click();
+      await localeSession.page.locator("#settingsLanguage").selectOption(targetLanguage);
+      await localeSession.page.waitForFunction(language =>
+        document.documentElement.lang === language &&
+        document.querySelector("#screen-settings")?.classList.contains("active"),
+      targetLanguage);
+      const duration = performance.now() - started;
+      if (index >= WARMUPS) localeSwitches.push(duration);
+    }
+    report.metrics.localeSwitchEnMy = summarize(localeSwitches);
+    assert.deepEqual(localeSession.errors, [], "locale switching should not emit browser runtime errors");
+  } finally {
+    await localeContext.close();
+  }
+
+  // Measure offline reload only after confirming the production service worker
+  // controls the page and its complete declared core shell is cached.
+  const offlineContext = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+  let offlineSession;
+  try {
+    offlineSession = await openReadyPage(offlineContext);
+    await offlineContext.pages()[0].waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    const serviceWorkerState = await offlineContext.pages()[0].evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      const cacheNames = await caches.keys();
+      const cacheName = cacheNames.find(name => name.startsWith("orbit-currency-desk-"));
+      if (!registration.active || !cacheName) {
+        throw new Error("active ORBIT service worker and app-shell cache are required");
+      }
+      const cache = await caches.open(cacheName);
+      const cachedUrls = await cache.keys();
+      // Keep this inventory aligned with the production CORE_SHELL list in sw.js.
+      const requiredPaths = [
+        "./", "./index.html", "./styles.css", "./src/onboarding.js", "./src/app.js",
+        "./src/platform/browser/service-worker.mjs",
+        "./src/features/currency/calculation.mjs", "./src/features/currency/ui.mjs",
+        "./src/features/weight/calculation.mjs", "./src/features/weight/ui.mjs",
+        "./src/features/history/ui.mjs", "./src/features/trade/calculation.mjs",
+        "./src/features/trade/ui.mjs", "./src/features/age/calculation.mjs",
+        "./src/features/age/ui.mjs", "./src/features/datetime/ui.mjs",
+        "./src/core/local-date.mjs", "./src/features/calendar/date-math.mjs",
+        "./src/features/calendar/ui.mjs", "./src/core/format.mjs",
+        "./src/core/storage.mjs", "./src/i18n/catalog.mjs",
+        "./manifest.webmanifest", "./icons/icon.svg"
+      ];
+      const missingPaths = requiredPaths.filter(path =>
+        !cachedUrls.some(request => request.url === new URL(path, registration.scope).href)
+      );
+      if (missingPaths.length) {
+        throw new Error("required offline cache entries are missing: " + missingPaths.join(", "));
+      }
+      return {
+        controllerPresent: Boolean(navigator.serviceWorker.controller),
+        activeState: registration.active.state,
+        cacheName,
+        cachedRequestCount: cachedUrls.length,
+        requiredEntryCount: requiredPaths.length
+      };
+    });
+    await offlineContext.setOffline(true);
+    const offlineReloads = [];
+    for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+      const started = performance.now();
+      await offlineSession.page.reload({ waitUntil: "domcontentloaded" });
+      await offlineSession.page.locator("#appShell.ready").waitFor();
+      const duration = performance.now() - started;
+      if (index >= WARMUPS) offlineReloads.push(duration);
+    }
+    report.metrics.offlineReload = summarize(offlineReloads);
+    report.observations.serviceWorker = {
+      ...serviceWorkerState,
+      networkDisabled: true,
+      warmupIterations: WARMUPS,
+      measuredIterations: SAMPLES,
+      readinessSignal: "#appShell.ready"
+    };
+    assert.deepEqual(offlineSession.errors, [], "offline reloads should not emit browser runtime errors");
+  } finally {
+    await offlineContext.close();
+  }
+
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
   const session = await openReadyPage(context);
   try {
@@ -205,13 +297,16 @@ test("collects repeatable app-only browser performance samples", async () => {
     report.metrics.tradeCalculation = summarize(trade);
 
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    report.observations = await page.evaluate(() => ({
-      longTasks: window.__orbitPerformance.longTasks,
-      layoutShifts: window.__orbitPerformance.layoutShifts,
-      cumulativeLayoutShiftWithoutRecentInput: window.__orbitPerformance.layoutShifts
-        .filter(entry => !entry.hadRecentInput)
-        .reduce((sum, entry) => sum + entry.value, 0)
-    }));
+    report.observations = {
+      ...report.observations,
+      ...(await page.evaluate(() => ({
+        longTasks: window.__orbitPerformance.longTasks,
+        layoutShifts: window.__orbitPerformance.layoutShifts,
+        cumulativeLayoutShiftWithoutRecentInput: window.__orbitPerformance.layoutShifts
+          .filter(entry => !entry.hadRecentInput)
+          .reduce((sum, entry) => sum + entry.value, 0)
+      })))
+    };
     assert.deepEqual(session.errors, [], "browser runtime should not emit page errors");
   } finally {
     await context.close();
@@ -221,6 +316,8 @@ test("collects repeatable app-only browser performance samples", async () => {
   await writeFile("artifacts/performance/browser-baseline.json", `${JSON.stringify(report, null, 2)}\n`);
   assert.equal(report.metrics.appReadyCold.sampleCount, SAMPLES);
   assert.equal(report.metrics.appReadyWarm.sampleCount, SAMPLES);
+  assert.equal(report.metrics.localeSwitchEnMy.sampleCount, SAMPLES);
+  assert.equal(report.metrics.offlineReload.sampleCount, SAMPLES);
   assert.equal(report.metrics.homeToCurrencyNavigation.sampleCount, SAMPLES);
   assert.equal(report.metrics.currencyCalculation.sampleCount, SAMPLES);
   assert.equal(report.metrics.weightCalculation.sampleCount, SAMPLES);
