@@ -136,7 +136,7 @@
   "browser_render_regression_test": {
     "path": "tests/orbi-rig-hotspot-overlay.browser.mjs",
     "workflow": ".github/workflows/quality.yml",
-    "status": "added_not_yet_executed",
+    "status": "added_in_pr_head_but_not_runnable_from_current_base_workflow",
     "checks": [
       "source SHA matches manifest",
       "SVG source reference and native canvas dimensions",
@@ -147,13 +147,20 @@
       "browser captures the rendered SVG page with transparency preserved, verifies screenshot dimensions, and compares sampled RGBA pixels against the source WebP"
     ],
     "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
-    "note": "The browser test has not yet executed. The screenshot is captured with the page background omitted so transparent source pixels remain comparable. The sampled comparison is not exhaustive and does not replace full-image pixel-difference validation or human native-resolution visual review. It does not approve any hotspot boundary.",
+    "note": "The test has not executed. The PR head contains the Orbi browser-test step, but the current base branch workflow triggers only for PRs targeting main and does not contain the Orbi step. GitHub uses the base-branch workflow definition for pull_request events, so the current PR cannot run this test through that workflow. A separate, reviewed workflow bootstrap/change to the base branch is required before CI evidence is available. The screenshot is captured with the page background omitted so transparent source pixels remain comparable. The sampled comparison is not exhaustive and does not replace full-image pixel-difference validation or human native-resolution visual review. It does not approve any hotspot boundary.",
     "pixel_comparison": {
       "method": "Exact RGBA comparison between the original WebP and a transparent-background PNG screenshot captured from the rendered Chromium page",
       "grid_step_pixels": 17,
       "minimum_sample_count": 1000,
       "scope": "Sampled locations only; not a full-image pixel-difference test",
       "purpose": "Detect unintended changes to sampled source pixels in the rendered overlay composite"
+    },
+    "workflow_execution_blocker": {
+      "pr_base_branch": "character-rig-source-prep",
+      "pr_base_workflow_trigger": "pull_request branches: [main]; push branches: [main]",
+      "pr_base_workflow_contains_orbi_test_step": false,
+      "pr_head_workflow_contains_orbi_test_step": true,
+      "explanation": "GitHub evaluates the pull_request workflow definition and branch filter from the PR base branch. The current base workflow neither matches this PR's target branch nor contains the Orbi browser-test step. The test therefore cannot be assumed to run for this PR."
     }
   }
 }
