@@ -24,8 +24,7 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
   assert.match(svg, new RegExp('viewBox="0 0 ' + manifest.source.width + " " + manifest.source.height + '"'));
   assert.match(svg, /xlink:href="\.\.\/\.\.\/assets\/characters\/Orbi\/Orbi\.webp"/);
 
-  const circles = [...svg.matchAll(/<circle cx="(\\d+)" cy="(\\d+)" r="(\\d+)"\/>/g)];
-  const markerDots = circles.filter((_, index) => index >= manifest.markers.length);
+  const circles = [...svg.matchAll(/<circle cx="(\d+)" cy="(\d+)" r="(\d+)"\/>/g)];
   assert.equal(circles.length, manifest.markers.length * 2, "each hotspot must have an outer and center circle");
   for (const marker of manifest.markers) {
     assert.ok(svg.includes('cx="' + marker.x + '" cy="' + marker.y + '"'), "missing marker coordinates for " + marker.id);
