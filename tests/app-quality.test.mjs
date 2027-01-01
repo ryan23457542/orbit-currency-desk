@@ -641,4 +641,6 @@ test("Hindi localization covers every catalog key and all language entry points"
   assert.match(appRuntime, /"hi"/);
   assert.equal(I18N.hi.navHome, "होम");
   assert.equal(I18N.hi.calendarDays, "{days} दिन");
+  assert.match(historyFeatureSource, /getLanguage\(\) === "hi" \? "hi-IN"/);
+  assert.match(calendarFeature, /getLanguage\(\) === "hi" \? "hi-IN"/);
 });
