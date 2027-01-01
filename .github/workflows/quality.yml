@@ -1,7 +1,6 @@
 name: ORBIT quality checks
 on:
   pull_request:
-    branches: [main, chore/character-system-clean-reset]
   push:
     branches: [main]
 concurrency:
