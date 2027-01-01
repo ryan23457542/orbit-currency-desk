@@ -267,17 +267,12 @@ test("service worker caches all first-party modules and only removes ORBIT cache
 
 
 test("CSV export neutralizes spreadsheet formulas in untrusted text cells", () => {
-  const start = html.indexOf("function csvSafeCell(");
-  const end = html.indexOf("\n$(\"exportCsv\").onclick=", start);
-  assert.ok(start >= 0 && end > start, "CSV safety helper not found");
-  const safeCell = new Function(html.slice(start, end) + "; return csvSafeCell;")();
-  assert.equal(safeCell("=1+1"), "\"'=1+1\"");
-  assert.equal(safeCell("  +SUM(A1:A2)"), "\"'  +SUM(A1:A2)\"");
-  assert.equal(safeCell("@HYPERLINK(\"https://example.com\")"), "\"'@HYPERLINK(\"\"https://example.com\"\")\"");
-  assert.equal(safeCell("INR"), "\"INR\"");
-  assert.equal(safeCell(-55), "\"-55\"");
+  assert.equal(csvSafeCell("=1+1"), "\"'=1+1\"");
+  assert.equal(csvSafeCell("  +SUM(A1:A2)"), "\"'  +SUM(A1:A2)\"");
+  assert.equal(csvSafeCell("@HYPERLINK(\"https://example.com\")"), "\"'@HYPERLINK(\"\"https://example.com\"\")\"");
+  assert.equal(csvSafeCell("INR"), "\"INR\"");
+  assert.equal(csvSafeCell(-55), "\"-55\"");
 });
-
 test("CSV export delays object URL revocation after triggering download", () => {
   assert.match(historyFeatureSource, /windowRef\.setTimeout\(\s*\(\)\s*=>\s*windowRef\.URL\.revokeObjectURL\(url\),\s*1000\)/);
 });
