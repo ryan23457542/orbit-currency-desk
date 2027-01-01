@@ -1,6 +1,6 @@
 # ORBIT Architecture Refactor Plan
 
-**Status:** Baseline inspected; implementation proceeds incrementally on a dedicated branch.
+**Status:** Phase 1 complete and CI-verified; Phase 2 domain extraction implemented, with full validation in progress.
 **Baseline:** `main` at `e031eb5f94f57c4029277a67267c82c9185527e2` (2027-01-01).
 **Governing standard:** [Engineering Excellence Standard](ENGINEERING_EXCELLENCE_STANDARD.md).
 
@@ -62,12 +62,14 @@ Only create a shared helper when more than one real consumer needs it. Keep a fe
 - Keep the HTML document focused on markup and explicit script references.
 - Update Pages staging, service-worker precache, Android staging, and tests together.
 - Verify online startup, offline reload, language selection, and all existing critical journeys.
+- **Status: complete.** Quality CI and CodeQL both passed on commit `b368ed2482b2cd32f3f8240a787d2a642e4c73dd`.
 
 ### Phase 2 — Extract deterministic domain logic
 - Move calculation rules into cohesive, dependency-light modules with explicit exports.
 - Start with currency, weight, and trade calculations; then age and calendar/date calculations.
 - Preserve existing rounding, invalid-input, zero, overflow, and reverse-rate behavior.
 - Test domain functions directly, including boundary and failure cases.
+- **Status: implementation in progress.** Currency conversion, weight totals, trade P/L, age parts, and calendar date math now live in five dependency-light `.mjs` feature modules. The app imports them explicitly; the migrated calculations are covered by direct module imports in tests. Full browser and security validation is pending.
 
 ### Phase 3 — Separate shared application services
 - Extract localization/catalogue, formatting, and safe local-storage behavior where boundaries are clear.
