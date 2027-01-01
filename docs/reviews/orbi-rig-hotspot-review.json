@@ -164,12 +164,12 @@
       "tested_commit": "accc24e23fb0752ff98984b3a5a169649427cc07"
     },
     "latest_successful_run": {
-      "run_number": 755,
-      "run_id": 53097179612,
-      "url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53097179612",
-      "tested_commit": "a2abcebe70dd34461bebfd1dbcaea6290cf751aa",
+      "run_number": 756,
+      "run_id": 53097474934,
+      "url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53097474934",
+      "tested_commit": "02d7082e6fed956e230ec19aeba8bedccbc727a6",
       "conclusion": "success",
-      "scope": "All 23 workflow steps passed, including exact native-canvas RGBA comparison outside annotation exclusions, Orbi hotspot overlay and detail-sheet rendering, responsive browser checks, SAM2 tests, and production character asset integrity checks."
+      "scope": "All 26 workflow job steps passed, including exact native-canvas RGBA comparison outside annotation exclusions, Orbi hotspot overlay and detail-sheet rendering, responsive browser checks, SAM2 tests, and production character asset integrity checks."
     }
   },
   "rendered_composite_visual_review": {
