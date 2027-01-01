@@ -5,6 +5,7 @@ import { convertByManualRate } from "../src/features/currency/calculation.mjs";
 import { calculateWeightTotal } from "../src/features/weight/calculation.mjs";
 import { calculateProfitLoss } from "../src/features/trade/calculation.mjs";
 import { formatAmountWords, englishNumberWords } from "../src/core/format.mjs";
+import { initializeTradeFeature } from "../src/features/trade/ui.mjs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
 
@@ -217,12 +218,14 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
    ].map((id) => [id, { value: "", textContent: "", className: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   const calculate = calculateProfitLoss;
-  const pl = extractFunction(
-    "pl",
-    "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
-    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr", "notifyCharacterResult"],
-    "pl"
-  )(get, calculate, String, () => "", (key) => key, () => {});
+  const tradeFeature = initializeTradeFeature({
+    getElement: get,
+    translate: (key) => key,
+    formatNumber: String,
+    amountWords: () => "",
+    getPair: () => ({ from: "INR", to: nodes.to.value })
+  });
+  const pl = tradeFeature.calculate;
 
   nodes.buyRate.value = "50";
   nodes.sellRate.value = "55";
@@ -288,15 +291,17 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
 test("P/L UI displays break-even and zero-quantity results, and clears output for negative quantity", () => {
   const nodes = Object.fromEntries([
     "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plWords", "plPercent", "spreadLine"
-  ].map((id) => [id, { value: "", textContent: "", className: "" }]));
+  ].map((id) => [id, { value: "", textContent: "", className: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
   const calculate = calculateProfitLoss;
-  const pl = extractFunction(
-    "pl",
-    "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
-    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr", "notifyCharacterResult"],
-    "pl"
-  )(get, calculate, String, () => "", (key) => key, () => {});
+  const tradeFeature = initializeTradeFeature({
+    getElement: get,
+    translate: (key) => key,
+    formatNumber: String,
+    amountWords: () => "",
+    getPair: () => ({ from: "INR", to: nodes.to.value })
+  });
+  const pl = tradeFeature.calculate;
 
   nodes.buyRate.value = "50";
   nodes.sellRate.value = "50";
