@@ -36,6 +36,18 @@ jobs:
           set -e
           echo "npm audit exit code: $audit_status"
           if [ "$audit_status" -gt 1 ]; then exit "$audit_status"; fi
+      - name: Set up Java for Android packaging
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify Capacitor CLI and build a debug APK
+        run: |
+          npx cap --version
+          npx cap add android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
       - name: Upload dependency audit evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
