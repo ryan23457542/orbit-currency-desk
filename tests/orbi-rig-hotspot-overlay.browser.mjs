@@ -27,6 +27,8 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
 
   const circles = [...svg.matchAll(/<circle cx="(\d+)" cy="(\d+)" r="(\d+)"\/>/g)];
   assert.equal(circles.length, manifest.markers.length * 2, "each hotspot must have an outer and center circle");
+  const labels = [...svg.matchAll(/<text x="(\d+)" y="(\d+)">(\d+)<\/text>/g)];
+  assert.equal(labels.length, manifest.markers.length, "each hotspot must have exactly one numbered label");
   manifest.markers.forEach((marker, index) => {
     const outer = circles[index];
     const center = circles[index + manifest.markers.length];
@@ -40,7 +42,11 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
       [marker.x, marker.y, 16],
       "center hotspot geometry must match manifest marker " + marker.id
     );
-    assert.ok(svg.includes('>' + marker.id + '</text>'), "missing marker label " + marker.id);
+    assert.deepEqual(
+      labels[index].slice(1).map(Number),
+      [marker.x, marker.y + 7, marker.id],
+      "marker label position and number must match marker " + marker.id
+    );
     assert.equal(marker.review_status, "pending", "rendering must not approve a boundary");
   });
   assert.equal(manifest.approval.svg_rendered_composite_review, false, "automated rendering is not human visual approval");
@@ -86,11 +92,9 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
         throw new Error("Embedded SVG source request failed: " + response.status);
       }
       const bitmap = await createImageBitmap(await response.blob());
-      return {
-        url: sourceUrl.href,
-        width: bitmap.width,
-        height: bitmap.height
-      };
+      const dimensions = { width: bitmap.width, height: bitmap.height };
+      bitmap.close();
+      return { url: sourceUrl.href, ...dimensions };
     }, svgImage.href);
     assert.equal(
       rendered.url,
