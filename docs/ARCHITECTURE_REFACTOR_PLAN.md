@@ -1,6 +1,6 @@
 # ORBIT Architecture Refactor Plan
 
-**Status:** Phases 1–3 complete and CI-verified; Phase 4 feature integration is in progress.
+**Status:** Phases 1–4 complete and CI-verified; Phase 5 dependency management is next.
 **Baseline:** `main` at `e031eb5f94f57c4029277a67267c82c9185527e2` (2027-01-01).
 **Governing standard:** [Engineering Excellence Standard](ENGINEERING_EXCELLENCE_STANDARD.md).
 
@@ -79,7 +79,9 @@ Only create a shared helper when more than one real consumer needs it. Keep a fe
 
 ### Phase 4 — Integrate feature modules
 - Move one feature at a time, keeping its event wiring and screen behavior understandable.
-- **Status: in progress.** Age, calendar, date-time, trade, and weight UI/event wiring now live in cohesive feature modules. The app composes them through explicit dependencies; local date formatting is shared through `src/core/local-date.mjs`. Quality CI and CodeQL passed on `d48646ad6d63de3b6809275da61d2c58aefa1c46`, including browser checks for calendar month navigation/date differences and the date-time screen, plus direct trade- and weight-feature tests for pair labels, calculations, rate isolation, persistence, and invalid-input clearing.
+- **Status: complete and verified.** Age, calendar, date-time, trade, weight, history, and currency UI/event wiring now live in cohesive feature modules. The browser service-worker lifecycle is isolated in `src/platform/browser/service-worker.mjs`; the application entry point composes feature modules through explicit dependencies. Local date formatting remains shared through `src/core/local-date.mjs`.
+- Currency ownership includes currency selection/search, pair reversal, manual-rate conversion, contextual amount prompts, and saved-rate integration. History owns persistence, rendering, deletion, and CSV export. The browser platform module owns service-worker registration, update checks, and safe reload when a new worker takes control.
+- Quality CI passed on `1c174baeeb25d38a3e28d46edfa5c4de751131fa`: mission-integrity gate, regression suite, responsive browser checks, populated calculation formula browser checks, and screenshot artifact upload. CodeQL also passed on the same commit.
 - Keep navigation/bootstrap responsible for composition, not feature-specific calculations.
 - Ensure external market-reference failures cannot break offline calculators.
 
