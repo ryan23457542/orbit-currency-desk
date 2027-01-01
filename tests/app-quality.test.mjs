@@ -385,16 +385,16 @@ test("calculator inputs explain exactly what users should enter in each language
   ]) {
     assert.match(html, new RegExp('id="' + id + '"[^>]*data-i18n-placeholder="' + key + '"'));
   }
-  assert.match(html, /"amountINRPrompt":"ရူပီးငွေပမာဏ ထည့်ပါ"/);
-  assert.match(html, /"amountMMKPrompt":"မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ"/);
-  assert.match(html, /"manualRatePlaceholder":"ယနေ့ပေါက်ဈေးထည့်ပါ"/);
-  assert.match(html, /"manualRate":"ယနေ့ပေါက်ဈေး"/);
+  assert.equal(I18N.my.amountINRPrompt, "ရူပီးငွေပမာဏ ထည့်ပါ");
+  assert.equal(I18N.my.amountMMKPrompt, "မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ");
+  assert.equal(I18N.my.manualRatePlaceholder, "ယနေ့ပေါက်ဈေးထည့်ပါ");
+  assert.equal(I18N.my.manualRate, "ယနေ့ပေါက်ဈေး");
   assert.match(html, /function updateAmountPrompt\(\)/);
   assert.match(html, /updateAmountPrompt\(\)/);
   assert.doesNotMatch(html, /reverseRateLabel/);
   assert.match(html, /function updateWeightUnitCopy\(\)/);
   assert.ok(html.includes('id="weightUnit"'));
-  assert.match(html, /"tradeAmountPlaceholder":"ဝယ်ရောင်းမယ့် အရေအတွက်"/);
+  assert.equal(I18N.my.tradeAmountPlaceholder, "ဝယ်ရောင်းမယ့် အရေအတွက်");
 });
 
 
