@@ -117,5 +117,20 @@
       "Side views provide useful silhouette and attachment context for arms, torso depth, legs, and shoes.",
       "The reference does not establish exact hidden front-source pixels or authorize reconstruction."
     ]
+  },
+  "static_integrity_review": {
+    "status": "passed",
+    "reviewed_on": "2027-01-01",
+    "checks": {
+      "manifest_json_parses": true,
+      "source_blob_sha_matches_manifest": true,
+      "source_canvas_matches_svg_viewbox": true,
+      "svg_source_reference_matches_manifest_path": true,
+      "svg_marker_circle_count_matches_manifest": true,
+      "svg_marker_coordinates_match_manifest": true,
+      "svg_number_labels_match_marker_ids": true,
+      "marker_review_statuses_remain_pending": true
+    },
+    "note": "Structural consistency only. This does not render the SVG, inspect the combined artwork, approve boundaries, or validate layer pixels."
   }
 }
