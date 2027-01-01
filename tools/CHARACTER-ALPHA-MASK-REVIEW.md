@@ -19,6 +19,7 @@ Review outputs are written to `artifacts/character-alpha-review/`:
 - `*-mask.png`: exact binary support mask (`alpha > 0`).
 - `*-mask-alpha-gt-16.png`: separate conservative comparison candidate (`alpha > 16`).
 - `*-preview.png`: original artwork composited over a checkerboard.
+- `*-preview-light.png` and `*-preview-dark.png`: original artwork composited over solid light and dark backgrounds to expose edge halos and contrast loss.
 - `*-preview-alpha-gt-16.png`: threshold-candidate preview using the original soft alpha above 16.
 - `manifest.json`: dimensions, exact and thresholded support-pixel counts, the number/fraction removed by the threshold, bounding boxes, and pending review status.
 
@@ -31,7 +32,7 @@ write inside `assets/characters`.
 - Confirm Orbi, Milo, and Tiko retain their original colored rim-light edges.
 - Confirm Nora retains all four decorative stars as part of her complete silhouette.
 - Compare both support thresholds carefully: the >16 candidate removes faint alpha pixels and may trim legitimate low-opacity edge glow. Keep the exact soft-alpha export as the reference.
-- Inspect transparent gaps and antialiased edges; do not fill holes automatically.
+- Compare checkerboard, light, and dark previews to identify halos, faint edge loss, or contrast-dependent defects. Inspect transparent gaps and antialiased edges; do not fill holes automatically.
 - A successful extraction or passing test is not human approval and does not make
   these masks production-ready. The manifest deliberately remains
   `REVIEW_REQUIRED_NOT_PRODUCTION_APPROVED`.
