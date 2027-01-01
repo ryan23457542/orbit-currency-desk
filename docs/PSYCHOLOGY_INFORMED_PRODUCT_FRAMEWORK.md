@@ -1,7 +1,7 @@
 # ORBIT — Psychology-Informed Product & Experience Framework
 
 **Status:** Founder-directed product framework; evidence-informed design standard, subject to community research and expert review.  
-**Applies to:** Product strategy, information architecture, interaction design, visual system, language, characters, lessons, tasks, feedback, privacy, and engineering.  
+**Applies to:** Product strategy, information architecture, interaction design, visual system, language, lessons, tasks, feedback, privacy, and engineering.  
 **Related:** [Founder’s Mission](PRODUCT_MISSION.md) · [Roadmap](PRODUCT_ROADMAP.md) · [UX Design Standard](UX_DESIGN_STANDARD.md) · [Feature Scope & Research Brief](PRODUCT_SCOPE_AND_UX_RESEARCH_BRIEF.md)
 
 ## 1. Product promise
@@ -28,7 +28,7 @@ Product implications:
 - Let users choose language, pace, tools, and whether to open a lesson.
 - Explain what an action does before asking for it; provide undo, edit, and reset where appropriate.
 - Offer small, achievable tasks with useful feedback.
-- Use warm, respectful character guidance without pretending the character is a real friend or monitoring the user.
+- Use warm, respectful, non-anthropomorphic interface guidance without implying that the app is a person or monitoring the user.
 - Never use shame, guilt, streak loss, forced reminders, artificial scarcity, or social comparison to drive use.
 
 ### 2.2 Cognitive load and working memory
@@ -91,24 +91,15 @@ Every task should be designed with an appropriate opportunity for understanding,
 
 The utility result must never be delayed until a lesson is completed.
 
-## 4. Character system and behavior
+## 4. Non-anthropomorphic interface guidance
 
-Characters are consistent guides that make the interface feel welcoming. They are not decoration on every surface and must not compete with the task.
+ORBIT is a practical tool, not a person. Warmth should come from clear language, predictable behavior, respectful feedback, and user control—not simulated friendship or emotional dependence.
 
-| Character role | Purpose | Appropriate behavior |
-|---|---|---|
-| Welcome | Reduce first-use uncertainty | Introduce ORBIT briefly, explain language choice, then get out of the way |
-| Calculator Guide | Explain inputs and calculation logic | Point out the next useful action and explain units or rate direction |
-| Success | Confirm a completed task | Give brief, specific confirmation; avoid exaggerated praise |
-| Help | Support recovery and understanding | Explain what is missing and how to fix it without blame |
-
-Character rules:
-- Keep names, appearance, role, and voice consistent across all three languages.
-- Use short, warm, respectful language; avoid baby talk, condescension, or infantilizing older users.
-- Do not make a character interrupt, nag, guilt, or create urgency.
-- Use character illustrations sparingly; never let them reduce text contrast, touch space, or result visibility.
-- Provide a low-distraction mode or allow decorative character art to be minimized.
-- Do not imply that characters know personal circumstances or can observe activity outside the app.
+- Explain missing or invalid inputs without blame.
+- Keep optional explanations concise, relevant to the active calculation, and easy to ignore.
+- Confirm only outcomes that the application has actually verified.
+- Never imply that ORBIT knows personal circumstances or observes activity outside the app.
+- Never use guilt, shame, false intimacy, urgency, or pressure to return.
 
 ## 5. Tone and language system
 

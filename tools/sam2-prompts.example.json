@@ -1,9 +1,0 @@
-{
-  "schema_version": 1,
-  "characters": {
-    "orbi": { "point_coords": [], "point_labels": [], "box": null },
-    "milo": { "point_coords": [], "point_labels": [], "box": null },
-    "tiko": { "point_coords": [], "point_labels": [], "box": null },
-    "nora": { "point_coords": [], "point_labels": [], "box": null }
-  }
-}

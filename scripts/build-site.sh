@@ -12,7 +12,7 @@ fi
 rm -rf "$destination"
 mkdir -p "$destination"
 cp index.html styles.css manifest.webmanifest sw.js .nojekyll "$destination/"
-cp -R assets icons previews src "$destination/"
+cp -R icons "$destination/"
 sed -i "s/__ORBIT_BUILD_ID__/$build_id/g" "$destination/sw.js"
 
 test -s "$destination/index.html"
@@ -20,19 +20,14 @@ test -s "$destination/styles.css"
 test -s "$destination/manifest.webmanifest"
 test -s "$destination/sw.js"
 test -f "$destination/.nojekyll"
-test -d "$destination/assets"
 test -d "$destination/icons"
-test -d "$destination/src/characters/core"
-test -s "$destination/src/characters/core/character-contract.js"
-test -s "$destination/src/adapters/browser/character-screen-adapter.js"
-test -d "$destination/previews/pr-66"
 grep -Fq "$build_id" "$destination/sw.js"
 if grep -Fq "__ORBIT_BUILD_ID__" "$destination/sw.js"; then
   echo "Unstamped service-worker build placeholder remains" >&2
   exit 1
 fi
 
-for excluded in README.md SECURITY.md capacitor.config.ts package.json docs tests tools; do
+for excluded in README.md SECURITY.md capacitor.config.ts package.json docs tests tools previews; do
   if [[ -e "$destination/$excluded" ]]; then
     echo "Development-only path unexpectedly staged: $excluded" >&2
     exit 1

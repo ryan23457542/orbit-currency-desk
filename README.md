@@ -6,7 +6,6 @@ An offline-first everyday utility app for currency, weight and trade calculation
 
 ## Product direction and design standards
 
-- [Low-cost cloud GPU and phone-based SAM2 review workflow](docs/CLOUD_GPU_SAM2_WORKFLOW.md) — on-demand inference, protected phone access, provenance-checked review bundles, and explicit human-approval gates.
 - [Foundational Human Purpose & Engineering Guardrails](docs/FOUNDATIONAL_HUMAN_PURPOSE_AND_ENGINEERING_GUARDRAILS.md) — the founder-designated human-purpose source and mandatory implementation, review, testing, and release requirements. The original [verbatim conversation record](docs/conversation-records/2026-12-30-formula-and-human-understanding.txt) is preserved as the foundational source.
 
 - [Whole-Product Philosophy & Mobile Preview Standard](docs/PRODUCT_PHILOSOPHY_AND_MOBILE_PREVIEW_STANDARD.md) — the governing Help → Teach → Empower philosophy, psychology-informed engineering, evidence discipline, mobile-app-first web preview, and native-app transition gate.
@@ -14,9 +13,7 @@ An offline-first everyday utility app for currency, weight and trade calculation
 - [Founder’s Mission & Community Goal](docs/PRODUCT_MISSION.md) — who ORBIT serves and why it exists.
 - [Everyday Utility Product Roadmap](docs/PRODUCT_ROADMAP.md) — priorities for time, date, age, and later everyday tools.
 - [Human-Centered UX, Visual Design & Accessibility Standard](docs/UX_DESIGN_STANDARD.md) — evidence-informed rules for cognitive load, color, typography, layout, motion, accessibility, privacy, and usability testing.
-- [Living Character Companion — Milestone 1](docs/CHARACTER_LIVING_COMPANION_MILESTONE_1.md) — the first lightweight motion layer, interaction states, accessibility, and staged path toward richer character animation.
-- [Character System Architecture](docs/CHARACTER_SYSTEM_ARCHITECTURE.md) — independent character domains, shared contracts, behavior/emotional-state boundaries, and browser/Android adapter separation.
-- [Psychology-Informed Product & Experience Framework](docs/PSYCHOLOGY_INFORMED_PRODUCT_FRAMEWORK.md) — how motivation, cognitive load, self-efficacy, contextual learning, character behavior, tone, visual design, engineering, and ethical safeguards connect across ORBIT.
+- [Psychology-Informed Product & Experience Framework](docs/PSYCHOLOGY_INFORMED_PRODUCT_FRAMEWORK.md) — how motivation, cognitive load, self-efficacy, contextual learning, tone, visual design, engineering, and ethical safeguards connect across ORBIT.
 - [Defined Feature Scope & UX Research Brief](docs/PRODUCT_SCOPE_AND_UX_RESEARCH_BRIEF.md) — the six agreed tools grouped into Money & Trade, Personal & Dates, and Time, plus the app-wide UX audit and validation plan.
 - [Evidence-First Engineering & Debugging Standard](docs/ENGINEERING_DEBUGGING_STANDARD.md) — investigate root causes and search authoritative sources before changing code; then add regression coverage and verify the fix.
 

@@ -36,7 +36,7 @@ The requirement applies across all layers:
 - **Architecture and code:** domain boundaries, data flow, naming, abstractions, error paths, defaults, persistence, privacy, and maintainability.
 - **Logic and behavior:** calculations, assumptions, state transitions, automation, notifications, recovery, and consistency between results and explanations.
 - **Experience:** navigation, interaction, visual hierarchy, color, typography, placement, accessibility, localization, and mobile behavior.
-- **Identity and content:** brand voice, mascot personality and behavior, imagery, examples, learning content, and microcopy.
+- **Identity and content:** brand voice, brand voice and visual identity, imagery, examples, learning content, and microcopy.
 - **Quality and delivery:** research, tests, review, CI, previews, release gates, telemetry, and post-release evaluation.
 
 A change is not mission-aligned merely because it adds a lesson, tooltip, friendly illustration, or mission statement. Its actual behavior and consequences must support the human purpose.

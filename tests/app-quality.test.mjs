@@ -236,9 +236,6 @@ test("calendar screen, month navigation, and offline date tool are present",()=>
  assert.match(html,/function renderCalendar\(\)/);
  assert.match(html,/function refreshCalendarDifference\(\)/);
  assert.match(html,/data-go="calendar"/);
- assert.match(html,/character-screen-adapter\.js/);
- assert.match(html,/characterBrowserAdapter\.resolve\(screen\)/);
- assert.doesNotMatch(html,/const characterConfig=\{\s*home:/);
 });
 test("local history and weight settings tolerate unavailable storage", () => {
   assert.match(html, /const read=\(\)=>\{try\{const value=JSON\.parse\(localStorage\.getItem\("orbit-rates"\)/);
@@ -543,63 +540,6 @@ test("Myanmar date and calculation copy has room to wrap on narrow screens", () 
   assert.doesNotMatch(styles, /html\[lang="en"\]|html\[lang="hi"\]/);
 });
 
-test("optional artwork failures do not block service-worker installation", async () => {
-  const listeners = new Map();
-  let skippedWaiting = false;
-  const cached = [];
-  const cache = {
-    async addAll(paths) { cached.push(...paths); },
-    async add(path) {
-      if (path.includes("help-full.svg")) throw new Error("simulated optional asset failure");
-      cached.push(path);
-    }
-  };
-  const sandbox = {
-    URL,
-    Promise,
-    self: {
-      registration: { scope: "https://orbit.example/" },
-      addEventListener(name, handler) { listeners.set(name, handler); },
-      skipWaiting() { skippedWaiting = true; return Promise.resolve(); }
-    },
-    caches: { open: async () => cache }
-  };
-  vm.runInNewContext(serviceWorker, sandbox);
-  let installPromise;
-  listeners.get("install")({ waitUntil(promise) { installPromise = promise; } });
-  await installPromise;
-  assert.ok(skippedWaiting, "service worker should activate despite an optional artwork failure");
-  assert.ok(cached.includes("./index.html"), "core app shell should be cached");
-  assert.ok(!cached.includes("./assets/characters/help-full.svg"), "failed optional asset should be skipped");
-});
-
-
-test("mobile companion placement uses bounded layout work and never roams", () => {
-  const spotFinder = html.match(/function findCompanionSpot\(\)\{[\s\S]*?\n\}/)?.[0] || "";
-  assert.ok(spotFinder, "companion placement finder should exist");
-  const obstacleMeasurement = html.match(/function companionObstacleRects\(node\)\{[\s\S]*?\n\}/)?.[0] || "";
-  assert.match(obstacleMeasurement, /node\.getBoundingClientRect\(\)/);
-  assert.doesNotMatch(obstacleMeasurement, /range\.selectNodeContents\(node\)/,
-    "companion collision checks must protect the full label box, not only its text glyphs");
-  assert.match(html, /flatMap\(companionObstacleRects\)/);
-  assert.match(spotFinder, /y\+=24/);
-  assert.doesNotMatch(spotFinder, /y\+=8|x\+=8|candidates\.sort/);
-  const roam = html.match(/function scheduleCompanionRoam\(\)\{[\s\S]*?\n\}/)?.[0] || "";
-  assert.match(roam, /stays anchored/);
-  assert.doesNotMatch(roam, /findCompanionSpot\(\)/);
-});
-
-test("character gallery uses only static character artwork and companion entrance remains one-shot", () => {
- const styles=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
- assert.match(html,/class="character-gallery"/);
- assert.equal(html.includes("assets/mascots/"),false);
- assert.doesNotMatch(styles,/mascot|guide-mascot|home-mascot/);
- assert.match(styles,/\.virtual-companion-trigger img\.companion-enter/);
- assert.match(styles,/@keyframes companion-enter-once/);
- assert.match(html,/companionAvatar\.dataset\.enterPending="true"/);
-});
-
-
 test("stylesheet blocks and comments remain structurally valid", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const lines = css.split("\n");
@@ -650,13 +590,13 @@ test("production site staging includes only runtime files and stamps the verifie
     });
     for (const path of [
       "index.html", "styles.css", "manifest.webmanifest", "sw.js", ".nojekyll",
-      "assets", "icons/icon.svg", "previews/pr-66/index.html"
+      "icons/icon.svg"
     ]) {
       assert.ok(existsSync(join(destination, path)), "missing production site path: " + path);
     }
     for (const path of [
       "README.md", "SECURITY.md", "capacitor.config.ts", "package.json",
-      "docs", "tests", "tools"
+      "docs", "tests", "tools", "previews"
     ]) {
       assert.equal(existsSync(join(destination, path)), false, "development-only path staged: " + path);
     }
@@ -679,24 +619,3 @@ test("core calculators expose a concise worked calculation in the primary result
 });
 
 
-test("companion runtime derives identity and artwork from registered character profiles", () => {
-  const start = html.indexOf("function companionReact(");
-  const end = html.indexOf("\n}", start);
-  assert.ok(start >= 0 && end > start, "companion runtime should exist");
-  const runtime = html.slice(start, end);
-  assert.match(runtime, /config\.profile\.speaker/);
-  assert.match(runtime, /activeProfile\.name/);
-  assert.match(runtime, /activeProfile\.assetPath/);
-  assert.doesNotMatch(runtime, /const names=\{/);
-  assert.doesNotMatch(runtime, /assets\/characters\/(?:Milo|Nora|Orbi|Tiko)\//);
-});
-
-test("companion interaction copy avoids surveillance and false claims of internal cognition", () => {
-  const start = html.indexOf("const companionInteractionCopy=");
-  const end = html.indexOf("\n};", start);
-  assert.ok(start >= 0 && end > start, "companion interaction copy should exist");
-  const copy = html.slice(start, end);
-  assert.doesNotMatch(copy, /\bwatch(?:ing)?\b|\bmonitor(?:ing)?\b|စောင့်ကြည့်|လိုက်ကြည့်|တွက်ကြည့်နေပါတယ်/i);
-  assert.match(copy, /Take your time\. I can help with this step\./);
-  assert.match(copy, /ကိန်းဂဏန်းတွေကို တစ်ဆင့်ချင်း စစ်ကြည့်ရအောင်။/);
-});

@@ -208,7 +208,7 @@ Use voluntary, privacy-preserving task research. Do not infer learning from time
 
 ### Whole-product application
 
-This philosophy governs product strategy, feature scope, information architecture, interaction flows, visual hierarchy, microcopy, localization, learning content, character behavior, brand identity, data handling, architecture, domain logic, code quality, tests, and release decisions. It is not a visual layer or a standalone educational feature.
+This philosophy governs product strategy, feature scope, information architecture, interaction flows, visual hierarchy, microcopy, localization, learning content, interaction behavior, brand identity, data handling, architecture, domain logic, code quality, tests, and release decisions. It is not a visual layer or a standalone educational feature.
 
 Psychology and learning science are foundational design inputs throughout implementation. Apply relevant evidence from psychology, cognitive science, behavioral science, education, and human-computer interaction as testable hypotheses. Search and critically assess primary research, reputable expert discussion, standards, and current evidence; record limitations and conflicting findings. Do not cite a theory as proof that a particular interface will work for every user.
 

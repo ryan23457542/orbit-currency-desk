@@ -1,12 +1,12 @@
 # ORBIT Psychology-Informed UX Implementation Standard
 
 **Status:** Product design and implementation guardrails for the web/PWA.
-**Scope:** Everyday utility tasks, calculator comprehension, language confidence, error recovery, mascot interactions, and accessibility.
+**Scope:** Everyday utility tasks, calculator comprehension, language confidence, error recovery, optional explanations and accessibility, and accessibility.
 **Evidence stance:** These are evidence-informed design hypotheses, not clinical interventions or guarantees of behavioral outcomes. Validate them with representative users and task observations.
 
 ## 1. Product outcome
 
-ORBIT should help people complete everyday tasks accurately, understand what a result means, and feel able to repeat the task independently. The goal is not to maximize time in the app, mascot interaction, notifications, or return frequency.
+ORBIT should help people complete everyday tasks accurately, understand what a result means, and feel able to repeat the task independently. The goal is not to maximize time in the app, optional explanation, notifications, or return frequency.
 
 Prioritize:
 1. Task completion and correctness.
@@ -19,7 +19,7 @@ Prioritize:
 
 | Principle | Design implication in ORBIT | How to validate |
 |---|---|---|
-| Cognitive load and working-memory limits | One primary instruction at a time; group related inputs; avoid competing mascot speech bubbles and repeated prompts. | Observe hesitation, missed fields, and task completion time without treating speed as the only success measure. |
+| Cognitive load and working-memory limits | One primary instruction at a time; group related inputs; avoid competing prompts and repeated instructions. | Observe hesitation, missed fields, and task completion time without treating speed as the only success measure. |
 | Progressive disclosure | Keep the calculator immediately usable; put “Why this result?” and deeper examples behind optional controls. | Check whether users can complete the task without opening explanations and can find them when needed. |
 | Autonomy-supportive design | Make help dismissible and reopenable; do not force onboarding, practice, streaks, or notifications. | Ask whether users felt in control and could skip help without losing functionality. |
 | Competence and informative feedback | Explain what the result is based on and what to correct, not generic praise or blame. | Ask users to explain the result and identify the next step after an error. |
@@ -41,25 +41,22 @@ Psychology-informed design applies to the spatial interface, not only copy and i
 | Responsive density | Excessive compression can make labels and controls hard to distinguish; excessive stacking creates unnecessary scrolling. | Use compact multi-column home tool cards when there is room, but let calculator fields reflow when a narrow card cannot support side-by-side controls. Never shrink text to force a layout. |
 | Visual emphasis | Emphasis should communicate importance, not manufacture urgency. | Give entered values and calculated results clear contrast; keep helper copy and secondary metadata quieter. Do not use alarm-like color for ordinary states. |
 | Spatial memory | People benefit when a label remains close to the value it qualifies. | Keep selected unit beside or immediately above unit-dependent values; keep currency codes and rate direction near the amount and result. |
-| Companion placement | A helper that covers the task creates divided attention and blocks agency. | Keep the floating companion away from inputs, result values, keyboard, bottom navigation, and screen-reader focus. Dismissal must not change calculator layout or function. |
+| Spatial clarity | Overlays that cover a task create divided attention and block agency. | Keep optional notices and dialogs away from inputs, result values, keyboard, bottom navigation, and screen-reader focus. Closing them must not change calculator layout or function. |
 | Touch and reach | Controls need enough room to be targeted reliably, especially on small phones. | Preserve comfortable touch targets and safe-area spacing; test one-handed reach and keyboard-visible states on physical devices. |
 
 ### Layout audit order
 
-Review each screen in this order: (1) task purpose and primary action, (2) information grouping and reading order, (3) responsive layout and text reflow, (4) visual hierarchy and color meaning, (5) companion/navigation collision, and (6) keyboard, screen-reader, and reduced-motion behavior.
+Review each screen in this order: (1) task purpose and primary action, (2) information grouping and reading order, (3) responsive layout and text reflow, (4) visual hierarchy and color meaning, (5) overlay/navigation collision, and (6) keyboard, screen-reader, and reduced-motion behavior.
 
 A layout change is not successful merely because it looks cleaner. It must also preserve calculation correctness, make relationships easier to understand, avoid hiding information, and remain usable in English, Myanmar, and Hindi.
 
-## 4. Mascot interaction rules
+## 4. Optional explanation and help
 
-- Keep the four original mascot designs unchanged.
-- Keep the four static role cards separate from the contextual character dock and floating virtual companion.
-- Select one speaker per message. A proxy must identify itself and must not impersonate the specialist.
-- Keep dialogue short and task-relevant. The calculation remains available if all character UI is dismissed.
-- Do not animate on every keystroke or repeatedly celebrate routine edits.
-- Never use guilt, shame, false intimacy, urgency, or claims that a character monitors the user.
-- Respect reduced-motion preferences. Provide a low-distraction path that preserves the actual help text.
-- Never let a character cover an input, result, keyboard, navigation, or accessibility control.
+- Keep worked calculations and explanations optional, concise, and derived from the active calculation state.
+- Do not force tutorials, help prompts, practice, or onboarding before a user can complete a task.
+- Explain invalid inputs in plain language and preserve unrelated entered values.
+- Respect reduced-motion preferences and avoid decorative motion that competes with task completion.
+- Never let notices, dialogs, or help content obscure an input, result, keyboard, navigation, or accessibility control.
 
 ## 5. “Why this result?” explanation contract
 
@@ -90,19 +87,19 @@ Show the formula: (sell price − buy price) × quantity. State that the estimat
 
 ## 7. What not to optimize
 
-Do not use session length, number of mascot taps, daily opens, streaks, notification response, or animation views as proxies for user benefit. Avoid manipulative scarcity, social comparison, guilt, variable rewards, or forced practice.
+Do not use session length, number of decorative interactions, daily opens, streaks, notification response, or animation views as proxies for user benefit. Avoid manipulative scarcity, social comparison, guilt, variable rewards, or forced practice.
 
 ## 8. Validation protocol
 
 Test with people who use English, Myanmar, and Hindi, including varied ages, literacy levels, and device familiarity.
 
 For each core task, observe:
-- Can the person finish without reading mascot dialogue?
+- Can the person finish without opening an optional explanation?
 - Can they identify the source and target currency and explain rate direction?
 - Can they explain the selected weight unit and why both price and quantity use it?
 - Can they explain what a P/L estimate includes and excludes?
 - Can they recover from an invalid value without losing unrelated input?
-- Can they dismiss and reopen help?
+- Can they skip optional help without losing functionality?
 - Does the UI remain usable at 320 CSS pixels and 200% text enlargement?
 - Does reduced motion remove nonessential movement without removing information?
 
@@ -114,7 +111,6 @@ Use task success, input errors, comprehension, and user-reported control as prim
 2. Resolve any outstanding CI/check annotations and maintain regression coverage.
 3. Implement the optional “Why this result?” panel from live calculator state, beginning with currency, then weight, then P/L.
 4. Add tests for formula direction, selected unit, fee/tax caveats, incomplete inputs, localization, dismissal, and accessibility.
-5. Add the character gallery only after the calculation explanation is stable.
 6. Validate all three languages and physical Android devices before release.
 
 **Release gate:** No merge or production release without founder approval. No Android APK/native build until the web/PWA is satisfactory and explicitly approved.
