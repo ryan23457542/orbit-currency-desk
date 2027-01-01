@@ -32,17 +32,14 @@ jobs:
         run: npm test
       - name: Build production Pages staging output
         run: ORBIT_BUILD_ID="$GITHUB_SHA" bash scripts/build-site.sh _site
-      - name: Install pinned browser test runner
-        run: npm install --no-save --package-lock=false playwright@1.56.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Install Myanmar and Devanagari fonts for localized screenshot review
+      - name: Install Myanmar font for localized screenshot review
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-core
           sudo fc-cache -f
           fc-match "Noto Sans Myanmar" | grep -qi "Noto Sans Myanmar"
-          fc-match "Noto Sans Devanagari" | grep -qi "Noto Sans Devanagari"
       - name: Start local app server
         run: |
           cd _site
