@@ -1,7 +1,7 @@
 # ORBIT — Whole-Product Philosophy & Mobile Preview Standard
 
 **Status:** Founder-directed governing product and development standard  
-**Applies to:** Product strategy, feature scope, UX, learning, brand, mascot/character system, architecture, code, data, tests, and release decisions  
+**Applies to:** Product strategy, feature scope, UX, learning, brand, illustration and character system (historical scope; removed from the current app), architecture, code, data, tests, and release decisions  
 **Related:** [Founder’s Mission](PRODUCT_MISSION.md) · [Psychology-Informed Framework](PSYCHOLOGY_INFORMED_PRODUCT_FRAMEWORK.md) · [UX Standard](UX_DESIGN_STANDARD.md) · [Feature Scope & Research Brief](PRODUCT_SCOPE_AND_UX_RESEARCH_BRIEF.md) · [Roadmap](PRODUCT_ROADMAP.md)
 
 ## 0. Foundational human-purpose authority
@@ -45,7 +45,7 @@ Psychology is not a decorative UX layer. It must inform the complete product lif
 - Product goals, feature selection, and requirements.
 - Information architecture, navigation, interaction patterns, and visual hierarchy.
 - Language, localization, microcopy, learning content, and feedback.
-- Character/mascot role, personality, timing, and behavior.
+- Visual identity and illustration choices, while keeping task comprehension and user agency primary.
 - Domain models, calculation logic, defaults, state transitions, error handling, and data persistence.
 - Architecture, code structure, automated tests, accessibility, and release criteria.
 
@@ -163,7 +163,7 @@ This explicitly includes:
 - **Features and functions:** purpose, sequencing, defaults, availability, discoverability, timing, feedback, and whether a function supports or undermines user autonomy and learning.
 - **Logic and behavior:** calculation models, state transitions, recommendations, automation, notifications, persistence, error handling, and the mental model users form about what the system is doing.
 - **Architecture and code:** whether internal structures make behavior reliable, explainable, consistent, testable, reversible, and accessible. Psychology-informed implementation is not limited to visible screens.
-- **Content and identity:** language, microcopy, learning materials, brand identity, character design, mascot personality, and character timing/behavior.
+- **Content and identity:** language, microcopy, learning materials, brand identity, visual identity, imagery, and interaction behavior.
 
 For example, deciding where a currency conversion function belongs is not just a layout preference. Examine users' real tasks, expectations, visual scanning patterns, familiar conventions, cognitive demands, and the relationship between that function and related actions. Then propose and test the placement. Similarly, a UI element should communicate its purpose through a recognizable mental model and clear visual cues, rather than relying on users to guess or memorize instructions.
 
