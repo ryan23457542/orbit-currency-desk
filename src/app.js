@@ -7,7 +7,7 @@ import { initializeAgeFeature } from "./features/age/ui.mjs";
 import { initializeDateTimeFeature } from "./features/datetime/ui.mjs";
 import { I18N } from "./i18n/catalog.mjs";
 import { formatNumber as fmt, formatAmountWords } from "./core/format.mjs";
-import { readStoredJson, writeStoredJson, readStoredValue, writeStoredValue } from "./core/storage.mjs";
+import { readStoredValue, writeStoredValue } from "./core/storage.mjs";
 
 const $=id=>document.getElementById(id);
 let language=(()=>{try{const saved=readStoredValue("orbit-language");return ["en","my"].includes(saved)?saved:"en"}catch(error){return "en"}})();
@@ -37,7 +37,6 @@ const weightFeature=initializeWeightFeature({
  amountWords
 });
 const loadWeightSettings=weightFeature.loadSettings;
-const saveWeightSettings=weightFeature.saveSettings;
 const updateWeightUnitCopy=weightFeature.updateUnitCopy;
 const calcWeight=weightFeature.calculate;
 const historyFeature=initializeHistoryFeature({
