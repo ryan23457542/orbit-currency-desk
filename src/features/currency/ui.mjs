@@ -81,7 +81,7 @@ export function initializeCurrencyFeature({
   let manualRateReversed = false;
   let pickerTarget = null;
   let pickerReturnFocus = null;
-  let activePair = { from: $("from").value, to: $("to").value };
+  let activePair = null;
 
   function status(message, kind = "") {
     $("rateStatus").textContent = message;
@@ -269,6 +269,7 @@ export function initializeCurrencyFeature({
   }
   $("from").value = "INR";
   $("to").value = "MMK";
+  activePair = { from: $("from").value, to: $("to").value };
   updateCurrencyButtons();
 
   $("fromPicker").onclick = () => openCurrencyPicker("from");
