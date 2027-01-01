@@ -4,6 +4,8 @@ node_modules/
 # Generated static-site and Android packaging output
 _site/
 www/
+# Generated Capacitor project while native Android work is deferred.
+# Remove this ignore if android/ becomes maintained first-party source.
 android/
 coverage/
 playwright-report/
