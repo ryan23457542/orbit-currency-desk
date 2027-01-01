@@ -4,7 +4,7 @@
 **Repository:** `ryan23457542/orbit-currency-desk`  
 **Default branch:** `main`  
 **Main baseline:** `47e5d58cea05dc468dc5210b25e5d2e00e133bf0`  
-**Status:** Initial audit recorded; repository-controlled improvements are proposed in PR #174. Administrative settings and remote branch cleanup remain access-limited.
+**Status:** PR #174 is merged. Repository-controlled hardening and the repository-level merge/branch settings below have been read back and verified on 2027-01-01. Remote branch deletion remains unavailable through the current connection.
 
 This document records observable repository state and separates verified facts from settings that could not be inspected. It is not a claim that every GitHub account-level or repository-level setting has been changed.
 
@@ -18,7 +18,7 @@ Verified through the GitHub repository API:
 - No repository description or topics are currently set.
 - No GitHub Releases are published.
 - No license is declared in repository metadata. Do not add a license without an explicit owner decision.
-- The root did not previously contain a `.gitignore` or `CONTRIBUTING.md`; both are proposed in PR #174.
+- The root now contains `.gitignore` and `CONTRIBUTING.md`, added by merged PR #174.
 - `SECURITY.md`, a pull-request template, Dependabot configuration, package manifest, and lockfile are present.
 
 ## 2. Main branch protection
@@ -40,17 +40,17 @@ Verified rules:
 
 The zero-approval setting is not automatically a defect for a repository maintained by one owner: a mandatory second approval would block the owner from merging their own work. If additional maintainers are added later, revisit a one-approval policy and CODEOWNERS together.
 
-Repository metadata also reports that merge commits and rebase merges are enabled globally, even though the main ruleset permits squash only. Align those repository-level merge toggles with the ruleset when administrative access is available.
+Repository metadata was re-read after PR #174: squash merging is enabled; merge commits and rebase merging are disabled. The repository-level settings now agree with the main ruleset.
 
 ## 3. Branch inventory and pull-request hygiene
 
-At the audit snapshot, GitHub returned **165 branch references**, including `main`; only `main` is marked protected. The other 164 are topic or historical branches from earlier feature, accessibility, character, SAM2, Android, research, and maintenance work.
+The original audit snapshot contained **165 branch references**. A fresh inventory after PR #174 returned **164 branch references**, including `main`; only `main` is marked protected. The other 163 are topic or historical branches from earlier feature, accessibility, character, SAM2, Android, research, and maintenance work.
 
 Character System work is no longer in active product scope after PR #170. Draft PRs #166, #167, and #168 were closed with an explanation that the work is superseded. Their remote branch references were not deleted.
 
-Do not delete every non-main branch blindly. First identify branches with open PRs, unmerged commits, unique useful work, or references from active automation. Prefer short-lived branches and enable automatic deletion of merged PR branches when repository settings can be administered.
+Do not delete every non-main branch blindly. First identify branches with open PRs, unmerged commits, unique useful work, or references from active automation. The repository now has automatic deletion of merged PR head branches enabled. A fresh check found no open PRs; remote deletion of historical branches still requires a supported ref-deletion action.
 
-The repository currently reports `delete_branch_on_merge=false`. The ruleset prevents deletion of `main`, so automatic deletion of merged topic branches can be enabled independently without weakening main protection.
+The repository currently reports `delete_branch_on_merge=true`. The active ruleset continues to protect `main` from deletion, so automatic deletion applies to merged PR head branches without weakening main protection.
 
 ## 4. GitHub Actions and CI/CD
 
@@ -61,9 +61,9 @@ The active workflow design has clear separation:
 - **Pages:** deployment occurs only after a successful Quality workflow run for a push to `main`; the deploy job uses Pages write and OIDC identity-token permissions.
 - **Android:** manual dispatch only. Native packaging is deferred until the founder explicitly authorizes it.
 
-The obsolete `dependency-lockfile-preview.yml` workflow was tied to the temporary `refactor/architecture-clean-main` branch. It requested `contents: write`, pushed commits to that branch, and built an APK. Its removal is proposed in PR #174.
+The obsolete `dependency-lockfile-preview.yml` workflow was tied to the temporary `refactor/architecture-clean-main` branch. It requested `contents: write`, pushed commits to that branch, and built an APK. It was removed by merged PR #174.
 
-PR #174 also proposes full-SHA action pinning, a fixed Ubuntu runner, job timeout, non-cancelling Android build concurrency, `persist-credentials: false` on checkout steps that do not need to push, and a SHA-256 checksum alongside any future manually produced APK. The Quality screenshot artifact retention remains 14 days. The Android workflow is not dispatched by this audit.
+Merged PR #174 applies full-SHA action pinning, a fixed Ubuntu runner, job timeouts, non-cancelling Android build concurrency, `persist-credentials: false` on checkout steps that do not need to push, and a SHA-256 checksum alongside any future manually produced APK. The Quality screenshot artifact retention remains 14 days. The Android workflow is not dispatched by this audit.
 
 All current external Action references are being pinned to full commit SHAs. GitHub also documents a workflow dependency lockfile that can pin transitive Action dependencies, but its current documentation lists GitHub Enterprise Cloud as the required plan; this personal repository's entitlement was not verified, so the audit does not assume that feature is available. Full-SHA pinning remains the practical baseline. See [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles).\n\nWorkflow files inspected do not require repository secrets for the current web/PWA deployment. Pages uses GitHub's OIDC deployment flow. The repository's actual secret inventory and Actions-level restrictions are not visible through the current connection.
 
@@ -87,7 +87,7 @@ Most storage is repeated screenshot evidence. PR #174 keeps the Quality screensh
 - The current main CI has passed dependency audit with zero reported vulnerabilities.
 - CodeQL is active and required by the main ruleset.
 - `SECURITY.md` documents private vulnerability reporting when available.
-- Workflow files use explicit permission blocks; the former temporary workflow with `contents: write` is proposed for removal.
+- Workflow files use explicit permission blocks; the former temporary workflow with `contents: write` has been removed.
 - The new root `.gitignore` protects local environment files, signing material, generated Android/web output, test output, and local build products.
 
 No `secrets.*` or `GITHUB_TOKEN` references were found in the workflow files inspected. This does not prove that the GitHub secret store is empty or that no historical secret was ever committed. Repository secret inventory, secret-scanning alert state, push-protection state, and default Actions token policy require settings/security access and were not verified.
@@ -98,16 +98,14 @@ For this public repository, confirm the status of secret scanning and push prote
 
 These actions are identified but cannot be performed by the currently connected GitHub integration, which can read repository data and manage code/PRs but cannot administer repository settings, read secrets, or delete remote refs:
 
-1. Enable **delete head branches on merge**.
-2. Align repository merge toggles with the main ruleset: keep squash enabled; disable merge commits and rebase merging.
-3. Review repository Actions settings: default `GITHUB_TOKEN` permissions should be read-only; restrict allowed Actions to the required trusted publishers/actions; review fork-PR workflow policy.
-4. Review repository and environment secrets, remove unused credentials, and keep deployment credentials short-lived.
-5. Confirm secret scanning and push protection; enable private vulnerability reporting if available.
-6. Set a sensible repository-wide Actions artifact/log retention period, then remove old artifacts that are no longer needed.
-7. Review the 163 non-main branch refs and delete only branches proven merged or obsolete after checking open PRs and unique commits.
-8. Decide whether the public project should declare an open-source license. This is an owner/legal choice, not a technical default.
-9. Add a concise repository description and relevant topics.
-10. Decide whether a formal versioned release process is needed; there are currently no GitHub Releases.
+1. Review repository Actions settings: default `GITHUB_TOKEN` permissions should be read-only; restrict allowed Actions to required trusted publishers/actions; review fork-PR workflow policy.
+2. Review repository and environment secrets, remove unused credentials, and keep deployment credentials short-lived.
+3. Confirm secret scanning and push protection; enable private vulnerability reporting if available.
+4. Set a sensible repository-wide Actions artifact/log retention period, then remove old artifacts that are no longer needed.
+5. Review the 163 non-main branch refs and delete only branches proven merged or obsolete after checking open PRs and unique commits. The current connection has no remote branch-deletion action, so no historical branch refs were deleted in this pass.
+6. Decide whether the public project should declare an open-source license. This is an owner/legal choice, not a technical default.
+7. Add a concise repository description and relevant topics.
+8. Decide whether a formal versioned release process is needed; there are currently no GitHub Releases.
 
 ## 8. Official references
 
