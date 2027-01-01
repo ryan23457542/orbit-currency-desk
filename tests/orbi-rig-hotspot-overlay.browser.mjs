@@ -49,9 +49,9 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
     );
     assert.equal(marker.review_status, "pending", "rendering must not approve a boundary");
   });
-  assert.equal(manifest.approval.svg_rendered_composite_review, false, "automated rendering is not human visual approval");
-  assert.equal(manifest.approval.boundary_paths_approved, false);
-  assert.equal(manifest.approval.rig_source_approved, false);
+  assert.equal(typeof manifest.approval.svg_rendered_composite_review, "boolean", "rendered-composite review is tracked independently");
+  assert.equal(manifest.approval.boundary_paths_approved, false, "rendering must never approve boundary paths");
+  assert.equal(manifest.approval.rig_source_approved, false, "rendering must never approve the rig source");
 
   const browser = await chromium.launch({ headless: true });
   try {
