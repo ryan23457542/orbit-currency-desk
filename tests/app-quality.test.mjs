@@ -18,7 +18,7 @@ const expectedScreens = [
 ];
 
 test("all primary screens exist exactly once and are top-level siblings", () => {
-  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  const ids = [...markup.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length, "HTML contains duplicate IDs");
   for (const id of expectedScreens) {
     assert.equal(ids.filter((value) => value === id).length, 1, "Missing or duplicated screen: " + id);
@@ -26,7 +26,7 @@ test("all primary screens exist exactly once and are top-level siblings", () => 
 
   const stack = [];
   const screenParents = new Map();
-  for (const match of html.matchAll(/<\/?section\b[^>]*>/gi)) {
+  for (const match of markup.matchAll(/<\/?section\b[^>]*>/gi)) {
     const token = match[0];
     if (token.startsWith("</")) {
       assert.ok(stack.length, "Unexpected closing section tag");
@@ -43,12 +43,12 @@ test("all primary screens exist exactly once and are top-level siblings", () => 
 });
 
 test("every navigation target points to an existing screen", () => {
-  const targets = [...html.matchAll(/data-go="([^"]+)"/g)].map((m) => m[1]);
+  const targets = [...markup.matchAll(/data-go="([^"]+)"/g)].map((m) => m[1]);
   for (const target of targets) assert.ok(html.includes('id="screen-' + target + '"'), "Missing screen for nav target: " + target);
 });
 
 test("external runtime scripts load in order and parse without syntax errors", () => {
-  assert.deepEqual([...markup.matchAll(/<script\\s+src="([^"]+)"\\s*>/gi)].map((match) => match[1]), ["./src/onboarding.js", "./src/app.js"]);
+  assert.deepEqual([...markup.matchAll(/<script\s+src="([^"]+)"\s*>/gi)].map((match) => match[1]), ["./src/onboarding.js", "./src/app.js"]);
   assert.doesNotThrow(() => new Function(onboardingRuntime), "Onboarding runtime has a syntax error");
   assert.doesNotThrow(() => new Function(appRuntime), "Application runtime has a syntax error");
 });
