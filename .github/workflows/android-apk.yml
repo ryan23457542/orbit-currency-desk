@@ -24,12 +24,17 @@ jobs:
         run: |
           mkdir -p www/icons www/src
           cp index.html styles.css manifest.webmanifest sw.js www/
-          cp src/onboarding.js src/app.js www/src/
+          cp -R src/. www/src/
           cp icons/icon.svg www/icons/
           test -s www/index.html
           test -s www/styles.css
           test -s www/src/onboarding.js
           test -s www/src/app.js
+          test -s www/src/features/currency/calculation.mjs
+          test -s www/src/features/weight/calculation.mjs
+          test -s www/src/features/trade/calculation.mjs
+          test -s www/src/features/age/calculation.mjs
+          test -s www/src/features/calendar/date-math.mjs
       - name: Generate Android project
         run: npx cap add android
       - name: Sync web app
