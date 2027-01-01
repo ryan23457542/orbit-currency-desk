@@ -11,7 +11,7 @@
 3. **Understandability must be testable.** Users should be able to identify inputs, units, rate direction, result meaning, and next steps.
 4. **Capability growth must be real.** Do not claim progress from animations, badges, time spent, or repeated visits. Measure task success, error reduction, independent completion, and transfer to a new but comparable task.
 5. **Autonomy over engagement.** No guilt, shame, coercive reminders, streak loss, artificial urgency, or pressure to return.
-6. **Digital companion boundary.** ORBIT is a tool, not a person. Warmth and mascot presence must not imply human love, loyalty, emotional reciprocity, or replacement of human relationships.
+6. **Non-anthropomorphic boundary.** ORBIT is a tool, not a person. Interface warmth must not imply human love, loyalty, emotional reciprocity, or replacement of human relationships.
 7. **Inclusive by evidence, not stereotype.** Validate with people across ages, languages, literacy, abilities, devices, and connectivity conditions; do not assume needs from group identity.
 8. **Privacy and control.** Explain local storage and online dependencies; make reset, edit, and deletion behavior clear.
 9. **Honest evidence.** Distinguish published research, expert consultation, community feedback, and internal hypotheses. Never claim psychologist review or clinical validation unless it occurred.
@@ -29,7 +29,7 @@
 | Offline & PWA | sw.js, manifest.webmanifest | Do core tools work offline? Are cache updates deterministic and recoverable? |
 | Accessibility | semantic HTML, keyboard, screen readers, responsive layouts | Can users complete core tasks with keyboard, assistive technology, zoom, and small screens? |
 | Quality & release | tests, package.json, GitHub Actions | Do tests verify behavior rather than fragile source patterns? Does deployment match the tested commit? |
-| Companion behavior | welcome, guide, success, help roles | Is warmth supportive without anthropomorphism, dependency, manipulation, or false reassurance? |
+| Guidance and feedback | labels, explanations, validation, status messages | Is help supportive without anthropomorphism, dependency, manipulation, or false reassurance? |
 
 ## 3. Evidence framework
 
@@ -77,14 +77,12 @@ Do not infer learning from retention, daily visits, session length, mascot inter
 
 For each test, define the task, participant context, sample size, success criteria, observed errors, and limitations. Small friend-group testing is useful formative feedback, not representative population proof.
 
-## 5. Safe and ethical companion design
+## 5. Safe and ethical interface feedback
 
-- Characters may welcome, explain, celebrate verified task completion, and offer help.
-- Characters must not claim to miss, love, need, wait for, or feel abandoned by the user.
-- No messages implying that ORBIT is the user's only support or a substitute for people.
-- No guilt for absence, streaks, social comparison, artificial scarcity, or pressure to keep using the app.
-- Keep help dismissible and optional; preserve user choice and control.
-- Praise specific actions or demonstrated understanding, not unsupported traits or outcomes.
+- ORBIT must not present itself as a human being, friend, therapist, or substitute for human support.
+- Keep explanations optional and task-relevant; preserve user choice and control.
+- Confirm only specific actions or outcomes that the application has verified.
+- Do not use guilt, shame, false intimacy, artificial urgency, or pressure to return.
 - When uncertain, state uncertainty plainly and avoid overconfident reassurance.
 
 ## 6. Implementation sequence
@@ -105,7 +103,7 @@ For each test, define the task, participant context, sample size, success criter
 - Add behavioral unit and integration tests before changing user-facing behavior.
 
 ### Phase 3 — Experience redesign
-- Redesign navigation, information hierarchy, labels, feedback, empty/error states, help, and character behavior.
+- Redesign navigation, information hierarchy, labels, feedback, empty/error states, help, and interaction behavior.
 - Validate language parity in English, Myanmar, and Hindi.
 - Test small screens, low-end devices, keyboard, screen readers, zoom, and reduced motion.
 
