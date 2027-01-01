@@ -413,7 +413,7 @@ test("calculator inputs explain exactly what users should enter in each language
   assert.match(html, /function updateAmountPrompt\(\)/);
   assert.match(html, /updateAmountPrompt\(\)/);
   assert.doesNotMatch(html, /reverseRateLabel/);
-  assert.match(html, /function updateWeightUnitCopy\(\)/);
+  assert.match(weightFeatureSource, /function updateUnitCopy\(\)/);
   assert.ok(html.includes('id="weightUnit"'));
   assert.equal(I18N.my.tradeAmountPlaceholder, "ဝယ်ရောင်းမယ့် အရေအတွက်");
 });
