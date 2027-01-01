@@ -109,7 +109,7 @@ test("every visible translation key exists in English and Myanmar", () => {
     ...[...html.matchAll(/data-i18n-aria="([^"]+)"/g)].map((m) => m[1]),
     ...[...html.matchAll(/\btr\("([^"]+)"\)/g)].map((m) => m[1])
   ];
-  for (const language of ["en", "my"]) {
+  for (const language of ["en", "my", "hi"]) {
     for (const key of keys) assert.ok(dictionary[language]?.[key], "Missing " + language + " translation: " + key);
   }
 });
@@ -495,7 +495,9 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   assert.equal(calculateWeightTotal(100, ""), null);
   assert.equal(calculateWeightTotal(-1, 2), null);
   assert.equal(calculateWeightTotal(1e308, 1e308), null);
-  assert.equal(formatNumber(1.123456789), Number(1.123456789).toLocaleString(undefined, { maximumFractionDigits: 7 }));
+  assert.equal(formatNumber(1.123456789, "en"), Number(1.123456789).toLocaleString("en-IN", { maximumFractionDigits: 7 }));
+  assert.equal(formatNumber(1234567, "hi"), "12,34,567");
+  assert.equal(formatNumber(1234567, "my"), Number(1234567).toLocaleString("my-MM", { maximumFractionDigits: 7 }));
   assert.equal(dictionary.my.unitPriceInput, "၁ ကီလိုရောင်းဈေး");
   assert.equal(dictionary.my.weightOwnRateLabel, "၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ");
   const weightStart = html.indexOf('<section class="screen" id="screen-weight">');
@@ -629,3 +631,14 @@ test("core calculators expose a concise worked calculation in the primary result
 });
 
 
+
+
+test("Hindi localization covers every catalog key and all language entry points", () => {
+  assert.deepEqual(Object.keys(I18N.en).sort(), Object.keys(I18N.hi).sort(), "Hindi catalog must translate every English key");
+  assert.match(markup, /data-language="hi"/);
+  assert.match(markup, /<option value="hi">हिन्दी<\\/option>/);
+  assert.match(onboardingRuntime, /"hi"/);
+  assert.match(appRuntime, /"hi"/);
+  assert.equal(I18N.hi.navHome, "होम");
+  assert.equal(I18N.hi.calendarDays, "{days} दिन");
+});
