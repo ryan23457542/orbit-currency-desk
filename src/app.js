@@ -1,4 +1,4 @@
-import { convertByManualRate } from "./features/currency/calculation.mjs";
+import { initializeCurrencyFeature } from "./features/currency/ui.mjs";
 import { initializeWeightFeature } from "./features/weight/ui.mjs";
 import { initializeHistoryFeature } from "./features/history/ui.mjs";
 import { initializeTradeFeature } from "./features/trade/ui.mjs";
@@ -19,133 +19,17 @@ function applyLanguage(){
  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{el.placeholder=tr(el.dataset.i18nPlaceholder)});
  document.querySelectorAll("[data-i18n-aria]").forEach(el=>{el.setAttribute("aria-label",tr(el.dataset.i18nAria))});
  $("weightHelp").textContent=tr("weightHelp");
- updateAmountPrompt();
+ currencyFeature.updateAmountPrompt();
  $("manualRateLabel").textContent=tr("manualRate");
  $("weightUnitPrice").title=tr("basisHelp");$("weightGrams").title=tr("measuredWeight");
  $("settingsLanguage").value=language;
  $("languageToggle").textContent=language==="my"?"မြန်မာ":"EN";
  $("languageToggle").setAttribute("aria-label",tr("changeLanguage"));
- updateWeightUnitCopy();updateCurrencyButtons();calc();calcWeight();updateTradeLabels();pl();
+ updateWeightUnitCopy();currencyFeature.updateCurrencyButtons();currencyFeature.calculate();calcWeight();updateTradeLabels();pl();
 }
 
 
-const CUR={USD:"US Dollar",EUR:"Euro",GBP:"British Pound",INR:"Indian Rupee",MMK:"Myanmar Kyat",THB:"Thai Baht",CNY:"Chinese Yuan",SGD:"Singapore Dollar",JPY:"Japanese Yen",AUD:"Australian Dollar",CAD:"Canadian Dollar",CHF:"Swiss Franc",MYR:"Malaysian Ringgit",IDR:"Indonesian Rupiah",KRW:"South Korean Won",AED:"UAE Dirham",BDT:"Bangladeshi Taka",NPR:"Nepalese Rupee",PHP:"Philippine Peso",VND:"Vietnamese Dong",HKD:"Hong Kong Dollar",NZD:"New Zealand Dollar",SAR:"Saudi Riyal",PKR:"Pakistani Rupee",LKR:"Sri Lankan Rupee",BRL:"Brazilian Real",ZAR:"South African Rand",TRY:"Turkish Lira",RUB:"Russian Ruble",KWD:"Kuwaiti Dinar"};
-const FLAGS={USD:"🇺🇸",EUR:"🇪🇺",GBP:"🇬🇧",INR:"🇮🇳",MMK:"🇲🇲",THB:"🇹🇭",CNY:"🇨🇳",SGD:"🇸🇬",JPY:"🇯🇵",AUD:"🇦🇺",CAD:"🇨🇦",CHF:"🇨🇭",MYR:"🇲🇾",IDR:"🇮🇩",KRW:"🇰🇷",AED:"🇦🇪",BDT:"🇧🇩",NPR:"🇳🇵",PHP:"🇵🇭",VND:"🇻🇳",HKD:"🇭🇰",NZD:"🇳🇿",SAR:"🇸🇦",PKR:"🇵🇰",LKR:"🇱🇰",BRL:"🇧🇷",ZAR:"🇿🇦",TRY:"🇹🇷",RUB:"🇷🇺",KWD:"🇰🇼"};
-const RATE_CACHE_KEY="orbit-live-rates-v1";
-const readRateCache=()=>{try{return readStoredJson(RATE_CACHE_KEY,{})}catch{return {}}};
-const saveRateCache=(base,data)=>{const all=readRateCache();all[base]={rates:data.rates,updatedAt:data.time_last_update_utc||new Date().toISOString(),savedAt:new Date().toISOString()};writeStoredJson(RATE_CACHE_KEY,all)};
-let mode="manual",liveRate=null,manualRateReversed=false;
-for(const id of ["from","to"]){$(id).innerHTML=Object.entries(CUR).map(([c,n])=>'<option value="'+c+'">'+(FLAGS[c]||"🌐")+' '+c+' — '+n+'</option>').join("")}$("from").value="INR";$("to").value="MMK";
-function status(t,c=""){$("rateStatus").textContent=t;$("rateStatus").className="status "+c}
 const amountWords=(amount,currency)=>formatAmountWords(amount,currency,language);
-function getEffectivePairRate(){const r=Number($("manualRate").value);if(!(Number.isFinite(r)&&r>0))return null;return manualRateReversed?1/r:r}
-function calc(){
- const rate=getEffectivePairRate(),rawAmount=$("amount").value,amount=rawAmount===""?null:Number(rawAmount),from=$("from").value,to=$("to").value;
- if(rate===null||amount===null||!Number.isFinite(amount)||amount<0){
-  $("converted").textContent="—";$("convertedWords").textContent="";const formula=$("currencyCalculationSummary");if(formula){formula.textContent="";formula.hidden=true;}const explanation=$("currencyExplanation");if(explanation){explanation.hidden=true;explanation.open=false;}
-  $("rateLine").textContent=rate===null?tr("rateEnterManual"):tr("rateEnterAmount");status(rate===null?tr("rateEnterManual"):tr("rateEnterAmount"));return;
- }
- const result=convertByManualRate(amount,from,to,from,to,rate);
- if(result===null){
-  $("converted").textContent="—";$("convertedWords").textContent="";const formula=$("currencyCalculationSummary");if(formula){formula.textContent="";formula.hidden=true;}const explanation=$("currencyExplanation");if(explanation){explanation.hidden=true;explanation.open=false;}$("rateLine").textContent=tr("rateMissingPair");status(tr("rateMissingPair"),"error");return;
- }
- $("converted").textContent=fmt(result)+" "+to;$("convertedWords").textContent=amountWords(result,to);const formula=$("currencyCalculationSummary");if(formula){formula.textContent=tr(manualRateReversed?"currencyFormulaReverse":"currencyFormulaNormal").replaceAll("{amount}",fmt(amount)).replaceAll("{from}",from).replaceAll("{rate}",fmt(Number($("manualRate").value))).replaceAll("{result}",fmt(result)).replaceAll("{to}",to);formula.hidden=false;}
- const explanation=$("currencyExplanation"),explanationText=$("currencyExplanationText");if(explanation&&explanationText){explanationText.textContent=tr(manualRateReversed?"currencyWhyReverse":"currencyWhyNormal").replaceAll("{amount}",fmt(amount)).replaceAll("{from}",from).replaceAll("{to}",to).replaceAll("{rate}",fmt(Number($("manualRate").value))).replaceAll("{result}",fmt(result));explanation.hidden=false;}
- $("rateLine").textContent=manualRateReversed?from+" ÷ "+fmt(Number($("manualRate").value))+" = "+to+" · "+tr("reverseDirection"):"1 "+from+" = "+fmt(Number($("manualRate").value))+" "+to;status(tr("rateReady"),"ok");
-}
-function setMode(){mode="manual";calc();calcWeight()}
-let pickerTarget=null,pickerReturnFocus=null;
-function currencyName(code){if(language==="my"&&code==="MMK")return "မြန်မာကျပ်";if(language==="my"&&code==="INR")return "အိန္ဒိယရူပီး";try{return new Intl.DisplayNames([language],{type:"currency"}).of(code)||CUR[code]}catch{return CUR[code]}}
-function updateCurrencyButtons(){
- for(const side of ["from","to"]){
-  const code=$(side).value,btn=$(side+"Picker"),flag=FLAGS[code]||"🌐";
-  btn.querySelector(".currency-code").textContent=code;
-  btn.querySelector(".currency-name").textContent=flag+" "+currencyName(code);
- }
-}
-function renderCurrencyOptions(query=""){
- const q=query.trim().toLowerCase();
- const matches=Object.entries(CUR).filter(([code,name])=>(code+" "+name+" "+currencyName(code)).toLowerCase().includes(q));
- $("currencyList").innerHTML=matches.length?matches.map(([code,name])=>'<button type="button" class="currency-option '+($(pickerTarget).value===code?"selected":"")+'" data-currency="'+code+'"><span class="option-flag">'+(FLAGS[code]||"🌐")+'</span><span class="option-copy"><strong>'+currencyName(code)+'</strong><small>'+code+'</small></span><span class="option-code">'+code+'</span></button>').join(""):'<div class="empty-search">'+tr("noCurrencyFound")+'</div>';
-}
-function openCurrencyPicker(side){
- pickerTarget=side;
- pickerReturnFocus=$(side+"Picker");
- pickerReturnFocus.setAttribute("aria-expanded","true");
- $("pickerTitle").textContent=side==="from"?tr("chooseFrom"):tr("chooseTo");
- $("currencySearch").value="";renderCurrencyOptions();
- $("currencyPicker").classList.remove("hidden");
- $("currencyPicker").setAttribute("aria-hidden","false");
- document.body.style.overflow="hidden";
- $("currencySearch").focus();
-}
-function closeCurrencyPicker(){
- $("currencyPicker").classList.add("hidden");
- $("currencyPicker").setAttribute("aria-hidden","true");
- document.body.style.overflow="";
- if(pickerReturnFocus){
-  pickerReturnFocus.setAttribute("aria-expanded","false");
-  pickerReturnFocus.focus();
- }
- pickerReturnFocus=null;
- pickerTarget=null;
-}
-$("fromPicker").onclick=()=>openCurrencyPicker("from");
-$("toPicker").onclick=()=>openCurrencyPicker("to");
-$("closePicker").onclick=closeCurrencyPicker;
-$("currencySearch").oninput=e=>renderCurrencyOptions(e.target.value);
-$("currencyList").onclick=e=>{
- const option=e.target.closest("[data-currency]");
- if(!option||!pickerTarget)return;
- $(pickerTarget).value=option.dataset.currency;
- handlePairChange();
- updateCurrencyButtons();
- closeCurrencyPicker();
-};
-$("currencyPicker").onclick=e=>{if(e.target===$("currencyPicker"))closeCurrencyPicker()};
-document.addEventListener("keydown",e=>{
- const dialog=$("currencyPicker");
- if(dialog.classList.contains("hidden"))return;
- if(e.key==="Escape"){e.preventDefault();closeCurrencyPicker();return}
- if(e.key!=="Tab")return;
- const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
- if(!focusable.length){e.preventDefault();return}
- const first=focusable[0],last=focusable[focusable.length-1];
- if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
- else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
-});
-$("swapCurrencies").onclick=()=>{
- const from=$("from").value,to=$("to").value;
- $("from").value=to;$("to").value=from;
- handlePairChange();updateCurrencyButtons();
-};
-updateCurrencyButtons();
-
-let activePair={from:$("from").value,to:$("to").value};
-function handlePairChange(){
- const next={from:$("from").value,to:$("to").value};
- const reversed=next.from===activePair.to&&next.to===activePair.from;
- const buy=Number($("buyRate").value),sell=Number($("sellRate").value);
- if(reversed){
-  manualRateReversed=!manualRateReversed;
-  if(buy>0&&sell>0){$("buyRate").value=String(1/sell);$("sellRate").value=String(1/buy)}
-  else{$("buyRate").value="";$("sellRate").value=""}
- }else{
-  manualRateReversed=false;$("manualRate").value="";$("buyRate").value="";$("sellRate").value="";
- }
- activePair=next;liveRate=null;updateAmountPrompt();$("manualRateLabel").textContent=tr("manualRate");
- updateCurrencyButtons();updateTradeLabels();calc();pl();
- status(reversed?tr("ratePairReversed"):tr("ratePairChanged"),reversed?"ok":"");
-}
-
-["amount","manualRate"].forEach(id=>$(id).addEventListener("input",calc));
-$("from").onchange=$("to").onchange=handlePairChange;
-$("saveRate").onclick=()=>{
- const r=mode==="manual"?Number($("manualRate").value):liveRate;
- if(!(r>0)){status(tr("rateNoValid"),"error");return}
- const effectiveRate=mode==="manual"&&manualRateReversed?1/r:r;
- if(!historyFeature.addRate({date:new Date().toISOString(),from:$("from").value,to:$("to").value,rate:effectiveRate,source:mode==="manual"?(manualRateReversed?"Manual (reverse)":"Manual"):"Live"})){status(tr("storageUnavailable"),"error");return}status(tr("rateSaved"),"ok");
-};
 const weightFeature=initializeWeightFeature({
  getElement:$,
  translate:tr,
@@ -172,6 +56,18 @@ const tradeFeature=initializeTradeFeature({
 });
 const updateTradeLabels=tradeFeature.updateTradeLabels;
 const pl=tradeFeature.calculate;
+const currencyFeature=initializeCurrencyFeature({
+ getElement:$,
+ translate:tr,
+ getLanguage:()=>language,
+ formatNumber:fmt,
+ amountWords,
+ updateTradeLabels,
+ calculateTrade:pl,
+ historyFeature
+});
+const calc=currencyFeature.calculate;
+const setMode=currencyFeature.setMode;
 loadWeightSettings();applyLanguage();
 let calendarFeature=null;
 let currentScreen=null;
