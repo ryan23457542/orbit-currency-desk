@@ -3,8 +3,8 @@
 **Audit date:** 2027-01-01  
 **Repository:** `ryan23457542/orbit-currency-desk`  
 **Default branch:** `main`  
-**Main baseline:** `9e71be1b7988ee17900add2e51daff5186c8712b`  
-**Status:** PRs #174 and #175 are merged. Repository-controlled hardening, repository-level merge/branch settings, and post-merge CI for PR #175 have been read back and verified on 2027-01-01. Remote branch deletion remains unavailable through the current connection.
+**Main baseline:** `60a01d731cd71db0517a8677df829ea4db23efaa`  
+**Status:** PRs #174, #175, and #176 are merged. Repository-controlled hardening and repository-level merge/branch settings have been read back and verified on 2027-01-01. PR #176's required `test`, CodeQL, and JavaScript/TypeScript analysis checks passed before merge. A separate post-merge run for PR #176 was not observed. Remote branch deletion remains unavailable through the current connection.
 
 This document records observable repository state and separates verified facts from settings that could not be inspected. It is not a claim that every GitHub account-level or repository-level setting has been changed.
 
@@ -44,11 +44,11 @@ Repository metadata was re-read after PR #174: squash merging is enabled; merge 
 
 ## 3. Branch inventory and pull-request hygiene
 
-The original audit snapshot contained **165 branch references**. A fresh inventory after PR #175 returned **164 branch references**, including `main`; only `main` is marked protected. The other 163 are topic or historical branches from earlier feature, accessibility, character, SAM2, Android, research, and maintenance work.
+The original audit snapshot contained **165 branch references**. A fresh inventory after PR #176 returned **164 branch references**, including `main`; only `main` is marked protected. Of the 163 non-main branches, a comparison against the closed-PR inventory found 143 whose current branch tip exactly matches the head SHA of a merged PR with the same branch name. One branch (`feat/friendly-universal-mobile-ux`) has a different tip from its merged PR head and was preserved. The remaining 19 branches have no matching merged PR under their current branch name and were preserved for further review.
 
 Character System work is no longer in active product scope after PR #170. Draft PRs #166, #167, and #168 were closed with an explanation that the work is superseded. Their remote branch references were not deleted.
 
-Do not delete every non-main branch blindly. First identify branches with open PRs, unmerged commits, unique useful work, or references from active automation. The repository now has automatic deletion of merged PR head branches enabled. A fresh check found no open PRs; remote deletion of historical branches still requires a supported ref-deletion action.
+Do not delete every non-main branch blindly. First identify branches with open PRs, unmerged commits, unique useful work, or references from active automation. The repository now has automatic deletion of merged PR head branches enabled. A fresh check found no open PRs. The 143 exact merged-head matches are evidence-backed cleanup candidates, not deleted branches. The one branch whose tip changed after its merged PR, plus 19 branches without a same-name merged PR, remain preserved. Branch-name matching alone is not enough to declare those 20 branches obsolete; their content and automation references need further review. Remote deletion of historical branches still requires a supported ref-deletion action.
 
 The repository currently reports `delete_branch_on_merge=true`. The active ruleset continues to protect `main` from deletion, so automatic deletion applies to merged PR head branches without weakening main protection.
 
@@ -65,8 +65,8 @@ The obsolete `dependency-lockfile-preview.yml` workflow was tied to the temporar
 
 Merged PR #174 applies full-SHA action pinning, a fixed Ubuntu runner, job timeouts, non-cancelling Android build concurrency, `persist-credentials: false` on checkout steps that do not need to push, and a SHA-256 checksum alongside any future manually produced APK. The Quality screenshot artifact retention remains 14 days. The Android workflow is not dispatched by this audit.
 
-All current external Action references are being pinned to full commit SHAs. GitHub also documents a workflow dependency lockfile that can pin transitive Action dependencies, but its current documentation lists GitHub Enterprise Cloud as the required plan; this personal repository's entitlement was not verified, so the audit does not assume that feature is available. Full-SHA pinning remains the practical baseline. See [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles).  
-  
+All current external Action references are being pinned to full commit SHAs. GitHub also documents a workflow dependency lockfile that can pin transitive Action dependencies, but its current documentation lists GitHub Enterprise Cloud as the required plan; this personal repository's entitlement was not verified, so the audit does not assume that feature is available. Full-SHA pinning remains the practical baseline. See [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles).
+
 Workflow files inspected do not require repository secrets for the current web/PWA deployment. Pages uses GitHub's OIDC deployment flow. The repository's actual secret inventory and Actions-level restrictions are not visible through the current connection.
 
 ## 5. Artifact storage
@@ -104,7 +104,7 @@ These actions are identified but cannot be performed by the currently connected 
 2. Review repository and environment secrets, remove unused credentials, and keep deployment credentials short-lived.
 3. Confirm secret scanning and push protection; enable private vulnerability reporting if available.
 4. Set a sensible repository-wide Actions artifact/log retention period, then remove old artifacts that are no longer needed.
-5. Review the 163 non-main branch refs and delete only branches proven merged or obsolete after checking open PRs and unique commits. The current connection has no remote branch-deletion action, so no historical branch refs were deleted in this pass.
+5. Review the 163 non-main branch refs. The latest inventory found 143 exact matches to merged PR head SHAs, one branch whose tip changed after its merged PR, and 19 branches with no same-name merged PR. Delete only after checking unique work and automation references. The current connection has no remote branch-deletion action, so no historical branch refs were deleted in this pass.
 6. Decide whether the public project should declare an open-source license. This is an owner/legal choice, not a technical default.
 7. Add a concise repository description and relevant topics.
 8. Decide whether a formal versioned release process is needed; there are currently no GitHub Releases.
@@ -136,4 +136,5 @@ This is a point-in-time record, not a permanent guarantee. Re-run the inventory 
 - [Repository security settings](https://github.com/ryan23457542/orbit-currency-desk/settings/security_analysis)
 - [Current hardening PR #174](https://github.com/ryan23457542/orbit-currency-desk/pull/174)  
 - [Audit refresh PR #175](https://github.com/ryan23457542/orbit-currency-desk/pull/175)  
-- [Latest verified main commit](https://github.com/ryan23457542/orbit-currency-desk/commit/9e71be1b7988ee17900add2e51daff5186c8712b)
+- [Latest verified main commit](https://github.com/ryan23457542/orbit-currency-desk/commit/60a01d731cd71db0517a8677df829ea4db23efaa)  
+- [Audit baseline update PR #176](https://github.com/ryan23457542/orbit-currency-desk/pull/176)
