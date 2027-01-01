@@ -108,7 +108,7 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
     );
 
     await mkdir(OUTPUT, { recursive: true });
-    const screenshot = await page.screenshot({ fullPage: true, omitBackground: true, type: "png" });
+    const screenshot = await page.locator("svg").screenshot({ omitBackground: true, type: "png" });
     await writeFile(OUTPUT + "/orbi-hotspot-overlay.png", screenshot);
     const screenshotDataUrl = "data:image/png;base64," + screenshot.toString("base64");
     const compositeCheck = await page.evaluate(async ({ sourcePath, screenshotDataUrl, markers, width, height }) => {
