@@ -24,11 +24,13 @@ jobs:
           node --version
           npm --version
           npm install --package-lock-only --ignore-scripts
+          sha256sum package-lock.json > /tmp/lockfile.sha256
       - name: Verify clean install and complete dependency audit
         run: |
           npm ci --ignore-scripts
+          sha256sum --check /tmp/lockfile.sha256
           npm audit --audit-level=low
-          git diff --exit-code -- package.json package-lock.json
+          git diff --exit-code -- package.json
       - name: Upload generated lockfile
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
