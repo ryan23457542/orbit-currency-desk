@@ -17,7 +17,7 @@ import { readStoredJson, writeStoredJson, readStoredValue, writeStoredValue } fr
 import { initializeAgeFeature } from "../src/features/age/ui.mjs";
 import { localDateInputValue } from "../src/core/local-date.mjs";
 import { readHistory, writeHistory, csvSafeCell } from "../src/features/history/ui.mjs";
-import { initializeCurrencyFeature } from "../src/features/currency/ui.mjs";
+import { initializeCurrencyFeature, applyCurrencyAmountPrompt } from "../src/features/currency/ui.mjs";
 
 const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const appRuntime = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
@@ -356,7 +356,8 @@ test("weight calculator restores only its saved quote currency and manual rate",
 });
 
 test("calculator fields recalculate on every input edit", () => {
-  assert.match(html, /\["amount","manualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input"/);
+  assert.match(currencyFeatureSource, /\["amount", "manualRate"\]\.forEach/);
+  assert.match(currencyFeatureSource, /addEventListener\("input", calculate\)/);
   assert.match(weightFeatureSource, /\["weightUnitPrice", "weightGrams", "weightManualRate"\]\.forEach/);
   assert.match(weightFeatureSource, /addEventListener\("input", \(\) =>/);
   assert.match(tradeFeatureSource, /\["buyRate", "sellRate", "tradeAmount"\]\.forEach/);
@@ -364,13 +365,16 @@ test("calculator fields recalculate on every input edit", () => {
 });
 
 test("calculator event ownership prevents unrelated tools from recalculating weight", () => {
-  const currencyListener = html.match(/\["amount","manualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",([^)]*(?:\)[^;]*)?)\);/);
-  assert.ok(currencyListener, "Currency input listener not found");
-  assert.doesNotMatch(currencyListener[0], /calcWeight/);
-  const pairStart = html.indexOf("function handlePairChange()");
-  const pairEnd = html.indexOf('\n["amount","manualRate"]', pairStart);
+  const listener = currencyFeatureSource.slice(
+    currencyFeatureSource.indexOf('["amount", "manualRate"]'),
+    currencyFeatureSource.indexOf('$("from").onchange')
+  );
+  assert.ok(listener.includes('addEventListener("input", calculate)'));
+  assert.doesNotMatch(listener, /calcWeight/);
+  const pairStart = currencyFeatureSource.indexOf("function handlePairChange()");
+  const pairEnd = currencyFeatureSource.indexOf("\n  for (const [code, name]", pairStart);
   assert.ok(pairStart >= 0 && pairEnd > pairStart, "Pair handler not found");
-  assert.doesNotMatch(html.slice(pairStart, pairEnd), /calcWeight/);
+  assert.doesNotMatch(currencyFeatureSource.slice(pairStart, pairEnd), /calcWeight/);
 });
 
 test("screen entry refreshes only the active calculator", () => {
@@ -400,8 +404,7 @@ test("calculator inputs explain exactly what users should enter in each language
   assert.equal(I18N.my.amountMMKPrompt, "မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ");
   assert.equal(I18N.my.manualRatePlaceholder, "ယနေ့ပေါက်ဈေးထည့်ပါ");
   assert.equal(I18N.my.manualRate, "ယနေ့ပေါက်ဈေး");
-  assert.match(html, /function updateAmountPrompt\(\)/);
-  assert.match(html, /updateAmountPrompt\(\)/);
+  assert.match(currencyFeatureSource, /applyCurrencyAmountPrompt/);
   assert.doesNotMatch(html, /reverseRateLabel/);
   assert.match(weightFeatureSource, /function updateUnitCopy\(\)/);
   assert.ok(html.includes('id="weightUnit"'));
@@ -409,21 +412,13 @@ test("calculator inputs explain exactly what users should enter in each language
 });
 
 
-
 test("currency amount prompt follows the selected source currency", () => {
-  const dictionary = I18N;
-  const start = html.indexOf("function updateAmountPrompt()");
-  const end = html.indexOf("\nfunction applyLanguage()", start);
-  assert.ok(start >= 0 && end > start, "Contextual amount prompt helper not found");
   const nodes = {
     from: { value: "INR" },
     amountLabel: { textContent: "" },
     amount: { placeholder: "" }
   };
-  const update = new Function("$", "tr", html.slice(start, end) + "; return updateAmountPrompt;")(
-    (id) => nodes[id],
-    (key) => dictionary.my[key]
-  );
+  const update = () => applyCurrencyAmountPrompt((id) => nodes[id], key => I18N.my[key]);
   update();
   assert.equal(nodes.amountLabel.textContent, "ရူပီးငွေပမာဏ ထည့်ပါ");
   assert.equal(nodes.amount.placeholder, "ရူပီးငွေပမာဏ ထည့်ပါ");
@@ -433,8 +428,8 @@ test("currency amount prompt follows the selected source currency", () => {
   assert.equal(nodes.amount.placeholder, "မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ");
   nodes.from.value = "USD";
   update();
-  assert.equal(nodes.amountLabel.textContent, dictionary.my.amount);
-  assert.equal(nodes.amount.placeholder, dictionary.my.amountPlaceholder);
+  assert.equal(nodes.amountLabel.textContent, I18N.my.amount);
+  assert.equal(nodes.amount.placeholder, I18N.my.amountPlaceholder);
 });
 
 test("currency pair stays side-by-side and uses a clear two-way horizontal swap icon", () => {
@@ -452,8 +447,8 @@ test("currency pair stays side-by-side and uses a clear two-way horizontal swap 
 
 
 test("Myanmar currency names are spelled out in the picker, weight labels and totals", () => {
-  assert.match(html, /if\(language==="my"&&code==="MMK"\)return "မြန်မာကျပ်"/);
-  assert.match(html, /if\(language==="my"&&code==="INR"\)return "အိန္ဒိယရူပီး"/);
+  assert.match(currencyFeatureSource, /language === "my" && code === "MMK"/);
+  assert.match(currencyFeatureSource, /language === "my" && code === "INR"/);
   assert.equal(I18N.my.currencyMMKOption, "🇲🇲 မြန်မာကျပ် (MMK)");
   assert.equal(I18N.my.currencyINROption, "🇮🇳 အိန္ဒိယရူပီး (INR)");
   assert.equal(I18N.my.currencyMMKLabel, "🇲🇲 မြန်မာကျပ် · MMK");
@@ -623,8 +618,8 @@ test("production site staging includes only runtime files and stamps the verifie
 
 test("core calculators expose a concise worked calculation in the primary result flow", () => {
   for (const id of ["currencyCalculationSummary", "weightCalculationSummary", "tradeCalculationSummary"]) assert.match(html, new RegExp(`id="${id}"`));
-  assert.match(html, /currencyFormulaNormal/);
-  assert.match(html, /currencyFormulaReverse/);
+  assert.match(currencyFeatureSource, /currencyFormulaNormal/);
+  assert.match(currencyFeatureSource, /currencyFormulaReverse/);
   assert.match(tradeFeatureSource, /tradeFormulaText/);
   assert.match(tradeFeatureSource, /formula\.hidden = false/);
   assert.match(tradeFeatureSource, /formula\.hidden = true/);
