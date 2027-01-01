@@ -1,0 +1,194 @@
+import test, { after, before } from "node:test";
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const BASE_URL = process.env.ORBIT_BASE_URL || "http://127.0.0.1:4173/";
+const WARMUPS = 5;
+const SAMPLES = 30;
+const VIEWPORT = { width: 390, height: 844 };
+let browser;
+
+before(async () => {
+  browser = await chromium.launch({ headless: true });
+});
+
+after(async () => {
+  await browser?.close();
+});
+
+function percentile(values, fraction) {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * fraction) - 1)];
+}
+
+function summarize(values) {
+  return {
+    sampleCount: values.length,
+    minMs: Number(Math.min(...values).toFixed(2)),
+    medianMs: Number(percentile(values, 0.5).toFixed(2)),
+    p75Ms: Number(percentile(values, 0.75).toFixed(2)),
+    p95Ms: Number(percentile(values, 0.95).toFixed(2)),
+    maxMs: Number(Math.max(...values).toFixed(2))
+  };
+}
+
+async function openReadyPage(language = "en") {
+  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const started = performance.now();
+  await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
+  await page.locator(`[data-language="${language}"]`).click();
+  await page.locator("#appShell.ready").waitFor();
+  const readyMs = performance.now() - started;
+  return { context, page, errors, readyMs };
+}
+
+async function measureInteraction(page, action, readySelector) {
+  const started = performance.now();
+  await action();
+  await page.locator(readySelector).waitFor({ state: "visible" });
+  return performance.now() - started;
+}
+
+test("collects repeatable app-only browser performance samples", async () => {
+  const report = {
+    schemaVersion: 1,
+    generatedAt: new Date().toISOString(),
+    commit: process.env.GITHUB_SHA || "local",
+    environment: {
+      browser: "Chromium",
+      viewport: VIEWPORT,
+      deviceScaleFactor: 2,
+      locale: "en",
+      timezone: "Asia/Kolkata",
+      baseUrl: BASE_URL,
+      warmupIterations: WARMUPS,
+      measuredIterations: SAMPLES,
+      note: "CI lab measurements; not field Core Web Vitals or real-device Android measurements."
+    },
+    metrics: {},
+    observations: { longTasks: [], layoutShifts: [] }
+  };
+
+  const startup = [];
+  for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+    const session = await openReadyPage();
+    if (index >= WARMUPS) startup.push(session.readyMs);
+    if (index === WARMUPS + SAMPLES - 1) {
+      const navigation = await session.page.evaluate(() => {
+        const entry = performance.getEntriesByType("navigation")[0];
+        return entry ? {
+          responseStartMs: Number(entry.responseStart.toFixed(2)),
+          domContentLoadedMs: Number(entry.domContentLoadedEventEnd.toFixed(2)),
+          loadEventMs: Number(entry.loadEventEnd.toFixed(2))
+        } : null;
+      });
+      report.navigationTiming = navigation;
+    }
+    await session.context.close();
+  }
+  report.metrics.appReady = summarize(startup);
+
+  const session = await openReadyPage();
+  try {
+    const { page } = session;
+    await page.evaluate(() => {
+      window.__orbitPerformance = { longTasks: [], layoutShifts: [] };
+      if (typeof PerformanceObserver === "function") {
+        try {
+          new PerformanceObserver(list => {
+            for (const entry of list.getEntries()) {
+              window.__orbitPerformance.longTasks.push({ startTime: entry.startTime, duration: entry.duration });
+            }
+          }).observe({ type: "longtask", buffered: true });
+        } catch {}
+        try {
+          new PerformanceObserver(list => {
+            for (const entry of list.getEntries()) {
+              window.__orbitPerformance.layoutShifts.push({
+                startTime: entry.startTime,
+                value: entry.value,
+                hadRecentInput: entry.hadRecentInput
+              });
+            }
+          }).observe({ type: "layout-shift", buffered: true });
+        } catch {}
+      }
+    });
+
+    const navigation = [];
+    for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+      const duration = await measureInteraction(page,
+        () => page.locator('#screen-home [data-go="converter"]').first().click(),
+        "#screen-converter.active");
+      await page.locator('#appNav [data-go="home"]').click();
+      await page.locator("#screen-home.active").waitFor();
+      if (index >= WARMUPS) navigation.push(duration);
+    }
+    report.metrics.homeToCurrencyNavigation = summarize(navigation);
+
+    const currency = [];
+    await page.locator('#appNav [data-go="converter"]').click();
+    for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+      const started = performance.now();
+      await page.locator("#amount").fill("100");
+      await page.locator("#manualRate").fill("55");
+      await page.waitForFunction(() => document.querySelector("#converted")?.textContent.includes("5,500"));
+      const duration = performance.now() - started;
+      if (index >= WARMUPS) currency.push(duration);
+    }
+    report.metrics.currencyCalculation = summarize(currency);
+
+    const weight = [];
+    await page.locator('#appNav [data-go="weight"]').click();
+    for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+      const started = performance.now();
+      await page.locator("#weightUnit").selectOption("kg");
+      await page.locator("#weightCurrency").selectOption("INR");
+      await page.locator("#weightUnitPrice").fill("100");
+      await page.locator("#weightGrams").fill("2");
+      await page.waitForFunction(() => document.querySelector("#weightINR")?.textContent.includes("200"));
+      const duration = performance.now() - started;
+      if (index >= WARMUPS) weight.push(duration);
+    }
+    report.metrics.weightCalculation = summarize(weight);
+
+    const trade = [];
+    await page.locator('#appNav [data-go="home"]').click();
+    await page.locator("#screen-home.active").waitFor();
+    await page.locator('#screen-home [data-go="trade"]').first().click();
+    for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+      const started = performance.now();
+      await page.locator("#buyRate").fill("100");
+      await page.locator("#sellRate").fill("120");
+      await page.locator("#tradeAmount").fill("3");
+      await page.waitForFunction(() => document.querySelector("#plAmount")?.textContent.includes("60"));
+      const duration = performance.now() - started;
+      if (index >= WARMUPS) trade.push(duration);
+    }
+    report.metrics.tradeCalculation = summarize(trade);
+
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    report.observations = await page.evaluate(() => ({
+      longTasks: window.__orbitPerformance.longTasks,
+      layoutShifts: window.__orbitPerformance.layoutShifts,
+      cumulativeLayoutShiftWithoutRecentInput: window.__orbitPerformance.layoutShifts
+        .filter(entry => !entry.hadRecentInput)
+        .reduce((sum, entry) => sum + entry.value, 0)
+    }));
+    assert.deepEqual(session.errors, [], "browser runtime should not emit page errors");
+  } finally {
+    await session.context.close();
+  }
+
+  await mkdir("artifacts/performance", { recursive: true });
+  await writeFile("artifacts/performance/browser-baseline.json", `${JSON.stringify(report, null, 2)}\n`);
+  assert.equal(report.metrics.appReady.sampleCount, SAMPLES);
+  assert.equal(report.metrics.homeToCurrencyNavigation.sampleCount, SAMPLES);
+  assert.equal(report.metrics.currencyCalculation.sampleCount, SAMPLES);
+  assert.equal(report.metrics.weightCalculation.sampleCount, SAMPLES);
+  assert.equal(report.metrics.tradeCalculation.sampleCount, SAMPLES);
+});
