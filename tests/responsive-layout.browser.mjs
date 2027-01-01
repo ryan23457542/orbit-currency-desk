@@ -638,3 +638,61 @@ test("keeps every primary tool screen within a narrow viewport at 200% text size
     }
   }
 });
+
+test("worked calculation disclosure is keyboard operable with a visible focus indicator in all languages", async t => {
+  for (const language of LANGUAGES) {
+    await t.test(language.name, async () => {
+      const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, language.code);
+      try {
+        await page.locator('#screen-home [data-go="converter"]').click();
+        await page.locator("#amount").fill("100");
+        await page.locator("#manualRate").fill("55");
+        await page.locator("#currencyExplanation").waitFor({ state: "visible" });
+
+        // Filling the rate leaves focus on that input; the next Tab reaches the summary.
+        assert.equal(await page.evaluate(() => document.activeElement.id), "manualRate");
+        await page.keyboard.press("Tab");
+        assert.equal(await page.evaluate(() => document.activeElement.id), "currencyExplanationTitle");
+
+        const focusStyle = await page.locator("#currencyExplanationTitle").evaluate(element => {
+          const style = getComputedStyle(element);
+          return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
+        });
+        assert.equal(focusStyle.outlineStyle, "solid");
+        assert.ok(parseFloat(focusStyle.outlineWidth) >= 2,
+          "keyboard focus must remain clearly visible on the explanation control");
+
+        await page.keyboard.press("Enter");
+        assert.equal(await page.locator("#currencyExplanation").evaluate(element => element.open), true,
+          "Enter should expand the worked explanation");
+        await page.keyboard.press("Space");
+        assert.equal(await page.locator("#currencyExplanation").evaluate(element => element.open), false,
+          "Space should collapse the worked explanation");
+        assert.deepEqual(pageErrors, []);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});
+
+test("reduced-motion preference suppresses non-essential interface motion", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches), true);
+    const motion = await page.locator(".home-action").first().evaluate(element => {
+      const style = getComputedStyle(element);
+      return {
+        transitionDuration: style.transitionDuration.split(",").map(value => parseFloat(value) || 0),
+        scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
+      };
+    });
+    assert.ok(motion.transitionDuration.every(seconds => seconds <= 0.01),
+      "decorative transitions should be disabled or reduced to an imperceptible duration");
+    assert.equal(motion.scrollBehavior, "auto");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
