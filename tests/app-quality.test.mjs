@@ -7,7 +7,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const appScriptSources = [
+  readFileSync(new URL("../src/onboarding.js", import.meta.url), "utf8"),
+  readFileSync(new URL("../src/app.js", import.meta.url), "utf8")
+];
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + appScriptSources.join("\n");
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const expectedScreens = [
   "screen-home", "screen-converter", "screen-weight", "screen-trade",
@@ -44,10 +48,9 @@ test("every navigation target points to an existing screen", () => {
   for (const target of targets) assert.ok(html.includes('id="screen-' + target + '"'), "Missing screen for nav target: " + target);
 });
 
-test("all inline JavaScript parses without syntax errors", () => {
-  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
-  assert.ok(scripts.length, "No inline scripts found");
-  for (const [index, script] of scripts.entries()) assert.doesNotThrow(() => new Function(script), "Inline script " + index + " has a syntax error");
+test("separated application JavaScript parses without syntax errors", () => {
+  assert.equal(appScriptSources.length, 2);
+  for (const [index, script] of appScriptSources.entries()) assert.doesNotThrow(() => new Function(script), "Application script " + index + " has a syntax error");
 });
 
 test("service worker parses without syntax errors", () => {
@@ -590,7 +593,7 @@ test("production site staging includes only runtime files and stamps the verifie
     });
     for (const path of [
       "index.html", "styles.css", "manifest.webmanifest", "sw.js", ".nojekyll",
-      "icons/icon.svg", "previews/pr-66/index.html"
+      "icons/icon.svg", "previews/pr-66/index.html", "src/onboarding.js", "src/app.js"
     ]) {
       assert.ok(existsSync(join(destination, path)), "missing production site path: " + path);
     }

@@ -12,7 +12,7 @@ fi
 rm -rf "$destination"
 mkdir -p "$destination"
 cp index.html styles.css manifest.webmanifest sw.js .nojekyll "$destination/"
-cp -R icons previews "$destination/"
+cp -R icons previews src "$destination/"
 sed -i "s/__ORBIT_BUILD_ID__/$build_id/g" "$destination/sw.js"
 
 test -s "$destination/index.html"

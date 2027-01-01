@@ -1,6 +1,6 @@
 const BUILD_ID="__ORBIT_BUILD_ID__";
 const CACHE="orbit-currency-desk-"+BUILD_ID;
-const CORE_SHELL=["./","./index.html","./styles.css","./manifest.webmanifest","./icons/icon.svg"];
+const CORE_SHELL=["./","./index.html","./styles.css","./manifest.webmanifest","./icons/icon.svg","./src/onboarding.js","./src/app.js"];
 const APP_SCOPE=new URL(self.registration.scope);
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
