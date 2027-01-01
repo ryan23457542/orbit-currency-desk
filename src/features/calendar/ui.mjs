@@ -13,7 +13,7 @@ export function initializeCalendarFeature({
   let calendarViewDate = new Date();
 
   function renderCalendar() {
-    const locale = getLanguage() === "my" ? "my-MM" : "en-IN";
+    const locale = getLanguage() === "my" ? "my-MM" : getLanguage() === "hi" ? "hi-IN" : "en-IN";
     const year = calendarViewDate.getFullYear();
     const month = calendarViewDate.getMonth();
     $("calendarMonthTitle").textContent = new Intl.DateTimeFormat(locale, {
