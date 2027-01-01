@@ -35,8 +35,8 @@ test("Android APK staging includes the shared stylesheet and app runtime files",
   ]) {
     assert.ok(workflow.includes(`test -s ${path}`), `Missing staged runtime check: ${path}`);
   }
-  assert.doesNotMatch(html, /assets\\/characters\\//);
-  assert.doesNotMatch(workflow, /assets\\/characters\\//);
+  assert.ok(!html.includes("assets/characters/"));
+  assert.ok(!workflow.includes("assets/characters/"));
 });
 
 test("Android APK staging keeps the Capacitor webDir populated before sync", () => {
