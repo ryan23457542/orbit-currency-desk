@@ -77,7 +77,7 @@ Use a risk-based test pyramid. Not every change needs every test category, but c
 | Static checks | Catch syntax, formatting, unsafe patterns, and contract errors early | Run on every PR where configured |
 | Unit tests | Verify calculations, parsing, validation, and isolated logic | Cover business-critical rules and edge cases |
 | Integration tests | Verify connected modules, persistence, localization, and service-worker behavior | Add for cross-module behavior |
-| Browser/acceptance tests | Verify actual user journeys and rendered behavior | Required for navigation, companion, settings, calculator, and major UI changes |
+| Browser/acceptance tests | Verify actual user journeys and rendered behavior | Required for navigation, currency/weight/trade calculations, history/export, localization, offline behavior, and major UI changes |
 | Visual review | Catch spacing, clipping, scale, contrast, and rendering regressions | Review screenshots at affected viewport sizes |
 | Accessibility checks | Catch semantic, keyboard, focus, and contrast problems | Include automated checks plus focused manual review |
 | Performance checks | Detect regressions in responsiveness, loading, and visual stability | Measure critical paths and compare against a baseline |
@@ -98,8 +98,9 @@ Maintain coverage for:
 - English and Myanmar localization, font rendering, line wrapping, and reading comfort.
 - Responsive layouts across narrow phones, common phones, tablets, and desktop.
 - Navigation responsiveness, rapid screen switching, focus handling, and stale asynchronous work.
-- Virtual Companion visibility, placement, interaction, and one-time entrance behavior.
-- Character asset loading, transparency, silhouette scale, and animation boundaries.
+- Navigation between the app's utility screens, rapid screen switching, focus handling, and active-screen calculation behavior.
+- Manual-rate entry, currency-pair selection, weight units, trade estimates, saved history, and CSV export.
+- Offline startup, local-data persistence, service-worker updates, and missing/stale asset handling.
 - Offline startup, service-worker cache updates, and missing/stale asset handling.
 - Accessibility basics: keyboard navigation, focus visibility, labels, and reduced-motion behavior.
 
@@ -150,8 +151,7 @@ These are goals for observed user experience, not guarantees inferred from a sin
 - Measure screen transition latency, tap-to-response time, long tasks, layout shifts, asset decode/load time, and memory use.
 - Avoid repeated layout reads/writes, unnecessary timers, expensive work during navigation, and animation loops that do not add user value.
 - Respect reduced-motion preferences and keep static artwork static when specified.
-- Verify character size using visible silhouette bounds rather than raw image canvas dimensions. Preserve proportions, baseline alignment, transparent padding, and original rim-light edges.
-- Optimize image formats and dimensions without degrading artwork or transparency.
+- Measure the cost of rendering utility screens and loading the app shell; optimize image formats and dimensions without degrading clarity or accessibility.
 - Profile before optimizing; compare before/after measurements on the same device/browser conditions.
 
 ## 8. Reliability, observability, and release safety
@@ -231,8 +231,10 @@ This document is the umbrella engineering standard. Apply it together with:
 - [Evidence-First Engineering & Debugging Standard](ENGINEERING_DEBUGGING_STANDARD.md)
 - [Security Policy](../SECURITY.md)
 - [Responsive Accessibility Standard](RESPONSIVE_ACCESSIBILITY_STANDARD.md)
-- [Character Rendering Architecture](CHARACTER_RENDERING_ARCHITECTURE.md)
-- [Character Interaction System](CHARACTER_INTERACTION_SYSTEM.md)
+- [Founder’s Mission & Community Goal](PRODUCT_MISSION.md)
+- [Whole-Product Philosophy & Mobile Preview Standard](PRODUCT_PHILOSOPHY_AND_MOBILE_PREVIEW_STANDARD.md)
+- [Human-Centered UX, Visual Design & Accessibility Standard](UX_DESIGN_STANDARD.md)
+- [Psychology-Informed Product & Experience Framework](PSYCHOLOGY_INFORMED_PRODUCT_FRAMEWORK.md)
 
 ## 13. Authoritative references
 
