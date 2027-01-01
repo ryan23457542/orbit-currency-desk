@@ -85,6 +85,7 @@ test("keeps Home tool and group labels aligned with the production localization 
         assert.deepEqual(actual.tools[tool], keys.map(key => I18N[language][key]), `${language} · ${tool}`);
       }
       assert.deepEqual(actual.groups, groupKeys.map(([, key]) => I18N[language][key]), `${language} · groups`);
+      assert.equal(await page.locator(".bottom-nav").getAttribute("aria-label"), ({ en: "Main navigation", my: "ပင်မ လမ်းညွှန်", hi: "मुख्य नेविगेशन" })[language], `${language} · navigation landmark`);
     } finally {
       await context.close();
     }
