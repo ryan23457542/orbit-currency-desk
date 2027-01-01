@@ -1,0 +1,23 @@
+# ORBIT Home Design Preview
+
+This directory contains an isolated, dependency-free visual prototype. It is not part of the production app and does not connect to production calculations, storage, market data, or navigation.
+
+## Open
+
+Serve the repository root with any static HTTP server and open `/design-preview/`. The preview uses only local HTML, CSS, and JavaScript.
+
+## Scope
+
+- Home screen information architecture with the existing four groups and eight tools.
+- Five-item bottom navigation concept.
+- English, Myanmar, and Hindi copy preview.
+- Responsive two-column tool grid on phone widths.
+- Keyboard focus styles, reduced-motion support, and reduced-transparency fallback.
+- No production files are imported or modified.
+
+## Important limitations
+
+- Tool and navigation actions are visual placeholders.
+- Sample copy is prototype content; final strings must be reconciled with the production localization dictionary.
+- This preview is not a native iOS screen and does not claim native platform behavior.
+- Color contrast, actual font rendering, assistive-technology behavior, and device screenshots still require browser/device validation.
