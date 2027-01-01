@@ -139,7 +139,7 @@ test("collects repeatable app-only browser performance samples", async () => {
       await localeSession.page.locator("#settingsLanguage").selectOption(targetLanguage);
       await localeSession.page.waitForFunction(language =>
         document.documentElement.lang === language &&
-        document.querySelector("#screen-home")?.classList.contains("active"),
+        document.querySelector("#screen-settings")?.classList.contains("active"),
       targetLanguage);
       const duration = performance.now() - started;
       if (index >= WARMUPS) localeSwitches.push(duration);
