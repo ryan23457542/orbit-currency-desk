@@ -13,7 +13,7 @@ Serve the repository root with any static HTTP server and open `/design-preview/
 - English, Myanmar, and Hindi copy preview.
 - Responsive two-column tool grid on phone widths.
 - Keyboard focus styles, reduced-motion support, and reduced-transparency fallback.
-- No production files are imported or modified.
+- The preview runtime does not import or modify production files. Automated parity tests read the production localization catalog to keep tool labels, descriptions, and group names consistent.
 
 ## Important limitations
 
