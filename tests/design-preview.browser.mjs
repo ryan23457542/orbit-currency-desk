@@ -125,7 +125,8 @@ test("documents a reduced-transparency fallback for supported platforms", async 
   assert.match(css, /\.bottom-nav\s*\{[^}]*backdrop-filter:\s*none/s);
 });
 
-function relativeLuminance(hex) {
+function relativeLuminance(input) {
+  const hex = input.length === 4 ? "#" + [...input.slice(1)].map(channel => channel + channel).join("") : input;
   const channels = [1, 3, 5].map(index => Number.parseInt(hex.slice(index, index + 2), 16) / 255)
     .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
   return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
