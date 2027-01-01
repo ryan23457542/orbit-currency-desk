@@ -1,52 +1,67 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const workflow=readFileSync(new URL("../.github/workflows/android-apk.yml",import.meta.url),"utf8");
-const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
-test("Android APK staging includes the shared stylesheet and app runtime files",()=>{
- assert.match(workflow,/cp index\\.html styles\\.css manifest\\.webmanifest sw\\.js www\\//);
- assert.match(workflow,/cp icons\\/icon\\.svg www\\/icons\\//);
- assert.match(workflow,/test -s www\\/styles\\.css/);
- assert.ok(workflow.includes("mkdir -p www/icons www/src"));
- assert.ok(workflow.includes("cp -R src/. www/src/"));
- assert.ok(workflow.includes("test -s www/src/onboarding.js"));
- assert.ok(workflow.includes("test -s www/src/app.js"));
- assert.ok(workflow.includes("test -s www/src/features/currency/calculation.mjs"));
- assert.ok(workflow.includes("test -s www/src/features/weight/calculation.mjs"));
- assert.ok(workflow.includes("test -s www/src/features/weight/ui.mjs"));
- assert.ok(workflow.includes("test -s www/src/features/trade/calculation.mjs"));
- assert.ok(workflow.includes("test -s www/src/features/trade/ui.mjs"));
- assert.ok(workflow.includes("test -s www/src/features/age/calculation.mjs"));
- assert.ok(workflow.includes("test -s www/src/features/age/ui.mjs"));
- assert.ok(workflow.includes("test -s www/src/features/datetime/ui.mjs"));
- assert.ok(workflow.includes("test -s www/src/core/local-date.mjs"));
- assert.ok(workflow.includes("test -s www/src/features/calendar/date-math.mjs"));
- assert.ok(workflow.includes("test -s www/src/features/calendar/ui.mjs"));
- assert.ok(workflow.includes("test -s www/src/core/format.mjs"));
- assert.ok(workflow.includes("test -s www/src/core/storage.mjs"));
- assert.ok(workflow.includes("test -s www/src/i18n/catalog.mjs"));
- assert.doesNotMatch(html,/assets\\/characters\\//);
- assert.doesNotMatch(workflow,/assets\\/characters\\//);
+
+const workflow = readFileSync(new URL("../.github/workflows/android-apk.yml", import.meta.url), "utf8");
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+test("Android APK staging includes the shared stylesheet and app runtime files", () => {
+  assert.ok(workflow.includes("cp index.html styles.css manifest.webmanifest sw.js www/"));
+  assert.ok(workflow.includes("cp icons/icon.svg www/icons/"));
+  assert.ok(workflow.includes("mkdir -p www/icons www/src"));
+  assert.ok(workflow.includes("cp -R src/. www/src/"));
+  for (const path of [
+    "www/index.html",
+    "www/styles.css",
+    "www/src/onboarding.js",
+    "www/src/app.js",
+    "www/src/platform/browser/service-worker.mjs",
+    "www/src/features/currency/calculation.mjs",
+    "www/src/features/currency/ui.mjs",
+    "www/src/features/weight/calculation.mjs",
+    "www/src/features/weight/ui.mjs",
+    "www/src/features/history/ui.mjs",
+    "www/src/features/trade/calculation.mjs",
+    "www/src/features/trade/ui.mjs",
+    "www/src/features/age/calculation.mjs",
+    "www/src/features/age/ui.mjs",
+    "www/src/features/datetime/ui.mjs",
+    "www/src/core/local-date.mjs",
+    "www/src/features/calendar/date-math.mjs",
+    "www/src/features/calendar/ui.mjs",
+    "www/src/core/format.mjs",
+    "www/src/core/storage.mjs",
+    "www/src/i18n/catalog.mjs",
+  ]) {
+    assert.ok(workflow.includes(`test -s ${path}`), `Missing staged runtime check: ${path}`);
+  }
+  assert.doesNotMatch(html, /assets\\/characters\\//);
+  assert.doesNotMatch(workflow, /assets\\/characters\\//);
 });
-test("Android APK staging keeps the Capacitor webDir populated before sync",()=>{
- assert.match(workflow,/web assets/);
- assert.match(workflow,/npx cap sync android/);
+
+test("Android APK staging keeps the Capacitor webDir populated before sync", () => {
+  assert.ok(workflow.includes("Generate Android project"));
+  assert.ok(workflow.includes("npx cap sync android"));
 });
-test("Android packaging is manual-only and does not run during ordinary CI",()=>{
- assert.match(workflow,/^on:\\n  workflow_dispatch:\\n/m);
- assert.doesNotMatch(workflow,/^  (?:push|pull_request):/m);
+
+test("Android packaging is manual-only and does not run during ordinary CI", () => {
+  assert.ok(workflow.includes("on:\n  workflow_dispatch:\n"));
+  assert.ok(!workflow.includes("\n  push:"));
+  assert.ok(!workflow.includes("\n  pull_request:"));
 });
-test("Android build actions and runner are pinned and bounded",()=>{
- assert.match(workflow,/runs-on: ubuntu-24\\.04/);
- assert.match(workflow,/timeout-minutes: 30/);
- assert.match(workflow,/cancel-in-progress: false/);
- assert.match(workflow,/actions\\/checkout@[0-9a-f]{40} # v7\\.0\\.1/);
- assert.match(workflow,/actions\\/setup-node@[0-9a-f]{40} # v7\\.2\\.0/);
- assert.match(workflow,/actions\\/setup-java@[0-9a-f]{40} # v6\\.3\\.0/);
- assert.match(workflow,/actions\\/upload-artifact@[0-9a-f]{40} # v7\\.0\\.2/);
+
+test("Android build actions and runner are pinned and bounded", () => {
+  assert.ok(workflow.includes("runs-on: ubuntu-24.04"));
+  assert.ok(workflow.includes("timeout-minutes: 30"));
+  assert.ok(workflow.includes("cancel-in-progress: false"));
+  assert.ok(workflow.includes("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"));
+  assert.ok(workflow.includes("actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0"));
+  assert.ok(workflow.includes("actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0"));
+  assert.ok(workflow.includes("actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2"));
 });
-test("Android APK artifact includes a SHA-256 checksum",()=>{
- assert.match(workflow,/sha256sum android\\/app\\/build\\/outputs\\/apk\\/debug\\/app-debug\\.apk/);
- assert.match(workflow,/app-debug\\.apk\\.sha256/);
- assert.match(workflow,/retention-days: 30/);
+
+test("Android APK artifact includes a SHA-256 checksum", () => {
+  assert.ok(workflow.includes("sha256sum android/app/build/outputs/apk/debug/app-debug.apk"));
+  assert.ok(workflow.includes("app-debug.apk.sha256"));
+  assert.ok(workflow.includes("retention-days: 30"));
 });
