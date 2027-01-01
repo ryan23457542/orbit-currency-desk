@@ -115,7 +115,7 @@ test("every visible translation key exists in English and Myanmar", () => {
 });
 
 test("onboarding uses one delegated handler without forcing a screen visible", () => {
-  assert.equal([...html.matchAll(/data-language="/g)].length, 2);
+  assert.equal([...html.matchAll(/data-language="/g)].length, 3);
   assert.doesNotMatch(html, /onclick="orbitPickLanguage/);
   assert.doesNotMatch(html, /screen-home[^>]*style=/);
 });
