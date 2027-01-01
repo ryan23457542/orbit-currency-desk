@@ -97,6 +97,28 @@ A separate static-integrity pass on 2027-01-01 parsed the JSON manifest and chec
 
 The first native-resolution comparison identified several misplaced pointers. Markers 2, 4, 8, and 9 have been repositioned as approximate inspection targets against the exact source canvas. Marker number labels are aligned to their corresponding circle centers for consistent reading. The source blob SHA and both source dimensions have been re-verified. The four-view sheet has been visually inspected. The SVG composite has now been raster-rendered by Chromium at the exact 1239 × 1270 canvas size; the resulting artifact was retrieved and visually inspected. All nine numbered circles are visible, and the original cyan rim lighting remains present. This closes only the rendered-composite inspection gate. All circles still require separate human confirmation against the underlying anatomy before boundary authoring. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
 
+## 6.2 Marker-by-marker human review worksheet
+
+This worksheet turns the nine approximate locator circles into explicit review questions. It does not convert any marker into a boundary or grant approval. Review each junction on the exact front source at native resolution; use the four-view sheet only to understand shape and attachment context. If the visible front contour does not reveal the full attachment, record the hidden extent as unresolved rather than inferring pixels from another view.
+
+| Marker | Review question at the front-source junction | Four-view cross-check | Block condition |
+|---:|---|---|---|
+| 1 — lower head / upper torso | Can the lower head silhouette be separated from the upper torso without cutting through the neck shading, overlap, or cyan edge pixels? | Check side silhouette for head depth and neck/body continuity. | Neck or rear-head pixels would need to be invented, or the seam cannot be followed unambiguously. |
+| 2 — image-left shoulder / arm root | Where does the bent arm's visible shoulder volume end and torso volume begin? Is the apparent seam a real contour or only a shading transition? | Check the side views for shoulder depth and arm attachment; do not transfer their contour as front pixels. | Shoulder root is occluded or only implied by shading; independent arm motion would expose missing pixels. |
+| 3 — image-right shoulder / arm root | Where does the extended arm emerge from the torso, and which edge belongs to the arm versus the torso? | Check side views for arm projection and torso depth. | The arm/torso overlap cannot be separated without guessing hidden shoulder artwork. |
+| 4 — image-left fist / forearm | Is there a defensible wrist/hand transition that preserves the sculpted fist, finger forms, highlights, and rim light? | Check hand thickness and arm direction in the side views. | The proposed seam crosses continuous shading or requires unseen wrist/hand pixels. |
+| 5 — image-right wrist / open hand | Can the wrist transition be traced while keeping all separated fingers and the open-hand silhouette intact? | Check side views for palm depth and finger projection. | A cut would split fingers, erase edge lighting, or expose an unsupported wrist surface. |
+| 6 — image-left lower torso / hip | Where does the torso silhouette stop and the image-left upper leg begin? Which pixels are hidden behind the belly/body? | Check front/back and side views for hip placement and leg attachment. | The hip seam is hidden or leg translation would reveal missing upper-leg/hip pixels. |
+| 7 — image-right lower torso / hip | Is the opposite hip junction independently visible, or does it share the same torso overlap ambiguity? | Check the corresponding side/back views without assuming symmetry. | The visible contour does not prove the hidden hip extent or the two sides differ in an unresolved way. |
+| 8 — image-left ankle / shoe collar | Can the ankle-to-shoe transition be separated without damaging the shoe collar, laces, sole, or continuous leg shading? | Check side view for shoe depth and ankle insertion. | The collar boundary is ambiguous or a split would require reconstructing hidden ankle pixels. |
+| 9 — image-right ankle / shoe collar | Does the right ankle/shoe transition have a distinct contour, and are its visible details preserved independently? | Check the opposite-side view; do not assume it mirrors marker 8. | The shoe/leg seam is unclear or independent foot movement would expose unsupported pixels. |
+
+### Required record for each marker
+
+A reviewer should record: (1) exact source SHA and native canvas, (2) whether the intended junction is visibly traceable, (3) the confirmed visible contour only, (4) any hidden/occluded extent as unresolved, (5) whether the four-view reference supports attachment context without supplying front pixels, and (6) a decision of `PENDING`, `BLOCKED — NEEDS ART REVIEW`, or `READY FOR BOUNDARY DRAFT`. The last status permits only a separate boundary draft for further review; it is not rig-source approval.
+
+Do not mark a hotspot accepted merely because its circle is near the expected region. Do not use symmetry to infer the opposite side. Do not infer anatomical contours from the circle center/radius, from the side/back image, or from the appearance of a shaded transition alone.
+
 ## 7. Acceptance checklist
 
 - [x] Exact source blob SHA and dimensions re-verified.
