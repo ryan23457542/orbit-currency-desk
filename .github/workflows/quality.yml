@@ -22,6 +22,8 @@ jobs:
           package-manager-cache: false
       - name: Install exact locked dependencies
         run: npm ci
+      - name: Audit locked production and development dependencies
+        run: npm audit --audit-level=low
       - name: Enforce foundational mission integrity
         run: node --test tests/mission-integrity.test.mjs
       - name: Run regression tests
