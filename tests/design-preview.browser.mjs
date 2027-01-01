@@ -45,7 +45,7 @@ test("renders the complete Home concept and five-item navigation", async () => {
     assert.equal(await page.locator(".tool-section").count(), 4);
     assert.equal(await page.locator(".tool-card").count(), 8);
     assert.equal(await page.locator(".nav-item").count(), 5);
-    assert.equal(await page.locator(".tool-card").evaluateAll(nodes => nodes.map(node => node.dataset.tool)),
+    assert.deepEqual(await page.locator(".tool-card").evaluateAll(nodes => nodes.map(node => node.dataset.tool)),
       ["converter", "weight", "trade", "age", "calendar", "datetime", "history", "market"]);
     assert.deepEqual(pageErrors, []);
   } finally {
