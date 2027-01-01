@@ -92,7 +92,7 @@ export function initializeCalendarFeature({
       $("calendarDifferenceStatus").textContent = translate("calendarInvalid");
       return;
     }
-    const locale = getLanguage() === "my" ? "my-MM" : "en-IN";
+    const locale = getLanguage() === "my" ? "my-MM" : getLanguage() === "hi" ? "hi-IN" : "en-IN";
     const formatted = new Intl.NumberFormat(locale).format(days);
     $("calendarDifferenceOutput").textContent =
       days === 1 ? translate("calendarOneDay") :
