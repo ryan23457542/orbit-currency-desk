@@ -17,6 +17,7 @@ import { readStoredJson, writeStoredJson, readStoredValue, writeStoredValue } fr
 import { initializeAgeFeature } from "../src/features/age/ui.mjs";
 import { localDateInputValue } from "../src/core/local-date.mjs";
 import { readHistory, writeHistory, csvSafeCell } from "../src/features/history/ui.mjs";
+import { initializeCurrencyFeature } from "../src/features/currency/ui.mjs";
 
 const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const appRuntime = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
@@ -24,6 +25,7 @@ const calendarFeature = readFileSync(new URL("../src/features/calendar/ui.mjs", 
 const tradeFeatureSource = readFileSync(new URL("../src/features/trade/ui.mjs", import.meta.url), "utf8");
 const weightFeatureSource = readFileSync(new URL("../src/features/weight/ui.mjs", import.meta.url), "utf8");
 const historyFeatureSource = readFileSync(new URL("../src/features/history/ui.mjs", import.meta.url), "utf8");
+const currencyFeatureSource = readFileSync(new URL("../src/features/currency/ui.mjs", import.meta.url), "utf8");
 const onboardingRuntime = readFileSync(new URL("../src/onboarding.js", import.meta.url), "utf8");
 const html = markup + "\n" + appRuntime;
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
@@ -278,16 +280,17 @@ test("CSV export delays object URL revocation after triggering download", () => 
 });
 
 
-test("currency picker exposes dialog state and restores keyboard focus", () => {
-  assert.match(html, /id="currencyPicker" aria-hidden="true" role="dialog" aria-modal="true"/);
-  assert.match(html, /id="fromPicker" aria-haspopup="dialog" aria-expanded="false"/);
-  assert.match(html, /id="toPicker" aria-haspopup="dialog" aria-expanded="false"/);
-  assert.match(html, /pickerReturnFocus=\$\(side\+"Picker"\)/);
-  assert.match(html, /pickerReturnFocus\.focus\(\)/);
-  assert.match(html, /if\(e\.key==="Escape"\).*?closeCurrencyPicker\(\)/s);
-  assert.match(html, /if\(e\.shiftKey&&document\.activeElement===first\)/);
-  assert.match(html, /else if\(!e\.shiftKey&&document\.activeElement===last\)/);
-});
+test("currency picker feature preserves dialog semantics and keyboard focus", () => {
+  assert.match(markup, /id="currencyPicker" aria-hidden="true" role="dialog" aria-modal="true"/);
+  assert.match(markup, /id="fromPicker" aria-haspopup="dialog" aria-expanded="false"/);
+  assert.match(markup, /id="toPicker" aria-haspopup="dialog" aria-expanded="false"/);
+  assert.match(appRuntime, /initializeCurrencyFeature/);
+  assert.match(currencyFeatureSource, /pickerReturnFocus = \$\(side \+ "Picker"\)/);
+  assert.match(currencyFeatureSource, /pickerReturnFocus\.focus\(\)/);
+  assert.match(currencyFeatureSource, /event\.key === "Escape"[\s\S]*?closeCurrencyPicker\(\)/);
+  assert.match(currencyFeatureSource, /event\.shiftKey && documentRef\.activeElement === first/);
+  assert.match(currencyFeatureSource, /!event\.shiftKey && documentRef\.activeElement === last/);
+});;
 
 test("production Pages deployment waits for successful main CI and stamps the verified commit", () => {
   const workflow = readFileSync(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
@@ -597,7 +600,7 @@ test("production site staging includes only runtime files and stamps the verifie
     for (const path of [
       "index.html", "styles.css", "manifest.webmanifest", "sw.js", ".nojekyll",
       "icons/icon.svg", "src/onboarding.js", "src/app.js",
-      "src/features/currency/calculation.mjs", "src/features/weight/calculation.mjs",
+      "src/features/currency/calculation.mjs", "src/features/currency/ui.mjs", "src/features/weight/calculation.mjs",
       "src/features/trade/calculation.mjs", "src/features/age/calculation.mjs",
       "src/features/calendar/date-math.mjs", "src/features/calendar/ui.mjs", "src/features/age/ui.mjs", "src/features/datetime/ui.mjs", "src/features/trade/ui.mjs", "src/features/weight/ui.mjs", "src/features/history/ui.mjs", "src/core/local-date.mjs", "src/core/format.mjs", "src/core/storage.mjs", "src/i18n/catalog.mjs"
     ]) {
