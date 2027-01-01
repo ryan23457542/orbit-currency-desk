@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { convertByManualRate } from "../src/features/currency/calculation.mjs";
+import { calculateWeightTotal } from "../src/features/weight/calculation.mjs";
+import { calculateProfitLoss } from "../src/features/trade/calculation.mjs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
 
@@ -25,9 +28,9 @@ test("weight calculator derives both currencies from its own selected quote and 
   const calcWeight = extractFunction(
     "calcWeight",
     '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult"],
+    ["$", "convertByManualRate", "calculateWeightTotal", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult"],
     "calcWeight"
-  )(get, convert, (n) => String(n), () => "", () => "", (key) => key, "en", () => {});
+  )(get, convert, calculateWeightTotal, (n) => String(n), () => "", () => "", (key) => key, "en", () => {});
 
   nodes.weightUnitPrice.value = "1000";
   nodes.weightGrams.value = "2";
@@ -75,12 +78,7 @@ test("weight calculator derives both currencies from its own selected quote and 
 });
 
 test("profit and loss covers break-even, zero quantity, invalid values and overflow", () => {
-  const calculate = extractFunction(
-    "calculateProfitLoss",
-    "\nfunction pl()",
-    [],
-    "calculateProfitLoss"
-  )();
+  const calculate = calculateProfitLoss;
   assert.deepEqual(calculate(55, 55, 10), { profit: 0, percent: 0, spread: 0 });
   assert.deepEqual(calculate(55, 56, 0), { profit: 0, percent: 100 / 55, spread: 1 });
   assert.equal(calculate(55, 56, -1), null);
@@ -136,12 +134,7 @@ test("currency pair reversal preserves manual rate and reverses trade quote dire
 
 
 test("manual conversion handles both directions, same-currency values and invalid boundaries", () => {
-  const convert = extractFunction(
-    "convertByManualRate",
-    "\nfunction calc()",
-    [],
-    "convertByManualRate"
-  )();
+  const convert = convertByManualRate;
 
   assert.equal(convert(100, "INR", "MMK", "INR", "MMK", 55000), 5500000);
   assert.equal(convert(5500000, "MMK", "INR", "INR", "MMK", 55000), 100);
@@ -156,12 +149,7 @@ test("manual conversion handles both directions, same-currency values and invali
 });
 
 test("profit and loss distinguishes profit, loss and invalid zero rates", () => {
-  const calculate = extractFunction(
-    "calculateProfitLoss",
-    "\nfunction pl()",
-    [],
-    "calculateProfitLoss"
-  )();
+  const calculate = calculateProfitLoss;
 
   assert.deepEqual(calculate(50, 55, 10), { profit: 50, percent: 10, spread: 5 });
   assert.deepEqual(calculate(55, 50, 10), { profit: -50, percent: (-5 / 55) * 100, spread: -5 });
@@ -227,12 +215,7 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
     "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plWords", "plPercent", "spreadLine"
    ].map((id) => [id, { value: "", textContent: "", className: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
-  const calculate = extractFunction(
-    "calculateProfitLoss",
-    "\nfunction pl()",
-    [],
-    "calculateProfitLoss"
-  )();
+  const calculate = calculateProfitLoss;
   const pl = extractFunction(
     "pl",
     "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
@@ -273,9 +256,9 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
   const calcWeight = extractFunction(
     "calcWeight",
     '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult", "hideWeightExplanation"],
+    ["$", "convertByManualRate", "calculateWeightTotal", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult", "hideWeightExplanation"],
     "calcWeight"
-  )(get, convert, String, () => "", () => "", (key) => key, "en", () => {}, () => {});
+  )(get, convert, calculateWeightTotal, String, () => "", () => "", (key) => key, "en", () => {}, () => {});
 
   nodes.weightCurrency.value = "INR";
   nodes.weightUnitPrice.value = "0";
@@ -306,12 +289,7 @@ test("P/L UI displays break-even and zero-quantity results, and clears output fo
     "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plWords", "plPercent", "spreadLine"
   ].map((id) => [id, { value: "", textContent: "", className: "" }]));
   const get = (id) => nodes[id];
-  const calculate = extractFunction(
-    "calculateProfitLoss",
-    "\nfunction pl()",
-    [],
-    "calculateProfitLoss"
-  )();
+  const calculate = calculateProfitLoss;
   const pl = extractFunction(
     "pl",
     "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
@@ -370,7 +348,7 @@ test("weight total is calculated from a per-kilogram price and kilogram quantity
   const end = html.indexOf('\n["weightUnitPrice"', start);
   assert.ok(start >= 0 && end > start, "Weight calculator function not found");
   const source = html.slice(start, end);
-  assert.match(source, /const total=price\*kilograms/);
+  assert.match(source, /calculateWeightTotal\(price,kilograms\)/);
   assert.match(source, /kilogramsRaw!==""/);
   assert.doesNotMatch(source, /price\*grams/);
 });
