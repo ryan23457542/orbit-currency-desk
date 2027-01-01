@@ -10,6 +10,7 @@ import { initializeWeightFeature } from "../src/features/weight/ui.mjs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
 const tradeUi = readFileSync(new URL("../src/features/trade/ui.mjs", import.meta.url), "utf8");
+const weightUi = readFileSync(new URL("../src/features/weight/ui.mjs", import.meta.url), "utf8");
 
 
 function createWeightNodes() {
@@ -172,16 +173,12 @@ test("profit and loss distinguishes profit, loss and invalid zero rates", () => 
 });
 
 test("weight calculator owns its manual rate and does not read currency converter state", () => {
-  const start = html.indexOf("function calcWeight()");
-  const end = html.indexOf('\n["weightUnitPrice","weightGrams","weightManualRate"]', start);
-  assert.ok(start >= 0 && end > start, "Weight calculation function not found");
-  const source = html.slice(start, end);
-  assert.match(source, /weightManualRate/);
-  assert.doesNotMatch(source, /getEffectivePairRate|manualRate|\$\("from"\)|\$\("to"\)/);
-  assert.match(html, /\["weightUnitPrice","weightGrams","weightManualRate"\]\.forEach/);
-  assert.match(html, /weightOwnRateLabel/);
+  assert.match(weightUi, /function calculate\(\)/);
+  assert.match(weightUi, /weightManualRate/);
+  assert.doesNotMatch(weightUi, /getEffectivePairRate|manualRate|\$\("from"\)|\$\("to"\)/);
+  assert.match(weightUi, /\["weightUnitPrice", "weightGrams", "weightManualRate"\]\.forEach/);
+  assert.match(weightUi, /addEventListener\("input"/);
 });
-
 
 test("currency UI clears stale results for blank input and rejects overflow", () => {
   const nodes = Object.fromEntries([
@@ -358,17 +355,13 @@ test("Burmese amount words use Myanmar number units for MMK and English pronunci
 test("foreign currency amount words are wired to converter, weight and profit/loss outputs", () => {
   assert.ok(html.includes('$("convertedWords").textContent=amountWords(result,to)'));
   assert.ok(html.includes('id="weightINRWords"'));
-  assert.ok(html.includes('$("weightINRWords").textContent=inr===null?"":amountWords(inr,"INR")'));
+  assert.match(weightUi, /\$\("weightINRWords"\)\.textContent = inr === null \? "" : amountWords\(inr, "INR"\)/);
   assert.ok(html.includes('id="plWords"'));
   assert.match(tradeUi, /\$\("plWords"\)\.textContent\s*=\s*amountWords\(result\.profit,\s*to\)/);
 });
 
 test("weight total is calculated from a per-kilogram price and kilogram quantity", () => {
-  const start = html.indexOf("function calcWeight()");
-  const end = html.indexOf('\n["weightUnitPrice"', start);
-  assert.ok(start >= 0 && end > start, "Weight calculator function not found");
-  const source = html.slice(start, end);
-  assert.match(source, /calculateWeightTotal\(price,kilograms\)/);
-  assert.match(source, /kilogramsRaw!==""/);
-  assert.doesNotMatch(source, /price\*grams/);
+  assert.match(weightUi, /calculateWeightTotal\(price, kilograms\)/);
+  assert.match(weightUi, /kilogramsRaw !== ""/);
+  assert.doesNotMatch(weightUi, /price\s*\*\s*grams/);
 });
