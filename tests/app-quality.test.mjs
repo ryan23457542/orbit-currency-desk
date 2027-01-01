@@ -6,6 +6,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { convertByManualRate } from "../src/features/currency/calculation.mjs";
+import { calculateWeightTotal } from "../src/features/weight/calculation.mjs";
+import { calculateProfitLoss } from "../src/features/trade/calculation.mjs";
+import { calculateAgeParts } from "../src/features/age/calculation.mjs";
+import { parseCalendarDate, calculateDateDifferenceDays } from "../src/features/calendar/date-math.mjs";
 
 const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const appRuntime = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
@@ -48,9 +53,10 @@ test("every navigation target points to an existing screen", () => {
 });
 
 test("external runtime scripts load in order and parse without syntax errors", () => {
-  assert.deepEqual([...markup.matchAll(/<script\s+src="([^"]+)"\s*>/gi)].map((match) => match[1]), ["./src/onboarding.js", "./src/app.js"]);
+  assert.deepEqual([...markup.matchAll(/<script(?:\s+type="module")?\s+src="([^"]+)"\s*>/gi)].map((match) => match[1]), ["./src/onboarding.js", "./src/app.js"]);
+  assert.match(markup, /<script type="module" src="\.\/src\/app\.js"><\/script>/);
   assert.doesNotThrow(() => new Function(onboardingRuntime), "Onboarding runtime has a syntax error");
-  assert.doesNotThrow(() => new Function(appRuntime), "Application runtime has a syntax error");
+  assert.doesNotThrow(() => execFileSync("node", ["--input-type=module", "--check"], { input: appRuntime }), "Application module has a syntax error");
 });
 
 test("service worker parses without syntax errors", () => {
@@ -58,28 +64,20 @@ test("service worker parses without syntax errors", () => {
 });
 
 test("manual conversion multiplies forward and divides in reverse", () => {
-  const start = html.indexOf("function convertByManualRate(");
-  const end = html.indexOf("\nfunction calc()", start);
-  assert.ok(start >= 0 && end > start, "Manual conversion helper not found");
-  const convert = new Function(html.slice(start, end) + "; return convertByManualRate;")();
-  assert.equal(convert(100, "INR", "MMK", "INR", "MMK", 55), 5500);
-  assert.equal(convert(5500, "MMK", "INR", "INR", "MMK", 55), 100);
-  assert.equal(convert(100, "USD", "MMK", "INR", "MMK", 55), null);
-  assert.equal(convert(100, "INR", "MMK", "INR", "MMK", 0), null);
+  assert.equal(convertByManualRate(100, "INR", "MMK", "INR", "MMK", 55), 5500);
+  assert.equal(convertByManualRate(5500, "MMK", "INR", "INR", "MMK", 55), 100);
+  assert.equal(convertByManualRate(100, "USD", "MMK", "INR", "MMK", 55), null);
+  assert.equal(convertByManualRate(100, "INR", "MMK", "INR", "MMK", 0), null);
 });
 
 test("profit and loss uses quote-currency spread and rejects blank quantity", () => {
-  const start = html.indexOf("function calculateProfitLoss(");
-  const end = html.indexOf("\nfunction pl()", start);
-  assert.ok(start >= 0 && end > start, "Profit/loss helper not found");
-  const calculate = new Function(html.slice(start, end) + "; return calculateProfitLoss;")();
-  assert.deepEqual(calculate(55, 56, 100), { profit: 100, percent: 100 / 55, spread: 1 });
-  const loss = calculate(56, 55, 100);
+  assert.deepEqual(calculateProfitLoss(55, 56, 100), { profit: 100, percent: 100 / 55, spread: 1 });
+  const loss = calculateProfitLoss(56, 55, 100);
   assert.equal(loss.profit, -100);
   assert.equal(loss.spread, -1);
   assert.ok(Math.abs(loss.percent - (-100 / 56)) < 1e-12);
-  assert.equal(calculate(55, 56, ""), null);
-  const reversed = calculate(1 / 56, 1 / 55, 100);
+  assert.equal(calculateProfitLoss(55, 56, ""), null);
+  const reversed = calculateProfitLoss(1 / 56, 1 / 55, 100);
   assert.ok(Math.abs(reversed.profit - (100 / 3080)) < 1e-12);
   assert.ok(Math.abs(reversed.percent - (100 / 55)) < 1e-12);
 });
@@ -182,7 +180,7 @@ test("saved history is rendered with text nodes, not persisted HTML", () => {
 
 test("age calculator uses the device-local date for its initial date and reset", () => {
   const start = html.indexOf("function localDateInputValue()");
-  const end = html.indexOf("\nfunction calculateAgeParts", start);
+  const end = html.indexOf("\nfunction refreshAge", start);
   assert.ok(start >= 0 && end > start, "Local date helper not found");
   const FixedLocalDate = class {
     getFullYear() { return 2026; }
@@ -192,9 +190,9 @@ test("age calculator uses the device-local date for its initial date and reset",
   const localDate = new Function("Date", html.slice(start, end) + "; return localDateInputValue;")(FixedLocalDate);
   assert.equal(localDate(), "2026-12-29");
 
-  const ageStart = html.indexOf("function calculateAgeParts");
-  const ageEnd = html.indexOf("\nfunction parseCalendarDate", ageStart);
-  assert.ok(ageStart >= 0 && ageEnd > ageStart, "Age calculator block not found");
+  const ageStart = html.indexOf("function refreshAge");
+  const ageEnd = html.indexOf("\nlet calendarViewDate", ageStart);
+  assert.ok(ageStart >= 0 && ageEnd > ageStart, "Age UI block not found");
   const ageSource = html.slice(ageStart, ageEnd);
   assert.equal((ageSource.split('$("ageAsOf").value=localDateInputValue()').length - 1), 3,
     "Initial date, Today action and reset should all use the device-local date");
@@ -202,29 +200,24 @@ test("age calculator uses the device-local date for its initial date and reset",
 });
 
 test("age calculator handles month boundaries and rejects future birth dates", () => {
-  const start = html.indexOf("function calculateAgeParts");
-  const end = html.indexOf("\nfunction refreshAge", start);
-  assert.ok(start >= 0 && end > start, "Age calculation helper not found");
-  const calculate = new Function(html.slice(start, end) + "; return calculateAgeParts;")();
-  assert.deepEqual(calculate("2000-01-31", "2000-03-01"), { years: 0, months: 1, days: 1 });
-  assert.deepEqual(calculate("2024-02-28", "2024-03-01"), { years: 0, months: 0, days: 2 });
-  assert.deepEqual(calculate("2024-02-29", "2025-02-28"), { years: 1, months: 0, days: 0 });
-  assert.deepEqual(calculate("2024-02-29", "2025-03-01"), { years: 1, months: 0, days: 1 });
-  assert.equal(calculate("2026-12-30", "2026-12-29"), null);
-  assert.equal(calculate("", "2026-12-29"), null);
+  assert.deepEqual(calculateAgeParts("2000-01-31", "2000-03-01"), { years: 0, months: 1, days: 1 });
+  assert.deepEqual(calculateAgeParts("2024-02-28", "2024-03-01"), { years: 0, months: 0, days: 2 });
+  assert.deepEqual(calculateAgeParts("2024-02-29", "2025-02-28"), { years: 1, months: 0, days: 0 });
+  assert.deepEqual(calculateAgeParts("2024-02-29", "2025-03-01"), { years: 1, months: 0, days: 1 });
+  assert.equal(calculateAgeParts("2026-12-30", "2026-12-29"), null);
+  assert.equal(calculateAgeParts("", "2026-12-29"), null);
 });
 
-test("calendar date difference counts date-only days in either direction and validates leap dates",()=>{
- const start=html.indexOf("function parseCalendarDate(");
- const end=html.indexOf("\nlet calendarViewDate",start);
- assert.ok(start>=0&&end>start,"Calendar date helpers not found");
- const helpers=new Function(html.slice(start,end)+";return {parseCalendarDate,calculateDateDifferenceDays};")();
- assert.equal(helpers.calculateDateDifferenceDays("2024-02-28","2024-03-01"),2);
- assert.equal(helpers.calculateDateDifferenceDays("2024-03-01","2024-02-28"),2);
- assert.equal(helpers.calculateDateDifferenceDays("2024-02-29","2024-03-01"),1);
- assert.equal(helpers.calculateDateDifferenceDays("2023-02-29","2023-03-01"),null);
- assert.equal(helpers.calculateDateDifferenceDays("","2024-03-01"),null);
+test("calendar date difference counts date-only days in either direction and validates leap dates", () => {
+  assert.ok(parseCalendarDate("2024-02-29") instanceof Date);
+  assert.equal(parseCalendarDate("2023-02-29"), null);
+  assert.equal(calculateDateDifferenceDays("2024-02-28", "2024-03-01"), 2);
+  assert.equal(calculateDateDifferenceDays("2024-03-01", "2024-02-28"), 2);
+  assert.equal(calculateDateDifferenceDays("2024-02-29", "2024-03-01"), 1);
+  assert.equal(calculateDateDifferenceDays("2023-02-29", "2023-03-01"), null);
+  assert.equal(calculateDateDifferenceDays("", "2024-03-01"), null);
 });
+
 test("calendar screen, month navigation, and offline date tool are present",()=>{
  assert.match(html,/id="screen-calendar"/);
  assert.match(html,/id="calendarPrev"/);
@@ -489,7 +482,11 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   assert.match(html, /id="weightUnitPrice"[\s\S]*?id="weightCurrency"/);
   assert.ok(html.includes('id="weightUnit"'));
   assert.match(html, /weight-totals/);
-  assert.match(html, /const total=price\*kilograms/);
+  assert.match(html, /calculateWeightTotal\(price,kilograms\)/);
+  assert.equal(calculateWeightTotal(1000, 2), 2000);
+  assert.equal(calculateWeightTotal(0, 10), 0);
+  assert.equal(calculateWeightTotal(-1, 2), null);
+  assert.equal(calculateWeightTotal(1e308, 1e308), null);
   assert.match(html, /"unitPriceInput":"၁ ကီလိုရောင်းဈေး"/);
   assert.match(html, /"weightOwnRateLabel":"၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ"/);
   const weightStart = html.indexOf('<section class="screen" id="screen-weight">');
@@ -593,7 +590,10 @@ test("production site staging includes only runtime files and stamps the verifie
     });
     for (const path of [
       "index.html", "styles.css", "manifest.webmanifest", "sw.js", ".nojekyll",
-      "icons/icon.svg", "src/onboarding.js", "src/app.js"
+      "icons/icon.svg", "src/onboarding.js", "src/app.js",
+      "src/features/currency/calculation.mjs", "src/features/weight/calculation.mjs",
+      "src/features/trade/calculation.mjs", "src/features/age/calculation.mjs",
+      "src/features/calendar/date-math.mjs"
     ]) {
       assert.ok(existsSync(join(destination, path)), "missing production site path: " + path);
     }
