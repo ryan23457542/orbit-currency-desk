@@ -174,6 +174,7 @@ for (const language of LANGUAGES) {
         assert.match(age, /2\s*days/);
       }
 
+      await page.locator('#appNav [data-go="home"]').click();
       await page.locator('[data-go="calendar"]').first().click();
       await page.locator("#calendarFrom").fill("2027-01-01");
       await page.locator("#calendarTo").fill("2027-01-11");
@@ -186,6 +187,7 @@ for (const language of LANGUAGES) {
       assert.ok(difference.includes(language === "hi" ? "दिन" : language === "my" ? "ရက်" : "days"),
         "calendar difference should use the selected language");
 
+      await page.locator('#appNav [data-go="home"]').click();
       await page.locator('[data-go="datetime"]').first().click();
       const dateTime = await page.locator("#localDate").textContent();
       assert.ok(dateTime.trim().length > 0 && dateTime.trim() !== "—");
