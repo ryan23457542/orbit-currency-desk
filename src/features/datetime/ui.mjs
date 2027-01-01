@@ -24,7 +24,7 @@ export function initializeDateTimeFeature({
       month: "long",
       day: "numeric"
     }).format(now);
-    if (getLanguage() === "my" && !/[\\u1000-\\u109F]/.test(formattedDate)) {
+    if (getLanguage() === "my" && !/[\u1000-\u109F]/.test(formattedDate)) {
       const weekdays = ["တနင်္ဂနွေ", "တနင်္လာ", "အင်္ဂါ", "ဗုဒ္ဓဟူး", "ကြာသပတေး", "သောကြာ", "စနေ"];
       const months = ["ဇန်နဝါရီ", "ဖေဖော်ဝါရီ", "မတ်", "ဧပြီ", "မေ", "ဇွန်", "ဇူလိုင်", "ဩဂုတ်", "စက်တင်ဘာ", "အောက်တိုဘာ", "နိုဝင်ဘာ", "ဒီဇင်ဘာ"];
       const digits = new Intl.NumberFormat("my-MM", { useGrouping: false });
