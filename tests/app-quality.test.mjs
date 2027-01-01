@@ -290,6 +290,7 @@ test("currency picker feature preserves dialog semantics and keyboard focus", ()
   assert.match(currencyFeatureSource, /event\.key === "Escape"[\s\S]*?closeCurrencyPicker\(\)/);
   assert.match(currencyFeatureSource, /event\.shiftKey && documentRef\.activeElement === first/);
   assert.match(currencyFeatureSource, /!event\.shiftKey && documentRef\.activeElement === last/);
+  assert.ok(currencyFeatureSource.indexOf('$("to").value = "MMK"') < currencyFeatureSource.indexOf('activePair = { from: $("from").value, to: $("to").value }'));
 });;
 
 test("production Pages deployment waits for successful main CI and stamps the verified commit", () => {
