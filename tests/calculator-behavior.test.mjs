@@ -326,7 +326,7 @@ test("Burmese amount words use Myanmar number units for MMK and English pronunci
   assert.equal(englishNumberWords(2000), "two thousand");
   assert.equal(formatAmountWords(2000, "INR", "my"), "တူး သောင်ဇန် ရူပီး");
   assert.equal(formatAmountWords(1500000, "INR", "my"), "ဝမ်း မီလျံ ဖိုင်ဗ် ဟန်ဒရက် သောင်ဇန် ရူပီး");
-  assert.equal(formatAmountWords(2000, "MMK", "my"), "တစ်ထောင်နှစ်ထောင်ကျပ်");
+  assert.equal(formatAmountWords(2000, "MMK", "my"), "နှစ်ထောင်ကျပ်");
   assert.equal(formatAmountWords(2000.5, "INR", "my"), "တူး သောင်ဇန် ပွိုင့် ဖိုင်ဗ် ရူပီး");
   assert.equal(formatAmountWords(-25, "USD", "my"), "မိုင်နပ်စ် တွဲန်တီ ဖိုင်ဗ် ဒေါ်လာ");
   assert.equal(formatAmountWords(2000, "INR", "en"), "");
