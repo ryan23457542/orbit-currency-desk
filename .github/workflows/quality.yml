@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Install exact locked dependencies
+        run: npm ci
       - name: Enforce foundational mission integrity
         run: node --test tests/mission-integrity.test.mjs
       - name: Run regression tests
