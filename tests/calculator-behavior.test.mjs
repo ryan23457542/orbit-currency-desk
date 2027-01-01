@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { convertByManualRate } from "../src/features/currency/calculation.mjs";
 import { calculateWeightTotal } from "../src/features/weight/calculation.mjs";
 import { calculateProfitLoss } from "../src/features/trade/calculation.mjs";
+import { formatAmountWords, englishNumberWords } from "../src/core/format.mjs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
 
@@ -322,17 +323,13 @@ test("P/L UI displays break-even and zero-quantity results, and clears output fo
 
 
 test("Burmese amount words use Myanmar number units for MMK and English pronunciation for foreign currencies", () => {
-  const start = html.indexOf("const EN_NUMBER_WORDS=");
-  const end = html.indexOf("\nfunction getEffectivePairRate()", start);
-  assert.ok(start >= 0 && end > start, "Foreign currency amount-word helpers not found");
-  const helpers = new Function("language", "mmkWords", html.slice(start, end) + "; return {englishNumberWords, amountWords};");
-  const words = helpers("my", (amount) => Math.round(amount) + "ကျပ်");
-  assert.equal(words.englishNumberWords(2000), "two thousand");
-  assert.equal(words.amountWords(2000, "INR"), "တူး သောင်ဇန် ရူပီး");
-  assert.equal(words.amountWords(1500000, "INR"), "ဝမ်း မီလျံ ဖိုင်ဗ် ဟန်ဒရက် သောင်ဇန် ရူပီး");
-  assert.equal(words.amountWords(2000, "MMK"), "2000ကျပ်");
-  assert.equal(words.amountWords(2000.5, "INR"), "တူး သောင်ဇန် ပွိုင့် ဖိုင်ဗ် ရူပီး");
-  assert.equal(words.amountWords(-25, "USD"), "မိုင်နပ်စ် တွဲန်တီ ဖိုင်ဗ် ဒေါ်လာ");
+  assert.equal(englishNumberWords(2000), "two thousand");
+  assert.equal(formatAmountWords(2000, "INR", "my"), "တူး သောင်ဇန် ရူပီး");
+  assert.equal(formatAmountWords(1500000, "INR", "my"), "ဝမ်း မီလျံ ဖိုင်ဗ် ဟန်ဒရက် သောင်ဇန် ရူပီး");
+  assert.equal(formatAmountWords(2000, "MMK", "my"), "တစ်ထောင်နှစ်ထောင်ကျပ်");
+  assert.equal(formatAmountWords(2000.5, "INR", "my"), "တူး သောင်ဇန် ပွိုင့် ဖိုင်ဗ် ရူပီး");
+  assert.equal(formatAmountWords(-25, "USD", "my"), "မိုင်နပ်စ် တွဲန်တီ ဖိုင်ဗ် ဒေါ်လာ");
+  assert.equal(formatAmountWords(2000, "INR", "en"), "");
 });
 
 test("foreign currency amount words are wired to converter, weight and profit/loss outputs", () => {
