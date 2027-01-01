@@ -126,7 +126,7 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
         throw new Error("Rendered browser screenshot dimensions do not match the native source canvas: " +
           svgComposite.naturalWidth + "x" + svgComposite.naturalHeight);
       }
-      const canvas = document.createElement("canvas");
+      const canvas = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
       canvas.width = width;
       canvas.height = height;
       const context = canvas.getContext("2d", { willReadFrequently: true });
