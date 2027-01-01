@@ -20,6 +20,47 @@ const FLAGS = {
   LKR: "🇱🇰", BRL: "🇧🇷", ZAR: "🇿🇦", TRY: "🇹🇷", RUB: "🇷🇺", KWD: "🇰🇼"
 };
 
+export function applyCurrencyAmountPrompt(getElement, translate) {
+  const $ = getElement;
+  const code = $("from").value;
+  const key = code === "INR" ? "amountINRPrompt" :
+    code === "MMK" ? "amountMMKPrompt" : null;
+  if (key) {
+    const prompt = translate(key);
+    $("amountLabel").textContent = prompt;
+    $("amount").placeholder = prompt;
+  } else {
+    $("amountLabel").textContent = translate("amount");
+    $("amount").placeholder = translate("amountPlaceholder");
+  }
+}
+
+export function resolveCurrencyPairChange({
+  next,
+  activePair,
+  manualRateReversed,
+  buyRate,
+  sellRate
+}) {
+  const reversed = next.from === activePair.to && next.to === activePair.from;
+  if (reversed) {
+    return {
+      reversed,
+      activePair: next,
+      manualRateReversed: !manualRateReversed,
+      buyRate: buyRate > 0 && sellRate > 0 ? String(1 / sellRate) : "",
+      sellRate: buyRate > 0 && sellRate > 0 ? String(1 / buyRate) : ""
+    };
+  }
+  return {
+    reversed,
+    activePair: next,
+    manualRateReversed: false,
+    buyRate: "",
+    sellRate: ""
+  };
+}
+
 export function initializeCurrencyFeature({
   getElement,
   translate,
@@ -47,19 +88,7 @@ export function initializeCurrencyFeature({
     $("rateStatus").className = "status " + kind;
   }
 
-  function updateAmountPrompt() {
-    const code = $("from").value;
-    const key = code === "INR" ? "amountINRPrompt" :
-      code === "MMK" ? "amountMMKPrompt" : null;
-    if (key) {
-      const prompt = tr(key);
-      $("amountLabel").textContent = prompt;
-      $("amount").placeholder = prompt;
-    } else {
-      $("amountLabel").textContent = tr("amount");
-      $("amount").placeholder = tr("amountPlaceholder");
-    }
-  }
+  function updateAmountPrompt() { applyCurrencyAmountPrompt($, tr); }
 
   function getEffectivePairRate() {
     const rate = Number($("manualRate").value);
@@ -210,25 +239,17 @@ export function initializeCurrencyFeature({
 
   function handlePairChange() {
     const next = { from: $("from").value, to: $("to").value };
-    const reversed = next.from === activePair.to && next.to === activePair.from;
-    const buy = Number($("buyRate").value);
-    const sell = Number($("sellRate").value);
-    if (reversed) {
-      manualRateReversed = !manualRateReversed;
-      if (buy > 0 && sell > 0) {
-        $("buyRate").value = String(1 / sell);
-        $("sellRate").value = String(1 / buy);
-      } else {
-        $("buyRate").value = "";
-        $("sellRate").value = "";
-      }
-    } else {
-      manualRateReversed = false;
-      $("manualRate").value = "";
-      $("buyRate").value = "";
-      $("sellRate").value = "";
-    }
-    activePair = next;
+    const change = resolveCurrencyPairChange({
+      next,
+      activePair,
+      manualRateReversed,
+      buyRate: Number($("buyRate").value),
+      sellRate: Number($("sellRate").value)
+    });
+    manualRateReversed = change.manualRateReversed;
+    $("buyRate").value = change.buyRate;
+    $("sellRate").value = change.sellRate;
+    activePair = change.activePair;
     liveRate = null;
     updateAmountPrompt();
     $("manualRateLabel").textContent = tr("manualRate");
@@ -236,7 +257,7 @@ export function initializeCurrencyFeature({
     updateTradeLabels();
     calculate();
     calculateTrade();
-    status(reversed ? tr("ratePairReversed") : tr("ratePairChanged"), reversed ? "ok" : "");
+    status(change.reversed ? tr("ratePairReversed") : tr("ratePairChanged"), change.reversed ? "ok" : "");
   }
 
   for (const [code, name] of Object.entries(CURRENCIES)) {
