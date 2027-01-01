@@ -79,7 +79,7 @@ Only create a shared helper when more than one real consumer needs it. Keep a fe
 
 ### Phase 4 — Integrate feature modules
 - Move one feature at a time, keeping its event wiring and screen behavior understandable.
-- **Status: in progress.** Age, calendar, and date-time UI/event wiring now live in cohesive feature modules. The app composes them through explicit dependencies; local date formatting is shared through `src/core/local-date.mjs`. Quality CI and CodeQL passed on `2543b7288739295144f877342bf8a07721c9adac`, including a new browser check for calendar month navigation/date differences and a new date-time screen check.
+- **Status: in progress.** Age, calendar, date-time, and trade UI/event wiring now live in cohesive feature modules. The app composes them through explicit dependencies; local date formatting is shared through `src/core/local-date.mjs`. Quality CI and CodeQL passed on `2543b7288739295144f877342bf8a07721c9adac`, including browser checks for calendar month navigation/date differences and the date-time screen, plus direct trade-feature tests for labels, pair changes, profit/loss output, and invalid-input clearing.
 - Keep navigation/bootstrap responsible for composition, not feature-specific calculations.
 - Ensure external market-reference failures cannot break offline calculators.
 
