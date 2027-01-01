@@ -9,9 +9,9 @@
 | Purpose | Repository path | Blob SHA | Canvas |
 |---|---|---|---:|
 | Registered full-body artwork | `assets/characters/Orbi/Orbi.webp` | `5869d374f91893bc64f156eef8d38a7b47458977` | 1239 × 1270 |
-| Primary four-view reference | `assets/characters/Orbi/Orbi 4view_front_left side_back_right side.webp` | `d85a1473716c8a45a22b7863bb2cfe3be259dcd2` | Verify before use |
+| Primary four-view reference | `assets/characters/Orbi/Orbi 4view_front_left side_back_right side.webp` | `d85a1473716c8a45a22b7863bb2cfe3be259dcd2` | 1664 × 832 |
 
-The runtime artwork is the pixel authority for the front-facing source. The four-view sheet is a shape and occlusion reference only; it must not be composited into the runtime source or treated as hidden-pixel evidence.
+The runtime artwork is the pixel authority for the front-facing source. The four-view sheet has been visually inspected and is a shape and occlusion reference only; it must not be composited into the runtime source or treated as hidden-pixel evidence. It helps confirm side silhouette and attachment context, but cannot supply exact hidden front-source pixels.
 
 ## 2. Coordinate and registration rules
 
@@ -99,7 +99,7 @@ The first native-resolution comparison identified several misplaced pointers. Ma
 
 - [ ] Exact source blob SHA and dimensions re-verified.
 - [ ] Native-resolution front artwork inspected at every proposed boundary.
-- [ ] Four-view sheet checked for side/back anatomy without treating it as front hidden-pixel evidence.
+- [x] Four-view sheet checked for side/back anatomy without treating it as front hidden-pixel evidence.
 - [ ] Head, face details, torso, arms, hands, legs, and shoes have explicit group decisions.
 - [ ] Every occluded junction is either proven safe for the intended motion or marked unresolved.
 - [ ] Cyan rim light and all source-visible details are preserved.
