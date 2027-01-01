@@ -1,3 +1,4 @@
+import { registerServiceWorker } from "./platform/browser/service-worker.mjs";
 import { initializeCurrencyFeature } from "./features/currency/ui.mjs";
 import { initializeWeightFeature } from "./features/weight/ui.mjs";
 import { initializeHistoryFeature } from "./features/history/ui.mjs";
@@ -82,21 +83,4 @@ try{if(readStoredValue("orbit-onboarded")==="1"&&["en","my"].includes(language))
 initializeAgeFeature({ getElement: $, translate: tr, getLanguage: () => language });
 calendarFeature=initializeCalendarFeature({ getElement: $, translate: tr, getLanguage: () => language });
 historyFeature.render();setMode();calcWeight();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>{
- const hadController=!!navigator.serviceWorker.controller;
- let refreshing=false;
- navigator.serviceWorker.addEventListener("controllerchange",()=>{
-  if(hadController&&!refreshing){refreshing=true;window.location.reload()}
- });
- navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{
-  const checkForUpdate=()=>reg.update().catch(()=>{});
-  checkForUpdate();
-  window.setInterval(()=>{
-   if(document.visibilityState==="visible")checkForUpdate();
-  },30000);
-  document.addEventListener("visibilitychange",()=>{
-   if(document.visibilityState==="visible")checkForUpdate();
-  });
- }).catch(()=>{});
-});
-
+registerServiceWorker();
