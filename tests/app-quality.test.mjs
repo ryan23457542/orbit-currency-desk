@@ -7,7 +7,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const appRuntime = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
+const onboardingRuntime = readFileSync(new URL("../src/onboarding.js", import.meta.url), "utf8");
+const html = markup + "\n" + appRuntime;
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const expectedScreens = [
   "screen-home", "screen-converter", "screen-weight", "screen-trade",
@@ -119,7 +122,7 @@ test("language shortcut is wired and the PWA caches its stylesheet", () => {
   assert.match(serviceWorker, /"\.\/styles\.css"/);
   assert.doesNotMatch(html, /<style>/i, "The old conflicting inline style stack remains");
   assert.doesNotMatch(html, /\sstyle="/i, "Inline layout styles should stay in the shared stylesheet");
-  const markup = html.slice(0, html.indexOf("<script>"));
+  const markupOnly = markup.slice(0, markup.indexOf("<script src="));
   assert.doesNotMatch(markup, /\\n/, "Markup should not contain escaped newline text");
 });
 
@@ -590,7 +593,7 @@ test("production site staging includes only runtime files and stamps the verifie
     });
     for (const path of [
       "index.html", "styles.css", "manifest.webmanifest", "sw.js", ".nojekyll",
-      "icons/icon.svg"
+      "icons/icon.svg", "src/onboarding.js", "src/app.js"
     ]) {
       assert.ok(existsSync(join(destination, path)), "missing production site path: " + path);
     }
