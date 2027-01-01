@@ -12,7 +12,7 @@ import { calculateProfitLoss } from "../src/features/trade/calculation.mjs";
 import { calculateAgeParts } from "../src/features/age/calculation.mjs";
 import { parseCalendarDate, calculateDateDifferenceDays } from "../src/features/calendar/date-math.mjs";
 import { I18N } from "../src/i18n/catalog.mjs";
-import { formatNumber } from "../src/core/format.mjs";
+import { formatNumber, formatAmountWords } from "../src/core/format.mjs";
 import { readStoredJson, writeStoredJson, readStoredValue, writeStoredValue } from "../src/core/storage.mjs";
 
 const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -85,14 +85,10 @@ test("profit and loss uses quote-currency spread and rejects blank quantity", ()
   assert.ok(Math.abs(reversed.percent - (100 / 55)) < 1e-12);
 });
 
-test("Myanmar number words are not shown in other language modes", () => {
-  const start = html.indexOf("function mmkWords(");
-  const end = html.indexOf("function getEffectivePairRate()", start);
-  assert.ok(start >= 0 && end > start, "MMK number-word helper not found");
-  const words = new Function("language", "myanmarNumberWords", html.slice(start, end) + "; return mmkWords;");
-  const myanmarWords = (value) => String(value) + "မြန်မာ";
-  assert.equal(words("my", myanmarWords)(1000, "MMK"), "1000မြန်မာကျပ်");
-  assert.equal(words("en", myanmarWords)(1000, "MMK"), "");
+test("Myanmar amount words are only produced in Myanmar language mode", () => {
+  assert.equal(formatAmountWords(1000, "MMK", "my"), "တစ်ထောင်ကျပ်");
+  assert.equal(formatAmountWords(1000, "MMK", "en"), "");
+  assert.equal(formatAmountWords(1000, "USD", "en"), "");
 });
 
 test("every visible translation key exists in English and Myanmar", () => {
@@ -475,8 +471,7 @@ test("Myanmar copy uses short everyday wording and preserves thousand pronunciat
   assert.equal(dictionary.my.converterIntro, "သင်တွက်ချင်သည့် ငွေပမာဏကို ပထမအကွက်တွင်ထည့်ပါ။ ငွေပမာဏထည့်လိုက်တာနဲ့ ရလဒ်ကို အလိုအလျောက်တွက်ပေးပါမယ်။");
   assert.equal(dictionary.my.rateEnterAmount, "တွက်ဖို့ ငွေပမာဏ ထည့်ပါ။");
   assert.equal(I18N.my.weightUnitName_viss, "ပိဿာ");
-  assert.match(html, /thousand:"သောင်ဇန်"/);
-  assert.doesNotMatch(html, /thousand:"သောင်ဇန့်"/);
+  assert.equal(formatAmountWords(2000, "INR", "my"), "တူး သောင်ဇန် ရူပီး");
 });
 
 test("weight calculator uses kilogram pricing, an inline flag selector and side-by-side totals", () => {
