@@ -20,6 +20,7 @@ import { localDateInputValue } from "../src/core/local-date.mjs";
 const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const appRuntime = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
 const calendarFeature = readFileSync(new URL("../src/features/calendar/ui.mjs", import.meta.url), "utf8");
+const tradeFeatureSource = readFileSync(new URL("../src/features/trade/ui.mjs", import.meta.url), "utf8");
 const onboardingRuntime = readFileSync(new URL("../src/onboarding.js", import.meta.url), "utf8");
 const html = markup + "\n" + appRuntime;
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
@@ -365,7 +366,8 @@ test("weight calculator restores only its saved quote currency and manual rate",
 test("calculator fields recalculate on every input edit", () => {
   assert.match(html, /\["amount","manualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input"/);
   assert.match(html, /\["weightUnitPrice","weightGrams","weightManualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",\(\)=>\{saveWeightSettings\(\);calcWeight\(\)\}\)\)/);
-  assert.match(html, /\["buyRate","sellRate","tradeAmount"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",pl\)\)/);
+  assert.match(tradeFeatureSource, /\["buyRate", "sellRate", "tradeAmount"\]\.forEach/);
+  assert.match(tradeFeatureSource, /addEventListener\("input", calculate\)/);
 });
 
 test("calculator event ownership prevents unrelated tools from recalculating weight", () => {
@@ -630,9 +632,9 @@ test("core calculators expose a concise worked calculation in the primary result
   for (const id of ["currencyCalculationSummary", "weightCalculationSummary", "tradeCalculationSummary"]) assert.match(html, new RegExp(`id="${id}"`));
   assert.match(html, /currencyFormulaNormal/);
   assert.match(html, /currencyFormulaReverse/);
-  assert.match(html, /tradeFormulaText/);
-  assert.match(html, /formula\.hidden=false/);
-  assert.match(html, /formula\.hidden=true/);
+  assert.match(tradeFeatureSource, /tradeFormulaText/);
+  assert.match(tradeFeatureSource, /formula\.hidden = false/);
+  assert.match(tradeFeatureSource, /formula\.hidden = true/);
 });
 
 
