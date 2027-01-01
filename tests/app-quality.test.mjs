@@ -604,7 +604,7 @@ test("production site staging includes only runtime files and stamps the verifie
       "icons/icon.svg", "src/onboarding.js", "src/app.js",
       "src/features/currency/calculation.mjs", "src/features/weight/calculation.mjs",
       "src/features/trade/calculation.mjs", "src/features/age/calculation.mjs",
-      "src/features/calendar/date-math.mjs", "src/features/calendar/ui.mjs", "src/features/age/ui.mjs", "src/features/datetime/ui.mjs", "src/features/trade/ui.mjs", "src/features/weight/ui.mjs", "src/core/local-date.mjs", "src/core/format.mjs", "src/core/storage.mjs", "src/i18n/catalog.mjs"
+      "src/features/calendar/date-math.mjs", "src/features/calendar/ui.mjs", "src/features/age/ui.mjs", "src/features/datetime/ui.mjs", "src/features/trade/ui.mjs", "src/features/weight/ui.mjs", "src/features/history/ui.mjs", "src/core/local-date.mjs", "src/core/format.mjs", "src/core/storage.mjs", "src/i18n/catalog.mjs"
     ]) {
       assert.ok(existsSync(join(destination, path)), "missing production site path: " + path);
     }
