@@ -248,7 +248,8 @@ test("local history and weight settings use the shared storage boundary", () => 
   assert.throws(() => writeStoredValue("blocked", "x", () => ({ setItem() { throw new Error("blocked"); } })));
 });
 
-test("service worker only removes ORBIT caches and scopes cached requests", () => {
+test("service worker caches all first-party modules and only removes ORBIT caches", () => {
+  for (const path of ["./src/features/currency/calculation.mjs", "./src/features/weight/calculation.mjs", "./src/features/trade/calculation.mjs", "./src/features/age/calculation.mjs", "./src/features/calendar/date-math.mjs", "./src/core/format.mjs", "./src/core/storage.mjs", "./src/i18n/catalog.mjs"]) assert.ok(serviceWorker.includes(path), "offline shell missing " + path);
   assert.match(serviceWorker, /key\.startsWith\("orbit-currency-desk-"\)/);
   assert.match(serviceWorker, /url\.origin!==APP_SCOPE\.origin\|\|!url\.pathname\.startsWith\(APP_SCOPE\.pathname\)/);
   assert.match(serviceWorker, /request\.mode==="navigate"/);
@@ -490,6 +491,7 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   assert.equal(calculateWeightTotal(100, ""), null);
   assert.equal(calculateWeightTotal(-1, 2), null);
   assert.equal(calculateWeightTotal(1e308, 1e308), null);
+  assert.equal(formatNumber(1.123456789), Number(1.123456789).toLocaleString(undefined, { maximumFractionDigits: 7 }));
   assert.equal(dictionary.my.unitPriceInput, "၁ ကီလိုရောင်းဈေး");
   assert.equal(dictionary.my.weightOwnRateLabel, "၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ");
   const weightStart = html.indexOf('<section class="screen" id="screen-weight">');
@@ -594,7 +596,7 @@ test("production site staging includes only runtime files and stamps the verifie
       "icons/icon.svg", "src/onboarding.js", "src/app.js",
       "src/features/currency/calculation.mjs", "src/features/weight/calculation.mjs",
       "src/features/trade/calculation.mjs", "src/features/age/calculation.mjs",
-      "src/features/calendar/date-math.mjs"
+      "src/features/calendar/date-math.mjs", "src/core/format.mjs", "src/core/storage.mjs", "src/i18n/catalog.mjs"
     ]) {
       assert.ok(existsSync(join(destination, path)), "missing production site path: " + path);
     }
