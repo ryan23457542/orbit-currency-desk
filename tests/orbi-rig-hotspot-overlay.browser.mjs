@@ -66,8 +66,8 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
       })()
     }));
     assert.equal(
-      new URL(svgImage.href, BASE_URL).href,
-      new URL("/" + SOURCE_PATH, BASE_URL).href,
+      new URL(svgImage.href, page.url()).href,
+      new URL("/" + SOURCE_PATH, page.url()).href,
       "the actual SVG image element must resolve to the exact source artwork"
     );
     assert.deepEqual(
