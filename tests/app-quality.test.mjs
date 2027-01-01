@@ -16,12 +16,14 @@ import { formatNumber, formatAmountWords } from "../src/core/format.mjs";
 import { readStoredJson, writeStoredJson, readStoredValue, writeStoredValue } from "../src/core/storage.mjs";
 import { initializeAgeFeature } from "../src/features/age/ui.mjs";
 import { localDateInputValue } from "../src/core/local-date.mjs";
+import { readHistory, writeHistory, csvSafeCell } from "../src/features/history/ui.mjs";
 
 const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const appRuntime = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
 const calendarFeature = readFileSync(new URL("../src/features/calendar/ui.mjs", import.meta.url), "utf8");
 const tradeFeatureSource = readFileSync(new URL("../src/features/trade/ui.mjs", import.meta.url), "utf8");
 const weightFeatureSource = readFileSync(new URL("../src/features/weight/ui.mjs", import.meta.url), "utf8");
+const historyFeatureSource = readFileSync(new URL("../src/features/history/ui.mjs", import.meta.url), "utf8");
 const onboardingRuntime = readFileSync(new URL("../src/onboarding.js", import.meta.url), "utf8");
 const html = markup + "\n" + appRuntime;
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
@@ -127,10 +129,6 @@ test("language shortcut is wired and the PWA caches its stylesheet", () => {
 
 
 test("saved history ignores malformed, incomplete and non-positive records", () => {
-  const start = html.indexOf("const read=()=>");
-  const end = html.indexOf(",write=", start);
-  assert.ok(start >= 0 && end > start, "History reader not found");
-  const source = html.slice(start, end) + "; return read;";
   const entries = [
     { date: "2026-12-29T10:00:00.000Z", from: "INR", to: "MMK", rate: 55, source: "Manual" },
     { date: "not-a-date", from: "INR", to: "MMK", rate: 55 },
@@ -139,18 +137,13 @@ test("saved history ignores malformed, incomplete and non-positive records", () 
     { date: "2026-12-29T10:00:00.000Z", from: 12, to: "MMK", rate: 55 },
     ["unexpected", "array"]
   ];
-  const readWith = (raw) => new Function("readStoredJson", source)((key, fallback) =>
-    raw === null || raw === "" ? fallback : JSON.parse(raw)
-  );
-  assert.deepEqual(readWith(JSON.stringify(entries))(), [entries[0]]);
-  assert.deepEqual(readWith("{")(), []);
+  const storage = { getItem: () => JSON.stringify(entries) };
+  assert.deepEqual(readHistory(() => storage), [entries[0]]);
+  assert.deepEqual(readHistory(() => ({ getItem: () => "{" })), []);
+  assert.deepEqual(readHistory(() => ({ getItem: () => null })), []);
 });
 
 test("CSV history export escapes formulas and preserves CSV quoting", () => {
-  const start = html.indexOf("function csvSafeCell(value)");
-  const end = html.indexOf("\n}", start) + 2;
-  assert.ok(start >= 0 && end > start, "CSV cell helper not found");
-  const csvSafeCell = new Function(html.slice(start, end) + "; return csvSafeCell;")();
   assert.equal(csvSafeCell("=1+1"), "\"'=1+1\"");
   assert.equal(csvSafeCell("  @SUM(A1:A2)"), "\"'  @SUM(A1:A2)\"");
   assert.equal(csvSafeCell("hello, \"ORBIT\""), "\"hello, \"\"ORBIT\"\"\"");
@@ -158,26 +151,22 @@ test("CSV history export escapes formulas and preserves CSV quoting", () => {
 });
 
 test("history delete and clear retain visible records when storage writes fail", () => {
-  const start = html.indexOf('$("history").onclick=');
-  const end = html.indexOf("\nfunction csvSafeCell", start);
-  assert.ok(start >= 0 && end > start, "History action handlers not found");
-  const handlers = html.slice(start, end);
-  assert.match(handlers, /if\(!write\(history\)\)/);
-  assert.match(handlers, /if\(!write\(\[\]\)\)/);
-  assert.match(handlers, /historyStatus/);
-  assert.match(handlers, /historyStorageError/);
+  assert.match(historyFeatureSource, /function handleDelete\(event\)/);
+  assert.match(historyFeatureSource, /if \(!writeHistory\(history, getStorage\)\)/);
+  assert.match(historyFeatureSource, /if \(!writeHistory\(\[\], getStorage\)\)/);
+  assert.match(historyFeatureSource, /historyStorageError/);
+  assert.match(historyFeatureSource, /addEventListener\("click", handleDelete\)/);
 });
 
 test("saved history is rendered with text nodes, not persisted HTML", () => {
-  const start = html.indexOf("function render(){");
-  const end = html.indexOf("\n\nlet pickerTarget", start);
+  const start = historyFeatureSource.indexOf("function render()");
+  const end = historyFeatureSource.indexOf("\n  function addRate", start);
   assert.ok(start >= 0 && end > start, "History renderer not found");
-  const renderer = html.slice(start, end);
+  const renderer = historyFeatureSource.slice(start, end);
   assert.match(renderer, /createElement\("td"\)/);
   assert.match(renderer, /textContent\s*=/);
   assert.doesNotMatch(renderer, /\.innerHTML\s*=/);
 });
-
 
 test("age feature uses the device-local date for initial value, Today and reset", () => {
   const fixedLocalDate = new Date(2026, 11, 29, 23, 45);
@@ -248,9 +237,9 @@ test("calendar screen, month navigation, and offline date tool are present",()=>
  assert.match(html,/data-go="calendar"/);
 });
 test("local history and weight settings use the shared storage boundary", () => {
-  assert.match(html, /const read=\(\)=>\{try\{const value=readStoredJson\("orbit-rates",\[\]\)/);
+  assert.match(historyFeatureSource, /readStoredJson\(HISTORY_KEY, \[\], storage\)/);
+  assert.match(historyFeatureSource, /writeStoredJson\(HISTORY_KEY, Array\.isArray\(entries\) \? entries : \[\], storage\)/);
   assert.match(weightFeatureSource, /function saveSettings\(\)[\s\S]*?writeStoredJson\(WEIGHT_SETTINGS_KEY/);
-  assert.match(html, /write=x=>\{try\{writeStoredJson\("orbit-rates"/);
   const storage = { values: new Map(), getItem(key) { return this.values.get(key) ?? null; }, setItem(key, value) { this.values.set(key, String(value)); } };
   assert.deepEqual(readStoredJson("missing", [], () => storage), []);
   writeStoredJson("settings", { unit: "kg" }, () => storage);
@@ -260,6 +249,9 @@ test("local history and weight settings use the shared storage boundary", () => 
   assert.equal(readStoredValue("language", () => storage), "my");
   assert.throws(() => readStoredJson("bad", {}, () => ({ getItem: () => "{" })));
   assert.throws(() => writeStoredValue("blocked", "x", () => ({ setItem() { throw new Error("blocked"); } })));
+  assert.equal(writeHistory([{ date: "2026-12-29", from: "INR", to: "MMK", rate: 55 }], () => storage), true);
+  assert.equal(readHistory(() => storage).length, 1);
+  assert.equal(writeHistory([], () => ({ setItem() { throw new Error("blocked"); } })), false);
 });
 
 test("service worker caches all first-party modules and only removes ORBIT caches", () => {
