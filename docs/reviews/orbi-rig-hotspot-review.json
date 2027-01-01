@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "artifact_type": "non_destructive_review_hotspot_locator",
+  "status": "approximate_targets_pending_human_native_resolution_review",
+  "source": {
+    "path": "assets/characters/Orbi/Orbi.webp",
+    "blob_sha": "5869d374f91893bc64f156eef8d38a7b47458977",
+    "width": 1239,
+    "height": 1270,
+    "coordinate_origin": "top_left",
+    "coordinate_units": "source_pixels"
+  },
+  "overlay": {
+    "path": "docs/reviews/orbi-rig-hotspot-overlay.svg",
+    "background": "locked_original_source",
+    "annotations_are_separate": true
+  },
+  "constraints": [
+    "Markers are approximate inspection targets only.",
+    "Marker centers and radii are not cut lines, pivots, masks, or measured anatomical boundaries.",
+    "Do not split, repaint, reconstruct, or rig until native-resolution human review and composite validation are complete.",
+    "Preserve all source pixels including semi-transparent edges and cyan rim light."
+  ],
+  "markers": [
+    {
+      "id": 1,
+      "x": 620,
+      "y": 675,
+      "radius": 30,
+      "target": "lower_head_upper_torso_transition",
+      "review_status": "pending"
+    },
+    {
+      "id": 2,
+      "x": 550,
+      "y": 730,
+      "radius": 28,
+      "target": "image_left_shoulder_arm_root_transition",
+      "review_status": "pending"
+    },
+    {
+      "id": 3,
+      "x": 815,
+      "y": 700,
+      "radius": 28,
+      "target": "image_right_arm_root_torso_overlap",
+      "review_status": "pending"
+    },
+    {
+      "id": 4,
+      "x": 510,
+      "y": 765,
+      "radius": 26,
+      "target": "image_left_fist_forearm_transition",
+      "review_status": "pending"
+    },
+    {
+      "id": 5,
+      "x": 925,
+      "y": 680,
+      "radius": 26,
+      "target": "image_right_wrist_open_hand_forearm_transition",
+      "review_status": "pending"
+    },
+    {
+      "id": 6,
+      "x": 520,
+      "y": 985,
+      "radius": 28,
+      "target": "image_left_lower_torso_hip_overlap",
+      "review_status": "pending"
+    },
+    {
+      "id": 7,
+      "x": 735,
+      "y": 985,
+      "radius": 28,
+      "target": "image_right_lower_torso_hip_overlap",
+      "review_status": "pending"
+    },
+    {
+      "id": 8,
+      "x": 455,
+      "y": 1015,
+      "radius": 26,
+      "target": "image_left_ankle_shoe_collar_transition",
+      "review_status": "pending"
+    },
+    {
+      "id": 9,
+      "x": 770,
+      "y": 1015,
+      "radius": 26,
+      "target": "image_right_ankle_shoe_collar_transition",
+      "review_status": "pending"
+    }
+  ],
+  "approval": {
+    "native_resolution_visual_review": false,
+    "four_view_review": false,
+    "boundary_paths_approved": false,
+    "layer_composite_pixel_validation": false,
+    "rig_source_approved": false
+  }
+}
