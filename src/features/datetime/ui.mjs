@@ -18,12 +18,20 @@ export function initializeDateTimeFeature({
       second: "2-digit",
       hourCycle: "h23"
     }).format(now);
-    $("localDate").textContent = new Intl.DateTimeFormat(locale, {
+    const formattedDate = new Intl.DateTimeFormat(locale, {
       weekday: "long",
       year: "numeric",
       month: "long",
       day: "numeric"
     }).format(now);
+    if (getLanguage() === "my" && !/[\\u1000-\\u109F]/.test(formattedDate)) {
+      const weekdays = ["တနင်္ဂနွေ", "တနင်္လာ", "အင်္ဂါ", "ဗုဒ္ဓဟူး", "ကြာသပတေး", "သောကြာ", "စနေ"];
+      const months = ["ဇန်နဝါရီ", "ဖေဖော်ဝါရီ", "မတ်", "ဧပြီ", "မေ", "ဇွန်", "ဇူလိုင်", "ဩဂုတ်", "စက်တင်ဘာ", "အောက်တိုဘာ", "နိုဝင်ဘာ", "ဒီဇင်ဘာ"];
+      const digits = new Intl.NumberFormat("my-MM", { useGrouping: false });
+      $("localDate").textContent = `${weekdays[now.getDay()]}၊ ${digits.format(now.getDate())} ${months[now.getMonth()]} ${digits.format(now.getFullYear())}`;
+    } else {
+      $("localDate").textContent = formattedDate;
+    }
     const parts = new Intl.DateTimeFormat(locale, { timeZoneName: "long" }).formatToParts(now);
     $("localTimeZone").textContent =
       parts.find(part => part.type === "timeZoneName")?.value ||
