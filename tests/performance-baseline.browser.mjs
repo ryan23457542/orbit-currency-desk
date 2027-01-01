@@ -33,10 +33,46 @@ function summarize(values) {
   };
 }
 
-async function openReadyPage(context, language = "en") {
+async function openReadyPage(context, language = "en", observeBrowserEntries = false) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  if (observeBrowserEntries) {
+    await page.addInitScript(() => {
+      window.__orbitBrowserEntries = {
+        largestContentfulPaint: [],
+        eventTiming: [],
+        supportedEntryTypes: typeof PerformanceObserver === "function" ? PerformanceObserver.supportedEntryTypes || [] : []
+      };
+      if (typeof PerformanceObserver !== "function") return;
+      try {
+        new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) {
+            window.__orbitBrowserEntries.largestContentfulPaint.push({
+              startTime: entry.startTime,
+              renderTime: entry.renderTime || 0,
+              loadTime: entry.loadTime || 0,
+              size: entry.size || 0
+            });
+          }
+        }).observe({ type: "largest-contentful-paint", buffered: true });
+      } catch {}
+      try {
+        new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) {
+            window.__orbitBrowserEntries.eventTiming.push({
+              name: entry.name,
+              startTime: entry.startTime,
+              duration: entry.duration,
+              processingStart: entry.processingStart,
+              processingEnd: entry.processingEnd,
+              interactionId: entry.interactionId || 0
+            });
+          }
+        }).observe({ type: "event", buffered: true, durationThreshold: 16 });
+      } catch {}
+    });
+  }
   const started = performance.now();
   await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
   await page.locator(`[data-language="${language}"]`).click();
@@ -81,7 +117,11 @@ test("collects repeatable app-only browser performance samples", async () => {
         offlineReload: "Node-runner wall-clock around page.reload() and #appShell.ready wait while the browser context is offline; includes automation/transport overhead.",
         interpretation: "These are repeatable Playwright-observed end-to-end lab timings, not isolated browser-main-thread execution times, physical touch-to-paint latency, Event Timing/INP, or real-device measurements."
       },
-      note: "CI lab measurements; not field Core Web Vitals or real-device Android measurements."
+      note: "CI lab measurements; not field Core Web Vitals or real-device Android measurements.",
+      browserEntryDiagnostics: {
+        largestContentfulPaint: "One-page lab diagnostic collected by PerformanceObserver before navigation; it is a browser LCP candidate, not a field LCP distribution.",
+        eventTiming: "Synthetic Playwright-triggered browser Event Timing entries with the browser's 16 ms duration threshold; these are diagnostic samples, not field INP or physical touch-to-paint measurements."
+      }
     },
     metrics: {},
     observations: { longTasks: [], layoutShifts: [] }
@@ -229,7 +269,7 @@ test("collects repeatable app-only browser performance samples", async () => {
   }
 
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
-  const session = await openReadyPage(context);
+  const session = await openReadyPage(context, "en", true);
   try {
     const { page } = session;
     await page.evaluate(() => {
@@ -316,7 +356,12 @@ test("collects repeatable app-only browser performance samples", async () => {
         layoutShifts: window.__orbitPerformance.layoutShifts,
         cumulativeLayoutShiftWithoutRecentInput: window.__orbitPerformance.layoutShifts
           .filter(entry => !entry.hadRecentInput)
-          .reduce((sum, entry) => sum + entry.value, 0)
+          .reduce((sum, entry) => sum + entry.value, 0),
+        browserPerformanceEntries: window.__orbitBrowserEntries || {
+          largestContentfulPaint: [],
+          eventTiming: [],
+          supportedEntryTypes: []
+        }
       })))
     };
     assert.deepEqual(session.errors, [], "browser runtime should not emit page errors");
@@ -334,4 +379,7 @@ test("collects repeatable app-only browser performance samples", async () => {
   assert.equal(report.metrics.currencyCalculation.sampleCount, SAMPLES);
   assert.equal(report.metrics.weightCalculation.sampleCount, SAMPLES);
   assert.equal(report.metrics.tradeCalculation.sampleCount, SAMPLES);
+  assert.ok(Array.isArray(report.observations.browserPerformanceEntries.largestContentfulPaint));
+  assert.ok(Array.isArray(report.observations.browserPerformanceEntries.eventTiming));
+  assert.ok(Array.isArray(report.observations.browserPerformanceEntries.supportedEntryTypes));
 });
