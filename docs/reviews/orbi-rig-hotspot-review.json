@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "artifact_type": "non_destructive_review_hotspot_locator",
-  "status": "rendered_composite_reviewed_hotspots_pending_human_anatomical_boundary_review",
+  "status": "recalibration_required",
   "source": {
     "path": "assets/characters/Orbi/Orbi.webp",
     "blob_sha": "5869d374f91893bc64f156eef8d38a7b47458977",
@@ -18,7 +18,7 @@
   "constraints": [
     "Markers are approximate inspection targets only.",
     "Marker centers and radii are not cut lines, pivots, masks, or measured anatomical boundaries.",
-    "Do not split, repaint, reconstruct, or rig until native-resolution human review and composite validation are complete.",
+    "Do not split, repaint, reconstruct, or rig until assistant-led native-resolution technical review and composite validation are complete.",
     "Preserve all source pixels including semi-transparent edges and cyan rim light."
   ],
   "markers": [
@@ -136,7 +136,7 @@
   "browser_render_regression_test": {
     "path": "tests/orbi-rig-hotspot-overlay.browser.mjs",
     "workflow": ".github/workflows/quality.yml",
-    "status": "passed_in_quality_workflow_run_740",
+    "status": "passed_in_quality_workflow_run_755",
     "checks": [
       "source SHA matches manifest",
       "SVG source reference and native canvas dimensions",
@@ -147,7 +147,7 @@
       "browser captures the SVG element itself at its native bounds with transparency preserved, verifies screenshot dimensions, and compares sampled RGBA pixels against the source WebP"
     ],
     "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
-    "note": "The base-workflow blocker was resolved by PR #169. The test passed in quality workflow run #740 on commit accc24e23fb0752ff98984b3a5a169649427cc07. The generated transparent-background PNG was retrieved and visually inspected at native 1239 × 1270 dimensions. All nine approximate hotspot annotations are visible over the exact source artwork, and the cyan rim lighting is retained. The sampled RGBA comparison is not exhaustive and does not replace full-image pixel-difference validation or human anatomical boundary review. No hotspot boundary is approved. The same Orbi browser regression was re-executed successfully on the latest review branch head in quality workflow run #743 (commit 71744cfd2b9cdf49e5741c21a195be2846d034bc); all workflow job steps passed. This confirms repeatability on the latest head but does not expand the sampled pixel-comparison scope or approve any boundary.",
+    "note": "The base-workflow blocker was resolved by PR #169. The test passed in quality workflow run #740 on commit accc24e23fb0752ff98984b3a5a169649427cc07. The generated transparent-background PNG was retrieved and visually inspected at native 1239 × 1270 dimensions. All nine approximate hotspot annotations are visible over the exact source artwork, and the cyan rim lighting is retained. The sampled RGBA comparison is not exhaustive and does not replace full-image pixel-difference validation or human anatomical boundary review. No hotspot boundary is approved. The same Orbi browser regression was re-executed successfully on the latest review branch head in quality workflow run #743 (commit 71744cfd2b9cdf49e5741c21a195be2846d034bc); all workflow job steps passed. This confirms repeatability on the latest head but does not expand the sampled pixel-comparison scope or approve any boundary. The same workflow passed again on the manifest follow-up head in run #755 (commit a2abcebe70dd34461bebfd1dbcaea6290cf751aa); the new screenshot artifact was retrieved and inspected. The exact-pixel comparison remains automation evidence only and does not approve anatomical boundaries.",
     "pixel_comparison": {
       "method": "Exact RGBA comparison between the original WebP and the transparent-background PNG screenshot captured from the SVG element's own native bounds in Chromium",
       "scope": "Every pixel on the full 1239 by 1270 canvas outside the explicitly excluded title/annotation regions; no grid sampling",
@@ -164,12 +164,12 @@
       "tested_commit": "accc24e23fb0752ff98984b3a5a169649427cc07"
     },
     "latest_successful_run": {
-      "run_number": 754,
-      "run_id": 53096922572,
-      "url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53096922572",
-      "tested_commit": "d929d334fc362f97961907aafa81b0323a960827",
+      "run_number": 755,
+      "run_id": 53097179612,
+      "url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53097179612",
+      "tested_commit": "a2abcebe70dd34461bebfd1dbcaea6290cf751aa",
       "conclusion": "success",
-      "scope": "All workflow job steps passed, including exhaustive native-canvas RGBA comparison outside explicitly excluded annotation regions, Orbi hotspot/detail-sheet browser rendering, responsive checks, SAM2 tests, and production character asset integrity checks."
+      "scope": "All 23 workflow steps passed, including exact native-canvas RGBA comparison outside annotation exclusions, Orbi hotspot overlay and detail-sheet rendering, responsive browser checks, SAM2 tests, and production character asset integrity checks."
     }
   },
   "rendered_composite_visual_review": {
@@ -194,7 +194,8 @@
       "The user's earlier comments were informal impressions only, not technical review or boundary confirmation.",
       "The user is not responsible for specialist technical QA or approval.",
       "Rendered detail crops show that markers 5, 6, 8, and 9 are not centered on their intended wrist, hip, or ankle/shoe junctions; marker 3 also needs a better-focused crop.",
-      "All marker coordinates remain provisional assistant-authored inspection locators and must not be used as contour, cut-line, pivot, mask, or rigging evidence."
+      "All marker coordinates remain provisional assistant-authored inspection locators and must not be used as contour, cut-line, pivot, mask, or rigging evidence.",
+      "The #755 native-source detail sheet was independently re-inspected; the same off-target conditions remain. No marker coordinates were changed because the exact junctions cannot yet be recalibrated with sufficient confidence from the current crops. Recalibration remains blocked pending a more precise native-source inspection pass."
     ]
   }
 }
