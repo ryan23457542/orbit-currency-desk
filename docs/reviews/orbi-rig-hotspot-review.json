@@ -136,7 +136,7 @@
   "browser_render_regression_test": {
     "path": "tests/orbi-rig-hotspot-overlay.browser.mjs",
     "workflow": ".github/workflows/quality.yml",
-    "status": "passed_in_quality_workflow_run_755",
+    "status": "passed_in_quality_workflow_run_758",
     "checks": [
       "source SHA matches manifest",
       "SVG source reference and native canvas dimensions",
@@ -147,7 +147,7 @@
       "browser captures the SVG element itself at its native bounds with transparency preserved, verifies screenshot dimensions, and compares sampled RGBA pixels against the source WebP"
     ],
     "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
-    "note": "The base-workflow blocker was resolved by PR #169. The test passed in quality workflow run #740 on commit accc24e23fb0752ff98984b3a5a169649427cc07. The generated transparent-background PNG was retrieved and visually inspected at native 1239 × 1270 dimensions. All nine approximate hotspot annotations are visible over the exact source artwork, and the cyan rim lighting is retained. The sampled RGBA comparison is not exhaustive and does not replace full-image pixel-difference validation or human anatomical boundary review. No hotspot boundary is approved. The same Orbi browser regression was re-executed successfully on the latest review branch head in quality workflow run #743 (commit 71744cfd2b9cdf49e5741c21a195be2846d034bc); all workflow job steps passed. This confirms repeatability on the latest head but does not expand the sampled pixel-comparison scope or approve any boundary. The same workflow passed again on the manifest follow-up head in run #755 (commit a2abcebe70dd34461bebfd1dbcaea6290cf751aa); the new screenshot artifact was retrieved and inspected. The exact-pixel comparison remains automation evidence only and does not approve anatomical boundaries.",
+    "note": "The base-workflow blocker was resolved by PR #169. The test passed in quality workflow run #740 on commit accc24e23fb0752ff98984b3a5a169649427cc07. The generated transparent-background PNG was retrieved and visually inspected at native 1239 × 1270 dimensions. All nine approximate hotspot annotations are visible over the exact source artwork, and the cyan rim lighting is retained. The sampled RGBA comparison is not exhaustive and does not replace full-image pixel-difference validation or human anatomical boundary review. No hotspot boundary is approved. The same Orbi browser regression was re-executed successfully on the latest review branch head in quality workflow run #743 (commit 71744cfd2b9cdf49e5741c21a195be2846d034bc); all workflow job steps passed. This confirms repeatability on the latest head but does not expand the sampled pixel-comparison scope or approve any boundary. The same workflow passed again on the manifest follow-up head in run #755 (commit a2abcebe70dd34461bebfd1dbcaea6290cf751aa); the new screenshot artifact was retrieved and inspected. The exact-pixel comparison remains automation evidence only and does not approve anatomical boundaries. The #758 run tested the current PR head dc1cdfda7a4f6297dd85895ee20a82ef25e39efb; its screenshot artifact was retrieved and inspected. This current-head run supersedes #756 as the latest successful validation.",
     "pixel_comparison": {
       "method": "Exact RGBA comparison between the original WebP and the transparent-background PNG screenshot captured from the SVG element's own native bounds in Chromium",
       "scope": "Every pixel on the full 1239 by 1270 canvas outside the explicitly excluded title/annotation regions; no grid sampling",
@@ -164,10 +164,10 @@
       "tested_commit": "accc24e23fb0752ff98984b3a5a169649427cc07"
     },
     "latest_successful_run": {
-      "run_number": 756,
-      "run_id": 53097474934,
-      "url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53097474934",
-      "tested_commit": "02d7082e6fed956e230ec19aeba8bedccbc727a6",
+      "run_number": 758,
+      "run_id": 53098211577,
+      "url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53098211577",
+      "tested_commit": "dc1cdfda7a4f6297dd85895ee20a82ef25e39efb",
       "conclusion": "success",
       "scope": "All 26 workflow job steps passed, including exact native-canvas RGBA comparison outside annotation exclusions, Orbi hotspot overlay and detail-sheet rendering, responsive browser checks, SAM2 tests, and production character asset integrity checks."
     }
@@ -197,7 +197,8 @@
       "All marker coordinates remain provisional assistant-authored inspection locators and must not be used as contour, cut-line, pivot, mask, or rigging evidence.",
       "The #755 native-source detail sheet was independently re-inspected; the same off-target conditions remain. No marker coordinates were changed because the exact junctions cannot yet be recalibrated with sufficient confidence from the current crops. Recalibration remains blocked pending a more precise native-source inspection pass.",
       "The #756 native-resolution artifact was re-inspected with wider contextual crops and a 20-source-pixel coordinate grid. Marker 3 now has enough surrounding context to identify the visible shoulder/arm-root junction as its intended neighborhood, but this is still not contour or boundary approval.",
-      "The wider crops reconfirm marker 5 is on the forearm surface, marker 6 is on the upper-leg surface rather than a proven hip junction, and markers 8 and 9 are on lower-leg surfaces above the visible shoe-collar transitions. Marker 7 is close to the lower torso/leg overlap but remains unverified. No coordinates were changed because exact junction ownership and the hip seam require more evidence."
+      "The wider crops reconfirm marker 5 is on the forearm surface, marker 6 is on the upper-leg surface rather than a proven hip junction, and markers 8 and 9 are on lower-leg surfaces above the visible shoe-collar transitions. Marker 7 is close to the lower torso/leg overlap but remains unverified. No coordinates were changed because exact junction ownership and the hip seam require more evidence.",
+      "The #758 artifact was retrieved and the 120 by 110 source-pixel detail crops were re-inspected. Marker 3 is centered on a smooth arm-surface region rather than a demonstrable arm-root/torso junction; marker 5 remains on forearm surface, marker 6 on upper-leg surface, marker 8 on the outer lower-leg silhouette rather than shoe collar, and marker 9 on lower-leg surface above the shoe. Marker 7 remains near the lower torso/leg overlap but its center does not establish the seam. Markers 1, 2, and 4 remain candidate inspection neighborhoods only. No coordinates were changed; all markers remain pending."
     ]
   }
 }
