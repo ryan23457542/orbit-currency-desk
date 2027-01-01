@@ -1,9 +1,9 @@
 name: ORBIT quality checks
 on:
   pull_request:
-    branches: [main]
+    branches: [main, character-rig-source-prep]
   push:
-    branches: [main]
+    branches: [main, character-rig-source-prep]
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -67,6 +67,8 @@ jobs:
         run: node --test tests/calculation-formulas.browser.mjs
       - name: Run character mask reviewer browser checks
         run: node --test tests/character-mask-reviewer.browser.mjs
+      - name: Render Orbi rig hotspot overlay at native resolution
+        run: node --test tests/orbi-rig-hotspot-overlay.browser.mjs
       - name: Run SAM2 source-pixel prompt author browser checks
         run: node --test tests/sam2-prompt-author.browser.mjs
       - name: Run phone-sized GitHub Pages path checks for SAM2 tools
@@ -82,6 +84,7 @@ jobs:
             artifacts/responsive/
             artifacts/calculation-formulas/
             artifacts/character-mask-reviewer/
+            artifacts/orbi-rig-hotspot-review/
             artifacts/character-assets/
             artifacts/sam2-prompt-author/
             artifacts/sam2-mobile-pages/
