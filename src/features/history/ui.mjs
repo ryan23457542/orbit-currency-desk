@@ -49,6 +49,7 @@ export function initializeHistoryFeature({
   translate,
   getLanguage,
   formatNumber,
+  getLanguage = () => "en",
   getStorage = () => globalThis.localStorage,
   getWindow = () => window,
   getDocument = () => document,
@@ -57,7 +58,7 @@ export function initializeHistoryFeature({
 }) {
   const $ = getElement;
   const tr = translate;
-  const fmt = formatNumber;
+  const fmt = value => formatNumber(value, getLanguage());
   const windowRef = getWindow();
   const documentRef = getDocument();
   const BlobConstructor = getBlob();
