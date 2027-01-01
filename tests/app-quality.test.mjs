@@ -261,7 +261,7 @@ test("local history and weight settings use the shared storage boundary", () => 
 });
 
 test("service worker caches all first-party modules and only removes ORBIT caches", () => {
-  for (const path of ["./src/features/currency/calculation.mjs", "./src/features/weight/calculation.mjs", "./src/features/trade/calculation.mjs", "./src/features/age/calculation.mjs", "./src/features/calendar/date-math.mjs", "./src/features/calendar/ui.mjs", "./src/features/age/ui.mjs", "./src/core/local-date.mjs", "./src/core/format.mjs", "./src/core/storage.mjs", "./src/i18n/catalog.mjs"]) assert.ok(serviceWorker.includes(path), "offline shell missing " + path);
+  for (const path of ["./src/features/currency/calculation.mjs", "./src/features/weight/calculation.mjs", "./src/features/trade/calculation.mjs", "./src/features/age/calculation.mjs", "./src/features/calendar/date-math.mjs", "./src/features/calendar/ui.mjs", "./src/features/age/ui.mjs", "./src/features/datetime/ui.mjs", "./src/core/local-date.mjs", "./src/core/format.mjs", "./src/core/storage.mjs", "./src/i18n/catalog.mjs"]) assert.ok(serviceWorker.includes(path), "offline shell missing " + path);
   assert.match(serviceWorker, /key\.startsWith\("orbit-currency-desk-"\)/);
   assert.match(serviceWorker, /url\.origin!==APP_SCOPE\.origin\|\|!url\.pathname\.startsWith\(APP_SCOPE\.pathname\)/);
   assert.match(serviceWorker, /request\.mode==="navigate"/);
@@ -607,7 +607,7 @@ test("production site staging includes only runtime files and stamps the verifie
       "icons/icon.svg", "src/onboarding.js", "src/app.js",
       "src/features/currency/calculation.mjs", "src/features/weight/calculation.mjs",
       "src/features/trade/calculation.mjs", "src/features/age/calculation.mjs",
-      "src/features/calendar/date-math.mjs", "src/features/calendar/ui.mjs", "src/features/age/ui.mjs", "src/core/local-date.mjs", "src/core/format.mjs", "src/core/storage.mjs", "src/i18n/catalog.mjs"
+      "src/features/calendar/date-math.mjs", "src/features/calendar/ui.mjs", "src/features/age/ui.mjs", "src/features/datetime/ui.mjs", "src/core/local-date.mjs", "src/core/format.mjs", "src/core/storage.mjs", "src/i18n/catalog.mjs"
     ]) {
       assert.ok(existsSync(join(destination, path)), "missing production site path: " + path);
     }
