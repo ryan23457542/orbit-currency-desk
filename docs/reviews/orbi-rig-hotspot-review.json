@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "artifact_type": "non_destructive_review_hotspot_locator",
-  "status": "approximate_targets_pending_human_native_resolution_review",
+  "status": "rendered_composite_reviewed_hotspots_pending_human_anatomical_boundary_review",
   "source": {
     "path": "assets/characters/Orbi/Orbi.webp",
     "blob_sha": "5869d374f91893bc64f156eef8d38a7b47458977",
@@ -102,7 +102,7 @@
     "layer_composite_pixel_validation": false,
     "rig_source_approved": false,
     "source_identity_verified": true,
-    "svg_rendered_composite_review": false
+    "svg_rendered_composite_review": true
   },
   "reference_review": {
     "path": "assets/characters/Orbi/Orbi 4view_front_left side_back_right side.webp",
@@ -136,7 +136,7 @@
   "browser_render_regression_test": {
     "path": "tests/orbi-rig-hotspot-overlay.browser.mjs",
     "workflow": ".github/workflows/quality.yml",
-    "status": "added_in_pr_head_but_not_runnable_from_current_base_workflow",
+    "status": "passed_in_quality_workflow_run_740",
     "checks": [
       "source SHA matches manifest",
       "SVG source reference and native canvas dimensions",
@@ -147,7 +147,7 @@
       "browser captures the SVG element itself at its native bounds with transparency preserved, verifies screenshot dimensions, and compares sampled RGBA pixels against the source WebP"
     ],
     "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
-    "note": "The test has not executed. The PR head contains the Orbi browser-test step, but the current base branch workflow triggers only for PRs targeting main and does not contain the Orbi step. GitHub uses the base-branch workflow definition for pull_request events, so the current PR cannot run this test through that workflow. A separate, reviewed workflow bootstrap/change to the base branch is required before CI evidence is available. The screenshot is captured with the page background omitted so transparent source pixels remain comparable. The sampled comparison is not exhaustive and does not replace full-image pixel-difference validation or human native-resolution visual review. It does not approve any hotspot boundary.",
+    "note": "The base-workflow blocker was resolved by PR #169. The test passed in quality workflow run #740 on commit accc24e23fb0752ff98984b3a5a169649427cc07. The generated transparent-background PNG was retrieved and visually inspected at native 1239 × 1270 dimensions. All nine approximate hotspot annotations are visible over the exact source artwork, and the cyan rim lighting is retained. The sampled RGBA comparison is not exhaustive and does not replace full-image pixel-difference validation or human anatomical boundary review. No hotspot boundary is approved.",
     "pixel_comparison": {
       "method": "Exact RGBA comparison between the original WebP and a transparent-background PNG screenshot captured from the SVG element's own bounding box in Chromium",
       "grid_step_pixels": 17,
@@ -157,11 +157,27 @@
       "capture_bounds": "SVG element locator screenshot; avoids including browser document margins or unrelated viewport area"
     },
     "workflow_execution_blocker": {
-      "pr_base_branch": "character-rig-source-prep",
-      "pr_base_workflow_trigger": "pull_request branches: [main]; push branches: [main]",
-      "pr_base_workflow_contains_orbi_test_step": false,
-      "pr_head_workflow_contains_orbi_test_step": true,
-      "explanation": "GitHub evaluates the pull_request workflow definition and branch filter from the PR base branch. The current base workflow neither matches this PR's target branch nor contains the Orbi browser-test step. The test therefore cannot be assumed to run for this PR."
+      "status": "resolved",
+      "resolution_pr": 169,
+      "resolution_pr_url": "https://github.com/ryan23457542/orbit-currency-desk/pull/169",
+      "successful_run": 740,
+      "successful_run_url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53093301917",
+      "tested_commit": "accc24e23fb0752ff98984b3a5a169649427cc07"
     }
+  },
+  "rendered_composite_visual_review": {
+    "status": "inspected",
+    "reviewed_on": "2027-01-01",
+    "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
+    "dimensions": {
+      "width": 1239,
+      "height": 1270
+    },
+    "observations": [
+      "All nine numbered approximate hotspot annotations are visible on the exact source canvas.",
+      "Original cyan rim lighting remains visible.",
+      "Markers remain approximate inspection targets, not approved cut lines."
+    ],
+    "scope_limit": "Rendered-composite visual inspection only; not anatomical boundary approval, exhaustive layer-composite pixel validation, or rig-source approval."
   }
 }
