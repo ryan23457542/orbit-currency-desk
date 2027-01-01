@@ -197,7 +197,7 @@ test("collects repeatable app-only browser performance samples", async () => {
   }
 
   await mkdir("artifacts/performance", { recursive: true });
-  await writeFile("artifacts/performance/browser-baseline.json", `${JSON.stringify(report, null, 2)}\\n`);
+  await writeFile("artifacts/performance/browser-baseline.json", `${JSON.stringify(report, null, 2)}\n`);
   assert.equal(report.metrics.appReady.sampleCount, SAMPLES);
   assert.equal(report.metrics.homeToCurrencyNavigation.sampleCount, SAMPLES);
   assert.equal(report.metrics.currencyCalculation.sampleCount, SAMPLES);
