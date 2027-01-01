@@ -34,6 +34,8 @@ jobs:
           test -s www/src/features/weight/calculation.mjs
           test -s www/src/features/trade/calculation.mjs
           test -s www/src/features/age/calculation.mjs
+          test -s www/src/features/age/ui.mjs
+          test -s www/src/core/local-date.mjs
           test -s www/src/features/calendar/date-math.mjs
           test -s www/src/core/format.mjs
           test -s www/src/core/storage.mjs
