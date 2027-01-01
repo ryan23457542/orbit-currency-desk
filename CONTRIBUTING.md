@@ -56,3 +56,11 @@ The Android workflow is manual-only. Do not dispatch it or produce APKs as part 
 ## Product and verification integrity
 
 Do not claim that a device, browser, deployment, or native build was tested unless the relevant check actually ran. State the environment and evidence. Technical review must be performed by the maintainer; do not ask non-specialist users to approve implementation details they cannot reasonably evaluate.
+
+## Official GitHub references
+
+- [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use)
+- [Managing repository rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository)
+- [Managing GitHub Actions settings and artifact retention](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)
+- [Enabling secret scanning](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/detect-secret-leaks/enable-secret-scanning)
+- [Enabling push protection](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/prevent-future-leaks/enable-push-protection)
