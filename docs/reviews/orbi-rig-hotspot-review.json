@@ -144,16 +144,17 @@
       "review approval flags remain false",
       "actual SVG image element resolves to the exact source asset and covers the native canvas",
       "browser fetches and decodes the exact asset URL referenced by the SVG image element",
-      "browser captures the rendered SVG page with transparency preserved, verifies screenshot dimensions, and compares sampled RGBA pixels against the source WebP"
+      "browser captures the SVG element itself at its native bounds with transparency preserved, verifies screenshot dimensions, and compares sampled RGBA pixels against the source WebP"
     ],
     "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
     "note": "The test has not executed. The PR head contains the Orbi browser-test step, but the current base branch workflow triggers only for PRs targeting main and does not contain the Orbi step. GitHub uses the base-branch workflow definition for pull_request events, so the current PR cannot run this test through that workflow. A separate, reviewed workflow bootstrap/change to the base branch is required before CI evidence is available. The screenshot is captured with the page background omitted so transparent source pixels remain comparable. The sampled comparison is not exhaustive and does not replace full-image pixel-difference validation or human native-resolution visual review. It does not approve any hotspot boundary.",
     "pixel_comparison": {
-      "method": "Exact RGBA comparison between the original WebP and a transparent-background PNG screenshot captured from the rendered Chromium page",
+      "method": "Exact RGBA comparison between the original WebP and a transparent-background PNG screenshot captured from the SVG element's own bounding box in Chromium",
       "grid_step_pixels": 17,
       "minimum_sample_count": 1000,
       "scope": "Sampled locations only; not a full-image pixel-difference test",
-      "purpose": "Detect unintended changes to sampled source pixels in the rendered overlay composite"
+      "purpose": "Detect unintended changes to sampled source pixels in the rendered overlay composite",
+      "capture_bounds": "SVG element locator screenshot; avoids including browser document margins or unrelated viewport area"
     },
     "workflow_execution_blocker": {
       "pr_base_branch": "character-rig-source-prep",
