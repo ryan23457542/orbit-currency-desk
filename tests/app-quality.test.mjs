@@ -634,7 +634,7 @@ test("core calculators expose a concise worked calculation in the primary result
 
 
 test("all translations preserve English interpolation placeholders", () => {
-  const placeholders = (value) => [...value.matchAll(/\\{([^}]+)\\}/g)].map((match) => match[1]).sort();
+  const placeholders = (value) => [...value.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]).sort();
   for (const language of ["my", "hi"]) {
     for (const [key, english] of Object.entries(I18N.en)) {
       assert.deepEqual(
