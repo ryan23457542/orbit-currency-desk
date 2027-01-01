@@ -649,8 +649,7 @@ test("worked calculation disclosure is keyboard operable with a visible focus in
         await page.locator("#manualRate").fill("55");
         await page.locator("#currencyExplanation").waitFor({ state: "visible" });
 
-        // The native tab order moves from amount → rate → explanation summary.
-        await page.keyboard.press("Tab");
+        // Filling the rate leaves focus on that input; the next Tab reaches the summary.
         assert.equal(await page.evaluate(() => document.activeElement.id), "manualRate");
         await page.keyboard.press("Tab");
         assert.equal(await page.evaluate(() => document.activeElement.id), "currencyExplanationTitle");
