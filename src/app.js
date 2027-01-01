@@ -3,6 +3,8 @@ import { calculateWeightTotal } from "./features/weight/calculation.mjs";
 import { calculateProfitLoss } from "./features/trade/calculation.mjs";
 import { calculateAgeParts } from "./features/age/calculation.mjs";
 import { calculateDateDifferenceDays } from "./features/calendar/date-math.mjs";
+import { initializeAgeFeature } from "./features/age/ui.mjs";
+import { localDateInputValue } from "./core/local-date.mjs";
 import { I18N } from "./i18n/catalog.mjs";
 import { formatNumber as fmt, formatAmountWords } from "./core/format.mjs";
 import { readStoredJson, writeStoredJson, readStoredValue, writeStoredValue } from "./core/storage.mjs";
@@ -269,20 +271,7 @@ function csvSafeCell(value){
  return '"'+safe.replaceAll('"','""')+'"';
 }
 $("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(csvSafeCell).join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-function localDateInputValue(){const now=new Date();return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");}
-function refreshAge(){
- const birth=$("ageBirth").value,asOf=$("ageAsOf").value,result=calculateAgeParts(birth,asOf);
- if(!birth||!asOf){$("ageOutput").textContent="—";$("ageStatus").textContent=tr("ageInvalid");return}
- if(!result){$("ageOutput").textContent="—";$("ageStatus").textContent=tr("ageFuture");return}
- const words=language==="my"?["နှစ်","လ","ရက်"]:["years","months","days"];
- $("ageOutput").textContent=result.years+" "+words[0]+", "+result.months+" "+words[1]+", "+result.days+" "+words[2];
- $("ageStatus").textContent="";
-}
-$("ageBirth").addEventListener("input",refreshAge);
-$("ageAsOf").addEventListener("input",refreshAge);
-$("ageToday").onclick=()=>{$("ageAsOf").value=localDateInputValue();refreshAge()};
-$("ageReset").onclick=()=>{$("ageBirth").value="";$("ageAsOf").value=localDateInputValue();refreshAge()};
-$("ageAsOf").value=localDateInputValue();
+initializeAgeFeature({ getElement: $, translate: tr, getLanguage: () => language });
 let calendarViewDate=new Date();
 function renderCalendar(){
  const locale=language==="my"?"my-MM":"en-IN";
