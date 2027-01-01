@@ -138,11 +138,11 @@ test("saved history ignores malformed, incomplete and non-positive records", () 
     { date: "2026-12-29T10:00:00.000Z", from: 12, to: "MMK", rate: 55 },
     ["unexpected", "array"]
   ];
-  const read = new Function("localStorage", source)({
-    getItem: () => JSON.stringify(entries)
-  });
-  assert.deepEqual(read(), [entries[0]]);
-  assert.deepEqual(new Function("localStorage", source)({ getItem: () => "{" })(), []);
+  const readWith = (raw) => new Function("readStoredJson", source)((key, fallback) =>
+    raw === null || raw === "" ? fallback : JSON.parse(raw)
+  );
+  assert.deepEqual(readWith(JSON.stringify(entries))(), [entries[0]]);
+  assert.deepEqual(readWith("{")(), []);
 });
 
 test("CSV history export escapes formulas and preserves CSV quoting", () => {
