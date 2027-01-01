@@ -152,7 +152,7 @@
       "method": "Exact RGBA comparison between the original WebP and the transparent-background PNG screenshot captured from the SVG element's own native bounds in Chromium",
       "scope": "Every pixel on the full 1239 by 1270 canvas outside the explicitly excluded title/annotation regions; no grid sampling",
       "minimum_compared_pixels": 1000000,
-      "exclusions": "Top-left title text region and a radius+3 disk around each annotation marker",
+      "exclusions": "Top-left title text region and a radius+5 disk around each annotation marker to cover the complete annotation stroke.",
       "purpose": "Exhaustively detect any unintended source-pixel changes outside authored annotations"
     },
     "workflow_execution_blocker": {
@@ -164,12 +164,12 @@
       "tested_commit": "accc24e23fb0752ff98984b3a5a169649427cc07"
     },
     "latest_successful_run": {
-      "run_number": 750,
-      "run_id": 53096175063,
-      "url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53096175063",
-      "tested_commit": "bc9830b84da0bba815aca07dcd4f58d5a9a41f92",
+      "run_number": 754,
+      "run_id": 53096922572,
+      "url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53096922572",
+      "tested_commit": "d929d334fc362f97961907aafa81b0323a960827",
       "conclusion": "success",
-      "scope": "All workflow job steps passed, including the Orbi hotspot overlay and native-source detail-sheet browser regression."
+      "scope": "All workflow job steps passed, including exhaustive native-canvas RGBA comparison outside explicitly excluded annotation regions, Orbi hotspot/detail-sheet browser rendering, responsive checks, SAM2 tests, and production character asset integrity checks."
     }
   },
   "rendered_composite_visual_review": {
