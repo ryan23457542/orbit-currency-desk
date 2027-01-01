@@ -67,7 +67,9 @@ jobs:
           exit 1
       - name: Run isolated design preview browser checks
         run: ORBIT_PREVIEW_URL=http://127.0.0.1:4174/design-preview/ node --test tests/design-preview.browser.mjs
-      - name: Run feature screen design preview browser checks\n        run: ORBIT_PREVIEW_URL=http://127.0.0.1:4174/design-preview/ node --test tests/feature-design-preview.browser.mjs\n      - name: Run populated calculation formula browser checks
+      - name: Run feature screen design preview browser checks
+        run: ORBIT_PREVIEW_URL=http://127.0.0.1:4174/design-preview/ node --test tests/feature-design-preview.browser.mjs
+      - name: Run populated calculation formula browser checks
         run: node --test tests/calculation-formulas.browser.mjs
       - name: Collect repeatable browser performance baseline
         run: npm run test:performance
