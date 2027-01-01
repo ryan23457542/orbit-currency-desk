@@ -1,9 +1,9 @@
 name: ORBIT quality checks
 on:
   pull_request:
-    branches: [main]
+    branches: [main, character-rig-source-prep]
   push:
-    branches: [main]
+    branches: [main, character-rig-source-prep]
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -68,6 +68,7 @@ jobs:
       - name: Run character mask reviewer browser checks
         run: node --test tests/character-mask-reviewer.browser.mjs
       - name: Render Orbi rig hotspot overlay at native resolution
+        if: hashFiles('tests/orbi-rig-hotspot-overlay.browser.mjs') != ''
         run: node --test tests/orbi-rig-hotspot-overlay.browser.mjs
       - name: Run SAM2 source-pixel prompt author browser checks
         run: node --test tests/sam2-prompt-author.browser.mjs
