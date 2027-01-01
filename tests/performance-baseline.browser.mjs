@@ -66,42 +66,53 @@ test("collects repeatable app-only browser performance samples", async () => {
       baseUrl: BASE_URL,
       warmupIterations: WARMUPS,
       measuredIterations: SAMPLES,
-      startupCacheProfile: "One shared browser context; warm-up and measured samples share its HTTP cache. Language/onboarding storage keys are cleared between samples.",
+      startupCacheProfiles: { cold: "A fresh browser context for every warm-up and measured sample; no context HTTP cache is reused.", warm: "One shared browser context; warm-up and measured samples share its HTTP cache. Language/onboarding storage keys are cleared between samples." },
       note: "CI lab measurements; not field Core Web Vitals or real-device Android measurements."
     },
     metrics: {},
     observations: { longTasks: [], layoutShifts: [] }
   };
 
-  // Reuse one context so warm-ups actually prime the same browser HTTP cache
-  // used by measured samples. Clear only app onboarding preferences between runs.
-  const startupContext = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
-  const startup = [];
-  try {
-    for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
-      const session = await openReadyPage(startupContext);
-      if (index >= WARMUPS) startup.push(session.readyMs);
-      if (index === WARMUPS + SAMPLES - 1) {
-        const navigation = await session.page.evaluate(() => {
-          const entry = performance.getEntriesByType("navigation")[0];
-          return entry ? {
-            responseStartMs: Number(entry.responseStart.toFixed(2)),
-            domContentLoadedMs: Number(entry.domContentLoadedEventEnd.toFixed(2)),
-            loadEventMs: Number(entry.loadEventEnd.toFixed(2))
-          } : null;
-        });
-        report.navigationTiming = navigation;
+  // Compare genuinely isolated startup samples with a warmed shared-context profile.
+  // Each profile gets its own five warm-ups and 30 measured samples.
+  async function collectStartupSamples(reuseHttpCache) {
+    const samples = [];
+    const sharedContext = reuseHttpCache
+      ? await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 })
+      : null;
+    try {
+      for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+        const context = sharedContext || await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+        try {
+          const session = await openReadyPage(context);
+          if (index >= WARMUPS) samples.push(session.readyMs);
+          if (reuseHttpCache && index === WARMUPS + SAMPLES - 1) {
+            report.navigationTiming = await session.page.evaluate(() => {
+              const entry = performance.getEntriesByType("navigation")[0];
+              return entry ? {
+                responseStartMs: Number(entry.responseStart.toFixed(2)),
+                domContentLoadedMs: Number(entry.domContentLoadedEventEnd.toFixed(2)),
+                loadEventMs: Number(entry.loadEventEnd.toFixed(2))
+              } : null;
+            });
+          }
+          await session.page.evaluate(() => {
+            localStorage.removeItem("orbit-language");
+            localStorage.removeItem("orbit-onboarded");
+          });
+          await session.page.close();
+        } finally {
+          if (!sharedContext) await context.close();
+        }
       }
-      await session.page.evaluate(() => {
-        localStorage.removeItem("orbit-language");
-        localStorage.removeItem("orbit-onboarded");
-      });
-      await session.page.close();
+    } finally {
+      await sharedContext?.close();
     }
-  } finally {
-    await startupContext.close();
+    return samples;
   }
-  report.metrics.appReady = summarize(startup);
+
+  report.metrics.appReadyCold = summarize(await collectStartupSamples(false));
+  report.metrics.appReadyWarm = summarize(await collectStartupSamples(true));
 
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
   const session = await openReadyPage(context);
@@ -198,7 +209,8 @@ test("collects repeatable app-only browser performance samples", async () => {
 
   await mkdir("artifacts/performance", { recursive: true });
   await writeFile("artifacts/performance/browser-baseline.json", `${JSON.stringify(report, null, 2)}\n`);
-  assert.equal(report.metrics.appReady.sampleCount, SAMPLES);
+  assert.equal(report.metrics.appReadyCold.sampleCount, SAMPLES);
+  assert.equal(report.metrics.appReadyWarm.sampleCount, SAMPLES);
   assert.equal(report.metrics.homeToCurrencyNavigation.sampleCount, SAMPLES);
   assert.equal(report.metrics.currencyCalculation.sampleCount, SAMPLES);
   assert.equal(report.metrics.weightCalculation.sampleCount, SAMPLES);
