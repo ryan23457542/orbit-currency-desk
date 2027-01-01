@@ -584,3 +584,57 @@ test("date and time feature updates local clock, date and timezone", async () =>
     await context.close();
   }
 });
+
+
+test("keeps every primary tool screen within a narrow viewport at 200% text size", async t => {
+  const screens = ["converter", "weight", "trade", "age", "datetime", "calendar", "market", "history", "settings"];
+  for (const language of LANGUAGES) {
+    for (const screen of screens) {
+      await t.test(`${language.name} · ${screen}`, async () => {
+        const { context, page, pageErrors } = await startApp({ width: 320, height: 640 }, language.code);
+        try {
+          await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+          const navigation = ["trade", "age", "datetime", "calendar", "market"].includes(screen)
+            ? `#screen-home [data-go="${screen}"]`
+            : `#appNav [data-go="${screen}"]`;
+          await page.locator(navigation).click();
+          await page.locator(`#screen-${screen}.active`).waitFor();
+          const metrics = await page.evaluate(() => {
+            const controls = [...document.querySelectorAll(
+              ".screen.active button, .screen.active input, .screen.active select, .screen.active textarea, #appNav button"
+            )].filter(element => {
+              const style = getComputedStyle(element);
+              return style.display !== "none" && style.visibility !== "hidden" &&
+                element.getAttribute("aria-hidden") !== "true" &&
+                element.getAttribute("tabindex") !== "-1";
+            }).map(element => {
+              const rect = element.getBoundingClientRect();
+              return {
+                id: element.id || element.getAttribute("aria-label") || element.textContent.trim().slice(0, 32),
+                left: Math.round(rect.left),
+                right: Math.round(rect.right),
+                width: Math.round(rect.width)
+              };
+            });
+            return {
+              viewportWidth: window.innerWidth,
+              documentWidth: document.documentElement.scrollWidth,
+              bodyWidth: document.body.scrollWidth,
+              controls
+            };
+          });
+          assert.ok(metrics.documentWidth <= metrics.viewportWidth + 1,
+            `page overflows at 320 CSS px: ${JSON.stringify(metrics)}`);
+          assert.ok(metrics.bodyWidth <= metrics.viewportWidth + 1,
+            `body overflows at 320 CSS px: ${JSON.stringify(metrics)}`);
+          assert.ok(metrics.controls.every(control =>
+            control.width > 0 && control.left >= -1 && control.right <= metrics.viewportWidth + 1
+          ), `a visible control is clipped or unreachable: ${JSON.stringify(metrics.controls)}`);
+          assert.deepEqual(pageErrors, []);
+        } finally {
+          await context.close();
+        }
+      });
+    }
+  }
+});
