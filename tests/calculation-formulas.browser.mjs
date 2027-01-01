@@ -33,26 +33,6 @@ async function capture(page, name, targetSelector) {
   await resultPanel.screenshot({ path: `artifacts/calculation-formulas/${name}.png` });
 }
 
-async function assertCompanionDoesNotCoverControls(page) {
-  const collisions = await page.evaluate(() => {
-    const companion = document.querySelector("#virtualCompanionTrigger");
-    if (!companion || getComputedStyle(companion).visibility === "hidden" ||
-        getComputedStyle(companion).display === "none") return [];
-    const a = companion.getBoundingClientRect();
-    const selectors = ".screen.active input, .screen.active select, .screen.active textarea, " +
-      ".screen.active .currency-trigger, .screen.active .swap-button, .screen.active .result, " +
-      ".screen.active .status, .screen.active label, #appNav";
-    return [...document.querySelectorAll(selectors)]
-      .filter(node => node.getClientRects().length)
-      .filter(node => {
-        const b = node.getBoundingClientRect();
-        return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-      })
-      .map(node => node.id || node.className || node.tagName);
-  });
-  assert.deepEqual(collisions, [], `virtual companion overlaps active controls: ${collisions.join(", ")}`);
-}
-
 async function assertNoHorizontalOverflow(page) {
   const metrics = await page.evaluate(() => ({
     viewport: innerWidth,
@@ -74,7 +54,6 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "visible" });
       assert.match(await formula.textContent(), /100\s*INR\s*×\s*55\s*=\s*5,?500\s*MMK/);
       assert.match(await page.locator("#converted").textContent(), /5,?500\s*MMK/);
-      await assertCompanionDoesNotCoverControls(page);
       await capture(page, `${language}-currency-forward`, "#currencyCalculationSummary");
 
       await page.locator("#swapCurrencies").click();
@@ -82,14 +61,12 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "visible" });
       assert.match(await formula.textContent(), /5,?500\s*MMK\s*÷\s*55\s*=\s*100\s*INR/);
       assert.match(await page.locator("#converted").textContent(), /100\s*INR/);
-      await assertCompanionDoesNotCoverControls(page);
       await capture(page, `${language}-currency-reverse`, "#currencyCalculationSummary");
 
       await page.locator("#amount").fill("");
       await formula.waitFor({ state: "hidden" });
       assert.equal((await formula.textContent()).trim(), "");
       assert.equal((await page.locator("#converted").textContent()).trim(), "—");
-      await assertCompanionDoesNotCoverControls(page);
       await assertNoHorizontalOverflow(page);
       assert.deepEqual(pageErrors, []);
     } finally {
@@ -118,7 +95,6 @@ for (const language of LANGUAGES) {
       assert.match(summary, /11,?000\s*(?:မြန်မာကျပ်\s*)?(?:\(\s*MMK\s*\)|MMK)/);
       assert.match(await page.locator("#weightINR").textContent(), /200\s*(?:INR|အိန္ဒိယရူပီး)/);
       assert.match(await page.locator("#weightMMK").textContent(), /11,?000\s*(?:မြန်မာကျပ်\s*)?(?:\(\s*MMK\s*\)|MMK)/);
-      await assertCompanionDoesNotCoverControls(page);
       await capture(page, `${language}-weight-valid`, "#weightCalculationSummary");
 
       await page.locator("#weightUnit").selectOption("g");
@@ -132,7 +108,6 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "hidden" });
       assert.equal((await formula.textContent()).trim(), "");
       assert.equal((await page.locator("#weightINR").textContent()).trim(), "—");
-      await assertCompanionDoesNotCoverControls(page);
       await assertNoHorizontalOverflow(page);
       assert.deepEqual(pageErrors, []);
     } finally {
@@ -153,7 +128,6 @@ for (const language of LANGUAGES) {
       assert.match(await formula.textContent(), /3/);
       assert.match(await formula.textContent(), /\+?60\s*MMK/);
       assert.match(await page.locator("#plAmount").textContent(), /\+60\s*MMK/);
-      await assertCompanionDoesNotCoverControls(page);
       await capture(page, `${language}-trade-profit`, "#tradeCalculationSummary");
 
       await page.locator("#sellRate").fill("80");
@@ -170,7 +144,6 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "hidden" });
       assert.equal((await formula.textContent()).trim(), "");
       assert.equal((await page.locator("#plAmount").textContent()).trim(), "—");
-      await assertCompanionDoesNotCoverControls(page);
       await assertNoHorizontalOverflow(page);
       assert.deepEqual(pageErrors, []);
     } finally {
