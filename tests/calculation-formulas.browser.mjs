@@ -161,17 +161,17 @@ for (const language of LANGUAGES) {
       await page.locator("#ageAsOf").fill("2001-02-03");
       const age = await page.locator("#ageOutput").textContent();
       if (language === "hi") {
-        assert.match(age, /1\\s*वर्ष/);
-        assert.match(age, /1\\s*महीने/);
-        assert.match(age, /2\\s*दिन/);
+        assert.match(age, /1\s*वर्ष/);
+        assert.match(age, /1\s*महीने/);
+        assert.match(age, /2\s*दिन/);
       } else if (language === "my") {
-        assert.match(age, /1\\s*နှစ်/);
-        assert.match(age, /1\\s*လ/);
-        assert.match(age, /2\\s*ရက်/);
+        assert.match(age, /1\s*နှစ်/);
+        assert.match(age, /1\s*လ/);
+        assert.match(age, /2\s*ရက်/);
       } else {
-        assert.match(age, /1\\s*years/);
-        assert.match(age, /1\\s*months/);
-        assert.match(age, /2\\s*days/);
+        assert.match(age, /1\s*years/);
+        assert.match(age, /1\s*months/);
+        assert.match(age, /2\s*days/);
       }
 
       await page.locator('[data-go="calendar"]').first().click();
@@ -186,9 +186,9 @@ for (const language of LANGUAGES) {
       const dateTime = await page.locator("#localDate").textContent();
       assert.ok(dateTime.trim().length > 0 && dateTime.trim() !== "—");
       if (language === "hi") {
-        assert.match(dateTime, /[\\u0900-\\u097F]/, "Hindi date should render Devanagari text");
+        assert.match(dateTime, /[\u0900-\u097F]/, "Hindi date should render Devanagari text");
       } else if (language === "my") {
-        assert.match(dateTime, /[\\u1000-\\u109F]/, "Myanmar date should render Myanmar script");
+        assert.match(dateTime, /[\u1000-\u109F]/, "Myanmar date should render Myanmar script");
       } else {
         assert.match(dateTime, /[A-Za-z]/, "English date should render Latin text");
       }
