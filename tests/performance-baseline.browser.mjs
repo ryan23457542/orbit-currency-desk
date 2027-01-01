@@ -42,7 +42,7 @@ async function openReadyPage(context, language = "en", observeBrowserEntries = f
       window.__orbitBrowserEntries = {
         largestContentfulPaint: [],
         eventTiming: [],
-        supportedEntryTypes: PerformanceObserver.supportedEntryTypes || []
+        supportedEntryTypes: typeof PerformanceObserver === "function" ? PerformanceObserver.supportedEntryTypes || [] : []
       };
       if (typeof PerformanceObserver !== "function") return;
       try {
@@ -379,4 +379,7 @@ test("collects repeatable app-only browser performance samples", async () => {
   assert.equal(report.metrics.currencyCalculation.sampleCount, SAMPLES);
   assert.equal(report.metrics.weightCalculation.sampleCount, SAMPLES);
   assert.equal(report.metrics.tradeCalculation.sampleCount, SAMPLES);
+  assert.ok(Array.isArray(report.observations.browserPerformanceEntries.largestContentfulPaint));
+  assert.ok(Array.isArray(report.observations.browserPerformanceEntries.eventTiming));
+  assert.ok(Array.isArray(report.observations.browserPerformanceEntries.supportedEntryTypes));
 });
