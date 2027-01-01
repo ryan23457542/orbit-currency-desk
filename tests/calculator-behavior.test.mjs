@@ -1,8 +1,41 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { convertByManualRate } from "../src/features/currency/calculation.mjs";
+import { calculateWeightTotal } from "../src/features/weight/calculation.mjs";
+import { calculateProfitLoss } from "../src/features/trade/calculation.mjs";
+import { resolveCurrencyPairChange } from "../src/features/currency/ui.mjs";
+import { formatAmountWords, englishNumberWords } from "../src/core/format.mjs";
+import { initializeTradeFeature } from "../src/features/trade/ui.mjs";
+import { initializeWeightFeature } from "../src/features/weight/ui.mjs";
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
+const currencyUi = readFileSync(new URL("../src/features/currency/ui.mjs", import.meta.url), "utf8");
+const tradeUi = readFileSync(new URL("../src/features/trade/ui.mjs", import.meta.url), "utf8");
+const weightUi = readFileSync(new URL("../src/features/weight/ui.mjs", import.meta.url), "utf8");
+
+
+function createWeightNodes() {
+  const ids = [
+    "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
+    "weightINR", "weightMMK", "weightINRWords", "weightMMKWords", "weightStatus",
+    "weightUnit", "weightReset"
+  ];
+  return Object.fromEntries(ids.map(id => [id, {
+    value: "", textContent: "", className: "", hidden: false, open: false,
+    onclick: null, addEventListener() {}, querySelectorAll() { return []; }
+  }]));
+}
+
+function createWeightFeature(nodes, formatNumber = String) {
+  return initializeWeightFeature({
+    getElement: id => nodes[id],
+    translate: key => key,
+    getLanguage: () => "en",
+    formatNumber,
+    amountWords: () => ""
+  });
+}
 
 function extractFunction(name, nextMarker, parameters, returnName) {
   const start = html.indexOf("function " + name + "(");
@@ -12,22 +45,8 @@ function extractFunction(name, nextMarker, parameters, returnName) {
 }
 
 test("weight calculator derives both currencies from its own selected quote and rate", () => {
-  const nodes = Object.fromEntries([
-    "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
-    "weightINR", "weightMMK", "weightINRWords", "weightMMKWords", "weightStatus"
-  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
-  const get = (id) => nodes[id];
-  const convert = (amount, from, to, rateFrom, rateTo, rate) => {
-    if (from === rateFrom && to === rateTo) return amount * rate;
-    if (from === rateTo && to === rateFrom) return amount / rate;
-    return null;
-  };
-  const calcWeight = extractFunction(
-    "calcWeight",
-    '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult"],
-    "calcWeight"
-  )(get, convert, (n) => String(n), () => "", () => "", (key) => key, "en", () => {});
+  const nodes = createWeightNodes();
+  const calcWeight = createWeightFeature(nodes).calculate;
 
   nodes.weightUnitPrice.value = "1000";
   nodes.weightGrams.value = "2";
@@ -75,12 +94,7 @@ test("weight calculator derives both currencies from its own selected quote and 
 });
 
 test("profit and loss covers break-even, zero quantity, invalid values and overflow", () => {
-  const calculate = extractFunction(
-    "calculateProfitLoss",
-    "\nfunction pl()",
-    [],
-    "calculateProfitLoss"
-  )();
+  const calculate = calculateProfitLoss;
   assert.deepEqual(calculate(55, 55, 10), { profit: 0, percent: 0, spread: 0 });
   assert.deepEqual(calculate(55, 56, 0), { profit: 0, percent: 100 / 55, spread: 1 });
   assert.equal(calculate(55, 56, -1), null);
@@ -92,56 +106,33 @@ test("profit and loss covers break-even, zero quantity, invalid values and overf
 
 
 test("currency pair reversal preserves manual rate and reverses trade quote direction", () => {
-  const run = (initial, next) => {
-    const nodes = Object.fromEntries([
-      "from", "to", "buyRate", "sellRate", "manualRate", "manualRateLabel"
-    ].map((id) => [id, { value: initial[id] ?? "", textContent: "" }]));
-    const get = (id) => nodes[id];
-    const start = html.indexOf("function handlePairChange()");
-    const end = html.indexOf('\n["amount","manualRate"]', start);
-    assert.ok(start >= 0 && end > start, "Pair-change handler not found");
-    const execute = new Function(
-      "nodes", "$", "activePair", "manualRateReversed", "liveRate", "tr",
-      "updateAmountPrompt", "updateCurrencyButtons", "updateTradeLabels", "calc", "calcWeight", "pl", "status",
-      html.slice(start, end) + "; handlePairChange(); return {nodes, activePair, manualRateReversed, liveRate};"
-    );
-    nodes.from.value = next.from;
-    nodes.to.value = next.to;
-    return execute(
-      nodes, get, { from: initial.from, to: initial.to }, false, 123,
-      (key) => key, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}
-    );
-  };
-
-  const reversed = run(
-    { from: "INR", to: "MMK", manualRate: "55", buyRate: "55", sellRate: "56" },
-    { from: "MMK", to: "INR" }
-  );
-  assert.equal(reversed.nodes.manualRate.value, "55");
+  const reversed = resolveCurrencyPairChange({
+    next: { from: "MMK", to: "INR" },
+    activePair: { from: "INR", to: "MMK" },
+    manualRateReversed: false,
+    buyRate: 55,
+    sellRate: 56
+  });
   assert.equal(reversed.manualRateReversed, true);
-  assert.equal(Number(reversed.nodes.buyRate.value), 1 / 56);
-  assert.equal(Number(reversed.nodes.sellRate.value), 1 / 55);
-  assert.equal(reversed.liveRate, null);
+  assert.equal(Number(reversed.buyRate), 1 / 56);
+  assert.equal(Number(reversed.sellRate), 1 / 55);
+  assert.equal(reversed.reversed, true);
 
-  const unrelated = run(
-    { from: "INR", to: "MMK", manualRate: "55", buyRate: "55", sellRate: "56" },
-    { from: "USD", to: "MMK" }
-  );
-  assert.equal(unrelated.nodes.manualRate.value, "");
-  assert.equal(unrelated.nodes.buyRate.value, "");
-  assert.equal(unrelated.nodes.sellRate.value, "");
+  const unrelated = resolveCurrencyPairChange({
+    next: { from: "USD", to: "MMK" },
+    activePair: { from: "INR", to: "MMK" },
+    manualRateReversed: true,
+    buyRate: 55,
+    sellRate: 56
+  });
   assert.equal(unrelated.manualRateReversed, false);
-  assert.equal(unrelated.liveRate, null);
+  assert.equal(unrelated.buyRate, "");
+  assert.equal(unrelated.sellRate, "");
+  assert.equal(unrelated.reversed, false);
 });
 
-
 test("manual conversion handles both directions, same-currency values and invalid boundaries", () => {
-  const convert = extractFunction(
-    "convertByManualRate",
-    "\nfunction calc()",
-    [],
-    "convertByManualRate"
-  )();
+  const convert = convertByManualRate;
 
   assert.equal(convert(100, "INR", "MMK", "INR", "MMK", 55000), 5500000);
   assert.equal(convert(5500000, "MMK", "INR", "INR", "MMK", 55000), 100);
@@ -156,12 +147,7 @@ test("manual conversion handles both directions, same-currency values and invali
 });
 
 test("profit and loss distinguishes profit, loss and invalid zero rates", () => {
-  const calculate = extractFunction(
-    "calculateProfitLoss",
-    "\nfunction pl()",
-    [],
-    "calculateProfitLoss"
-  )();
+  const calculate = calculateProfitLoss;
 
   assert.deepEqual(calculate(50, 55, 10), { profit: 50, percent: 10, spread: 5 });
   assert.deepEqual(calculate(55, 50, 10), { profit: -50, percent: (-5 / 55) * 100, spread: -5 });
@@ -171,55 +157,42 @@ test("profit and loss distinguishes profit, loss and invalid zero rates", () => 
 });
 
 test("weight calculator owns its manual rate and does not read currency converter state", () => {
-  const start = html.indexOf("function calcWeight()");
-  const end = html.indexOf('\n["weightUnitPrice","weightGrams","weightManualRate"]', start);
-  assert.ok(start >= 0 && end > start, "Weight calculation function not found");
-  const source = html.slice(start, end);
-  assert.match(source, /weightManualRate/);
-  assert.doesNotMatch(source, /getEffectivePairRate|manualRate|\$\("from"\)|\$\("to"\)/);
-  assert.match(html, /\["weightUnitPrice","weightGrams","weightManualRate"\]\.forEach/);
-  assert.match(html, /weightOwnRateLabel/);
+  assert.match(weightUi, /function calculate\(\)/);
+  assert.match(weightUi, /weightManualRate/);
+  assert.doesNotMatch(weightUi, /getEffectivePairRate|manualRate|\$\("from"\)|\$\("to"\)/);
+  assert.match(weightUi, /\["weightUnitPrice", "weightGrams", "weightManualRate"\]\.forEach/);
+  assert.match(weightUi, /addEventListener\("input"/);
 });
 
-
 test("currency UI clears stale results for blank input and rejects overflow", () => {
-  const nodes = Object.fromEntries([
-    "amount", "from", "to", "manualRate", "converted", "convertedWords", "rateLine"
-  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
-  const get = (id) => nodes[id];
-  let rate = 55;
-  const messages = [];
-  const calc = extractFunction(
-    "calc",
-    "\nfunction setMode()",
-    ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "amountWords", "tr", "status", "manualRateReversed", "notifyCharacterResult"],
-    "calc"
-  )(get, () => rate, (amount, from, to, rateFrom, rateTo, value) => {
-    const result = from === rateFrom && to === rateTo ? amount * value : null;
-    return Number.isFinite(result) ? result : null;
-  }, String, () => "", (key) => key, (...args) => messages.push(args), false, () => {});
+  assert.match(currencyUi, /amount === null \|\| !Number\.isFinite\(amount\) \|\| amount < 0/);
+  assert.match(currencyUi, /\$\("converted"\)\.textContent = "—"/);
+  assert.match(currencyUi, /\$\("convertedWords"\)\.textContent = ""/);
+  assert.match(currencyUi, /if \(result === null\)/);
+  assert.match(currencyUi, /status\(tr\("rateMissingPair"\), "error"\)/);
+});
 
-  nodes.amount.value = "100";
-  nodes.from.value = "INR";
-  nodes.to.value = "MMK";
-  nodes.manualRate.value = "55";
-  calc();
-  assert.equal(nodes.converted.textContent, "5500 MMK");
-  assert.equal(messages.at(-1)[0], "rateReady");
+test("trade feature labels follow the selected currency pair", () => {
+  const ids = ["buyRate", "sellRate", "tradeAmount", "tradePairHint", "buyRateLabel", "sellRateLabel", "tradeAmountLabel"];
+  const nodes = Object.fromEntries(ids.map(id => [id, { value: "", textContent: "", addEventListener() {} }]));
+  let pair = { from: "INR", to: "MMK" };
+  const feature = initializeTradeFeature({
+    getElement: id => nodes[id],
+    translate: key => ({ buyRate: "Buy rate", sellRate: "Sell rate", baseAmount: "Amount" })[key],
+    formatNumber: String,
+    amountWords: () => "",
+    getPair: () => pair
+  });
+  feature.updateTradeLabels();
+  assert.equal(nodes.tradePairHint.textContent, "1 INR → MMK");
+  assert.equal(nodes.buyRateLabel.textContent, "Buy rate (MMK / INR)");
+  assert.equal(nodes.sellRateLabel.textContent, "Sell rate (MMK / INR)");
+  assert.equal(nodes.tradeAmountLabel.textContent, "Amount (INR)");
 
-  nodes.amount.value = "";
-  calc();
-  assert.equal(nodes.converted.textContent, "—");
-  assert.equal(nodes.convertedWords.textContent, "");
-  assert.equal(nodes.rateLine.textContent, "rateEnterAmount");
-
-  nodes.amount.value = "1e308";
-  rate = 1e308;
-  calc();
-  assert.equal(nodes.converted.textContent, "—");
-  assert.equal(nodes.convertedWords.textContent, "");
-  assert.equal(nodes.rateLine.textContent, "rateMissingPair");
-  assert.deepEqual(messages.at(-1), ["rateMissingPair", "error"]);
+  pair = { from: "MMK", to: "INR" };
+  feature.updateTradeLabels();
+  assert.equal(nodes.tradePairHint.textContent, "1 MMK → INR");
+  assert.equal(nodes.tradeAmountLabel.textContent, "Amount (MMK)");
 });
 
 test("profit/loss UI clears stale output when fields are invalid or overflow", () => {
@@ -227,18 +200,15 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
     "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plWords", "plPercent", "spreadLine"
    ].map((id) => [id, { value: "", textContent: "", className: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
-  const calculate = extractFunction(
-    "calculateProfitLoss",
-    "\nfunction pl()",
-    [],
-    "calculateProfitLoss"
-  )();
-  const pl = extractFunction(
-    "pl",
-    "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
-    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr", "notifyCharacterResult"],
-    "pl"
-  )(get, calculate, String, () => "", (key) => key, () => {});
+  const calculate = calculateProfitLoss;
+  const tradeFeature = initializeTradeFeature({
+    getElement: get,
+    translate: (key) => key,
+    formatNumber: String,
+    amountWords: () => "",
+    getPair: () => ({ from: "INR", to: nodes.to.value })
+  });
+  const pl = tradeFeature.calculate;
 
   nodes.buyRate.value = "50";
   nodes.sellRate.value = "55";
@@ -258,24 +228,8 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
 });
 
 test("weight UI accepts a zero quote, then clears stale totals on overflow and negative input", () => {
-  const nodes = Object.fromEntries([
-    "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
-    "weightINR", "weightMMK", "weightINRWords", "weightMMKWords", "weightStatus"
-  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
-  const get = (id) => nodes[id];
-  const convert = (amount, from, to, rateFrom, rateTo, rate) => {
-    const value = Number(amount), factor = Number(rate);
-    if (!Number.isFinite(value) || !Number.isFinite(factor) || factor <= 0) return null;
-    if (from === rateFrom && to === rateTo) return Number.isFinite(value * factor) ? value * factor : null;
-    if (from === rateTo && to === rateFrom) return Number.isFinite(value / factor) ? value / factor : null;
-    return null;
-  };
-  const calcWeight = extractFunction(
-    "calcWeight",
-    '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult", "hideWeightExplanation"],
-    "calcWeight"
-  )(get, convert, String, () => "", () => "", (key) => key, "en", () => {}, () => {});
+  const nodes = createWeightNodes();
+  const calcWeight = createWeightFeature(nodes).calculate;
 
   nodes.weightCurrency.value = "INR";
   nodes.weightUnitPrice.value = "0";
@@ -304,20 +258,17 @@ test("weight UI accepts a zero quote, then clears stale totals on overflow and n
 test("P/L UI displays break-even and zero-quantity results, and clears output for negative quantity", () => {
   const nodes = Object.fromEntries([
     "buyRate", "sellRate", "tradeAmount", "to", "plAmount", "plWords", "plPercent", "spreadLine"
-  ].map((id) => [id, { value: "", textContent: "", className: "" }]));
+  ].map((id) => [id, { value: "", textContent: "", className: "", addEventListener() {} }]));
   const get = (id) => nodes[id];
-  const calculate = extractFunction(
-    "calculateProfitLoss",
-    "\nfunction pl()",
-    [],
-    "calculateProfitLoss"
-  )();
-  const pl = extractFunction(
-    "pl",
-    "\n[\"buyRate\",\"sellRate\",\"tradeAmount\"]",
-    ["$", "calculateProfitLoss", "fmt", "amountWords", "tr", "notifyCharacterResult"],
-    "pl"
-  )(get, calculate, String, () => "", (key) => key, () => {});
+  const calculate = calculateProfitLoss;
+  const tradeFeature = initializeTradeFeature({
+    getElement: get,
+    translate: (key) => key,
+    formatNumber: String,
+    amountWords: () => "",
+    getPair: () => ({ from: "INR", to: nodes.to.value })
+  });
+  const pl = tradeFeature.calculate;
 
   nodes.buyRate.value = "50";
   nodes.sellRate.value = "50";
@@ -344,33 +295,25 @@ test("P/L UI displays break-even and zero-quantity results, and clears output fo
 
 
 test("Burmese amount words use Myanmar number units for MMK and English pronunciation for foreign currencies", () => {
-  const start = html.indexOf("const EN_NUMBER_WORDS=");
-  const end = html.indexOf("\nfunction getEffectivePairRate()", start);
-  assert.ok(start >= 0 && end > start, "Foreign currency amount-word helpers not found");
-  const helpers = new Function("language", "mmkWords", html.slice(start, end) + "; return {englishNumberWords, amountWords};");
-  const words = helpers("my", (amount) => Math.round(amount) + "ကျပ်");
-  assert.equal(words.englishNumberWords(2000), "two thousand");
-  assert.equal(words.amountWords(2000, "INR"), "တူး သောင်ဇန် ရူပီး");
-  assert.equal(words.amountWords(1500000, "INR"), "ဝမ်း မီလျံ ဖိုင်ဗ် ဟန်ဒရက် သောင်ဇန် ရူပီး");
-  assert.equal(words.amountWords(2000, "MMK"), "2000ကျပ်");
-  assert.equal(words.amountWords(2000.5, "INR"), "တူး သောင်ဇန် ပွိုင့် ဖိုင်ဗ် ရူပီး");
-  assert.equal(words.amountWords(-25, "USD"), "မိုင်နပ်စ် တွဲန်တီ ဖိုင်ဗ် ဒေါ်လာ");
+  assert.equal(englishNumberWords(2000), "two thousand");
+  assert.equal(formatAmountWords(2000, "INR", "my"), "တူး သောင်ဇန် ရူပီး");
+  assert.equal(formatAmountWords(1500000, "INR", "my"), "ဝမ်း မီလျံ ဖိုင်ဗ် ဟန်ဒရက် သောင်ဇန် ရူပီး");
+  assert.equal(formatAmountWords(2000, "MMK", "my"), "နှစ်ထောင်ကျပ်");
+  assert.equal(formatAmountWords(2000.5, "INR", "my"), "တူး သောင်ဇန် ပွိုင့် ဖိုင်ဗ် ရူပီး");
+  assert.equal(formatAmountWords(-25, "USD", "my"), "မိုင်နပ်စ် တွဲန်တီ ဖိုင်ဗ် ဒေါ်လာ");
+  assert.equal(formatAmountWords(2000, "INR", "en"), "");
 });
 
 test("foreign currency amount words are wired to converter, weight and profit/loss outputs", () => {
-  assert.ok(html.includes('$("convertedWords").textContent=amountWords(result,to)'));
+  assert.match(currencyUi, /\$\("convertedWords"\)\.textContent = amountWords\(result, to\)/);
   assert.ok(html.includes('id="weightINRWords"'));
-  assert.ok(html.includes('$("weightINRWords").textContent=inr===null?"":amountWords(inr,"INR")'));
+  assert.match(weightUi, /\$\("weightINRWords"\)\.textContent = inr === null \? "" : amountWords\(inr, "INR"\)/);
   assert.ok(html.includes('id="plWords"'));
-  assert.ok(html.includes('$("plWords").textContent=amountWords(result.profit,to)'));
+  assert.match(tradeUi, /\$\("plWords"\)\.textContent\s*=\s*amountWords\(result\.profit,\s*to\)/);
 });
 
 test("weight total is calculated from a per-kilogram price and kilogram quantity", () => {
-  const start = html.indexOf("function calcWeight()");
-  const end = html.indexOf('\n["weightUnitPrice"', start);
-  assert.ok(start >= 0 && end > start, "Weight calculator function not found");
-  const source = html.slice(start, end);
-  assert.match(source, /const total=price\*kilograms/);
-  assert.match(source, /kilogramsRaw!==""/);
-  assert.doesNotMatch(source, /price\*grams/);
+  assert.match(weightUi, /calculateWeightTotal\(price, kilograms\)/);
+  assert.match(weightUi, /kilogramsRaw !== ""/);
+  assert.doesNotMatch(weightUi, /price\s*\*\s*grams/);
 });

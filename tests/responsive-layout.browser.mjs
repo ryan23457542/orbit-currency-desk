@@ -539,3 +539,47 @@ test("screen navigation moves keyboard focus to the destination heading", async 
   }
 });
 
+
+
+test("calendar feature renders months and calculates date-only differences", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    await page.locator('[data-go="calendar"]').first().click();
+    const title = page.locator("#calendarMonthTitle");
+    const initialMonth = await title.textContent();
+    await page.locator("#calendarFrom").fill("2024-02-28");
+    await page.locator("#calendarTo").fill("2024-03-01");
+    await page.waitForFunction(() => document.querySelector("#calendarDifferenceOutput").textContent.includes("2"));
+    assert.match(await page.locator("#calendarDifferenceOutput").textContent(), /2/);
+
+    await page.locator("#calendarFrom").fill("2024-03-01");
+    await page.locator("#calendarTo").fill("2024-02-28");
+    await page.waitForFunction(() => document.querySelector("#calendarDifferenceOutput").textContent.includes("2"));
+
+    await page.locator("#calendarNext").click();
+    const nextMonth = await title.textContent();
+    assert.notEqual(nextMonth, initialMonth);
+    await page.locator("#calendarPrev").click();
+    assert.equal(await title.textContent(), initialMonth);
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+
+test("date and time feature updates local clock, date and timezone", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    await page.locator('[data-go="datetime"]').first().click();
+    await page.waitForFunction(() =>
+      document.querySelector("#localClock").textContent.trim() !== "" &&
+      document.querySelector("#localDate").textContent.trim() !== ""
+    );
+    assert.notEqual((await page.locator("#localTimeZone").textContent()).trim(), "");
+    assert.notEqual((await page.locator("#localClock").textContent()).trim(), "—");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});

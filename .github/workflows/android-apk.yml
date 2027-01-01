@@ -12,21 +12,42 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
+          package-manager-cache: false
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install dependencies
-        run: npm install
+      - name: Install exact locked dependencies
+        run: npm ci
       - name: Prepare Capacitor web assets
         run: |
-          mkdir -p www/icons
+          mkdir -p www/icons www/src
           cp index.html styles.css manifest.webmanifest sw.js www/
+          cp -R src/. www/src/
           cp icons/icon.svg www/icons/
           test -s www/index.html
           test -s www/styles.css
+          test -s www/src/onboarding.js
+          test -s www/src/app.js
+          test -s www/src/platform/browser/service-worker.mjs
+          test -s www/src/features/currency/calculation.mjs
+          test -s www/src/features/currency/ui.mjs
+          test -s www/src/features/weight/calculation.mjs
+          test -s www/src/features/weight/ui.mjs
+          test -s www/src/features/history/ui.mjs
+          test -s www/src/features/trade/calculation.mjs
+          test -s www/src/features/trade/ui.mjs
+          test -s www/src/features/age/calculation.mjs
+          test -s www/src/features/age/ui.mjs
+          test -s www/src/features/datetime/ui.mjs
+          test -s www/src/core/local-date.mjs
+          test -s www/src/features/calendar/date-math.mjs
+          test -s www/src/features/calendar/ui.mjs
+          test -s www/src/core/format.mjs
+          test -s www/src/core/storage.mjs
+          test -s www/src/i18n/catalog.mjs
       - name: Generate Android project
         run: npx cap add android
       - name: Sync web app

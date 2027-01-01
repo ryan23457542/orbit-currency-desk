@@ -6,7 +6,8 @@
   "scripts": {
     "android:add": "cap add android",
     "android:sync": "cap sync android",
-    "test": "node --test"
+    "test": "node --test",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
@@ -14,6 +15,15 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "patch-package": "^8.0.1"
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "rimraf": "6.0.1",
+      "tar": "8.2.3",
+      "glob": "15.0.14",
+      "minimatch": "11.0.31"
+    }
   }
 }
