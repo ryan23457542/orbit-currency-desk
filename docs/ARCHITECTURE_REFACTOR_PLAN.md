@@ -1,6 +1,6 @@
 # ORBIT Architecture Refactor Plan
 
-**Status:** Phase 1 complete and CI-verified; Phase 2 domain extraction implemented, with full validation in progress.
+**Status:** Phases 1 and 2 complete and CI-verified; Phase 3 shared-service boundary inspection is next.
 **Baseline:** `main` at `e031eb5f94f57c4029277a67267c82c9185527e2` (2027-01-01).
 **Governing standard:** [Engineering Excellence Standard](ENGINEERING_EXCELLENCE_STANDARD.md).
 
@@ -69,10 +69,11 @@ Only create a shared helper when more than one real consumer needs it. Keep a fe
 - Start with currency, weight, and trade calculations; then age and calendar/date calculations.
 - Preserve existing rounding, invalid-input, zero, overflow, and reverse-rate behavior.
 - Test domain functions directly, including boundary and failure cases.
-- **Status: implementation in progress.** Currency conversion, weight totals, trade P/L, age parts, and calendar date math now live in five dependency-light `.mjs` feature modules. The app imports them explicitly; the migrated calculations are covered by direct module imports in tests. Full browser and security validation is pending.
+- **Status: complete and verified.** Currency conversion, weight totals, trade P/L, age parts, and calendar date math now live in five dependency-light `.mjs` feature modules. The app imports them explicitly; migrated calculations are tested through direct module imports. Quality CI passed on `6d741dc2732729e7807447000d6c302bb9db2f5f`, including regression, responsive-browser, and populated-formula browser checks. CodeQL also passed.
 
 ### Phase 3 — Separate shared application services
 - Extract localization/catalogue, formatting, and safe local-storage behavior where boundaries are clear.
+- **Status: inspection next.** Map actual consumers and initialization order before choosing any shared-service boundaries.
 - Avoid a generic framework or global state container.
 - Make dependencies explicit and prevent feature-to-feature circular imports.
 
