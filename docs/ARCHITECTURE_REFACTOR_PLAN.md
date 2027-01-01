@@ -1,6 +1,6 @@
 # ORBIT Architecture Refactor Plan
 
-**Status:** Phases 1 and 2 complete and CI-verified; Phase 3 shared-service boundary inspection is next.
+**Status:** Phases 1–3 complete and CI-verified; Phase 4 feature-integration inspection is next.
 **Baseline:** `main` at `e031eb5f94f57c4029277a67267c82c9185527e2` (2027-01-01).
 **Governing standard:** [Engineering Excellence Standard](ENGINEERING_EXCELLENCE_STANDARD.md).
 
@@ -73,12 +73,13 @@ Only create a shared helper when more than one real consumer needs it. Keep a fe
 
 ### Phase 3 — Separate shared application services
 - Extract localization/catalogue, formatting, and safe local-storage behavior where boundaries are clear.
-- **Status: inspection next.** Map actual consumers and initialization order before choosing any shared-service boundaries.
+- **Status: complete and verified.** The bilingual catalogue lives in `src/i18n/catalog.mjs`; number and amount-word formatting lives in `src/core/format.mjs`; reusable local-storage access lives in `src/core/storage.mjs`. App code consumes these through explicit imports. Quality CI passed on `e3fd53b407c3e2cdbd5286872b737688eb6374a5`, including regression, responsive, and populated-formula browser checks. CodeQL passed on the same commit.
 - Avoid a generic framework or global state container.
 - Make dependencies explicit and prevent feature-to-feature circular imports.
 
 ### Phase 4 — Integrate feature modules
 - Move one feature at a time, keeping its event wiring and screen behavior understandable.
+- **Status: inspection next.** Map each screen's DOM ownership, state, event handlers, and cross-feature dependencies before moving its UI wiring.
 - Keep navigation/bootstrap responsible for composition, not feature-specific calculations.
 - Ensure external market-reference failures cannot break offline calculators.
 
