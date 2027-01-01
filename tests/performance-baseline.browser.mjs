@@ -64,29 +64,31 @@ test("collects repeatable app-only browser performance samples", async () => {
       locale: "en",
       timezone: "Asia/Kolkata",
       baseUrl: BASE_URL,
-      warmupIterations: WARMUPS,
-      measuredIterations: SAMPLES,
-      startupCacheProfiles: { cold: "A fresh browser context for every warm-up and measured sample; no context HTTP cache is reused.", warm: "One shared browser context; warm-up and measured samples share its HTTP cache. Language/onboarding storage keys are cleared between samples." },
+      startupBatches: 3,
+      warmupIterationsPerProfile: WARMUPS * 3,
+      measuredIterationsPerProfile: SAMPLES,
+      startupBatchOrder: ["cold,warm", "warm,cold", "cold,warm"],
+      startupCacheProfiles: { cold: "A fresh browser context for every sample in each batch; no context HTTP cache is reused. Three batches, each with five warm-ups and ten measured samples.", warm: "One shared browser context per batch; warm-ups and measured samples share its HTTP cache. Language/onboarding storage keys are cleared between samples. Three batches, each with five warm-ups and ten measured samples." },
       note: "CI lab measurements; not field Core Web Vitals or real-device Android measurements."
     },
     metrics: {},
     observations: { longTasks: [], layoutShifts: [] }
   };
 
-  // Compare genuinely isolated startup samples with a warmed shared-context profile.
-  // Each profile gets its own five warm-ups and 30 measured samples.
-  async function collectStartupSamples(reuseHttpCache) {
+  // Alternate profile order across three batches to reduce fixed order/time drift.
+  // Each profile receives five warm-ups and ten measured samples per batch.
+  async function collectStartupBatch(reuseHttpCache, measuredSamples) {
     const samples = [];
     const sharedContext = reuseHttpCache
       ? await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 })
       : null;
     try {
-      for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+      for (let index = 0; index < WARMUPS + measuredSamples; index += 1) {
         const context = sharedContext || await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
         try {
           const session = await openReadyPage(context);
           if (index >= WARMUPS) samples.push(session.readyMs);
-          if (reuseHttpCache && index === WARMUPS + SAMPLES - 1) {
+          if (reuseHttpCache && index === WARMUPS + measuredSamples - 1) {
             report.navigationTiming = await session.page.evaluate(() => {
               const entry = performance.getEntriesByType("navigation")[0];
               return entry ? {
@@ -111,8 +113,16 @@ test("collects repeatable app-only browser performance samples", async () => {
     return samples;
   }
 
-  report.metrics.appReadyCold = summarize(await collectStartupSamples(false));
-  report.metrics.appReadyWarm = summarize(await collectStartupSamples(true));
+  const startupSamples = { cold: [], warm: [] };
+  const startupBatchOrders = [["cold", "warm"], ["warm", "cold"], ["cold", "warm"]];
+  for (const order of startupBatchOrders) {
+    for (const profile of order) {
+      const samples = await collectStartupBatch(profile === "warm", SAMPLES / startupBatchOrders.length);
+      startupSamples[profile].push(...samples);
+    }
+  }
+  report.metrics.appReadyCold = summarize(startupSamples.cold);
+  report.metrics.appReadyWarm = summarize(startupSamples.warm);
 
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
   const session = await openReadyPage(context);
