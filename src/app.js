@@ -1,11 +1,9 @@
 import { convertByManualRate } from "./features/currency/calculation.mjs";
 import { calculateWeightTotal } from "./features/weight/calculation.mjs";
 import { initializeTradeFeature } from "./features/trade/ui.mjs";
-import { calculateAgeParts } from "./features/age/calculation.mjs";
 import { initializeCalendarFeature } from "./features/calendar/ui.mjs";
 import { initializeAgeFeature } from "./features/age/ui.mjs";
 import { initializeDateTimeFeature } from "./features/datetime/ui.mjs";
-import { localDateInputValue } from "./core/local-date.mjs";
 import { I18N } from "./i18n/catalog.mjs";
 import { formatNumber as fmt, formatAmountWords } from "./core/format.mjs";
 import { readStoredJson, writeStoredJson, readStoredValue, writeStoredValue } from "./core/storage.mjs";
