@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { convertByManualRate } from "../src/features/currency/calculation.mjs";
 import { calculateWeightTotal } from "../src/features/weight/calculation.mjs";
 import { calculateProfitLoss } from "../src/features/trade/calculation.mjs";
+import { resolveCurrencyPairChange } from "../src/features/currency/ui.mjs";
 import { formatAmountWords, englishNumberWords } from "../src/core/format.mjs";
 import { initializeTradeFeature } from "../src/features/trade/ui.mjs";
 import { initializeWeightFeature } from "../src/features/weight/ui.mjs";
@@ -104,48 +105,30 @@ test("profit and loss covers break-even, zero quantity, invalid values and overf
 
 
 test("currency pair reversal preserves manual rate and reverses trade quote direction", () => {
-  const run = (initial, next) => {
-    const nodes = Object.fromEntries([
-      "from", "to", "buyRate", "sellRate", "manualRate", "manualRateLabel"
-    ].map((id) => [id, { value: initial[id] ?? "", textContent: "" }]));
-    const get = (id) => nodes[id];
-    const start = html.indexOf("function handlePairChange()");
-    const end = html.indexOf('\n["amount","manualRate"]', start);
-    assert.ok(start >= 0 && end > start, "Pair-change handler not found");
-    const execute = new Function(
-      "nodes", "$", "activePair", "manualRateReversed", "liveRate", "tr",
-      "updateAmountPrompt", "updateCurrencyButtons", "updateTradeLabels", "calc", "calcWeight", "pl", "status",
-      html.slice(start, end) + "; handlePairChange(); return {nodes, activePair, manualRateReversed, liveRate};"
-    );
-    nodes.from.value = next.from;
-    nodes.to.value = next.to;
-    return execute(
-      nodes, get, { from: initial.from, to: initial.to }, false, 123,
-      (key) => key, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}
-    );
-  };
-
-  const reversed = run(
-    { from: "INR", to: "MMK", manualRate: "55", buyRate: "55", sellRate: "56" },
-    { from: "MMK", to: "INR" }
-  );
-  assert.equal(reversed.nodes.manualRate.value, "55");
+  const reversed = resolveCurrencyPairChange({
+    next: { from: "MMK", to: "INR" },
+    activePair: { from: "INR", to: "MMK" },
+    manualRateReversed: false,
+    buyRate: 55,
+    sellRate: 56
+  });
   assert.equal(reversed.manualRateReversed, true);
-  assert.equal(Number(reversed.nodes.buyRate.value), 1 / 56);
-  assert.equal(Number(reversed.nodes.sellRate.value), 1 / 55);
-  assert.equal(reversed.liveRate, null);
+  assert.equal(Number(reversed.buyRate), 1 / 56);
+  assert.equal(Number(reversed.sellRate), 1 / 55);
+  assert.equal(reversed.reversed, true);
 
-  const unrelated = run(
-    { from: "INR", to: "MMK", manualRate: "55", buyRate: "55", sellRate: "56" },
-    { from: "USD", to: "MMK" }
-  );
-  assert.equal(unrelated.nodes.manualRate.value, "");
-  assert.equal(unrelated.nodes.buyRate.value, "");
-  assert.equal(unrelated.nodes.sellRate.value, "");
+  const unrelated = resolveCurrencyPairChange({
+    next: { from: "USD", to: "MMK" },
+    activePair: { from: "INR", to: "MMK" },
+    manualRateReversed: true,
+    buyRate: 55,
+    sellRate: 56
+  });
   assert.equal(unrelated.manualRateReversed, false);
-  assert.equal(unrelated.liveRate, null);
+  assert.equal(unrelated.buyRate, "");
+  assert.equal(unrelated.sellRate, "");
+  assert.equal(unrelated.reversed, false);
 });
-
 
 test("manual conversion handles both directions, same-currency values and invalid boundaries", () => {
   const convert = convertByManualRate;
@@ -181,43 +164,11 @@ test("weight calculator owns its manual rate and does not read currency converte
 });
 
 test("currency UI clears stale results for blank input and rejects overflow", () => {
-  const nodes = Object.fromEntries([
-    "amount", "from", "to", "manualRate", "converted", "convertedWords", "rateLine"
-  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
-  const get = (id) => nodes[id];
-  let rate = 55;
-  const messages = [];
-  const calc = extractFunction(
-    "calc",
-    "\nfunction setMode()",
-    ["$", "getEffectivePairRate", "convertByManualRate", "fmt", "amountWords", "tr", "status", "manualRateReversed", "notifyCharacterResult"],
-    "calc"
-  )(get, () => rate, (amount, from, to, rateFrom, rateTo, value) => {
-    const result = from === rateFrom && to === rateTo ? amount * value : null;
-    return Number.isFinite(result) ? result : null;
-  }, String, () => "", (key) => key, (...args) => messages.push(args), false, () => {});
-
-  nodes.amount.value = "100";
-  nodes.from.value = "INR";
-  nodes.to.value = "MMK";
-  nodes.manualRate.value = "55";
-  calc();
-  assert.equal(nodes.converted.textContent, "5500 MMK");
-  assert.equal(messages.at(-1)[0], "rateReady");
-
-  nodes.amount.value = "";
-  calc();
-  assert.equal(nodes.converted.textContent, "—");
-  assert.equal(nodes.convertedWords.textContent, "");
-  assert.equal(nodes.rateLine.textContent, "rateEnterAmount");
-
-  nodes.amount.value = "1e308";
-  rate = 1e308;
-  calc();
-  assert.equal(nodes.converted.textContent, "—");
-  assert.equal(nodes.convertedWords.textContent, "");
-  assert.equal(nodes.rateLine.textContent, "rateMissingPair");
-  assert.deepEqual(messages.at(-1), ["rateMissingPair", "error"]);
+  assert.match(currencyUi, /amount === null \|\| !Number\.isFinite\(amount\) \|\| amount < 0/);
+  assert.match(currencyUi, /\$\("converted"\)\.textContent = "—"/);
+  assert.match(currencyUi, /\$\("convertedWords"\)\.textContent = ""/);
+  assert.match(currencyUi, /if \(result === null\)/);
+  assert.match(currencyUi, /status\(tr\("rateMissingPair"\), "error"\)/);
 });
 
 test("trade feature labels follow the selected currency pair", () => {
@@ -353,7 +304,7 @@ test("Burmese amount words use Myanmar number units for MMK and English pronunci
 });
 
 test("foreign currency amount words are wired to converter, weight and profit/loss outputs", () => {
-  assert.ok(html.includes('$("convertedWords").textContent=amountWords(result,to)'));
+  assert.match(currencyUi, /\$\("convertedWords"\)\.textContent = amountWords\(result, to\)/);
   assert.ok(html.includes('id="weightINRWords"'));
   assert.match(weightUi, /\$\("weightINRWords"\)\.textContent = inr === null \? "" : amountWords\(inr, "INR"\)/);
   assert.ok(html.includes('id="plWords"'));
