@@ -11,7 +11,7 @@ import { formatNumber as fmt, formatAmountWords } from "./core/format.mjs";
 import { readStoredValue, writeStoredValue } from "./core/storage.mjs";
 
 const $=id=>document.getElementById(id);
-let language=(()=>{try{const saved=readStoredValue("orbit-language");return ["en","my"].includes(saved)?saved:"en"}catch(error){return "en"}})();
+let language=(()=>{try{const saved=readStoredValue("orbit-language");return ["en","my","hi"].includes(saved)?saved:"en"}catch(error){return "en"}})();
 function tr(key){return I18N[language][key]||I18N.en[key]||key}
 function applyLanguage(){
  document.documentElement.lang=language;
@@ -23,7 +23,7 @@ function applyLanguage(){
  $("manualRateLabel").textContent=tr("manualRate");
  $("weightUnitPrice").title=tr("basisHelp");$("weightGrams").title=tr("measuredWeight");
  $("settingsLanguage").value=language;
- $("languageToggle").textContent=language==="my"?"မြန်မာ":"EN";
+ $("languageToggle").textContent=language==="my"?"မြန်မာ":language==="hi"?"हिन्दी":"EN";
  $("languageToggle").setAttribute("aria-label",tr("changeLanguage"));
  updateWeightUnitCopy();currencyFeature.updateCurrencyButtons();currencyFeature.calculate();calcWeight();updateTradeLabels();pl();
 }
@@ -72,13 +72,13 @@ let calendarFeature=null;
 let currentScreen=null;
 const updateLocalDateTime=initializeDateTimeFeature({ getElement: $, getLanguage: () => language, isActive: () => currentScreen === "datetime" });
 function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"&&calendarFeature){calendarFeature.renderCalendar();calendarFeature.refreshCalendarDifference()}if(name==="history")historyFeature.render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
-function chooseLanguage(code,returnHome=true){if(!["en","my"].includes(code))return;const previous=currentScreen;language=code;try{writeStoredValue("orbit-language",code);writeStoredValue("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}goScreen(returnHome?"home":(previous||"home"));try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
+function chooseLanguage(code,returnHome=true){if(!["en","my","hi"].includes(code))return;const previous=currentScreen;language=code;try{writeStoredValue("orbit-language",code);writeStoredValue("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}goScreen(returnHome?"home":(previous||"home"));try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
 window.chooseLanguage=chooseLanguage;
 // Language buttons use the independent onboarding bridge above.
 document.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>goScreen(x.dataset.go));
 $("languageToggle").onclick=()=>goScreen("settings");
 $("settingsLanguage").onchange=e=>chooseLanguage(e.target.value,false);
-try{if(readStoredValue("orbit-onboarded")==="1"&&["en","my"].includes(language))chooseLanguage(language);else{const ob=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(ob){ob.style.display="grid";ob.removeAttribute("aria-hidden")}if(shell)shell.classList.remove("ready");if(nav)nav.classList.remove("ready")}}catch(error){console.warn("ORBIT onboarding state could not be restored",error)}
+try{if(readStoredValue("orbit-onboarded")==="1"&&["en","my","hi"].includes(language))chooseLanguage(language);else{const ob=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(ob){ob.style.display="grid";ob.removeAttribute("aria-hidden")}if(shell)shell.classList.remove("ready");if(nav)nav.classList.remove("ready")}}catch(error){console.warn("ORBIT onboarding state could not be restored",error)}
 
 initializeAgeFeature({ getElement: $, translate: tr, getLanguage: () => language });
 calendarFeature=initializeCalendarFeature({ getElement: $, translate: tr, getLanguage: () => language });
