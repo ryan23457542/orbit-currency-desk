@@ -3,8 +3,8 @@
 **Audit date:** 2027-01-01  
 **Repository:** `ryan23457542/orbit-currency-desk`  
 **Default branch:** `main`  
-**Main baseline:** `47e5d58cea05dc468dc5210b25e5d2e00e133bf0`  
-**Status:** PR #174 is merged. Repository-controlled hardening and the repository-level merge/branch settings below have been read back and verified on 2027-01-01. Remote branch deletion remains unavailable through the current connection.
+**Main baseline:** `9e71be1b7988ee17900add2e51daff5186c8712b`  
+**Status:** PRs #174 and #175 are merged. Repository-controlled hardening, repository-level merge/branch settings, and post-merge CI for PR #175 have been read back and verified on 2027-01-01. Remote branch deletion remains unavailable through the current connection.
 
 This document records observable repository state and separates verified facts from settings that could not be inspected. It is not a claim that every GitHub account-level or repository-level setting has been changed.
 
@@ -44,7 +44,7 @@ Repository metadata was re-read after PR #174: squash merging is enabled; merge 
 
 ## 3. Branch inventory and pull-request hygiene
 
-The original audit snapshot contained **165 branch references**. A fresh inventory after PR #174 returned **164 branch references**, including `main`; only `main` is marked protected. The other 163 are topic or historical branches from earlier feature, accessibility, character, SAM2, Android, research, and maintenance work.
+The original audit snapshot contained **165 branch references**. A fresh inventory after PR #175 returned **164 branch references**, including `main`; only `main` is marked protected. The other 163 are topic or historical branches from earlier feature, accessibility, character, SAM2, Android, research, and maintenance work.
 
 Character System work is no longer in active product scope after PR #170. Draft PRs #166, #167, and #168 were closed with an explanation that the work is superseded. Their remote branch references were not deleted.
 
@@ -65,7 +65,9 @@ The obsolete `dependency-lockfile-preview.yml` workflow was tied to the temporar
 
 Merged PR #174 applies full-SHA action pinning, a fixed Ubuntu runner, job timeouts, non-cancelling Android build concurrency, `persist-credentials: false` on checkout steps that do not need to push, and a SHA-256 checksum alongside any future manually produced APK. The Quality screenshot artifact retention remains 14 days. The Android workflow is not dispatched by this audit.
 
-All current external Action references are being pinned to full commit SHAs. GitHub also documents a workflow dependency lockfile that can pin transitive Action dependencies, but its current documentation lists GitHub Enterprise Cloud as the required plan; this personal repository's entitlement was not verified, so the audit does not assume that feature is available. Full-SHA pinning remains the practical baseline. See [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles).\n\nWorkflow files inspected do not require repository secrets for the current web/PWA deployment. Pages uses GitHub's OIDC deployment flow. The repository's actual secret inventory and Actions-level restrictions are not visible through the current connection.
+All current external Action references are being pinned to full commit SHAs. GitHub also documents a workflow dependency lockfile that can pin transitive Action dependencies, but its current documentation lists GitHub Enterprise Cloud as the required plan; this personal repository's entitlement was not verified, so the audit does not assume that feature is available. Full-SHA pinning remains the practical baseline. See [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles).  
+  
+Workflow files inspected do not require repository secrets for the current web/PWA deployment. Pages uses GitHub's OIDC deployment flow. The repository's actual secret inventory and Actions-level restrictions are not visible through the current connection.
 
 ## 5. Artifact storage
 
@@ -109,7 +111,8 @@ These actions are identified but cannot be performed by the currently connected 
 
 ## 8. Official references
 
-- [GitHub Actions secure-use reference](https://docs.github.com/en/actions/reference/security/secure-use)\n- [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)
+- [GitHub Actions secure-use reference](https://docs.github.com/en/actions/reference/security/secure-use)  
+- [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)
 - [Managing repository rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository)
 - [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
 - [GitHub Actions settings and artifact retention](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)
@@ -131,4 +134,6 @@ This is a point-in-time record, not a permanent guarantee. Re-run the inventory 
 - [Repository Actions settings](https://github.com/ryan23457542/orbit-currency-desk/settings/actions)
 - [Repository Actions secrets](https://github.com/ryan23457542/orbit-currency-desk/settings/secrets/actions)
 - [Repository security settings](https://github.com/ryan23457542/orbit-currency-desk/settings/security_analysis)
-- [Current hardening PR #174](https://github.com/ryan23457542/orbit-currency-desk/pull/174)
+- [Current hardening PR #174](https://github.com/ryan23457542/orbit-currency-desk/pull/174)  
+- [Audit refresh PR #175](https://github.com/ryan23457542/orbit-currency-desk/pull/175)  
+- [Latest verified main commit](https://github.com/ryan23457542/orbit-currency-desk/commit/9e71be1b7988ee17900add2e51daff5186c8712b)
