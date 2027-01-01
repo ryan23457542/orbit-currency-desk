@@ -1,0 +1,115 @@
+# ORBIT Architecture Refactor Plan
+
+**Status:** Baseline inspected; implementation proceeds incrementally on a dedicated branch.
+**Baseline:** `main` at `e031eb5f94f57c4029277a67267c82c9185527e2` (2027-01-01).
+**Governing standard:** [Engineering Excellence Standard](ENGINEERING_EXCELLENCE_STANDARD.md).
+
+## 1. Outcome
+
+Restructure ORBIT into clear, cohesive first-party modules with explicit boundaries while preserving the current product, user-visible behavior, mobile-first experience, localization, and offline-first delivery.
+
+This is a structural refactor, not a product redesign or feature expansion. A module is created when it owns a real responsibility; the plan is not a requirement to create every listed file or directory.
+
+## 2. Verified baseline
+
+- `index.html` is 77,546 characters and contains the application markup plus two inline scripts: a 1,494-character onboarding bridge and a 55,556-character application runtime.
+- `styles.css` is already separate (24,437 characters).
+- The application runtime currently combines localization, currency conversion, weight pricing, buy/sell profit-and-loss, age/date calculations, calendar rendering, navigation, saved-rate history, settings, and browser lifecycle behavior.
+- `package.json` defines `node --test` and Capacitor dependencies. There is currently no committed `package-lock.json`; the Android workflow uses `npm install`.
+- The Pages build stages a deliberately small static runtime. The service worker maintains an explicit offline core shell. Any new runtime file must be included consistently in both paths and Android staging.
+- Several tests locate functions by searching the HTML source text. These are useful temporary regression checks but are not a suitable long-term module-testing boundary; tests will move toward importing exported domain functions directly.
+- The latest `main` push quality workflow and CodeQL workflow both completed successfully after the Character System removal.
+
+## 3. Target responsibility boundaries
+
+A practical target—not a rigid directory quota—is:
+
+```text
+src/
+  app.js                    # small bootstrap and application composition
+  core/
+    dom.js                  # shared DOM helpers only where genuinely reused
+    storage.js              # safe local persistence boundary
+    format.js               # shared number/date formatting where appropriate
+  i18n/
+    catalog.js              # language dictionaries
+    index.js                # translation and language application
+  features/
+    currency/               # manual-rate conversion and pair interaction
+    weight/                 # weight/price calculation and interaction
+    trade/                  # buy/sell and profit/loss
+    age/                    # age calculation
+    calendar/               # calendar and date difference
+    datetime/               # local clock/date behavior
+    history/                # saved rates, search, CSV export
+    market/                 # external market references and their limitations
+    settings/               # user preferences
+  platform/
+    browser/                # browser lifecycle and service-worker registration
+```
+
+Only create a shared helper when more than one real consumer needs it. Keep a feature's domain logic and UI wiring together where splitting them would add indirection without improving testability or ownership.
+
+## 4. Implementation sequence
+
+### Phase 0 — Baseline and safety
+- Record the exact main commit and current workflow results.
+- Inspect source, tests, build staging, service worker, Android staging, and existing project standards.
+- Keep this baseline available for comparison and rollback.
+
+### Phase 1 — Establish source boundaries
+- Move the onboarding bridge and application runtime out of `index.html` without changing their execution order or behavior.
+- Keep the HTML document focused on markup and explicit script references.
+- Update Pages staging, service-worker precache, Android staging, and tests together.
+- Verify online startup, offline reload, language selection, and all existing critical journeys.
+
+### Phase 2 — Extract deterministic domain logic
+- Move calculation rules into cohesive, dependency-light modules with explicit exports.
+- Start with currency, weight, and trade calculations; then age and calendar/date calculations.
+- Preserve existing rounding, invalid-input, zero, overflow, and reverse-rate behavior.
+- Test domain functions directly, including boundary and failure cases.
+
+### Phase 3 — Separate shared application services
+- Extract localization/catalogue, formatting, and safe local-storage behavior where boundaries are clear.
+- Avoid a generic framework or global state container.
+- Make dependencies explicit and prevent feature-to-feature circular imports.
+
+### Phase 4 — Integrate feature modules
+- Move one feature at a time, keeping its event wiring and screen behavior understandable.
+- Keep navigation/bootstrap responsible for composition, not feature-specific calculations.
+- Ensure external market-reference failures cannot break offline calculators.
+
+### Phase 5 — Reproducible dependency management
+- Audit the actual Node/npm environment and dependency tree.
+- Generate and commit the correct npm lockfile; use `npm ci` in CI once lockfile compatibility is verified.
+- Keep third-party packages in package manifests/lockfiles and out of first-party source.
+- Do not add a framework, bundler, or dependency without a demonstrated need.
+
+### Phase 6 — Full verification and cleanup
+- Run unit/regression, browser, responsive, localization, accessibility, production-staging, offline, and Android-packaging checks as applicable.
+- Inspect the full diff for dead code, accidental product changes, dependency drift, and missing runtime assets.
+- Update architecture documentation to describe what is actually implemented, not the intended end state.
+- Report evidence, links, limitations, and rollback path before requesting merge authorization.
+
+## 5. Non-negotiable constraints
+
+- Preserve all current non-character utility features and their existing semantics.
+- Preserve the foundational human-purpose record and apply the human-centered guardrails to code, defaults, failure behavior, and UX—not just visual design.
+- Do not reintroduce any Character System runtime or assets.
+- Do not change product scope, formulas, user-facing copy, or visual design as incidental side effects of structural work.
+- Keep static hosting, PWA installation, service-worker updates, and Android web-asset packaging working.
+- Prefer native browser capabilities and explicit imports/exports; add tooling only when the measured need justifies it.
+- Keep changes cohesive and reviewable. No unrelated cleanup batches.
+- Never claim a test, device check, or build passed unless it actually ran and its result is available.
+- Do not merge to `main` without explicit authorization.
+
+## 6. Completion criteria
+
+The refactor is complete only when:
+1. HTML, application bootstrap, feature logic, shared services, and platform concerns have clear ownership.
+2. Critical domain rules are independently testable without scraping functions out of HTML.
+3. Runtime dependencies are reproducibly installed from a committed lockfile.
+4. Pages, offline startup/reload, and Android staging contain every required runtime file and no development-only files.
+5. Existing critical journeys, supported languages, accessibility, and mission-integrity checks pass.
+6. The final source tree is simpler to understand and maintain, not merely more fragmented.
+7. Documentation and PR evidence match the implementation that was actually verified.
