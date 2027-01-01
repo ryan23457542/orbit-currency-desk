@@ -147,7 +147,7 @@
       "browser captures the SVG element itself at its native bounds with transparency preserved, verifies screenshot dimensions, and compares sampled RGBA pixels against the source WebP"
     ],
     "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
-    "note": "The base-workflow blocker was resolved by PR #169. The test passed in quality workflow run #740 on commit accc24e23fb0752ff98984b3a5a169649427cc07. The generated transparent-background PNG was retrieved and visually inspected at native 1239 × 1270 dimensions. All nine approximate hotspot annotations are visible over the exact source artwork, and the cyan rim lighting is retained. The sampled RGBA comparison is not exhaustive and does not replace full-image pixel-difference validation or human anatomical boundary review. No hotspot boundary is approved.",
+    "note": "The base-workflow blocker was resolved by PR #169. The test passed in quality workflow run #740 on commit accc24e23fb0752ff98984b3a5a169649427cc07. The generated transparent-background PNG was retrieved and visually inspected at native 1239 × 1270 dimensions. All nine approximate hotspot annotations are visible over the exact source artwork, and the cyan rim lighting is retained. The sampled RGBA comparison is not exhaustive and does not replace full-image pixel-difference validation or human anatomical boundary review. No hotspot boundary is approved. The same Orbi browser regression was re-executed successfully on the latest review branch head in quality workflow run #743 (commit 71744cfd2b9cdf49e5741c21a195be2846d034bc); all workflow job steps passed. This confirms repeatability on the latest head but does not expand the sampled pixel-comparison scope or approve any boundary.",
     "pixel_comparison": {
       "method": "Exact RGBA comparison between the original WebP and a transparent-background PNG screenshot captured from the SVG element's own bounding box in Chromium",
       "grid_step_pixels": 17,
@@ -163,6 +163,14 @@
       "successful_run": 740,
       "successful_run_url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53093301917",
       "tested_commit": "accc24e23fb0752ff98984b3a5a169649427cc07"
+    },
+    "latest_successful_run": {
+      "run_number": 743,
+      "run_id": 53093791644,
+      "url": "https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53093791644",
+      "tested_commit": "71744cfd2b9cdf49e5741c21a195be2846d034bc",
+      "conclusion": "success",
+      "scope": "All workflow job steps passed, including the Orbi native-resolution hotspot overlay browser regression."
     }
   },
   "rendered_composite_visual_review": {
