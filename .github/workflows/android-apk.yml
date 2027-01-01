@@ -35,6 +35,9 @@ jobs:
           test -s www/src/features/trade/calculation.mjs
           test -s www/src/features/age/calculation.mjs
           test -s www/src/features/calendar/date-math.mjs
+          test -s www/src/core/format.mjs
+          test -s www/src/core/storage.mjs
+          test -s www/src/i18n/catalog.mjs
       - name: Generate Android project
         run: npx cap add android
       - name: Sync web app
