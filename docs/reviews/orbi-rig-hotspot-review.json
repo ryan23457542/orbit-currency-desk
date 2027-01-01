@@ -97,9 +97,23 @@
   ],
   "approval": {
     "native_resolution_visual_review": false,
-    "four_view_review": false,
+    "four_view_review": true,
     "boundary_paths_approved": false,
     "layer_composite_pixel_validation": false,
     "rig_source_approved": false
+  },
+  "reference_review": {
+    "path": "assets/characters/Orbi/Orbi 4view_front_left side_back_right side.webp",
+    "blob_sha": "d85a1473716c8a45a22b7863bb2cfe3be259dcd2",
+    "canvas": {
+      "width": 1664,
+      "height": 832
+    },
+    "status": "visually_reviewed_as_shape_and_occlusion_reference_only",
+    "notes": [
+      "Front, side, back, and opposite-side views are present in the reference sheet.",
+      "Side views provide useful silhouette and attachment context for arms, torso depth, legs, and shoes.",
+      "The reference does not establish exact hidden front-source pixels or authorize reconstruction."
+    ]
   }
 }
