@@ -485,6 +485,8 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   assert.match(html, /calculateWeightTotal\(price,kilograms\)/);
   assert.equal(calculateWeightTotal(1000, 2), 2000);
   assert.equal(calculateWeightTotal(0, 10), 0);
+  assert.equal(calculateWeightTotal("", 10), null);
+  assert.equal(calculateWeightTotal(100, ""), null);
   assert.equal(calculateWeightTotal(-1, 2), null);
   assert.equal(calculateWeightTotal(1e308, 1e308), null);
   assert.match(html, /"unitPriceInput":"၁ ကီလိုရောင်းဈေး"/);
