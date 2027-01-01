@@ -44,7 +44,7 @@ Repository metadata also reports that merge commits and rebase merges are enable
 
 ## 3. Branch inventory and pull-request hygiene
 
-At the audit snapshot, GitHub returned **164 branch references**, including `main`; only `main` is marked protected. The other 163 are topic or historical branches from earlier feature, accessibility, character, SAM2, Android, research, and maintenance work.
+At the audit snapshot, GitHub returned **165 branch references**, including `main`; only `main` is marked protected. The other 164 are topic or historical branches from earlier feature, accessibility, character, SAM2, Android, research, and maintenance work.
 
 Character System work is no longer in active product scope after PR #170. Draft PRs #166, #167, and #168 were closed with an explanation that the work is superseded. Their remote branch references were not deleted.
 
