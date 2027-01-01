@@ -169,7 +169,7 @@ test("collects repeatable app-only browser performance samples", async () => {
     }
     report.metrics.tradeCalculation = summarize(trade);
 
-    await page.waitForTimeout(100);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     report.observations = await page.evaluate(() => ({
       longTasks: window.__orbitPerformance.longTasks,
       layoutShifts: window.__orbitPerformance.layoutShifts,
