@@ -34,7 +34,7 @@ export function initializeDateTimeFeature({
     if (isActive() && documentRef.visibilityState === "visible") updateLocalDateTime();
   }, 1000);
   documentRef.addEventListener("visibilitychange", () => {
-    if (documentRef.visibilityState === "visible") updateLocalDateTime();
+    if (isActive() && documentRef.visibilityState === "visible") updateLocalDateTime();
   });
 
   return updateLocalDateTime;
