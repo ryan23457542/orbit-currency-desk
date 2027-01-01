@@ -16,6 +16,9 @@ test("Android APK staging includes the shared stylesheet and app runtime files",
  assert.ok(workflow.includes("test -s www/src/features/trade/calculation.mjs"));
  assert.ok(workflow.includes("test -s www/src/features/age/calculation.mjs"));
  assert.ok(workflow.includes("test -s www/src/features/calendar/date-math.mjs"));
+ assert.ok(workflow.includes("test -s www/src/core/format.mjs"));
+ assert.ok(workflow.includes("test -s www/src/core/storage.mjs"));
+ assert.ok(workflow.includes("test -s www/src/i18n/catalog.mjs"));
  assert.doesNotMatch(html,/assets\/characters\//);
  assert.doesNotMatch(workflow,/assets\/characters\//);
 });
