@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1170" height="1170" viewBox="0 0 1170 1170">
+<title>Orbi native-source hotspot detail sheet — visibility confirmed, boundaries not approved</title>
+<desc>Nine enlarged 120 by 110 source-pixel crops from the exact 1239 by 1270 Orbi.webp. Amber center marks show approximate hotspot centers only; no contour or cut path is drawn.</desc>
+<rect width="1170" height="1170" fill="#0b1220"/>
+<g id="marker-1">
+    <rect x="0" y="0" width="370" height="370" rx="8" fill="#101820" stroke="#64748b" stroke-width="2"/>
+    <text x="12" y="24" fill="#ffffff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Marker 1 — source crop (620, 675)</text>
+    <svg x="5" y="32" width="360" height="330" viewBox="560 615 120 110" preserveAspectRatio="xMidYMid meet">
+      <image x="0" y="0" width="1239" height="1270" xlink:href="../../assets/characters/Orbi/Orbi.webp"/>
+      <circle cx="620" cy="675" r="3.5" fill="none" stroke="#ffb020" stroke-width="0.8"/>
+      <path d="M 613 675 H 627 M 620 668 V 682" fill="none" stroke="#ffb020" stroke-width="0.7"/>
+    </svg>
+  </g>
+<g id="marker-2">
+    <rect x="390" y="0" width="370" height="370" rx="8" fill="#101820" stroke="#64748b" stroke-width="2"/>
+    <text x="402" y="24" fill="#ffffff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Marker 2 — source crop (550, 730)</text>
+    <svg x="395" y="32" width="360" height="330" viewBox="490 670 120 110" preserveAspectRatio="xMidYMid meet">
+      <image x="0" y="0" width="1239" height="1270" xlink:href="../../assets/characters/Orbi/Orbi.webp"/>
+      <circle cx="550" cy="730" r="3.5" fill="none" stroke="#ffb020" stroke-width="0.8"/>
+      <path d="M 543 730 H 557 M 550 723 V 737" fill="none" stroke="#ffb020" stroke-width="0.7"/>
+    </svg>
+  </g>
+<g id="marker-3">
+    <rect x="780" y="0" width="370" height="370" rx="8" fill="#101820" stroke="#64748b" stroke-width="2"/>
+    <text x="792" y="24" fill="#ffffff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Marker 3 — source crop (815, 700)</text>
+    <svg x="785" y="32" width="360" height="330" viewBox="755 640 120 110" preserveAspectRatio="xMidYMid meet">
+      <image x="0" y="0" width="1239" height="1270" xlink:href="../../assets/characters/Orbi/Orbi.webp"/>
+      <circle cx="815" cy="700" r="3.5" fill="none" stroke="#ffb020" stroke-width="0.8"/>
+      <path d="M 808 700 H 822 M 815 693 V 707" fill="none" stroke="#ffb020" stroke-width="0.7"/>
+    </svg>
+  </g>
+<g id="marker-4">
+    <rect x="0" y="390" width="370" height="370" rx="8" fill="#101820" stroke="#64748b" stroke-width="2"/>
+    <text x="12" y="414" fill="#ffffff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Marker 4 — source crop (510, 765)</text>
+    <svg x="5" y="422" width="360" height="330" viewBox="450 705 120 110" preserveAspectRatio="xMidYMid meet">
+      <image x="0" y="0" width="1239" height="1270" xlink:href="../../assets/characters/Orbi/Orbi.webp"/>
+      <circle cx="510" cy="765" r="3.5" fill="none" stroke="#ffb020" stroke-width="0.8"/>
+      <path d="M 503 765 H 517 M 510 758 V 772" fill="none" stroke="#ffb020" stroke-width="0.7"/>
+    </svg>
+  </g>
+<g id="marker-5">
+    <rect x="390" y="390" width="370" height="370" rx="8" fill="#101820" stroke="#64748b" stroke-width="2"/>
+    <text x="402" y="414" fill="#ffffff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Marker 5 — source crop (925, 680)</text>
+    <svg x="395" y="422" width="360" height="330" viewBox="865 620 120 110" preserveAspectRatio="xMidYMid meet">
+      <image x="0" y="0" width="1239" height="1270" xlink:href="../../assets/characters/Orbi/Orbi.webp"/>
+      <circle cx="925" cy="680" r="3.5" fill="none" stroke="#ffb020" stroke-width="0.8"/>
+      <path d="M 918 680 H 932 M 925 673 V 687" fill="none" stroke="#ffb020" stroke-width="0.7"/>
+    </svg>
+  </g>
+<g id="marker-6">
+    <rect x="780" y="390" width="370" height="370" rx="8" fill="#101820" stroke="#64748b" stroke-width="2"/>
+    <text x="792" y="414" fill="#ffffff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Marker 6 — source crop (520, 985)</text>
+    <svg x="785" y="422" width="360" height="330" viewBox="460 925 120 110" preserveAspectRatio="xMidYMid meet">
+      <image x="0" y="0" width="1239" height="1270" xlink:href="../../assets/characters/Orbi/Orbi.webp"/>
+      <circle cx="520" cy="985" r="3.5" fill="none" stroke="#ffb020" stroke-width="0.8"/>
+      <path d="M 513 985 H 527 M 520 978 V 992" fill="none" stroke="#ffb020" stroke-width="0.7"/>
+    </svg>
+  </g>
+<g id="marker-7">
+    <rect x="0" y="780" width="370" height="370" rx="8" fill="#101820" stroke="#64748b" stroke-width="2"/>
+    <text x="12" y="804" fill="#ffffff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Marker 7 — source crop (735, 985)</text>
+    <svg x="5" y="812" width="360" height="330" viewBox="675 925 120 110" preserveAspectRatio="xMidYMid meet">
+      <image x="0" y="0" width="1239" height="1270" xlink:href="../../assets/characters/Orbi/Orbi.webp"/>
+      <circle cx="735" cy="985" r="3.5" fill="none" stroke="#ffb020" stroke-width="0.8"/>
+      <path d="M 728 985 H 742 M 735 978 V 992" fill="none" stroke="#ffb020" stroke-width="0.7"/>
+    </svg>
+  </g>
+<g id="marker-8">
+    <rect x="390" y="780" width="370" height="370" rx="8" fill="#101820" stroke="#64748b" stroke-width="2"/>
+    <text x="402" y="804" fill="#ffffff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Marker 8 — source crop (455, 1015)</text>
+    <svg x="395" y="812" width="360" height="330" viewBox="395 955 120 110" preserveAspectRatio="xMidYMid meet">
+      <image x="0" y="0" width="1239" height="1270" xlink:href="../../assets/characters/Orbi/Orbi.webp"/>
+      <circle cx="455" cy="1015" r="3.5" fill="none" stroke="#ffb020" stroke-width="0.8"/>
+      <path d="M 448 1015 H 462 M 455 1008 V 1022" fill="none" stroke="#ffb020" stroke-width="0.7"/>
+    </svg>
+  </g>
+<g id="marker-9">
+    <rect x="780" y="780" width="370" height="370" rx="8" fill="#101820" stroke="#64748b" stroke-width="2"/>
+    <text x="792" y="804" fill="#ffffff" font-family="Arial,sans-serif" font-size="18" font-weight="700">Marker 9 — source crop (770, 1015)</text>
+    <svg x="785" y="812" width="360" height="330" viewBox="710 955 120 110" preserveAspectRatio="xMidYMid meet">
+      <image x="0" y="0" width="1239" height="1270" xlink:href="../../assets/characters/Orbi/Orbi.webp"/>
+      <circle cx="770" cy="1015" r="3.5" fill="none" stroke="#ffb020" stroke-width="0.8"/>
+      <path d="M 763 1015 H 777 M 770 1008 V 1022" fill="none" stroke="#ffb020" stroke-width="0.7"/>
+    </svg>
+  </g>
+</svg>
