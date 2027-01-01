@@ -41,10 +41,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Prepare Capacitor web assets
+        run: |
+          mkdir -p www/icons www/src
+          cp index.html styles.css manifest.webmanifest sw.js www/
+          cp -R src/. www/src/
+          cp icons/icon.svg www/icons/
       - name: Verify Capacitor CLI and build a debug APK
         run: |
           npx cap --version
           npx cap add android
+          npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
