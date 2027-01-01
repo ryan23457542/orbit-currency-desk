@@ -28,10 +28,20 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm ls --depth=0
-      - name: Upload generated lockfile for review
+      - name: Audit resolved dependency tree
+        run: |
+          set +e
+          npm audit --json > npm-audit.json
+          audit_status=$?
+          set -e
+          echo "npm audit exit code: $audit_status"
+          if [ "$audit_status" -gt 1 ]; then exit "$audit_status"; fi
+      - name: Upload dependency audit evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: orbit-generated-package-lock
-          path: package-lock.json
+          name: orbit-dependency-audit
+          path: |
+            package-lock.json
+            npm-audit.json
           if-no-files-found: error
           retention-days: 7
