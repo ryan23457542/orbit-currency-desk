@@ -143,9 +143,9 @@
       "all nine hotspot coordinate pairs and labels",
       "review approval flags remain false",
       "actual SVG image element resolves to the exact source asset and covers the native canvas",
-      "browser decodes exact source at native dimensions"
+      "browser fetches and decodes the exact asset URL referenced by the SVG image element"
     ],
     "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
-    "note": "A passing automated browser test verifies the embedded SVG image reference, native-canvas geometry, and source decoding. It does not replace human visual review or pixel-difference validation."
+    "note": "A passing automated browser test verifies the embedded SVG image reference, native-canvas geometry, and fetches and decodes the exact asset URL referenced by the SVG image element. It does not replace human visual review or pixel-difference validation."
   }
 }
