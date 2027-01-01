@@ -1,6 +1,7 @@
 export function initializeDateTimeFeature({
   getElement,
   getLanguage,
+  isActive = () => true,
   getWindow = () => window,
   getDocument = () => document
 }) {
@@ -30,7 +31,7 @@ export function initializeDateTimeFeature({
   }
 
   windowRef.setInterval(() => {
-    if (documentRef.visibilityState === "visible") updateLocalDateTime();
+    if (isActive() && documentRef.visibilityState === "visible") updateLocalDateTime();
   }, 1000);
   documentRef.addEventListener("visibilitychange", () => {
     if (documentRef.visibilityState === "visible") updateLocalDateTime();
