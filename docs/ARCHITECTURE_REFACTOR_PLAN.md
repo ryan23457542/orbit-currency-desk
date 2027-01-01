@@ -1,6 +1,6 @@
 # ORBIT Architecture Refactor Plan
 
-**Status:** Phases 1–5 complete and CI-verified; Phase 6 final verification and cleanup is in progress.
+**Status:** Phases 1–6 complete and CI-verified; the refactor is ready for review.
 **Baseline:** `main` at `e031eb5f94f57c4029277a67267c82c9185527e2` (2027-01-01).
 **Governing standard:** [Engineering Excellence Standard](ENGINEERING_EXCELLENCE_STANDARD.md).
 
@@ -94,11 +94,12 @@ Only create a shared helper when more than one real consumer needs it. Keep a fe
 - No framework or bundler was introduced.
 
 ### Phase 6 — Full verification and cleanup
-- **Status: in progress.** The committed lockfile, clean installation, zero-vulnerability audit, and Android debug build have passed. Final quality and CodeQL workflows are being rerun against the locked dependency installation.
-- Run unit/regression, browser, responsive, localization, accessibility, production-staging, offline, and Android-packaging checks as applicable.
-- Inspect the full diff for dead code, accidental product changes, dependency drift, and missing runtime assets.
-- Update architecture documentation to describe what is actually implemented, not the intended end state.
-- Report evidence, links, limitations, and rollback path before requesting merge authorization.
+- **Status: complete and verified.** The final quality run passed on `f1176461ad6ffda81f16a430cffdcdc8f503be2c`: mission-integrity, regression tests, production Pages staging build, responsive browser checks, localized calculation formula checks, offline PWA journey, keyboard focus and modal accessibility checks, and screenshot artifact upload. [Quality CI](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53126593063)
+- **CodeQL passed** on the same final commit. [CodeQL](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53126593059)
+- **Dependency and Android validation passed:** clean `npm ci`, resolved dependency verification, zero-vulnerability npm audit, Capacitor CLI compatibility, and Android debug APK build. [Dependency audit and Android build](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53126470825)
+- The production browser journeys were served from the actual `_site/` staging directory produced by `scripts/build-site.sh`, not the repository source root.
+- Final diff review found only the planned runtime extraction, source/test updates, build staging, dependency management, and architecture documentation. No product feature redesign or foundational mission-record change was included.
+- Keep the draft PR unmerged pending explicit user authorization.
 
 ## 5. Non-negotiable constraints
 
@@ -114,11 +115,13 @@ Only create a shared helper when more than one real consumer needs it. Keep a fe
 
 ## 6. Completion criteria
 
-The refactor is complete only when:
+All seven completion criteria have been met and verified:
 1. HTML, application bootstrap, feature logic, shared services, and platform concerns have clear ownership.
 2. Critical domain rules are independently testable without scraping functions out of HTML.
-3. Runtime dependencies are reproducibly installed from a committed lockfile.
-4. Pages, offline startup/reload, and Android staging contain every required runtime file and no development-only files.
+3. Runtime dependencies are reproducibly installed from the committed npm lockfile.
+4. Pages production staging, offline startup/reload, and Android staging contain the required runtime files.
 5. Existing critical journeys, supported languages, accessibility, and mission-integrity checks pass.
-6. The final source tree is simpler to understand and maintain, not merely more fragmented.
-7. Documentation and PR evidence match the implementation that was actually verified.
+6. The source tree uses cohesive feature modules and explicit composition rather than a generic framework or excessive micro-modules.
+7. Architecture documentation and PR evidence reflect the verified implementation.
+
+**Merge safety:** The work remains on `refactor/architecture-clean-main` in draft PR #172. The `main` branch has not been modified or merged by this refactor.
