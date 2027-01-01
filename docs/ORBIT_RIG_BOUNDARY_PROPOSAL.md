@@ -95,7 +95,7 @@ A reviewer must be able to toggle the overlay off and compare the untouched sour
 
 A separate static-integrity pass on 2027-01-01 parsed the JSON manifest and checked the source blob SHA, canvas/viewBox dimensions, relative source reference, nine marker coordinate pairs, paired circle count, marker-number labels, and pending-review flags. All structural checks passed. This is metadata/vector consistency evidence only and does not approve any boundary. The Chromium render regression subsequently ran successfully in [quality workflow run #740](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53093301917) on commit `accc24e23fb0752ff98984b3a5a169649427cc07`; its native-canvas PNG artifact was retrieved and visually inspected at 1239 × 1270. The rendered composite shows all nine numbered approximate hotspots over the exact source artwork, with the cyan rim lighting retained. This records a visual review of the overlay composite only—not a native-resolution anatomical boundary review or approval.
 
-The first native-resolution comparison identified several misplaced pointers. Markers 2, 4, 8, and 9 have been repositioned as approximate inspection targets against the exact source canvas. Marker number labels are aligned to their corresponding circle centers for consistent reading. The source blob SHA and both source dimensions have been re-verified. The four-view sheet has been visually inspected. The SVG composite has now been raster-rendered by Chromium at the exact 1239 × 1270 canvas size; the resulting artifact was retrieved and visually inspected. All nine numbered circles are visible, and the original cyan rim lighting remains present. This closes only the rendered-composite inspection gate. All circles still require separate human confirmation against the underlying anatomy before boundary authoring. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
+The first native-resolution comparison identified several misplaced pointers. Markers 2, 4, 8, and 9 have been repositioned as approximate inspection targets against the exact source canvas. Marker number labels are aligned to their corresponding circle centers for consistent reading. The source blob SHA and both source dimensions have been re-verified. The four-view sheet has been visually inspected. The SVG composite has now been raster-rendered by Chromium at the exact 1239 × 1270 canvas size; the resulting artifact was retrieved and visually inspected. All nine numbered circles are visible, and the original cyan rim lighting remains present. This closes only the rendered-composite inspection gate. All nine hotspot junctions have since received user confirmation that a natural boundary is visible at the approximate target. This confirms visibility only; it does not trace the contour or approve a cut path, pivot, or pixel mask. The exact visible contour, overlap ownership, and any hidden extent still require native-resolution technical review. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
 
 ## 6.2 Marker-by-marker human review worksheet
 
@@ -118,6 +118,27 @@ This worksheet turns the nine approximate locator circles into explicit review q
 A reviewer should record: (1) exact source SHA and native canvas, (2) whether the intended junction is visibly traceable, (3) the confirmed visible contour only, (4) any hidden/occluded extent as unresolved, (5) whether the four-view reference supports attachment context without supplying front pixels, and (6) a decision of `PENDING`, `BLOCKED — NEEDS ART REVIEW`, or `READY FOR BOUNDARY DRAFT`. The last status permits only a separate boundary draft for further review; it is not rig-source approval.
 
 Do not mark a hotspot accepted merely because its circle is near the expected region. Do not use symmetry to infer the opposite side. Do not infer anatomical contours from the circle center/radius, from the side/back image, or from the appearance of a shaded transition alone.
+
+
+### 6.3 User-confirmed hotspot visibility — 2027-01-01
+
+The user has reviewed the nine approximate hotspot junctions against the displayed Orbi source and confirmed that a natural boundary is visible at each target. The observations are recorded in the [PR #168 human-review comment](https://github.com/ryan23457542/orbit-currency-desk/pull/168#issuecomment-8274010658).
+
+| Marker | Junction | Visibility observation |
+|---:|---|---|
+| 1 | Lower head / upper torso | VISIBLE — user-confirmed |
+| 2 | Image-left shoulder / arm root | VISIBLE — user-confirmed |
+| 3 | Image-right arm root / torso overlap | VISIBLE — user-confirmed |
+| 4 | Image-left fist / forearm | VISIBLE — user-confirmed |
+| 5 | Image-right wrist / open hand | VISIBLE — user-confirmed |
+| 6 | Image-left lower torso / hip | VISIBLE — user-confirmed |
+| 7 | Image-right lower torso / hip | VISIBLE — user-confirmed |
+| 8 | Image-left ankle / shoe collar | VISIBLE — user-confirmed |
+| 9 | Image-right ankle / shoe collar | VISIBLE — user-confirmed |
+
+**Scope of this confirmation:** a natural boundary can be seen near each approximate hotspot. It is not a pixel-accurate contour trace, not a determination of which pixels belong to each overlapping part, and not approval of any cut line, pivot, mask, reconstructed region, or rig source. The manifest's per-marker `review_status: "pending"` values intentionally remain unchanged because they track technical boundary review, not the separate visibility observation. The approval flags for native-resolution boundary review, boundary paths, layer-composite pixel validation, and rig source also remain false.
+
+**Next technical gate:** prepare a separate contour-review draft on the exact 1239 × 1270 source canvas. Trace only contours that can be followed in the front source; mark occluded or ambiguous extents as unresolved. Keep original artwork, proportions, semi-transparent edge pixels, and cyan rim lighting intact. Then inspect every proposed path at native resolution and run a full-canvas layer recomposition comparison before considering layer-authoring approval.
 
 ## 7. Acceptance checklist
 
