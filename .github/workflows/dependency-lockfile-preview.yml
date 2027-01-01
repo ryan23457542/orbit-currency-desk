@@ -4,6 +4,7 @@ on:
     branches: [refactor/architecture-clean-main]
     paths:
       - "package.json"
+      - "patches/**"
       - ".github/workflows/dependency-lockfile-preview.yml"
 permissions:
   contents: read
