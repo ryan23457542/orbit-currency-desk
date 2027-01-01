@@ -79,7 +79,7 @@ A reviewer must be able to toggle the overlay off and compare the untouched sour
 
 ### 6.1 Current hotspot locator
 
-`docs/reviews/orbi-rig-hotspot-overlay.svg` is a first-pass locator on the original 1239 × 1270 canvas. Its numbered circles are approximate inspection targets only; they are not cut lines, pivots, segmentation masks, or measured anatomical boundaries.
+`docs/reviews/orbi-rig-hotspot-overlay.svg` is a first-pass locator on the original 1239 × 1270 canvas. `docs/reviews/orbi-rig-hotspot-review.json` is the machine-readable companion manifest; keep its source SHA, dimensions, marker coordinates, and pending-review flags synchronized with the SVG. Its numbered circles are approximate inspection targets only; they are not cut lines, pivots, segmentation masks, or measured anatomical boundaries.
 
 | Marker | Approximate review target |
 |---:|---|
@@ -93,7 +93,7 @@ A reviewer must be able to toggle the overlay off and compare the untouched sour
 | 8 | Image-left ankle / shoe-collar transition |
 | 9 | Image-right ankle / shoe-collar transition |
 
-The first native-resolution comparison identified several misplaced pointers. Markers 2, 4, 8, and 9 have been repositioned as approximate inspection targets against the exact source canvas. All circles still require human confirmation at native resolution before boundary authoring. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
+The first native-resolution comparison identified several misplaced pointers. Markers 2, 4, 8, and 9 have been repositioned as approximate inspection targets against the exact source canvas. Marker number labels are aligned to their corresponding circle centers for consistent reading. All circles still require human confirmation at native resolution before boundary authoring. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
 
 ## 7. Acceptance checklist
 
