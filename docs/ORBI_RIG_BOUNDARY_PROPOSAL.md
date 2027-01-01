@@ -1,0 +1,96 @@
+# Orbi Rig Boundary Proposal — Non-destructive Review
+
+**Status:** Proposed boundaries only. Not a layer export, art approval, or rigging approval.
+**Source baseline:** `main` at the time of review; re-verify the blob SHAs below before authoring.
+**Scope:** Orbi only. No production artwork or runtime code is changed.
+
+## 1. Exact source pair
+
+| Purpose | Repository path | Blob SHA | Canvas |
+|---|---|---|---:|
+| Registered full-body artwork | `assets/characters/Orbi/Orbi.webp` | `5869d374f91893bc64f156eef8d38a7b47458977` | 1239 × 1270 |
+| Primary four-view reference | `assets/characters/Orbi/Orbi 4view_front_left side_back_right side.webp` | `d85a1473716c8a45a22b7863bb2cfe3be259dcd2` | Verify before use |
+
+The runtime artwork is the pixel authority for the front-facing source. The four-view sheet is a shape and occlusion reference only; it must not be composited into the runtime source or treated as hidden-pixel evidence.
+
+## 2. Coordinate and registration rules
+
+- Keep every proposed layer on the exact 1239 × 1270 source canvas, with origin (0,0) at the top-left.
+- Do not crop individual layers for authoring or export unless the original canvas transform is retained and recorded.
+- Store normalized coordinates only as review annotations; convert to integer source pixels after inspecting the original at native resolution.
+- This document intentionally does not invent pixel boundary coordinates from a scaled preview. Pixel-accurate paths require native-resolution inspection and an overlay saved against the exact source revision.
+- All source pixels, including semi-transparent edge pixels and the cyan rim-light treatment, remain attributable to the original artwork unless a reviewer explicitly documents otherwise.
+
+## 3. Proposed semantic regions
+
+These are candidate groups for a first rig-source investigation, not final cut lines.
+
+| ID | Candidate group | Visible evidence in source | Boundary risk | Initial disposition |
+|---|---|---|---|---|
+| ORB-H | Head mass and crest | Large head silhouette, top crest, side gills | Head/body seam and side gill attachment; crest parts overlap the head | Keep crest and gills attached to head for first POC unless a reviewed motion requires otherwise |
+| ORB-F | Face details | Brows, eyes, cheeks, mouth | Features are painted/shaded into a 3D-like head surface; independent movement can expose missing pixels | Keep as a registered detail group; blink/mouth motion requires separate art review |
+| ORB-T | Torso/body | Main body, belly panel and heart mark | Both arms overlap the torso; head overlaps upper body; legs meet lower body | Treat torso + belly panel + heart as one base group initially |
+| ORB-AL | Image-left arm/hand | Bent arm and fist on image-left | Shoulder is occluded by head/body; wrist/hand transition is sculpted | Candidate arm/hand group; do not split hand until boundary is clear at native resolution |
+| ORB-AR | Image-right arm/hand | Extended arm and open hand on image-right | Shoulder attachment and wrist transition; hand silhouette has separated fingers | Candidate arm/hand group; preserve finger silhouette and edge lighting |
+| ORB-LL | Image-left leg | Leg visible below torso | Hip seam partly hidden by torso; shoe overlaps ankle | Candidate leg group; hidden hip pixels unresolved |
+| ORB-LR | Image-right leg | Leg visible below torso | Hip seam partly hidden by torso; shoe overlaps ankle | Candidate leg group; hidden hip pixels unresolved |
+| ORB-SL | Image-left shoe | Shoe and sole | Ankle/shoe transition and laces | Keep shoe attached to leg for first POC unless a foot motion is required |
+| ORB-SR | Image-right shoe | Shoe and sole | Ankle/shoe transition and laces | Keep shoe attached to leg for first POC unless a foot motion is required |
+
+Image-left/right refer to the viewer-facing source image, not Orbi's anatomical left/right. Resolve anatomical naming only after checking the side views.
+
+## 4. Attachment and occlusion map
+
+The following are known review hotspots from the front source. Exact contours and hidden extents remain unresolved until a native-resolution overlay is produced.
+
+| Junction | Visible overlap to inspect | Hidden region policy |
+|---|---|---|
+| Head ↔ torso | Lower head contour over upper torso/neck | Do not fabricate neck or rear-head pixels; record any required reconstruction |
+| Arm-left ↔ torso | Shoulder and upper-arm root | Keep shoulder attachment intact; no independent arm translation until overlap is reviewed |
+| Arm-right ↔ torso | Shoulder and upper-arm root | Keep shoulder attachment intact; open hand remains intact |
+| Hand ↔ forearm | Wrist transition on both arms | Do not cut through shaded volume or erase semi-transparent rim pixels |
+| Torso ↔ legs | Lower belly/body contour over hip roots | Hidden hip and upper-leg pixels require explicit reconstruction proposal if movement exposes them |
+| Leg ↔ shoe | Ankle opening and shoe collar | Preserve shoe laces, collar, sole, and silhouette as a single visual unit initially |
+| Face ↔ head | Eyes, brows, cheeks, mouth | Keep face details registered to head; any independent eye/mouth animation requires replacement artwork and review |
+
+## 5. First proof-of-concept motion limits
+
+Use only motions that do not require unsupported hidden artwork:
+
+1. A very small head rotation/tilt around a reviewed neck pivot, with the torso held still.
+2. A blink using separately authored eyelid artwork only after the eye region is reviewed.
+3. A subtle arm gesture only if the shoulder overlap can remain visually intact without revealing missing pixels.
+
+Do not attempt a full walk cycle, large arm swing, full head turn, or body twist in the first POC. Those motions are likely to expose hidden surfaces not present in the front-facing source.
+
+## 6. Review overlay specification
+
+The next authoring artifact should be a separate, non-destructive overlay image or vector annotation with:
+
+- the exact original 1239 × 1270 source as the locked background;
+- one clearly named color per proposed group;
+- boundary lines that do not obscure the source details;
+- dashed or hatched marks for uncertain boundaries;
+- explicit `UNRESOLVED / RECONSTRUCTION NEEDED` labels at occluded junctions;
+- source revision SHA printed in the review metadata, not baked into the character artwork;
+- a legend distinguishing visible-source boundary, proposed cut, and unresolved hidden extent.
+
+A reviewer must be able to toggle the overlay off and compare the untouched source underneath. Do not flatten annotations into the source image.
+
+## 7. Acceptance checklist
+
+- [ ] Exact source blob SHA and dimensions re-verified.
+- [ ] Native-resolution front artwork inspected at every proposed boundary.
+- [ ] Four-view sheet checked for side/back anatomy without treating it as front hidden-pixel evidence.
+- [ ] Head, face details, torso, arms, hands, legs, and shoes have explicit group decisions.
+- [ ] Every occluded junction is either proven safe for the intended motion or marked unresolved.
+- [ ] Cyan rim light and all source-visible details are preserved.
+- [ ] Composite of proposed layers reproduces the original source with no unexplained gaps, overlaps, shifts, or color changes.
+- [ ] Reconstructed pixels, if any, are separately marked and not approved implicitly.
+- [ ] Human reviewer records either `ACCEPTED FOR LAYER AUTHORING` or `BLOCKED — NEEDS ART REVIEW`.
+
+Until these checks pass, this remains a boundary proposal only and must not be imported into a rigging tool as an approved source package.
+
+## 8. Current decision
+
+**Proceed with native-resolution annotation only. Do not split, repaint, reconstruct, or rig yet.** The safest first POC is intentionally small: preserve the head/torso/arm/leg visual units, then introduce independently moving facial or limb layers only when their boundaries and hidden regions are supported by reviewed artwork.
