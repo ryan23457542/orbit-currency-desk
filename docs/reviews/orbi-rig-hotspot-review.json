@@ -100,7 +100,9 @@
     "four_view_review": true,
     "boundary_paths_approved": false,
     "layer_composite_pixel_validation": false,
-    "rig_source_approved": false
+    "rig_source_approved": false,
+    "source_identity_verified": true,
+    "svg_rendered_composite_review": false
   },
   "reference_review": {
     "path": "assets/characters/Orbi/Orbi 4view_front_left side_back_right side.webp",
