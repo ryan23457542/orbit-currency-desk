@@ -36,6 +36,8 @@ Record for every run:
 
 Use the same runner image, browser version, viewport, test data and network profile when comparing commits. Do not compare a cold-cache run with a warm-cache run as if they were equivalent.
 
+For startup comparisons, define the cache boundary precisely. A fresh Playwright browser context isolates context-level HTTP cache, but it is not a full device, browser-process, operating-system or network cold start. A reused context allows HTTP cache and service-worker state to persist; it does not prove that every resource was served from cache. Record these as isolated-context and reused-context profiles unless deeper cache instrumentation verifies stronger claims.
+
 ### Real Android device
 
 Before making real-device performance claims, measure at least one representative lower-powered Android phone. Record model, Android version, browser/WebView version, available memory class where known, power/battery state, network conditions and whether the device was thermally constrained. Do not infer device results from desktop emulation.
@@ -46,8 +48,10 @@ Core Web Vitals field data may be used only when a valid source and sufficient e
 
 ## 4. Repetition and statistics
 
-- Perform at least 5 unmeasured warm-up iterations for each browser-lab scenario.
+- Perform at least 5 unmeasured warm-up iterations for each browser-lab scenario or profile.
 - Collect at least 30 measured iterations per scenario where the operation is repeatable and the runner budget allows.
+- For cold-versus-warm startup comparisons, split the measurements into at least 3 batches and alternate profile order across batches (for example: cold→warm, warm→cold, cold→warm). Each profile must independently receive its warm-ups and measured samples in every batch.
+- Report per-profile total warm-up and measured sample counts, the batch order, and the cache/context policy. Do not pool raw samples in a way that hides batch or order effects.
 - Report sample count, median (p50), p75 and p95; include minimum/maximum only as context, not as the headline.
 - Preserve raw samples as a machine-readable artifact (JSON or CSV) alongside a human-readable summary.
 - Report failures and outliers. Do not silently discard slow samples; exclude a sample only for a documented infrastructure failure unrelated to the app.
@@ -85,12 +89,12 @@ Include device scale factors 1, 2 and 3 for narrow-phone layout checks. Test 200
 ## 7. Network and cache scenarios
 
 Keep these scenarios distinct:
-1. First online load with an empty browser context.
-2. Repeat online load with browser cache warm.
+1. First online load in a fresh isolated browser context (context-level HTTP cache not reused).
+2. Repeat online load in a reused context (context-level HTTP cache may be reused).
 3. Offline reload after a successful online visit and service-worker activation.
 4. Offline reload with a deliberately unavailable required asset, if safely reproducible.
 
-Record the service-worker controller state and relevant cache state. Do not claim offline support from a browser context that still has network access. Do not clear or mutate real user data; use isolated test contexts and fixtures.
+For cold/warm comparisons, alternate profile order across repeated batches and report each profile separately. Browser-context isolation does not guarantee a completely cold browser process, operating system or network. A reused context does not by itself prove that all assets were cache hits. Record the service-worker controller state and relevant cache state where observable. Do not claim offline support from a browser context that still has network access. Do not clear or mutate real user data; use isolated test contexts and fixtures.
 
 ## 8. Interpretation
 
@@ -110,7 +114,8 @@ Each baseline report should include:
 - Commit SHA and build URL.
 - Date, runner/device and browser versions.
 - Viewport, scale factor, locale, timezone and network/cache scenario.
-- Warm-up and measured sample counts.
+- Warm-up and measured sample counts, including per-profile totals and per-batch counts where applicable.
+- Startup profile order by batch and exact context/cache policy.
 - Median, p75 and p95 for each measured journey.
 - LCP/CLS/long-task observations where supported, with metric definitions.
 - Correctness results and any browser errors.
