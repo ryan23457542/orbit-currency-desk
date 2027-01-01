@@ -87,7 +87,7 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "visible" });
       const summary = await formula.textContent();
       assert.match(summary, /100\s*INR/);
-      assert.match(summary, /kilogram|ကီလိုဂရမ်/);
+      assert.match(summary, /kilogram|ကီလိုဂရမ်|किलोग्राम/);
       assert.match(summary, /\(kg\)/);
       assert.match(summary, /2/);
       assert.match(summary, /200\s*(?:INR|အိန္ဒိယရူပီး)/);
@@ -99,7 +99,7 @@ for (const language of LANGUAGES) {
 
       await page.locator("#weightUnit").selectOption("g");
       const gramsSummary = await formula.textContent();
-      assert.match(gramsSummary, /gram|ဂရမ်/);
+      assert.match(gramsSummary, /gram|ဂရမ်|ग्राम/);
       assert.match(gramsSummary, /\(g\)/);
       assert.match(gramsSummary, /2/);
       assert.match(gramsSummary, /200\s*(?:INR|အိန္ဒိယရူပီး)/);
