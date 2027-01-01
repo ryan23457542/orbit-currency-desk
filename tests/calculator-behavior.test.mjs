@@ -10,6 +10,7 @@ import { initializeTradeFeature } from "../src/features/trade/ui.mjs";
 import { initializeWeightFeature } from "../src/features/weight/ui.mjs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
+const currencyUi = readFileSync(new URL("../src/features/currency/ui.mjs", import.meta.url), "utf8");
 const tradeUi = readFileSync(new URL("../src/features/trade/ui.mjs", import.meta.url), "utf8");
 const weightUi = readFileSync(new URL("../src/features/weight/ui.mjs", import.meta.url), "utf8");
 
