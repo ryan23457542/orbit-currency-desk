@@ -108,7 +108,7 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
     );
 
     await mkdir(OUTPUT, { recursive: true });
-    const screenshot = await page.screenshot({ fullPage: true, type: "png" });
+    const screenshot = await page.screenshot({ fullPage: true, omitBackground: true, type: "png" });
     await writeFile(OUTPUT + "/orbi-hotspot-overlay.png", screenshot);
     const screenshotDataUrl = "data:image/png;base64," + screenshot.toString("base64");
     const compositeCheck = await page.evaluate(async ({ sourcePath, screenshotDataUrl, markers, width, height }) => {
@@ -122,6 +122,10 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
         loadImage(new URL("/" + sourcePath, location.href).href),
         loadImage(screenshotDataUrl)
       ]);
+      if (svgComposite.naturalWidth !== width || svgComposite.naturalHeight !== height) {
+        throw new Error("Rendered browser screenshot dimensions do not match the native source canvas: " +
+          svgComposite.naturalWidth + "x" + svgComposite.naturalHeight);
+      }
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
