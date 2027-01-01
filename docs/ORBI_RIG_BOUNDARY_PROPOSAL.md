@@ -93,11 +93,11 @@ A reviewer must be able to toggle the overlay off and compare the untouched sour
 | 8 | Image-left ankle / shoe-collar transition |
 | 9 | Image-right ankle / shoe-collar transition |
 
-The first native-resolution comparison identified several misplaced pointers. Markers 2, 4, 8, and 9 have been repositioned as approximate inspection targets against the exact source canvas. Marker number labels are aligned to their corresponding circle centers for consistent reading. All circles still require human confirmation at native resolution before boundary authoring. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
+The first native-resolution comparison identified several misplaced pointers. Markers 2, 4, 8, and 9 have been repositioned as approximate inspection targets against the exact source canvas. Marker number labels are aligned to their corresponding circle centers for consistent reading. The source blob SHA and both source dimensions have been re-verified. The four-view sheet has been visually inspected. The SVG composite itself has not yet been raster-rendered and visually checked as a combined overlay; that remains an explicit gate. All circles still require human confirmation at native resolution before boundary authoring. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
 
 ## 7. Acceptance checklist
 
-- [ ] Exact source blob SHA and dimensions re-verified.
+- [x] Exact source blob SHA and dimensions re-verified.
 - [ ] Native-resolution front artwork inspected at every proposed boundary.
 - [x] Four-view sheet checked for side/back anatomy without treating it as front hidden-pixel evidence.
 - [ ] Head, face details, torso, arms, hands, legs, and shoes have explicit group decisions.
