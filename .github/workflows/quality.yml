@@ -11,7 +11,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,13 +56,16 @@ jobs:
         run: node --test tests/responsive-layout.browser.mjs
       - name: Run populated calculation formula browser checks
         run: node --test tests/calculation-formulas.browser.mjs
-      - name: Upload responsive review screenshots
+      - name: Collect repeatable browser performance baseline
+        run: npm run test:performance
+      - name: Upload browser review and performance artifacts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: orbit-responsive-review-screenshots
+          name: orbit-browser-review-and-performance
           path: |
             artifacts/responsive/
             artifacts/calculation-formulas/
+            artifacts/performance/
           if-no-files-found: ignore
           retention-days: 14
