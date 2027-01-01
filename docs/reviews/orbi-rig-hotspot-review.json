@@ -144,12 +144,12 @@
       "review approval flags remain false",
       "actual SVG image element resolves to the exact source asset and covers the native canvas",
       "browser fetches and decodes the exact asset URL referenced by the SVG image element",
-      "browser draws the source WebP and rendered SVG composite at native dimensions and compares sampled RGBA pixels outside annotation regions"
+      "browser captures the rendered SVG page with transparency preserved, verifies screenshot dimensions, and compares sampled RGBA pixels against the source WebP"
     ],
     "artifact": "artifacts/orbi-rig-hotspot-review/orbi-hotspot-overlay.png",
-    "note": "The browser test has not yet executed. Its sampled pixel comparison is not exhaustive and does not replace a full-image pixel-difference validation or human native-resolution visual review. It does not approve any hotspot boundary.",
+    "note": "The browser test has not yet executed. The screenshot is captured with the page background omitted so transparent source pixels remain comparable. The sampled comparison is not exhaustive and does not replace full-image pixel-difference validation or human native-resolution visual review. It does not approve any hotspot boundary.",
     "pixel_comparison": {
-      "method": "Exact RGBA comparison on a regular sample grid across unannotated canvas regions",
+      "method": "Exact RGBA comparison between the original WebP and a transparent-background PNG screenshot captured from the rendered Chromium page",
       "grid_step_pixels": 17,
       "minimum_sample_count": 1000,
       "scope": "Sampled locations only; not a full-image pixel-difference test",
