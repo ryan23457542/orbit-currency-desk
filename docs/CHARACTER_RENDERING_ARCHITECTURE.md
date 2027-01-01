@@ -210,3 +210,32 @@ Do not assume an open-source editor implies every plugin, model checkpoint, samp
 - No production app integration before POCs pass.
 - No Android APK/native build or production deployment as part of this architecture research.
 - No changes to calculator logic or the four static role cards.
+
+## 14. 2D authoring-tool research snapshot (2027-01-01)
+
+This is a time-stamped candidate comparison, not a tool selection or endorsement. Re-check exact releases, export formats, licenses, runtime dependencies, and browser behavior before a POC is committed.
+
+### Rigby2D
+- Project: https://github.com/jaisurya-dev-art/rigby2d
+- Official site currently presents version 0.6 as a public beta and a roadmap toward 1.0 in Q1 2027.
+- The project advertises a JavaScript/WebGL runtime and official Phaser and PixiJS runtimes, with MIT or Apache-2.0 licensing for the software.
+- Its current maturity and the 1.0 file-format/API freeze are material risks for a long-lived production asset pipeline. Pin the exact editor/runtime release and test whether exports remain readable across updates.
+- The browser editor is useful for a low-friction authoring trial, but browser editor availability does not prove that its exported runtime meets ORBIT's no-WebGL fallback requirement.
+
+### OpenBone
+- Project: https://github.com/UXCentury/open-bone
+- Official site currently lists version 0.6.3 and MIT licensing for the editor, file format, runtimes, and MCP server.
+- The Web player lists WebGL, Canvas 2D, WebAssembly, PixiJS, Phaser, Three.js, and CanvasKit paths. The Canvas 2D route is particularly relevant to ORBIT's broad Android/browser support, but must be measured with the actual character asset and intended motion.
+- It also lists an Android/JVM runtime. That is not a reason to add a native dependency to the current PWA; treat it only as a future platform option.
+- Its editor, format, runtime, and export workflow still require a small real-art pilot before adoption.
+
+### Decision rule
+
+Do not select a tool from feature lists or marketing demos. Use the same reviewed Orbi layer package in each candidate and compare:
+1. Whether source layers can be imported without changing canvas registration, alpha edges, colors, or detail fidelity.
+2. Whether a simple blink, head turn, and small arm movement can be authored without inventing unsupported hidden artwork.
+3. Whether export can run in the browser with a Canvas 2D path and no mandatory WebGL context.
+4. Runtime and asset bytes, first-visible latency, memory, frame pacing, and offline behavior on representative Android browsers.
+5. License clarity, format stability, reproducible export, and ability to migrate away from the tool.
+
+If neither candidate passes, keep the current static WebP presentation and evaluate a simpler hand-authored sprite/transform approach rather than forcing a skeletal runtime into the PWA.
