@@ -1,7 +1,7 @@
 name: ORBIT CodeQL security analysis
 on:
   pull_request:
-    branches: [main]
+    branches: [main, chore/character-system-clean-reset]
   push:
     branches: [main]
   schedule:
