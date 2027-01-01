@@ -18,6 +18,6 @@ Serve the repository root with any static HTTP server and open `/design-preview/
 ## Important limitations
 
 - Tool and navigation actions are visual placeholders.
-- Sample copy is prototype content; final strings must be reconciled with the production localization dictionary.
+- Tool names, tool descriptions, and group labels are aligned with the production localization dictionary. The welcome headline, introductory copy, and preview-only notice remain concept copy for design review.
 - This preview is not a native iOS screen and does not claim native platform behavior.
 - Automated browser checks cover responsive layouts at seven viewport widths in all three languages, keyboard focus, reduced motion, reduced transparency, and WCAG contrast thresholds for the core palette. CI captures viewport-sized English and Myanmar review screenshots. Actual font rendering and assistive-technology behavior still need validation on representative physical devices before production adoption.
