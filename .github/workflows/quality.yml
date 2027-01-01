@@ -26,6 +26,8 @@ jobs:
         run: node --test tests/mission-integrity.test.mjs
       - name: Run regression tests
         run: npm test
+      - name: Build production Pages staging output
+        run: ORBIT_BUILD_ID="$GITHUB_SHA" bash scripts/build-site.sh _site
       - name: Install pinned browser test runner
         run: npm install --no-save --package-lock=false playwright@1.56.1
       - name: Install Chromium
@@ -38,6 +40,7 @@ jobs:
           fc-match "Noto Sans Myanmar" | grep -qi "Noto Sans Myanmar"
       - name: Start local app server
         run: |
+          cd _site
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/orbit-http.log 2>&1 &
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
