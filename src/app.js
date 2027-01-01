@@ -1,5 +1,5 @@
 import { convertByManualRate } from "./features/currency/calculation.mjs";
-import { calculateWeightTotal } from "./features/weight/calculation.mjs";
+import { initializeWeightFeature } from "./features/weight/ui.mjs";
 import { initializeTradeFeature } from "./features/trade/ui.mjs";
 import { initializeCalendarFeature } from "./features/calendar/ui.mjs";
 import { initializeAgeFeature } from "./features/age/ui.mjs";
@@ -24,7 +24,7 @@ function applyLanguage(){
  $("settingsLanguage").value=language;
  $("languageToggle").textContent=language==="my"?"မြန်မာ":"EN";
  $("languageToggle").setAttribute("aria-label",tr("changeLanguage"));
- updateWeightCurrencyChoice();updateWeightUnitCopy();updateCurrencyButtons();calc();calcWeight();updateTradeLabels();pl();
+ updateWeightUnitCopy();updateCurrencyButtons();calc();calcWeight();updateTradeLabels();pl();
 }
 
 
@@ -171,49 +171,17 @@ $("saveRate").onclick=()=>{
  const h=read();h.push({date:new Date().toISOString(),from:$("from").value,to:$("to").value,rate:effectiveRate,source:mode==="manual"?(manualRateReversed?"Manual (reverse)":"Manual"):"Live"});
  if(!write(h.slice(-500))){status(tr("storageUnavailable"),"error");return}render();status(tr("rateSaved"),"ok");
 };
-const WEIGHT_SETTINGS_KEY="orbit-weight-price-settings-v6";
-function loadWeightSettings(){
- let saved={};try{saved=readStoredJson(WEIGHT_SETTINGS_KEY,{})||{}}catch(error){console.warn("ORBIT could not read weight settings",error)}
- $("weightUnitPrice").value="";$("weightGrams").value="";$("weightCurrency").value=saved.currency==="INR"||saved.currency==="MMK"?saved.currency:"MMK";$("weightUnit").value=["kg","g","lb","oz","viss"].includes(saved.unit)?saved.unit:"kg";
- $("weightManualRate").value=typeof saved.rate==="string"?saved.rate:"";
- updateWeightCurrencyChoice();
-}
-function saveWeightSettings(){try{writeStoredJson(WEIGHT_SETTINGS_KEY,{rate:$("weightManualRate").value,currency:$("weightCurrency").value,unit:$("weightUnit").value})}catch(error){console.warn("ORBIT could not save weight settings",error)}}
-function updateWeightUnitCopy(){
- const unit=$("weightUnit").value,unitName=tr("weightUnitName_"+unit),apply=key=>tr(key).replaceAll("{unit}",unitName);
- $("weightUnitPriceLabel").textContent=apply("weightPriceLabel");$("weightUnitPrice").placeholder=apply("weightPricePlaceholder");
- $("weightAmountLabel").textContent=apply("weightAmountLabel");$("weightGrams").placeholder=apply("weightAmountPlaceholder");
- $("weightIntro").textContent=apply("weightIntro");$("weightHelp").textContent=apply("weightHelp");$("weightUnitPrice").title=apply("weightPriceLabel");$("weightGrams").title=apply("weightAmountLabel");
- $("weightUnit").querySelectorAll("option").forEach(option=>{option.textContent=tr("weightUnitName_"+option.value)});
-}
-function updateWeightCurrencyChoice(){}
-function calcWeight(){
- const rateRaw=$("weightManualRate").value,rate=Number(rateRaw),fx=rateRaw!==""&&Number.isFinite(rate)&&rate>0?rate:null;
- const priceRaw=$("weightUnitPrice").value,kilogramsRaw=$("weightGrams").value;
- const price=Number(priceRaw),kilograms=Number(kilogramsRaw),currency=$("weightCurrency").value;
- const hasPrice=priceRaw!==""&&Number.isFinite(price)&&price>=0,hasGrams=kilogramsRaw!==""&&Number.isFinite(kilograms)&&kilograms>=0;
- if(!hasPrice||!hasGrams){
-  $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightINRWords").textContent="";$("weightMMKWords").textContent="";const formula=$("weightCalculationSummary");if(formula){formula.textContent="";formula.hidden=true;}
-  $("weightStatus").textContent=!hasPrice?tr("weightEnterPrice"):!hasGrams?tr("weightEnterGrams"):tr("weightInvalid");const explanation=$("weightExplanation");if(explanation){explanation.hidden=true;explanation.open=false;}return;
- }
- const total=calculateWeightTotal(price,kilograms);
- if(total===null){
-  $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";$("weightStatus").textContent=tr("weightInvalid");const formula=$("weightCalculationSummary");if(formula){formula.textContent="";formula.hidden=true;}hideWeightExplanation();return;
- }
- const inr=currency==="INR"?total:(fx===null?null:convertByManualRate(total,"MMK","INR","INR","MMK",fx));
- const mmk=currency==="MMK"?total:(fx===null?null:convertByManualRate(total,"INR","MMK","INR","MMK",fx));
- if((fx!==null&&(inr===null||mmk===null))||(inr!==null&&!Number.isFinite(inr))||(mmk!==null&&!Number.isFinite(mmk))){
-  $("weightINR").textContent="—";$("weightMMK").textContent="—";$("weightMMKWords").textContent="";$("weightStatus").textContent=tr("weightInvalid");const formula=$("weightCalculationSummary");if(formula){formula.textContent="";formula.hidden=true;}hideWeightExplanation();return;
- }
- $("weightINR").textContent=inr===null?"—":fmt(inr)+(language==="my"?" အိန္ဒိယရူပီး (INR)":" INR");
- $("weightINRWords").textContent=inr===null?"":amountWords(inr,"INR");
- $("weightMMK").textContent=mmk===null?"—":fmt(mmk)+(language==="my"?" မြန်မာကျပ် (MMK)":" MMK");
- $("weightMMKWords").textContent=mmk===null?"":amountWords(mmk,"MMK");
- $("weightStatus").textContent=fx===null?tr("weightNeedFx"):tr("weightCalculatedStatus");const formula=$("weightCalculationSummary");if(formula){let summary=tr("weightWhyBase");const values={price:fmt(price),quantity:fmt(kilograms),total:fmt(total),currency,unit:tr("weightUnitName_"+$("weightUnit").value)};for(const [key,value] of Object.entries(values))summary=summary.replaceAll("{"+key+"}",value);if(fx!==null){const template=currency==="INR"?tr("weightWhyInrToMmk"):tr("weightWhyMmkToInr");const conversion={rate:fmt(fx),inr:fmt(inr),mmk:fmt(mmk)};summary+=" "+Object.entries(conversion).reduce((text,[key,value])=>text.replaceAll("{"+key+"}",value),template);}formula.textContent=summary;formula.hidden=false;}const explanation=$("weightExplanation"),explanationText=$("weightExplanationText");if(explanation&&explanationText){const unitName=tr("weightUnitName_"+$("weightUnit").value),format=number=>fmt(number);let message=tr("weightWhyBase");const values={price:format(price),quantity:format(kilograms),total:format(total),currency,unit:unitName};for(const [key,value] of Object.entries(values))message=message.replaceAll("{"+key+"}",value);if(fx===null){message+=" "+tr("weightWhyNeedFx");}else{const template=currency==="INR"?tr("weightWhyInrToMmk"):tr("weightWhyMmkToInr");const conversion={rate:format(fx),inr:format(inr),mmk:format(mmk)};message+=" "+Object.entries(conversion).reduce((text,[key,value])=>text.replaceAll("{"+key+"}",value),template);}explanationText.textContent=message;explanation.hidden=false;}
-}
-["weightUnitPrice","weightGrams","weightManualRate"].forEach(id=>$(id).addEventListener("input",()=>{saveWeightSettings();calcWeight()}));
-$("weightCurrency").addEventListener("change",()=>{saveWeightSettings();calcWeight()});$("weightUnit").addEventListener("change",()=>{updateWeightUnitCopy();saveWeightSettings();calcWeight()});
-$("weightReset").onclick=()=>{$("weightUnitPrice").value="";$("weightGrams").value="";$("weightManualRate").value="";saveWeightSettings();calcWeight();$("weightStatus").textContent=tr("weightResetDone")};
+const weightFeature=initializeWeightFeature({
+ getElement:$,
+ translate:tr,
+ getLanguage:()=>language,
+ formatNumber:fmt,
+ amountWords
+});
+const loadWeightSettings=weightFeature.loadSettings;
+const saveWeightSettings=weightFeature.saveSettings;
+const updateWeightUnitCopy=weightFeature.updateUnitCopy;
+const calcWeight=weightFeature.calculate;
 const tradeFeature=initializeTradeFeature({
  getElement:$,
  translate:tr,
