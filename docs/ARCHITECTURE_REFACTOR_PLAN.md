@@ -1,6 +1,6 @@
 # ORBIT Architecture Refactor Plan
 
-**Status:** Phases 1–4 complete and CI-verified; Phase 5 dependency management is next.
+**Status:** Phases 1–5 complete and CI-verified; Phase 6 final verification and cleanup is in progress.
 **Baseline:** `main` at `e031eb5f94f57c4029277a67267c82c9185527e2` (2027-01-01).
 **Governing standard:** [Engineering Excellence Standard](ENGINEERING_EXCELLENCE_STANDARD.md).
 
@@ -86,12 +86,15 @@ Only create a shared helper when more than one real consumer needs it. Keep a fe
 - Ensure external market-reference failures cannot break offline calculators.
 
 ### Phase 5 — Reproducible dependency management
-- Audit the actual Node/npm environment and dependency tree.
-- Generate and commit the correct npm lockfile; use `npm ci` in CI once lockfile compatibility is verified.
-- Keep third-party packages in package manifests/lockfiles and out of first-party source.
-- Do not add a framework, bundler, or dependency without a demonstrated need.
+- **Status: complete and verified.** Committed npm lockfile v3, aligned with the package manifest. Quality CI and Android packaging now use Node 24 and `npm ci` for exact locked dependency installation.
+- Added narrowly scoped Capacitor CLI transitive dependency overrides for patched `rimraf`, `tar`, `glob`, and `minimatch` releases while retaining the Capacitor 6 runtime.
+- Verified clean `npm ci`, `npm ls --depth=0`, npm audit with **zero vulnerabilities** (0 critical, 0 high, 0 moderate, 0 low), Capacitor CLI compatibility, Android project generation, and successful Android debug APK build in [dependency audit CI](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53126077916).
+- Added an explicit CI guard that fails if any npm audit vulnerability is reported.
+- Third-party packages remain managed through package manifests and the lockfile, not copied into first-party source.
+- No framework or bundler was introduced.
 
 ### Phase 6 — Full verification and cleanup
+- **Status: in progress.** The committed lockfile, clean installation, zero-vulnerability audit, and Android debug build have passed. Final quality and CodeQL workflows are being rerun against the locked dependency installation.
 - Run unit/regression, browser, responsive, localization, accessibility, production-staging, offline, and Android-packaging checks as applicable.
 - Inspect the full diff for dead code, accidental product changes, dependency drift, and missing runtime assets.
 - Update architecture documentation to describe what is actually implemented, not the intended end state.
