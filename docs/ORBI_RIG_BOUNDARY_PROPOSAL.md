@@ -77,6 +77,24 @@ The next authoring artifact should be a separate, non-destructive overlay image 
 
 A reviewer must be able to toggle the overlay off and compare the untouched source underneath. Do not flatten annotations into the source image.
 
+### 6.1 Current hotspot locator
+
+`docs/reviews/orbi-rig-hotspot-overlay.svg` is a first-pass locator on the original 1239 × 1270 canvas. Its numbered circles are approximate inspection targets only; they are not cut lines, pivots, segmentation masks, or measured anatomical boundaries.
+
+| Marker | Approximate review target |
+|---:|---|
+| 1 | Lower head / upper torso transition |
+| 2 | Image-left arm root / torso overlap |
+| 3 | Image-right arm root / torso overlap |
+| 4 | Image-left wrist / fist-to-forearm transition |
+| 5 | Image-right wrist / open-hand-to-forearm transition |
+| 6 | Image-left lower torso / hip overlap |
+| 7 | Image-right lower torso / hip overlap |
+| 8 | Image-left ankle / shoe collar |
+| 9 | Image-right ankle / shoe collar |
+
+These circles were positioned as visual pointers from the source canvas and still require native-resolution human confirmation. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
+
 ## 7. Acceptance checklist
 
 - [ ] Exact source blob SHA and dimensions re-verified.
