@@ -16,6 +16,7 @@ const VIEWPORTS = [
 const LANGUAGES = [
   { code: "en", name: "English" },
   { code: "my", name: "Myanmar" },
+  { code: "hi", name: "Hindi" },
 ];
 let browser;
 

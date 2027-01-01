@@ -47,7 +47,7 @@ export function csvSafeCell(value) {
 export function initializeHistoryFeature({
   getElement,
   translate,
-  getLanguage,
+  getLanguage = () => "en",
   formatNumber,
   getStorage = () => globalThis.localStorage,
   getWindow = () => window,
@@ -57,7 +57,7 @@ export function initializeHistoryFeature({
 }) {
   const $ = getElement;
   const tr = translate;
-  const fmt = formatNumber;
+  const fmt = value => formatNumber(value, getLanguage());
   const windowRef = getWindow();
   const documentRef = getDocument();
   const BlobConstructor = getBlob();
@@ -86,7 +86,7 @@ export function initializeHistoryFeature({
       return;
     }
 
-    const locale = getLanguage() === "my" ? "my-MM" : "en-IN";
+    const locale = getLanguage() === "my" ? "my-MM" : getLanguage() === "hi" ? "hi-IN" : "en-IN";
     for (const item of items) {
       const row = documentRef.createElement("tr");
       const dateCell = documentRef.createElement("td");

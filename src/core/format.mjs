@@ -1,5 +1,6 @@
-export function formatNumber(value) {
-  return Number(value).toLocaleString(undefined, { maximumFractionDigits: 7 });
+export function formatNumber(value, language = "en") {
+  const locale = language === "my" ? "my-MM" : language === "hi" ? "hi-IN" : "en-IN";
+  return Number(value).toLocaleString(locale, { maximumFractionDigits: 7 });
 }
 
 function myanmarUnder100(n){const d=["","တစ်","နှစ်","သုံး","လေး","ငါး","ခြောက်","ခုနစ်","ရှစ်","ကိုး"];if(n<10)return d[n];const t=Math.floor(n/10),u=n%10,base=t===1?"ဆယ်":d[t]+"ဆယ်";return u?(t===1?"ဆယ့်"+d[u]:base+"့"+d[u]):base}function myanmarNumberWords(value){let n=Math.floor(Math.abs(Number(value)));if(!Number.isFinite(n))return "";if(n===0)return "သုည";const units=[{v:10000000,n:"ကုဋေ"},{v:100000,n:"သိန်း"},{v:10000,n:"သောင်း"},{v:1000,n:"ထောင်"},{v:100,n:"ရာ"}];let out="";for(const unit of units){if(n>=unit.v){const q=Math.floor(n/unit.v);out+=myanmarNumberWords(q)+unit.n;n%=unit.v}}if(n>0)out+=myanmarUnder100(n);return out}function mmkWords(amount,currency,language){return currency==="MMK"&&language==="my"&&Number.isFinite(Number(amount))?myanmarNumberWords(Math.round(Number(amount)))+"ကျပ်":""}

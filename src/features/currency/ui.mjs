@@ -75,7 +75,7 @@ export function initializeCurrencyFeature({
   const $ = getElement;
   const documentRef = getDocument();
   const tr = translate;
-  const fmt = formatNumber;
+  const fmt = value => formatNumber(value, getLanguage());
   let mode = "manual";
   let liveRate = null;
   let manualRateReversed = false;

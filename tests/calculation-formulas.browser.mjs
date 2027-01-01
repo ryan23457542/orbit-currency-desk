@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const BASE_URL = "http://127.0.0.1:4173/";
-const LANGUAGES = ["en", "my"];
+const LANGUAGES = ["en", "my", "hi"];
 let browser;
 
 before(async () => {
@@ -87,7 +87,7 @@ for (const language of LANGUAGES) {
       await formula.waitFor({ state: "visible" });
       const summary = await formula.textContent();
       assert.match(summary, /100\s*INR/);
-      assert.match(summary, /kilogram|ကီလိုဂရမ်/);
+      assert.match(summary, /kilogram|ကီလိုဂရမ်|किलोग्राम/);
       assert.match(summary, /\(kg\)/);
       assert.match(summary, /2/);
       assert.match(summary, /200\s*(?:INR|အိန္ဒိယရူပီး)/);
@@ -99,7 +99,7 @@ for (const language of LANGUAGES) {
 
       await page.locator("#weightUnit").selectOption("g");
       const gramsSummary = await formula.textContent();
-      assert.match(gramsSummary, /gram|ဂရမ်/);
+      assert.match(gramsSummary, /gram|ဂရမ်|ग्राम/);
       assert.match(gramsSummary, /\(g\)/);
       assert.match(gramsSummary, /2/);
       assert.match(gramsSummary, /200\s*(?:INR|အိန္ဒိယရူပီး)/);
@@ -145,6 +145,61 @@ for (const language of LANGUAGES) {
       assert.equal((await formula.textContent()).trim(), "");
       assert.equal((await page.locator("#plAmount").textContent()).trim(), "—");
       await assertNoHorizontalOverflow(page);
+      assert.deepEqual(pageErrors, []);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+for (const language of LANGUAGES) {
+  test(`age, calendar and local date/time render in the selected language · ${language}`, async () => {
+    const { context, page, pageErrors } = await startApp(language);
+    try {
+      await page.locator('[data-go="age"]').first().click();
+      await page.locator("#ageBirth").fill("2000-01-01");
+      await page.locator("#ageAsOf").fill("2001-02-03");
+      const age = await page.locator("#ageOutput").textContent();
+      if (language === "hi") {
+        assert.match(age, /1\s*वर्ष/);
+        assert.match(age, /1\s*महीने/);
+        assert.match(age, /2\s*दिन/);
+      } else if (language === "my") {
+        assert.match(age, /1\s*နှစ်/);
+        assert.match(age, /1\s*လ/);
+        assert.match(age, /2\s*ရက်/);
+      } else {
+        assert.match(age, /1\s*years/);
+        assert.match(age, /1\s*months/);
+        assert.match(age, /2\s*days/);
+      }
+
+      await page.locator('#appNav [data-go="home"]').click();
+      await page.locator('[data-go="calendar"]').first().click();
+      await page.locator("#calendarFrom").fill("2027-01-01");
+      await page.locator("#calendarTo").fill("2027-01-11");
+      const difference = await page.locator("#calendarDifferenceOutput").textContent();
+      const expectedTen = await page.evaluate(selectedLanguage => {
+        const locale = selectedLanguage === "my" ? "my-MM" : selectedLanguage === "hi" ? "hi-IN" : "en-IN";
+        return new Intl.NumberFormat(locale).format(10);
+      }, language);
+      assert.ok(difference.includes(expectedTen), "calendar difference should use locale-aware digits");
+      assert.ok(difference.includes(language === "hi" ? "दिन" : language === "my" ? "ရက်" : "days"),
+        "calendar difference should use the selected language");
+
+      await page.locator('#appNav [data-go="home"]').click();
+      await page.locator('[data-go="datetime"]').first().click();
+      const dateTime = await page.locator("#localDate").textContent();
+      assert.ok(dateTime.trim().length > 0 && dateTime.trim() !== "—");
+      if (language === "hi") {
+        assert.match(dateTime, /[\u0900-\u097F]/, "Hindi date should render Devanagari text");
+      } else if (language === "my") {
+        assert.match(dateTime, /[\u1000-\u109F]/, "Myanmar date should render Myanmar script");
+      } else {
+        assert.match(dateTime, /[A-Za-z]/, "English date should render Latin text");
+      }
+      assert.ok((await page.locator("#localClock").textContent()).trim().length > 0);
+      assert.ok((await page.locator("#localTimeZone").textContent()).trim().length > 0);
       assert.deepEqual(pageErrors, []);
     } finally {
       await context.close();

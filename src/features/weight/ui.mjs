@@ -13,7 +13,7 @@ export function initializeWeightFeature({
 }) {
   const $ = getElement;
   const tr = translate;
-  const fmt = formatNumber;
+  const fmt = value => formatNumber(value, getLanguage());
 
   function loadSettings() {
     let saved = {};

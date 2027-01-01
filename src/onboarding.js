@@ -1,6 +1,6 @@
 /* Independent onboarding bridge: language selection must work even if the main app script has a later runtime error. */
 window.orbitPickLanguage=function(code){
-  if(!["en","my"].includes(code))return false;
+  if(!["en","my","hi"].includes(code))return false;
   try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("ORBIT could not save language preference",error)}
   document.documentElement.lang=code;
   const onboarding=document.getElementById("onboarding");
