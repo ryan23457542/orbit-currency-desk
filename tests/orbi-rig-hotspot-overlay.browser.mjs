@@ -194,8 +194,8 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
     detailGeometry.forEach((panel, index) => {
       const marker = manifest.markers[index];
       assert.equal(panel.id, "marker-" + marker.id, "detail crop order must match marker IDs");
-      assert.equal(panel.viewBox, (marker.x - 60) + " " + (marker.y - 60) + " 120 110",
-        "detail crop must use the declared source-coordinate window");
+      assert.equal(panel.viewBox, (marker.x - 90) + " " + (marker.y - 82.5) + " 180 165",
+        "detail crop must use the wider 180 by 165 source-coordinate window centered on the provisional locator");
       assert.equal(panel.href, "../../assets/characters/Orbi/Orbi.webp",
         "each detail crop must use the original source artwork");
       assert.equal(panel.width, "1239");
