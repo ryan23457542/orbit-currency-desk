@@ -53,7 +53,7 @@ A layout change is not successful merely because it looks cleaner. It must also 
 ## 4. Optional explanation and help
 
 - Keep worked calculations and explanations optional, concise, and derived from the active calculation state.
-- Do not force tutorials, dialogue, practice, or onboarding before a user can complete a task.
+- Do not force tutorials, help prompts, practice, or onboarding before a user can complete a task.
 - Explain invalid inputs in plain language and preserve unrelated entered values.
 - Respect reduced-motion preferences and avoid decorative motion that competes with task completion.
 - Never let notices, dialogs, or help content obscure an input, result, keyboard, navigation, or accessibility control.
@@ -87,7 +87,7 @@ Show the formula: (sell price − buy price) × quantity. State that the estimat
 
 ## 7. What not to optimize
 
-Do not use session length, number of mascot taps, daily opens, streaks, notification response, or animation views as proxies for user benefit. Avoid manipulative scarcity, social comparison, guilt, variable rewards, or forced practice.
+Do not use session length, number of decorative interactions, daily opens, streaks, notification response, or animation views as proxies for user benefit. Avoid manipulative scarcity, social comparison, guilt, variable rewards, or forced practice.
 
 ## 8. Validation protocol
 

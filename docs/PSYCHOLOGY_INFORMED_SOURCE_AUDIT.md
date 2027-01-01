@@ -73,7 +73,7 @@ Core measures:
 8. **Accessibility and inclusion:** completion and error differences across tested devices, language modes, zoom levels, and access needs.
 9. **Reliability:** offline availability, data persistence behavior, update correctness, and regression rate.
 
-Do not infer learning from retention, daily visits, session length, mascot interaction, or self-reported confidence alone.
+Do not infer learning from retention, daily visits, session length, decorative interaction, or self-reported confidence alone.
 
 For each test, define the task, participant context, sample size, success criteria, observed errors, and limitations. Small friend-group testing is useful formative feedback, not representative population proof.
 
