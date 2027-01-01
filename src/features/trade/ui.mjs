@@ -5,11 +5,12 @@ export function initializeTradeFeature({
   translate,
   formatNumber,
   amountWords,
-  getPair
+  getPair,
+  getLanguage = () => "en"
 }) {
   const $ = getElement;
   const tr = translate;
-  const fmt = formatNumber;
+  const fmt = value => formatNumber(value, getLanguage());
 
   function updateTradeLabels() {
     const { from, to } = getPair();
