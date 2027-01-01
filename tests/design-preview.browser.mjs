@@ -124,3 +124,41 @@ test("documents a reduced-transparency fallback for supported platforms", async 
   assert.match(css, /@media\s*\(prefers-reduced-transparency:\s*reduce\)/);
   assert.match(css, /\.bottom-nav\s*\{[^}]*backdrop-filter:\s*none/s);
 });
+
+function relativeLuminance(hex) {
+  const channels = [1, 3, 5].map(index => Number.parseInt(hex.slice(index, index + 2), 16) / 255)
+    .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(foreground, background) {
+  const [lighter, darker] = [relativeLuminance(foreground), relativeLuminance(background)]
+    .sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+test("meets text and control-boundary contrast targets for the core palette", async () => {
+  const { context, page } = await openPreview({ width: 390, height: 844 });
+  try {
+    const palette = await page.evaluate(() => {
+      const styles = getComputedStyle(document.documentElement);
+      return Object.fromEntries(["--bg", "--surface", "--ink", "--muted", "--accent", "--accent-strong", "--accent-soft", "--control-outline"]
+        .map(name => [name, styles.getPropertyValue(name).trim()]));
+    });
+    const pairs = [
+      ["primary text on app background", palette["--ink"], palette["--bg"], 4.5],
+      ["secondary text on app background", palette["--muted"], palette["--bg"], 4.5],
+      ["secondary text on card surface", palette["--muted"], palette["--surface"], 4.5],
+      ["accent action on white", palette["--accent"], palette["--surface"], 4.5],
+      ["strong accent on soft accent", palette["--accent-strong"], palette["--accent-soft"], 4.5],
+      ["control boundary on app background", palette["--control-outline"], palette["--bg"], 3],
+      ["control boundary on card surface", palette["--control-outline"], palette["--surface"], 3]
+    ];
+    for (const [label, foreground, background, minimum] of pairs) {
+      const ratio = contrastRatio(foreground, background);
+      assert.ok(ratio >= minimum, `${label}: ${ratio.toFixed(2)}:1 is below ${minimum}:1`);
+    }
+  } finally {
+    await context.close();
+  }
+});
