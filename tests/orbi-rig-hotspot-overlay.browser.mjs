@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const BASE_URL = "http://127.0.0.1:4173/";
@@ -107,7 +107,11 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
       "the asset referenced by the SVG must load and decode at native dimensions"
     );
 
-    const compositeCheck = await page.evaluate(async ({ sourcePath, markers, width, height }) => {
+    await mkdir(OUTPUT, { recursive: true });
+    const screenshot = await page.screenshot({ fullPage: true, type: "png" });
+    await writeFile(OUTPUT + "/orbi-hotspot-overlay.png", screenshot);
+    const screenshotDataUrl = "data:image/png;base64," + screenshot.toString("base64");
+    const compositeCheck = await page.evaluate(async ({ sourcePath, screenshotDataUrl, markers, width, height }) => {
       const loadImage = async (url) => {
         const image = new Image();
         image.src = url;
@@ -116,7 +120,7 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
       };
       const [sourceImage, svgComposite] = await Promise.all([
         loadImage(new URL("/" + sourcePath, location.href).href),
-        loadImage(location.href)
+        loadImage(screenshotDataUrl)
       ]);
       const canvas = document.createElement("canvas");
       canvas.width = width;
@@ -147,6 +151,7 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
         compositeDimensions: [svgComposite.naturalWidth, svgComposite.naturalHeight] };
     }, {
       sourcePath: SOURCE_PATH,
+      screenshotDataUrl,
       markers: manifest.markers.map(({ x, y, radius }) => ({ x, y, radius })),
       width: manifest.source.width,
       height: manifest.source.height
@@ -154,9 +159,7 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
     assert.ok(compositeCheck.compared >= 1000, "pixel comparison must cover at least 1,000 unannotated source locations");
     assert.deepEqual(compositeCheck.sourceDimensions, [manifest.source.width, manifest.source.height]);
     assert.deepEqual(compositeCheck.compositeDimensions, [manifest.source.width, manifest.source.height]);
-
-    await mkdir(OUTPUT, { recursive: true });
-    await page.screenshot({ path: OUTPUT + "/orbi-hotspot-overlay.png", fullPage: true });
+ 
   } finally {
     await browser.close();
   }
