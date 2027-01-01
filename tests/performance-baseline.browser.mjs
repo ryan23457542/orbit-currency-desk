@@ -124,6 +124,32 @@ test("collects repeatable app-only browser performance samples", async () => {
   report.metrics.appReadyCold = summarize(startupSamples.cold);
   report.metrics.appReadyWarm = summarize(startupSamples.warm);
 
+  // Measure the real settings-driven language switch for the currently
+  // supported runtime locales. Hindi is intentionally excluded until #183
+  // is integrated into this dependency stack.
+  const localeContext = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+  let localeSession;
+  try {
+    localeSession = await openReadyPage(localeContext, "en");
+    const localeSwitches = [];
+    for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
+      const targetLanguage = index % 2 === 0 ? "my" : "en";
+      const started = performance.now();
+      await localeSession.page.locator("#languageToggle").click();
+      await localeSession.page.locator("#settingsLanguage").selectOption(targetLanguage);
+      await localeSession.page.waitForFunction(language =>
+        document.documentElement.lang === language &&
+        document.querySelector("#screen-home")?.classList.contains("active"),
+      targetLanguage);
+      const duration = performance.now() - started;
+      if (index >= WARMUPS) localeSwitches.push(duration);
+    }
+    report.metrics.localeSwitchEnMy = summarize(localeSwitches);
+    assert.deepEqual(localeSession.errors, [], "locale switching should not emit browser runtime errors");
+  } finally {
+    await localeContext.close();
+  }
+
   // Measure offline reload only after confirming the production service worker
   // controls the page and its complete declared core shell is cached.
   const offlineContext = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
@@ -290,6 +316,7 @@ test("collects repeatable app-only browser performance samples", async () => {
   await writeFile("artifacts/performance/browser-baseline.json", `${JSON.stringify(report, null, 2)}\n`);
   assert.equal(report.metrics.appReadyCold.sampleCount, SAMPLES);
   assert.equal(report.metrics.appReadyWarm.sampleCount, SAMPLES);
+  assert.equal(report.metrics.localeSwitchEnMy.sampleCount, SAMPLES);
   assert.equal(report.metrics.offlineReload.sampleCount, SAMPLES);
   assert.equal(report.metrics.homeToCurrencyNavigation.sampleCount, SAMPLES);
   assert.equal(report.metrics.currencyCalculation.sampleCount, SAMPLES);
