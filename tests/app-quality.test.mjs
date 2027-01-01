@@ -590,13 +590,13 @@ test("production site staging includes only runtime files and stamps the verifie
     });
     for (const path of [
       "index.html", "styles.css", "manifest.webmanifest", "sw.js", ".nojekyll",
-      "icons/icon.svg", "previews/pr-66/index.html"
+      "icons/icon.svg"
     ]) {
       assert.ok(existsSync(join(destination, path)), "missing production site path: " + path);
     }
     for (const path of [
       "README.md", "SECURITY.md", "capacitor.config.ts", "package.json",
-      "docs", "tests", "tools"
+      "docs", "tests", "tools", "previews"
     ]) {
       assert.equal(existsSync(join(destination, path)), false, "development-only path staged: " + path);
     }
