@@ -566,3 +566,20 @@ test("calendar feature renders months and calculates date-only differences", asy
     await context.close();
   }
 });
+
+
+test("date and time feature updates local clock, date and timezone", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    await page.locator('[data-go="datetime"]').first().click();
+    await page.waitForFunction(() =>
+      document.querySelector("#localClock").textContent.trim() !== "" &&
+      document.querySelector("#localDate").textContent.trim() !== ""
+    );
+    assert.notEqual((await page.locator("#localTimeZone").textContent()).trim(), "");
+    assert.notEqual((await page.locator("#localClock").textContent()).trim(), "—");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
