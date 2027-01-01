@@ -1,7 +1,7 @@
 # ORBIT — Whole-Product Philosophy & Mobile Preview Standard
 
 **Status:** Founder-directed governing product and development standard  
-**Applies to:** Product strategy, feature scope, UX, learning, brand, illustration and character system (historical scope; removed from the current app), architecture, code, data, tests, and release decisions  
+**Applies to:** Product strategy, feature scope, UX, learning, brand, brand identity, illustration, and visual communication, architecture, code, data, tests, and release decisions  
 **Related:** [Founder’s Mission](PRODUCT_MISSION.md) · [Psychology-Informed Framework](PSYCHOLOGY_INFORMED_PRODUCT_FRAMEWORK.md) · [UX Standard](UX_DESIGN_STANDARD.md) · [Feature Scope & Research Brief](PRODUCT_SCOPE_AND_UX_RESEARCH_BRIEF.md) · [Roadmap](PRODUCT_ROADMAP.md)
 
 ## 0. Foundational human-purpose authority
