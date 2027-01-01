@@ -151,3 +151,52 @@ for (const language of LANGUAGES) {
     }
   });
 }
+
+for (const language of LANGUAGES) {
+  test(`age, calendar and local date/time render in the selected language · ${language}`, async () => {
+    const { context, page, pageErrors } = await startApp(language);
+    try {
+      await page.locator('[data-go="age"]').first().click();
+      await page.locator("#ageBirth").fill("2000-01-01");
+      await page.locator("#ageAsOf").fill("2001-02-03");
+      const age = await page.locator("#ageOutput").textContent();
+      if (language === "hi") {
+        assert.match(age, /1\\s*वर्ष/);
+        assert.match(age, /1\\s*महीने/);
+        assert.match(age, /2\\s*दिन/);
+      } else if (language === "my") {
+        assert.match(age, /1\\s*နှစ်/);
+        assert.match(age, /1\\s*လ/);
+        assert.match(age, /2\\s*ရက်/);
+      } else {
+        assert.match(age, /1\\s*years/);
+        assert.match(age, /1\\s*months/);
+        assert.match(age, /2\\s*days/);
+      }
+
+      await page.locator('[data-go="calendar"]').first().click();
+      await page.locator("#calendarFrom").fill("2027-01-01");
+      await page.locator("#calendarTo").fill("2027-01-11");
+      const difference = await page.locator("#calendarDifferenceOutput").textContent();
+      assert.match(difference, /10/);
+      assert.ok(difference.includes(language === "hi" ? "दिन" : language === "my" ? "ရက်" : "days"),
+        "calendar difference should use the selected language");
+
+      await page.locator('[data-go="datetime"]').first().click();
+      const dateTime = await page.locator("#localDate").textContent();
+      assert.ok(dateTime.trim().length > 0 && dateTime.trim() !== "—");
+      if (language === "hi") {
+        assert.match(dateTime, /[\\u0900-\\u097F]/, "Hindi date should render Devanagari text");
+      } else if (language === "my") {
+        assert.match(dateTime, /[\\u1000-\\u109F]/, "Myanmar date should render Myanmar script");
+      } else {
+        assert.match(dateTime, /[A-Za-z]/, "English date should render Latin text");
+      }
+      assert.ok((await page.locator("#localClock").textContent()).trim().length > 0);
+      assert.ok((await page.locator("#localTimeZone").textContent()).trim().length > 0);
+      assert.deepEqual(pageErrors, []);
+    } finally {
+      await context.close();
+    }
+  });
+}
