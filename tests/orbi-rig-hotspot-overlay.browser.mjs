@@ -17,7 +17,8 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
     readFile(MANIFEST_PATH, "utf8")
   ]);
   const manifest = JSON.parse(manifestText);
-  const sourceSha = createHash("sha1").update(source).digest("hex");
+  const gitBlobHeader = Buffer.from("blob " + source.length + "\0", "utf8");
+  const sourceSha = createHash("sha1").update(gitBlobHeader).update(source).digest("hex");
   assert.equal(sourceSha, manifest.source.blob_sha, "source WebP SHA must match the review manifest");
   assert.match(svg, new RegExp('width="' + manifest.source.width + '"'));
   assert.match(svg, new RegExp('height="' + manifest.source.height + '"'));
