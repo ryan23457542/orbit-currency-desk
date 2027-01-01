@@ -140,10 +140,19 @@ test("collects repeatable app-only browser performance samples", async () => {
       }
       const cache = await caches.open(cacheName);
       const cachedUrls = await cache.keys();
+      // Keep this inventory aligned with the production CORE_SHELL list in sw.js.
       const requiredPaths = [
-        "./", "./index.html", "./styles.css", "./src/app.js",
-        "./src/i18n/catalog.mjs", "./src/core/format.mjs",
-        "./src/features/currency/calculation.mjs", "./src/features/currency/ui.mjs"
+        "./", "./index.html", "./styles.css", "./src/onboarding.js", "./src/app.js",
+        "./src/platform/browser/service-worker.mjs",
+        "./src/features/currency/calculation.mjs", "./src/features/currency/ui.mjs",
+        "./src/features/weight/calculation.mjs", "./src/features/weight/ui.mjs",
+        "./src/features/history/ui.mjs", "./src/features/trade/calculation.mjs",
+        "./src/features/trade/ui.mjs", "./src/features/age/calculation.mjs",
+        "./src/features/age/ui.mjs", "./src/features/datetime/ui.mjs",
+        "./src/core/local-date.mjs", "./src/features/calendar/date-math.mjs",
+        "./src/features/calendar/ui.mjs", "./src/core/format.mjs",
+        "./src/core/storage.mjs", "./src/i18n/catalog.mjs",
+        "./manifest.webmanifest", "./icons/icon.svg"
       ];
       const missingPaths = requiredPaths.filter(path =>
         !cachedUrls.some(request => request.url === new URL(path, registration.scope).href)
