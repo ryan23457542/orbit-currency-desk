@@ -1,6 +1,6 @@
 const BUILD_ID="__ORBIT_BUILD_ID__";
 const CACHE="orbit-currency-desk-"+BUILD_ID;
-const CORE_SHELL=["./","./index.html","./styles.css","./src/onboarding.js","./src/app.js","./src/features/currency/calculation.mjs","./src/features/weight/calculation.mjs","./src/features/trade/calculation.mjs","./src/features/age/calculation.mjs","./src/features/age/ui.mjs","./src/features/datetime/ui.mjs","./src/core/local-date.mjs","./src/features/calendar/date-math.mjs","./src/features/calendar/ui.mjs","./src/core/format.mjs","./src/core/storage.mjs","./src/i18n/catalog.mjs","./manifest.webmanifest","./icons/icon.svg"];
+const CORE_SHELL=["./","./index.html","./styles.css","./src/onboarding.js","./src/app.js","./src/features/currency/calculation.mjs","./src/features/weight/calculation.mjs","./src/features/trade/calculation.mjs","./src/features/trade/ui.mjs","./src/features/age/calculation.mjs","./src/features/age/ui.mjs","./src/features/datetime/ui.mjs","./src/core/local-date.mjs","./src/features/calendar/date-math.mjs","./src/features/calendar/ui.mjs","./src/core/format.mjs","./src/core/storage.mjs","./src/i18n/catalog.mjs","./manifest.webmanifest","./icons/icon.svg"];
 const APP_SCOPE=new URL(self.registration.scope);
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
