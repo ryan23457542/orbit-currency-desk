@@ -2,7 +2,7 @@ import { convertByManualRate } from "./features/currency/calculation.mjs";
 import { calculateWeightTotal } from "./features/weight/calculation.mjs";
 import { calculateProfitLoss } from "./features/trade/calculation.mjs";
 import { calculateAgeParts } from "./features/age/calculation.mjs";
-import { calculateDateDifferenceDays } from "./features/calendar/date-math.mjs";
+import { initializeCalendarFeature } from "./features/calendar/ui.mjs";
 import { initializeAgeFeature } from "./features/age/ui.mjs";
 import { localDateInputValue } from "./core/local-date.mjs";
 import { I18N } from "./i18n/catalog.mjs";
@@ -216,6 +216,7 @@ function calcWeight(){
 $("weightCurrency").addEventListener("change",()=>{saveWeightSettings();calcWeight()});$("weightUnit").addEventListener("change",()=>{updateWeightUnitCopy();saveWeightSettings();calcWeight()});
 $("weightReset").onclick=()=>{$("weightUnitPrice").value="";$("weightGrams").value="";$("weightManualRate").value="";saveWeightSettings();calcWeight();$("weightStatus").textContent=tr("weightResetDone")};
 loadWeightSettings();applyLanguage();
+let calendarFeature=null;
 let currentScreen=null;
 function updateLocalDateTime(){
  const now=new Date(),locale=language==="my"?"my-MM":"en-IN";
@@ -224,7 +225,7 @@ function updateLocalDateTime(){
  const parts=new Intl.DateTimeFormat(locale,{timeZoneName:"long"}).formatToParts(now);
  $("localTimeZone").textContent=parts.find(part=>part.type==="timeZoneName")?.value||Intl.DateTimeFormat().resolvedOptions().timeZone||"—";
 }
-function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"){renderCalendar();refreshCalendarDifference()}if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
+function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"&&calendarFeature){calendarFeature.renderCalendar();calendarFeature.refreshCalendarDifference()}if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
 function chooseLanguage(code,returnHome=true){if(!["en","my"].includes(code))return;const previous=currentScreen;language=code;try{writeStoredValue("orbit-language",code);writeStoredValue("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}goScreen(returnHome?"home":(previous||"home"));try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
 window.chooseLanguage=chooseLanguage;
 window.setInterval(()=>{if(currentScreen==="datetime"&&document.visibilityState==="visible")updateLocalDateTime()},1000);
@@ -272,51 +273,7 @@ function csvSafeCell(value){
 }
 $("exportCsv").onclick=()=>{const rows=[["date","from","to","rate","source"],...read().map(x=>[x.date,x.from,x.to,x.rate,x.source])],csv=rows.map(r=>r.map(csvSafeCell).join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="orbit-rate-history.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 initializeAgeFeature({ getElement: $, translate: tr, getLanguage: () => language });
-let calendarViewDate=new Date();
-function renderCalendar(){
- const locale=language==="my"?"my-MM":"en-IN";
- const year=calendarViewDate.getFullYear(),month=calendarViewDate.getMonth();
- $("calendarMonthTitle").textContent=new Intl.DateTimeFormat(locale,{month:"long",year:"numeric"}).format(new Date(year,month,1));
- const weekdays=$("calendarWeekdays"),days=$("calendarDays");
- weekdays.replaceChildren();days.replaceChildren();
- const headerRow=document.createElement("div");headerRow.className="calendar-weekday-row";headerRow.setAttribute("role","row");
- for(let i=0;i<7;i++){
-  const day=new Date(Date.UTC(2024,0,7+i)),cell=document.createElement("div");
-  cell.className="calendar-weekday";cell.setAttribute("role","columnheader");
-  cell.textContent=new Intl.DateTimeFormat(locale,{weekday:"short"}).format(day);headerRow.appendChild(cell);
- }
- weekdays.appendChild(headerRow);
- const offset=new Date(year,month,1).getDay(),count=new Date(year,month+1,0).getDate(),today=localDateInputValue();
- for(let week=0;week<6;week++){
-  const row=document.createElement("div");row.className="calendar-week";row.setAttribute("role","row");
-  for(let dayIndex=0;dayIndex<7;dayIndex++){
-   const i=week*7+dayIndex,cell=document.createElement("div");cell.className="calendar-day";cell.setAttribute("role","cell");
-   const number=i-offset+1;
-   if(number>0&&number<=count){
-    cell.textContent=new Intl.NumberFormat(locale,{useGrouping:false}).format(number);
-    if(year+"-"+String(month+1).padStart(2,"0")+"-"+String(number).padStart(2,"0")===today){cell.classList.add("is-today");cell.setAttribute("aria-current","date")}
-   }else{cell.setAttribute("aria-hidden","true")}
-   row.appendChild(cell);
-  }
-  days.appendChild(row);
- }
-}
-function shiftCalendarMonth(amount){calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+amount,1);renderCalendar()}
-$("calendarPrev").addEventListener("click",()=>shiftCalendarMonth(-1));
-$("calendarNext").addEventListener("click",()=>shiftCalendarMonth(1));
-function refreshCalendarDifference(){
- const from=$("calendarFrom").value,to=$("calendarTo").value;
- if(!from||!to){$("calendarDifferenceOutput").textContent="—";$("calendarDifferenceStatus").textContent=tr("calendarPickBoth");return}
- const days=calculateDateDifferenceDays(from,to);
- if(days===null){$("calendarDifferenceOutput").textContent="—";$("calendarDifferenceStatus").textContent=tr("calendarInvalid");return}
- const locale=language==="my"?"my-MM":"en-IN";
- const formatted=new Intl.NumberFormat(locale).format(days);
- $("calendarDifferenceOutput").textContent=days===1?tr("calendarOneDay"):tr("calendarDays").replace("{days}",formatted);
- $("calendarDifferenceStatus").textContent="";
-}
-$("calendarFrom").addEventListener("input",refreshCalendarDifference);
-$("calendarTo").addEventListener("input",refreshCalendarDifference);
-
+calendarFeature=initializeCalendarFeature({ getElement: $, translate: tr, getLanguage: () => language });
 render();setMode();calcWeight();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>{
  const hadController=!!navigator.serviceWorker.controller;
