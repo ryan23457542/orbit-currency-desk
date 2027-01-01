@@ -3,8 +3,8 @@
 **Audit date:** 2027-01-01  
 **Repository:** `ryan23457542/orbit-currency-desk`  
 **Default branch:** `main`  
-**Main baseline:** `dab2cd058d27e0a675ba42b43b76326d985e42a4`  
-**Status:** PRs #174–#177 are merged. Repository-controlled hardening and repository-level merge/branch settings have been read back and verified on 2027-01-01. PR #177 post-merge `test`, `Analyze JavaScript and TypeScript`, `build`, and `deploy` checks all completed successfully. Main was verified at merge commit `dab2cd058d27e0a675ba42b43b76326d985e42a4`. Remote branch deletion remains unavailable through the current connection.
+**Main baseline:** `0f383b4dc507dfc4bd22728187f368bb2e4105a9`  
+**Status:** PRs #174–#178 are merged. Repository-controlled hardening and repository-level merge/branch settings have been read back and verified on 2027-01-01. PR #178 post-merge `test`, `Analyze JavaScript and TypeScript`, `CodeQL`, `build`, and `deploy` checks all completed successfully. Main was verified at merge commit `0f383b4dc507dfc4bd22728187f368bb2e4105a9`. Remote branch deletion remains unavailable through the current connection.
 
 This document records observable repository state and separates verified facts from settings that could not be inspected. It is not a claim that every GitHub account-level or repository-level setting has been changed.
 
@@ -44,7 +44,7 @@ Repository metadata was re-read after PR #174: squash merging is enabled; merge 
 
 ## 3. Branch inventory and pull-request hygiene
 
-The original audit snapshot contained **165 branch references**. A fresh inventory after PR #177 returned **164 branch references**, including `main`; only `main` is marked protected. Of the 163 non-main branches, a comparison against the closed-PR inventory found 143 whose current branch tip exactly matches the head SHA of a merged PR with the same branch name. One branch (`feat/friendly-universal-mobile-ux`) has a different tip from its merged PR head and was preserved. The remaining 19 branches have no matching merged PR under their current branch name and were preserved for further review.
+The original audit snapshot contained **165 branch references**. A fresh inventory after PR #178 returned **164 branch references**, including `main`; only `main` is marked protected. Of the 163 non-main branches, a comparison against the closed-PR inventory found 143 whose current branch tip exactly matches the head SHA of a merged PR with the same branch name. One branch (`feat/friendly-universal-mobile-ux`) has a different tip from its merged PR head and was preserved. The remaining 19 branches have no matching merged PR under their current branch name and were preserved for further review.
 
 Character System work is no longer in active product scope after PR #170. Draft PRs #166, #167, and #168 were closed with an explanation that the work is superseded. Their remote branch references were not deleted.
 
@@ -55,7 +55,7 @@ The repository currently reports `delete_branch_on_merge=true`. The active rules
 
 ### Follow-up comparison of the 20 preserved branches (2027-01-01)
 
-A further `main`-to-branch comparison was completed after PR #177. These branches remain preserved; ahead/behind counts are relative to the `main` baseline observed during this pass:
+A further `main`-to-branch comparison was completed after PR #177 and recorded by PR #178. These branches remain preserved; ahead/behind counts are relative to the `main` baseline observed during this pass:
 
 | Branch | Ahead | Behind | Evidence / disposition |
 |---|---:|---:|---|
@@ -81,6 +81,22 @@ A further `main`-to-branch comparison was completed after PR #177. These branche
 | `tools/free-character-cutout-workflow` | 18 | 62 | Character cutout notebook, documentation and workflow; preserve. |
 
 These are comparison observations, not deletion approvals. Ahead commits can contain valuable work even when a branch is far behind. Before any deletion, inspect PR references, workflow references, commit ancestry, and whether the change is already represented on `main`. The current GitHub connection exposes no ref-deletion operation; `update_ref` only moves a ref and is not a deletion substitute.
+
+
+### Commit-level reference review (2027-01-01)
+
+The current tips of all 20 preserved branches were inspected through GitHub commit metadata and commit-to-pull-request association lookup:
+
+- `feat/friendly-universal-mobile-ux` ends with `Raise secondary text size for better readability` (`styles.css`), whose parent is the merged PR #37 head. The tip is a one-commit continuation beyond PR #37, so it is not equivalent to the merged head and remains preserved.
+- `character-rig-source-prep` ends at the commit that merged PR #169 (`Enable quality checks for rig-source review PRs (#169)`). Its associated PR lookup identifies PR #169 with this branch as the base branch, confirming this ref was used as an integration/base branch and should not be treated as an ordinary stale feature branch.
+- `fix/manual-rate-reverse-direction` points to the commit used as the head of PR #5 (`feat/ios-native-currency-picker`); the branch name does not match the associated PR head name. This is a historical integration relationship, not proof that the ref is safe to remove.
+- `test/companion-hidden-trigger-recovery` points to a commit associated with merged PR #142 (`test/companion-trigger-recovery-safe-screen`), again with a different PR head branch name. Preserve pending ancestry/reference reconciliation.
+- The other 16 tips returned no associated pull requests through GitHub's commit-to-PR association endpoint. This does not prove that they have no historical PR, workflow, issue, or external references.
+- Recent tip commits on the remaining branches include alpha-mask review documentation, Android workflow test assertions, Dependabot package updates, embedded-learning CI changes, 3D pilot assets and workflow files, character-rig/SAM2 diagnostics, calculator and responsive regression tests, source-boundary workflow integration, SAM2 review material, and character cutout automation. Their branch tips therefore contain distinct subject matter that cannot be safely discarded based on age or ahead/behind counts alone.
+
+The two Dependabot refs each contain a `package.json` bump from Capacitor 6.2.4 to 9.2.1, with no associated PR returned for the current tip. They remain candidates for later dependency-version reconciliation, not automatic deletion. The calculator regression branches and character/SAM2 branches likewise remain preserved until their unique changes are reconciled with current `main`.
+
+The available GitHub tool inventory was searched again for a branch/ref deletion operation. No supported GitHub branch deletion action is exposed. `delete_file` deletes repository files only, and `update_ref` moves a ref; neither is a valid substitute for deleting a remote branch. No historical branch refs were deleted.
 
 ## 4. GitHub Actions and CI/CD
 
@@ -166,6 +182,7 @@ This is a point-in-time record, not a permanent guarantee. Re-run the inventory 
 - [Repository security settings](https://github.com/ryan23457542/orbit-currency-desk/settings/security_analysis)
 - [Current hardening PR #174](https://github.com/ryan23457542/orbit-currency-desk/pull/174)  
 - [Audit refresh PR #175](https://github.com/ryan23457542/orbit-currency-desk/pull/175)  
-- [Latest verified main commit](https://github.com/ryan23457542/orbit-currency-desk/commit/dab2cd058d27e0a675ba42b43b76326d985e42a4)  
+- [Latest verified main commit](https://github.com/ryan23457542/orbit-currency-desk/commit/0f383b4dc507dfc4bd22728187f368bb2e4105a9)  
 - [Audit baseline update PR #176](https://github.com/ryan23457542/orbit-currency-desk/pull/176)  
 - [Post-merge branch audit PR #177](https://github.com/ryan23457542/orbit-currency-desk/pull/177)
+- [Post-PR-177 branch comparison evidence PR #178](https://github.com/ryan23457542/orbit-currency-desk/pull/178)
