@@ -8,9 +8,14 @@ test("Android APK staging includes the shared stylesheet and app runtime files",
  assert.match(workflow,/cp icons\/icon\.svg www\/icons\//);
  assert.match(workflow,/test -s www\/styles\.css/);
  assert.ok(workflow.includes("mkdir -p www/icons www/src"));
- assert.ok(workflow.includes("cp src/onboarding.js src/app.js www/src/"));
+ assert.ok(workflow.includes("cp -R src/. www/src/"));
  assert.ok(workflow.includes("test -s www/src/onboarding.js"));
  assert.ok(workflow.includes("test -s www/src/app.js"));
+ assert.ok(workflow.includes("test -s www/src/features/currency/calculation.mjs"));
+ assert.ok(workflow.includes("test -s www/src/features/weight/calculation.mjs"));
+ assert.ok(workflow.includes("test -s www/src/features/trade/calculation.mjs"));
+ assert.ok(workflow.includes("test -s www/src/features/age/calculation.mjs"));
+ assert.ok(workflow.includes("test -s www/src/features/calendar/date-math.mjs"));
  assert.doesNotMatch(html,/assets\/characters\//);
  assert.doesNotMatch(workflow,/assets\/characters\//);
 });
