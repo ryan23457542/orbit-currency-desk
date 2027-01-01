@@ -47,9 +47,8 @@ export function csvSafeCell(value) {
 export function initializeHistoryFeature({
   getElement,
   translate,
-  getLanguage,
-  formatNumber,
   getLanguage = () => "en",
+  formatNumber,
   getStorage = () => globalThis.localStorage,
   getWindow = () => window,
   getDocument = () => document,
