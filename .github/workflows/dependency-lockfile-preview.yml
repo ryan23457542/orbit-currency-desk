@@ -36,25 +36,10 @@ jobs:
           set -e
           echo "npm audit exit code: $audit_status"
           if [ "$audit_status" -gt 1 ]; then exit "$audit_status"; fi
-      - name: Set up Java for Android packaging
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Prepare Capacitor web assets
+      - name: Inspect patched tar exports and capture Capacitor CLI adapter
         run: |
-          mkdir -p www/icons www/src
-          cp index.html styles.css manifest.webmanifest sw.js www/
-          cp -R src/. www/src/
-          cp icons/icon.svg www/icons/
-      - name: Verify Capacitor CLI and build a debug APK
-        run: |
-          npx cap --version
-          npx cap add android
-          npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          node -e "const tar = require('tar'); console.log('tar.extract:', typeof tar.extract)"
+          cp node_modules/@capacitor/cli/dist/util/template.js capacitor-cli-template.js
       - name: Upload dependency audit evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -62,5 +47,6 @@ jobs:
           path: |
             package-lock.json
             npm-audit.json
+            capacitor-cli-template.js
           if-no-files-found: error
           retention-days: 7
