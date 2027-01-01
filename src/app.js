@@ -12,7 +12,6 @@ import { readStoredJson, writeStoredJson, readStoredValue, writeStoredValue } fr
 const $=id=>document.getElementById(id);
 let language=(()=>{try{const saved=readStoredValue("orbit-language");return ["en","my"].includes(saved)?saved:"en"}catch(error){return "en"}})();
 function tr(key){return I18N[language][key]||I18N.en[key]||key}
-function updateAmountPrompt(){const code=$("from").value;const key=code==="INR"?"amountINRPrompt":code==="MMK"?"amountMMKPrompt":null;if(key){const prompt=tr(key);$("amountLabel").textContent=prompt;$("amount").placeholder=prompt}else{$("amountLabel").textContent=tr("amount");$("amount").placeholder=tr("amountPlaceholder")}}
 function applyLanguage(){
  document.documentElement.lang=language;
  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=tr(el.dataset.i18n)});
