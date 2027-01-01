@@ -140,9 +140,13 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
         (y < 60 && x < 1120) ||
         markers.some((marker) => Math.hypot(x - marker.x, y - marker.y) <= marker.radius + 3);
       let compared = 0;
-      for (let y = 73; y < height; y += 17) {
-        for (let x = 13; x < width; x += 17) {
-          if (excluded(x, y)) continue;
+      let excludedPixels = 0;
+      for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+          if (excluded(x, y)) {
+            excludedPixels += 1;
+            continue;
+          }
           const offset = (y * width + x) * 4;
           for (let channel = 0; channel < 4; channel += 1) {
             if (sourcePixels[offset + channel] !== compositePixels[offset + channel]) {
@@ -152,7 +156,8 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
           compared += 1;
         }
       }
-      return { compared, sourceDimensions: [sourceImage.naturalWidth, sourceImage.naturalHeight],
+      return { compared, excludedPixels, totalPixels: width * height,
+        sourceDimensions: [sourceImage.naturalWidth, sourceImage.naturalHeight],
         compositeDimensions: [svgComposite.naturalWidth, svgComposite.naturalHeight] };
     }, {
       sourcePath: SOURCE_PATH,
@@ -161,7 +166,9 @@ test("Orbi hotspot SVG renders the exact source artwork and matches its review m
       width: manifest.source.width,
       height: manifest.source.height
     });
-    assert.ok(compositeCheck.compared >= 1000, "pixel comparison must cover at least 1,000 unannotated source locations");
+    assert.ok(compositeCheck.compared >= 1_000_000, "pixel comparison must cover at least one million unannotated source pixels");
+    assert.equal(compositeCheck.compared + compositeCheck.excludedPixels, manifest.source.width * manifest.source.height,
+      "every native-canvas pixel must be either compared or explicitly excluded as annotation area");
     assert.deepEqual(compositeCheck.sourceDimensions, [manifest.source.width, manifest.source.height]);
     assert.deepEqual(compositeCheck.compositeDimensions, [manifest.source.width, manifest.source.height]);
  
