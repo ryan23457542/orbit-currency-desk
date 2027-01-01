@@ -66,7 +66,6 @@ export function initializeCurrencyFeature({
   translate,
   getLanguage,
   formatNumber,
-  getLanguage,
   amountWords,
   updateTradeLabels,
   calculateTrade,
