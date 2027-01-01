@@ -75,7 +75,7 @@ The next authoring artifact should be a separate, non-destructive overlay image 
 - source revision SHA printed in the review metadata, not baked into the character artwork;
 - a legend distinguishing visible-source boundary, proposed cut, and unresolved hidden extent.
 
-A reviewer must be able to toggle the overlay off and compare the untouched source underneath. Do not flatten annotations into the source image.
+The technical reviewer must be able to toggle the overlay off and compare the untouched source underneath. Do not flatten annotations into the source image.
 
 ### 6.1 Current hotspot locator
 
@@ -97,7 +97,7 @@ A separate static-integrity pass on 2027-01-01 parsed the JSON manifest and chec
 
 The first native-resolution comparison identified several misplaced pointers. Markers 2, 4, 8, and 9 have been repositioned as approximate inspection targets against the exact source canvas. Marker number labels are aligned to their corresponding circle centers for consistent reading. The source blob SHA and both source dimensions have been re-verified. The four-view sheet has been visually inspected. The SVG composite has now been raster-rendered by Chromium at the exact 1239 × 1270 canvas size; the resulting artifact was retrieved and visually inspected. All nine numbered circles are visible, and the original cyan rim lighting remains present. This closes only the rendered-composite inspection gate. No user technical review or boundary confirmation has been performed. The user is not expected to approve specialist artifacts. The exact visible contour, overlap ownership, and any hidden extent still require native-resolution technical review. Do not derive a cut path, pivot, or pixel mask from the circle centers or radii. If a marker does not land on the intended junction when opened against the exact source, correct the annotation before any boundary authoring.
 
-## 6.2 Marker-by-marker human review worksheet
+## 6.2 Marker-by-marker technical review worksheet
 
 This worksheet turns the nine approximate locator circles into explicit review questions. It does not convert any marker into a boundary or grant approval. Review each junction on the exact front source at native resolution; use the four-view sheet only to understand shape and attachment context. If the visible front contour does not reveal the full attachment, record the hidden extent as unresolved rather than inferring pixels from another view.
 
@@ -115,9 +115,9 @@ This worksheet turns the nine approximate locator circles into explicit review q
 
 ### Required record for each marker
 
-A reviewer should record: (1) exact source SHA and native canvas, (2) whether the intended junction is visibly traceable, (3) the confirmed visible contour only, (4) any hidden/occluded extent as unresolved, (5) whether the four-view reference supports attachment context without supplying front pixels, and (6) a decision of `PENDING`, `BLOCKED — NEEDS ART REVIEW`, or `READY FOR BOUNDARY DRAFT`. The last status permits only a separate boundary draft for further review; it is not rig-source approval.
+The assistant's technical review record must include: (1) exact source SHA and native canvas, (2) whether the intended junction is visibly traceable, (3) the confirmed visible contour only, (4) any hidden/occluded extent as unresolved, (5) whether the four-view reference supports attachment context without supplying front pixels, and (6) a decision of `PENDING`, `BLOCKED — NEEDS ART REVIEW`, or `READY FOR BOUNDARY DRAFT`. The last status permits only a separate boundary draft for further review; it is not rig-source approval.
 
-Do not mark a hotspot accepted merely because its circle is near the expected region. Do not use symmetry to infer the opposite side. Do not infer anatomical contours from the circle center/radius, from the side/back image, or from the appearance of a shaded transition alone.
+The assistant must not mark a hotspot accepted merely because its circle is near the expected region. Do not use symmetry to infer the opposite side. Do not infer anatomical contours from the circle center/radius, from the side/back image, or from the appearance of a shaded transition alone.
 
 
 ### 6.3 Locator status and technical ownership — 2027-01-01
@@ -142,7 +142,7 @@ The assistant owns all specialist inspection, technical validation, regression t
 - [ ] Cyan rim light and all source-visible details are preserved.
 - [ ] Composite of proposed layers reproduces the original source with no unexplained gaps, overlaps, shifts, or color changes.
 - [ ] Reconstructed pixels, if any, are separately marked and not approved implicitly.
-- [ ] Human reviewer records either `ACCEPTED FOR LAYER AUTHORING` or `BLOCKED — NEEDS ART REVIEW`.
+- [ ] Assistant technical review records either `READY FOR BOUNDARY DRAFT` or `BLOCKED — NEEDS ART REVIEW`; no user sign-off is required.
 
 Until these checks pass, this remains a boundary proposal only and must not be imported into a rigging tool as an approved source package.
 
