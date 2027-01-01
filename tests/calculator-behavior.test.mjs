@@ -6,9 +6,33 @@ import { calculateWeightTotal } from "../src/features/weight/calculation.mjs";
 import { calculateProfitLoss } from "../src/features/trade/calculation.mjs";
 import { formatAmountWords, englishNumberWords } from "../src/core/format.mjs";
 import { initializeTradeFeature } from "../src/features/trade/ui.mjs";
+import { initializeWeightFeature } from "../src/features/weight/ui.mjs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
 const tradeUi = readFileSync(new URL("../src/features/trade/ui.mjs", import.meta.url), "utf8");
+
+
+function createWeightNodes() {
+  const ids = [
+    "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
+    "weightINR", "weightMMK", "weightINRWords", "weightMMKWords", "weightStatus",
+    "weightUnit", "weightReset"
+  ];
+  return Object.fromEntries(ids.map(id => [id, {
+    value: "", textContent: "", className: "", hidden: false, open: false,
+    onclick: null, addEventListener() {}, querySelectorAll() { return []; }
+  }]));
+}
+
+function createWeightFeature(nodes, formatNumber = String) {
+  return initializeWeightFeature({
+    getElement: id => nodes[id],
+    translate: key => key,
+    getLanguage: () => "en",
+    formatNumber,
+    amountWords: () => ""
+  });
+}
 
 function extractFunction(name, nextMarker, parameters, returnName) {
   const start = html.indexOf("function " + name + "(");
@@ -18,22 +42,8 @@ function extractFunction(name, nextMarker, parameters, returnName) {
 }
 
 test("weight calculator derives both currencies from its own selected quote and rate", () => {
-  const nodes = Object.fromEntries([
-    "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
-    "weightINR", "weightMMK", "weightINRWords", "weightMMKWords", "weightStatus"
-  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
-  const get = (id) => nodes[id];
-  const convert = (amount, from, to, rateFrom, rateTo, rate) => {
-    if (from === rateFrom && to === rateTo) return amount * rate;
-    if (from === rateTo && to === rateFrom) return amount / rate;
-    return null;
-  };
-  const calcWeight = extractFunction(
-    "calcWeight",
-    '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "calculateWeightTotal", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult"],
-    "calcWeight"
-  )(get, convert, calculateWeightTotal, (n) => String(n), () => "", () => "", (key) => key, "en", () => {});
+  const nodes = createWeightNodes();
+  const calcWeight = createWeightFeature(nodes).calculate;
 
   nodes.weightUnitPrice.value = "1000";
   nodes.weightGrams.value = "2";
@@ -269,24 +279,8 @@ test("profit/loss UI clears stale output when fields are invalid or overflow", (
 });
 
 test("weight UI accepts a zero quote, then clears stale totals on overflow and negative input", () => {
-  const nodes = Object.fromEntries([
-    "weightUnitPrice", "weightGrams", "weightCurrency", "weightManualRate",
-    "weightINR", "weightMMK", "weightINRWords", "weightMMKWords", "weightStatus"
-  ].map((id) => [id, { value: "", textContent: "", addEventListener() {} }]));
-  const get = (id) => nodes[id];
-  const convert = (amount, from, to, rateFrom, rateTo, rate) => {
-    const value = Number(amount), factor = Number(rate);
-    if (!Number.isFinite(value) || !Number.isFinite(factor) || factor <= 0) return null;
-    if (from === rateFrom && to === rateTo) return Number.isFinite(value * factor) ? value * factor : null;
-    if (from === rateTo && to === rateFrom) return Number.isFinite(value / factor) ? value / factor : null;
-    return null;
-  };
-  const calcWeight = extractFunction(
-    "calcWeight",
-    '\n["weightUnitPrice","weightGrams","weightManualRate"]',
-    ["$", "convertByManualRate", "calculateWeightTotal", "fmt", "mmkWords", "amountWords", "tr", "language", "notifyCharacterResult", "hideWeightExplanation"],
-    "calcWeight"
-  )(get, convert, calculateWeightTotal, String, () => "", () => "", (key) => key, "en", () => {}, () => {});
+  const nodes = createWeightNodes();
+  const calcWeight = createWeightFeature(nodes).calculate;
 
   nodes.weightCurrency.value = "INR";
   nodes.weightUnitPrice.value = "0";
