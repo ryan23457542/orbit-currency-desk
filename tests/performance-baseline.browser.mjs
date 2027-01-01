@@ -65,21 +65,25 @@ test("collects repeatable app-only browser performance samples", async () => {
       timezone: "Asia/Kolkata",
       baseUrl: BASE_URL,
       startupBatches: 3,
-      warmupIterationsPerProfile: WARMUPS * 3,
-      measuredIterationsPerProfile: SAMPLES,
-      startupBatchOrder: ["cold,warm", "warm,cold", "cold,warm"],
-      startupCacheProfiles: { cold: "A fresh browser context for every sample in each batch; no context HTTP cache is reused. Three batches, each with five warm-ups and ten measured samples.", warm: "One shared browser context per batch; warm-ups and measured samples share its HTTP cache. Language/onboarding storage keys are cleared between samples. Three batches, each with five warm-ups and ten measured samples." },
+      warmupIterationsPerContextProfile: WARMUPS * 3,
+      measuredIterationsPerContextProfile: SAMPLES,
+      startupContextBatchOrder: ["freshContext,reusedContext", "reusedContext,freshContext", "freshContext,reusedContext"],
+      startupContextProfiles: {
+        freshContext: "A new isolated browser context for every sample. Each context starts without this test's prior service-worker registration or Cache Storage state. Three batches, each with five warm-ups and ten measured samples.",
+        reusedContext: "One browser context is shared within each batch. Service-worker registration and Cache Storage state can persist between samples; app language/onboarding storage keys are cleared. Three batches, each with five warm-ups and ten measured samples."
+      },
+      startupContextLimitations: "These profiles compare browser-context lifecycle and retained origin state, not HTTP-cache hit versus miss. The production service worker fetches online requests with cache: no-store. Both profiles run in the same browser process and do not represent full browser-process, OS, device, or network cold starts.",
       note: "CI lab measurements; not field Core Web Vitals or real-device Android measurements."
     },
     metrics: {},
     observations: { longTasks: [], layoutShifts: [] }
   };
 
-  // Alternate profile order across three batches to reduce fixed order/time drift.
+  // Alternate context-lifecycle profile order across three batches to reduce fixed order/time drift.
   // Each profile receives five warm-ups and ten measured samples per batch.
-  async function collectStartupBatch(reuseHttpCache, measuredSamples) {
+  async function collectStartupBatch(reuseContextState, measuredSamples) {
     const samples = [];
-    const sharedContext = reuseHttpCache
+    const sharedContext = reuseContextState
       ? await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 })
       : null;
     try {
@@ -88,7 +92,7 @@ test("collects repeatable app-only browser performance samples", async () => {
         try {
           const session = await openReadyPage(context);
           if (index >= WARMUPS) samples.push(session.readyMs);
-          if (reuseHttpCache && index === WARMUPS + measuredSamples - 1) {
+          if (reuseContextState && index === WARMUPS + measuredSamples - 1) {
             report.navigationTiming = await session.page.evaluate(() => {
               const entry = performance.getEntriesByType("navigation")[0];
               return entry ? {
@@ -113,16 +117,16 @@ test("collects repeatable app-only browser performance samples", async () => {
     return samples;
   }
 
-  const startupSamples = { cold: [], warm: [] };
-  const startupBatchOrders = [["cold", "warm"], ["warm", "cold"], ["cold", "warm"]];
-  for (const order of startupBatchOrders) {
+  const startupSamples = { freshContext: [], reusedContext: [] };
+  const startupContextBatchOrders = [["freshContext", "reusedContext"], ["reusedContext", "freshContext"], ["freshContext", "reusedContext"]];
+  for (const order of startupContextBatchOrders) {
     for (const profile of order) {
-      const samples = await collectStartupBatch(profile === "warm", SAMPLES / startupBatchOrders.length);
+      const samples = await collectStartupBatch(profile === "reusedContext", SAMPLES / startupContextBatchOrders.length);
       startupSamples[profile].push(...samples);
     }
   }
-  report.metrics.appReadyCold = summarize(startupSamples.cold);
-  report.metrics.appReadyWarm = summarize(startupSamples.warm);
+  report.metrics.appReadyFreshContext = summarize(startupSamples.freshContext);
+  report.metrics.appReadyReusedContext = summarize(startupSamples.reusedContext);
 
   // Measure the real settings-driven language switch for the currently
   // supported runtime locales. Hindi is intentionally excluded until #183
@@ -314,8 +318,8 @@ test("collects repeatable app-only browser performance samples", async () => {
 
   await mkdir("artifacts/performance", { recursive: true });
   await writeFile("artifacts/performance/browser-baseline.json", `${JSON.stringify(report, null, 2)}\n`);
-  assert.equal(report.metrics.appReadyCold.sampleCount, SAMPLES);
-  assert.equal(report.metrics.appReadyWarm.sampleCount, SAMPLES);
+  assert.equal(report.metrics.appReadyFreshContext.sampleCount, SAMPLES);
+  assert.equal(report.metrics.appReadyReusedContext.sampleCount, SAMPLES);
   assert.equal(report.metrics.localeSwitchEnMy.sampleCount, SAMPLES);
   assert.equal(report.metrics.offlineReload.sampleCount, SAMPLES);
   assert.equal(report.metrics.homeToCurrencyNavigation.sampleCount, SAMPLES);
