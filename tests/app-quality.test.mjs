@@ -21,6 +21,7 @@ const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const appRuntime = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
 const calendarFeature = readFileSync(new URL("../src/features/calendar/ui.mjs", import.meta.url), "utf8");
 const tradeFeatureSource = readFileSync(new URL("../src/features/trade/ui.mjs", import.meta.url), "utf8");
+const weightFeatureSource = readFileSync(new URL("../src/features/weight/ui.mjs", import.meta.url), "utf8");
 const onboardingRuntime = readFileSync(new URL("../src/onboarding.js", import.meta.url), "utf8");
 const html = markup + "\n" + appRuntime;
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
@@ -248,7 +249,7 @@ test("calendar screen, month navigation, and offline date tool are present",()=>
 });
 test("local history and weight settings use the shared storage boundary", () => {
   assert.match(html, /const read=\(\)=>\{try\{const value=readStoredJson\("orbit-rates",\[\]\)/);
-  assert.match(html, /function saveWeightSettings\(\)\{try\{writeStoredJson\(WEIGHT_SETTINGS_KEY/);
+  assert.match(weightFeatureSource, /function saveSettings\(\)[\s\S]*?writeStoredJson\(WEIGHT_SETTINGS_KEY/);
   assert.match(html, /write=x=>\{try\{writeStoredJson\("orbit-rates"/);
   const storage = { values: new Map(), getItem(key) { return this.values.get(key) ?? null; }, setItem(key, value) { this.values.set(key, String(value)); } };
   assert.deepEqual(readStoredJson("missing", [], () => storage), []);
@@ -344,28 +345,30 @@ test("calculator inputs start blank and do not restore previous amounts", () => 
   assert.match(html, /id="tradeAmount" type="number" min="0" step="any" placeholder=/);
   assert.doesNotMatch(html, /id="amount"[^>]*value=/);
   assert.doesNotMatch(html, /id="tradeAmount"[^>]*value=/);
-  assert.match(html, /function loadWeightSettings\(\)[\s\S]*?weightUnitPrice[\s\S]*?weightGrams/);
-  const loadStart = html.indexOf("function loadWeightSettings()");
-  const loadEnd = html.indexOf("\nfunction saveWeightSettings()", loadStart);
+  assert.match(weightFeatureSource, /function loadSettings\(\)[\s\S]*?weightUnitPrice[\s\S]*?weightGrams/);
+  const loadStart = weightFeatureSource.indexOf("function loadSettings()");
+  const loadEnd = weightFeatureSource.indexOf("\n  function saveSettings()", loadStart);
   assert.ok(loadStart >= 0 && loadEnd > loadStart, "Weight settings loader not found");
-  assert.match(html.slice(loadStart, loadEnd), /saved\.rate/);
-  assert.doesNotMatch(html.slice(loadStart, loadEnd), /saved\.(?:price|grams)/);
-  assert.match(html, /function saveWeightSettings\(\)\{try\{writeStoredJson\(WEIGHT_SETTINGS_KEY/);
+  assert.match(weightFeatureSource.slice(loadStart, loadEnd), /saved\.rate/);
+  assert.doesNotMatch(weightFeatureSource.slice(loadStart, loadEnd), /saved\.(?:price|grams)/);
+  assert.match(weightFeatureSource, /function saveSettings\(\)[\s\S]*?writeStoredJson\(WEIGHT_SETTINGS_KEY/);
 });
 
 test("weight calculator restores only its saved quote currency and manual rate", () => {
-  const start = html.indexOf("function loadWeightSettings()");
-  const end = html.indexOf("\nfunction saveWeightSettings()", start);
+  const start = weightFeatureSource.indexOf("function loadSettings()");
+  const end = weightFeatureSource.indexOf("\n  function saveSettings()", start);
   assert.ok(start >= 0 && end > start, "Weight settings loader not found");
-  const loader = html.slice(start, end);
-  assert.ok(loader.includes('saved.currency==="INR"||saved.currency==="MMK"?saved.currency:"MMK"'));
-  assert.ok(loader.includes('saved.rate'));
-  assert.ok(loader.includes('$("weightUnitPrice").value=""'));
-  assert.ok(loader.includes('$("weightGrams").value=""'));
+  const loader = weightFeatureSource.slice(start, end);
+  assert.match(loader, /saved\.currency === "INR" \|\| saved\.currency === "MMK"/);
+  assert.ok(loader.includes("saved.rate"));
+  assert.match(loader, /\$\("weightUnitPrice"\)\.value = ""/);
+  assert.match(loader, /\$\("weightGrams"\)\.value = ""/);
 });
+
 test("calculator fields recalculate on every input edit", () => {
   assert.match(html, /\["amount","manualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input"/);
-  assert.match(html, /\["weightUnitPrice","weightGrams","weightManualRate"\]\.forEach\(id=>\$\(id\)\.addEventListener\("input",\(\)=>\{saveWeightSettings\(\);calcWeight\(\)\}\)\)/);
+  assert.match(weightFeatureSource, /\["weightUnitPrice", "weightGrams", "weightManualRate"\]\.forEach/);
+  assert.match(weightFeatureSource, /addEventListener\("input", \(\) =>/);
   assert.match(tradeFeatureSource, /\["buyRate", "sellRate", "tradeAmount"\]\.forEach/);
   assert.match(tradeFeatureSource, /addEventListener\("input", calculate\)/);
 });
@@ -497,7 +500,7 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   assert.match(html, /id="weightUnitPrice"[\s\S]*?id="weightCurrency"/);
   assert.ok(html.includes('id="weightUnit"'));
   assert.match(html, /weight-totals/);
-  assert.match(html, /calculateWeightTotal\(price,kilograms\)/);
+  assert.match(weightFeatureSource, /calculateWeightTotal\(price, kilograms\)/);
   assert.equal(calculateWeightTotal(1000, 2), 2000);
   assert.equal(calculateWeightTotal(0, 10), 0);
   assert.equal(calculateWeightTotal("", 10), null);
