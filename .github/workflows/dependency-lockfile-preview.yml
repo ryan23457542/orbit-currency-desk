@@ -4,6 +4,7 @@ on:
     branches: [refactor/architecture-clean-main]
     paths:
       - "package.json"
+      - "package-lock.json"
       - "patches/**"
       - ".github/workflows/dependency-lockfile-preview.yml"
 permissions:
@@ -37,6 +38,7 @@ jobs:
           set -e
           echo "npm audit exit code: $audit_status"
           if [ "$audit_status" -gt 1 ]; then exit "$audit_status"; fi
+          node -e "const a=require('./npm-audit.json'); const v=a.metadata?.vulnerabilities?.total ?? Object.keys(a.vulnerabilities ?? {}).length; console.log('npm audit vulnerabilities:',v); if(v!==0) process.exit(1);"
       - name: Verify the pinned Capacitor CLI compatibility patch
         run: |
           node -e "const fs = require('node:fs'); const s = fs.readFileSync('node_modules/@capacitor/cli/dist/util/template.js','utf8'); if (!s.includes('const tar_1 = require(\"tar\");') || !s.includes('await tar_1.extract(')) process.exit(1);"
