@@ -468,8 +468,8 @@ test("Myanmar currency names are spelled out in the picker, weight labels and to
   assert.equal(I18N.my.currencyINROption, "🇮🇳 အိန္ဒိယရူပီး (INR)");
   assert.equal(I18N.my.currencyMMKLabel, "🇲🇲 မြန်မာကျပ် · MMK");
   assert.equal(I18N.my.currencyINRLabel, "🇮🇳 အိန္ဒိယရူပီး · INR");
-  assert.match(html, /language==="my"\?" မြန်မာကျပ် \(MMK\)":" MMK"/);
-  assert.match(html, /language==="my"\?" အိန္ဒိယရူပီး \(INR\)":" INR"/);
+  assert.match(weightFeatureSource, /language === "my" \? " မြန်မာကျပ် \(MMK\)" : " MMK"/);
+  assert.match(weightFeatureSource, /language === "my" \? " အိန္ဒိယရူပီး \(INR\)" : " INR"/);
 });
 
 test("responsive styles follow reflow and preserve text sizing", () => {
@@ -517,7 +517,7 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   assert.equal(dictionary.my.weightUnitName_g, "ဂရမ် (g)");
   assert.equal(dictionary.my.weightPriceLabel, "၁ {unit} ရောင်းဈေး");
   assert.equal(dictionary.my.weightAmountLabel, "သင်ချိန်ထားသော {unit} အရေအတွက်");
-  assert.ok(html.includes('unit:$("weightUnit").value'));
+  assert.ok(weightFeatureSource.includes('unit: tr("weightUnitName_" + $("weightUnit").value)'));
 });
 
 test("every visible form control has a persistent accessible name", () => {
