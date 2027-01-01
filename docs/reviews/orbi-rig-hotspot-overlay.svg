@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1239" height="1270" viewBox="0 0 1239 1270">
   <title>Orbi rig boundary review — hotspot markers only</title>
   <desc>Source-coordinate review overlay. Markers identify approximate inspection hotspots, not cut lines or approved boundaries. Toggle the overlay by hiding the annotation group in an SVG editor.</desc>
-  <image x="0" y="0" width="1239" height="1270" xlink:href="../assets/characters/Orbi/Orbi.webp"/>
+  <image x="0" y="0" width="1239" height="1270" xlink:href="../../assets/characters/Orbi/Orbi.webp"/>
   <g id="review-hotspots" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle">
     <g fill="none" stroke="#ffb020" stroke-width="5" stroke-dasharray="10 8">
       <circle cx="620" cy="675" r="31"/>
