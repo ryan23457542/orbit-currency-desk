@@ -14,6 +14,8 @@ import { parseCalendarDate, calculateDateDifferenceDays } from "../src/features/
 import { I18N } from "../src/i18n/catalog.mjs";
 import { formatNumber, formatAmountWords } from "../src/core/format.mjs";
 import { readStoredJson, writeStoredJson, readStoredValue, writeStoredValue } from "../src/core/storage.mjs";
+import { initializeAgeFeature } from "../src/features/age/ui.mjs";
+import { localDateInputValue } from "../src/core/local-date.mjs";
 
 const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const appRuntime = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
@@ -174,25 +176,38 @@ test("saved history is rendered with text nodes, not persisted HTML", () => {
 });
 
 
-test("age calculator uses the device-local date for its initial date and reset", () => {
-  const start = html.indexOf("function localDateInputValue()");
-  const end = html.indexOf("\nfunction refreshAge", start);
-  assert.ok(start >= 0 && end > start, "Local date helper not found");
-  const FixedLocalDate = class {
-    getFullYear() { return 2026; }
-    getMonth() { return 11; }
-    getDate() { return 29; }
-  };
-  const localDate = new Function("Date", html.slice(start, end) + "; return localDateInputValue;")(FixedLocalDate);
-  assert.equal(localDate(), "2026-12-29");
+test("age feature uses the device-local date for initial value, Today and reset", () => {
+  const fixedLocalDate = new Date(2026, 11, 29, 23, 45);
+  const getLocalDateInputValue = () => localDateInputValue(fixedLocalDate);
+  assert.equal(getLocalDateInputValue(), "2026-12-29");
 
-  const ageStart = html.indexOf("function refreshAge");
-  const ageEnd = html.indexOf("\nlet calendarViewDate", ageStart);
-  assert.ok(ageStart >= 0 && ageEnd > ageStart, "Age UI block not found");
-  const ageSource = html.slice(ageStart, ageEnd);
-  assert.equal((ageSource.split('$("ageAsOf").value=localDateInputValue()').length - 1), 3,
-    "Initial date, Today action and reset should all use the device-local date");
-  assert.doesNotMatch(ageSource, /toISOString\(\)/, "Age defaults must not use the UTC date");
+  const node = () => ({ value: "", textContent: "", listeners: {}, addEventListener(type, callback) { this.listeners[type] = callback; } });
+  const nodes = {
+    ageBirth: node(),
+    ageAsOf: node(),
+    ageOutput: node(),
+    ageStatus: node(),
+    ageToday: { onclick: null },
+    ageReset: { onclick: null }
+  };
+  const refreshAge = initializeAgeFeature({
+    getElement: (id) => nodes[id],
+    translate: (key) => key,
+    getLanguage: () => "en",
+    getLocalDateInputValue
+  });
+
+  assert.equal(nodes.ageAsOf.value, "2026-12-29");
+  nodes.ageBirth.value = "2000-01-01";
+  nodes.ageBirth.listeners.input();
+  assert.match(nodes.ageOutput.textContent, /years/);
+  nodes.ageToday.onclick();
+  assert.equal(nodes.ageAsOf.value, "2026-12-29");
+  nodes.ageReset.onclick();
+  assert.equal(nodes.ageBirth.value, "");
+  assert.equal(nodes.ageAsOf.value, "2026-12-29");
+  assert.equal(nodes.ageStatus.textContent, "ageInvalid");
+  assert.equal(typeof refreshAge, "function");
 });
 
 test("age calculator handles month boundaries and rejects future birth dates", () => {
@@ -245,7 +260,7 @@ test("local history and weight settings use the shared storage boundary", () => 
 });
 
 test("service worker caches all first-party modules and only removes ORBIT caches", () => {
-  for (const path of ["./src/features/currency/calculation.mjs", "./src/features/weight/calculation.mjs", "./src/features/trade/calculation.mjs", "./src/features/age/calculation.mjs", "./src/features/calendar/date-math.mjs", "./src/core/format.mjs", "./src/core/storage.mjs", "./src/i18n/catalog.mjs"]) assert.ok(serviceWorker.includes(path), "offline shell missing " + path);
+  for (const path of ["./src/features/currency/calculation.mjs", "./src/features/weight/calculation.mjs", "./src/features/trade/calculation.mjs", "./src/features/age/calculation.mjs", "./src/features/calendar/date-math.mjs", "./src/features/age/ui.mjs", "./src/core/local-date.mjs", "./src/core/format.mjs", "./src/core/storage.mjs", "./src/i18n/catalog.mjs"]) assert.ok(serviceWorker.includes(path), "offline shell missing " + path);
   assert.match(serviceWorker, /key\.startsWith\("orbit-currency-desk-"\)/);
   assert.match(serviceWorker, /url\.origin!==APP_SCOPE\.origin\|\|!url\.pathname\.startsWith\(APP_SCOPE\.pathname\)/);
   assert.match(serviceWorker, /request\.mode==="navigate"/);
@@ -591,7 +606,7 @@ test("production site staging includes only runtime files and stamps the verifie
       "icons/icon.svg", "src/onboarding.js", "src/app.js",
       "src/features/currency/calculation.mjs", "src/features/weight/calculation.mjs",
       "src/features/trade/calculation.mjs", "src/features/age/calculation.mjs",
-      "src/features/calendar/date-math.mjs", "src/core/format.mjs", "src/core/storage.mjs", "src/i18n/catalog.mjs"
+      "src/features/calendar/date-math.mjs", "src/features/age/ui.mjs", "src/core/local-date.mjs", "src/core/format.mjs", "src/core/storage.mjs", "src/i18n/catalog.mjs"
     ]) {
       assert.ok(existsSync(join(destination, path)), "missing production site path: " + path);
     }
