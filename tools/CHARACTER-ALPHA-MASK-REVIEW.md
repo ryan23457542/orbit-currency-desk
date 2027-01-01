@@ -41,3 +41,7 @@ write inside `assets/characters`.
 ```bash
 python3 tests/test_character_alpha_extraction.py
 ```
+
+## Human approval gate
+
+Use [`CHARACTER-ALPHA-HUMAN-REVIEW-CHECKLIST.md`](CHARACTER-ALPHA-HUMAN-REVIEW-CHECKLIST.md) to review each character independently at native resolution. It records the rim-light and detached-detail invariants (including Nora's four stars), requires explicit evidence, and keeps visual acceptance separate from production approval.
