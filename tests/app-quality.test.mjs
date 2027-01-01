@@ -11,6 +11,9 @@ import { calculateWeightTotal } from "../src/features/weight/calculation.mjs";
 import { calculateProfitLoss } from "../src/features/trade/calculation.mjs";
 import { calculateAgeParts } from "../src/features/age/calculation.mjs";
 import { parseCalendarDate, calculateDateDifferenceDays } from "../src/features/calendar/date-math.mjs";
+import { I18N } from "../src/i18n/catalog.mjs";
+import { formatNumber } from "../src/core/format.mjs";
+import { readStoredJson, writeStoredJson, readStoredValue, writeStoredValue } from "../src/core/storage.mjs";
 
 const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const appRuntime = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
@@ -93,10 +96,7 @@ test("Myanmar number words are not shown in other language modes", () => {
 });
 
 test("every visible translation key exists in English and Myanmar", () => {
-  const start = html.indexOf("const I18N=") + 11;
-  const end = html.indexOf(";\nconst $=", start);
-  assert.ok(start >= 11 && end > start, "Translation dictionary not found");
-  const dictionary = JSON.parse(html.slice(start, end));
+  const dictionary = I18N;
   const keys = [
     ...[...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]),
     ...[...html.matchAll(/data-i18n-placeholder="([^"]+)"/g)].map((m) => m[1]),
@@ -233,10 +233,19 @@ test("calendar screen, month navigation, and offline date tool are present",()=>
  assert.match(html,/function refreshCalendarDifference\(\)/);
  assert.match(html,/data-go="calendar"/);
 });
-test("local history and weight settings tolerate unavailable storage", () => {
-  assert.match(html, /const read=\(\)=>\{try\{const value=JSON\.parse\(localStorage\.getItem\("orbit-rates"\)/);
-  assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem/);
-  assert.match(html, /write=x=>\{try\{localStorage\.setItem\("orbit-rates"/);
+test("local history and weight settings use the shared storage boundary", () => {
+  assert.match(html, /const read=\(\)=>\{try\{const value=readStoredJson\("orbit-rates",\[\]\)/);
+  assert.match(html, /function saveWeightSettings\(\)\{try\{writeStoredJson\(WEIGHT_SETTINGS_KEY/);
+  assert.match(html, /write=x=>\{try\{writeStoredJson\("orbit-rates"/);
+  const storage = { values: new Map(), getItem(key) { return this.values.get(key) ?? null; }, setItem(key, value) { this.values.set(key, String(value)); } };
+  assert.deepEqual(readStoredJson("missing", [], () => storage), []);
+  writeStoredJson("settings", { unit: "kg" }, () => storage);
+  assert.deepEqual(readStoredJson("settings", {}, () => storage), { unit: "kg" });
+  assert.equal(readStoredValue("settings", () => storage), "{\"unit\":\"kg\"}");
+  writeStoredValue("language", "my", () => storage);
+  assert.equal(readStoredValue("language", () => storage), "my");
+  assert.throws(() => readStoredJson("bad", {}, () => ({ getItem: () => "{" })));
+  assert.throws(() => writeStoredValue("blocked", "x", () => ({ setItem() { throw new Error("blocked"); } })));
 });
 
 test("service worker only removes ORBIT caches and scopes cached requests", () => {
@@ -327,7 +336,7 @@ test("calculator inputs start blank and do not restore previous amounts", () => 
   assert.ok(loadStart >= 0 && loadEnd > loadStart, "Weight settings loader not found");
   assert.match(html.slice(loadStart, loadEnd), /saved\.rate/);
   assert.doesNotMatch(html.slice(loadStart, loadEnd), /saved\.(?:price|grams)/);
-  assert.match(html, /function saveWeightSettings\(\)\{try\{localStorage\.setItem\(WEIGHT_SETTINGS_KEY/);
+  assert.match(html, /function saveWeightSettings\(\)\{try\{writeStoredJson\(WEIGHT_SETTINGS_KEY/);
 });
 
 test("weight calculator restores only its saved quote currency and manual rate", () => {
@@ -394,9 +403,7 @@ test("calculator inputs explain exactly what users should enter in each language
 
 
 test("currency amount prompt follows the selected source currency", () => {
-  const dictionaryStart = html.indexOf("const I18N=") + 11;
-  const dictionaryEnd = html.indexOf(";\nconst $=", dictionaryStart);
-  const dictionary = JSON.parse(html.slice(dictionaryStart, dictionaryEnd));
+  const dictionary = I18N;
   const start = html.indexOf("function updateAmountPrompt()");
   const end = html.indexOf("\nfunction applyLanguage()", start);
   assert.ok(start >= 0 && end > start, "Contextual amount prompt helper not found");
@@ -409,16 +416,13 @@ test("currency amount prompt follows the selected source currency", () => {
     (id) => nodes[id],
     (key) => dictionary.my[key]
   );
-
   update();
   assert.equal(nodes.amountLabel.textContent, "ရူပီးငွေပမာဏ ထည့်ပါ");
   assert.equal(nodes.amount.placeholder, "ရူပီးငွေပမာဏ ထည့်ပါ");
-
   nodes.from.value = "MMK";
   update();
   assert.equal(nodes.amountLabel.textContent, "မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ");
   assert.equal(nodes.amount.placeholder, "မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ");
-
   nodes.from.value = "USD";
   update();
   assert.equal(nodes.amountLabel.textContent, dictionary.my.amount);
@@ -442,10 +446,10 @@ test("currency pair stays side-by-side and uses a clear two-way horizontal swap 
 test("Myanmar currency names are spelled out in the picker, weight labels and totals", () => {
   assert.match(html, /if\(language==="my"&&code==="MMK"\)return "မြန်မာကျပ်"/);
   assert.match(html, /if\(language==="my"&&code==="INR"\)return "အိန္ဒိယရူပီး"/);
-  assert.match(html, /"currencyMMKOption":"🇲🇲 မြန်မာကျပ် \(MMK\)"/);
-  assert.match(html, /"currencyINROption":"🇮🇳 အိန္ဒိယရူပီး \(INR\)"/);
-  assert.match(html, /"currencyMMKLabel":"🇲🇲 မြန်မာကျပ် · MMK"/);
-  assert.match(html, /"currencyINRLabel":"🇮🇳 အိန္ဒိယရူပီး · INR"/);
+  assert.equal(I18N.my.currencyMMKOption, "🇲🇲 မြန်မာကျပ် (MMK)");
+  assert.equal(I18N.my.currencyINROption, "🇮🇳 အိန္ဒိယရူပီး (INR)");
+  assert.equal(I18N.my.currencyMMKLabel, "🇲🇲 မြန်မာကျပ် · MMK");
+  assert.equal(I18N.my.currencyINRLabel, "🇮🇳 အိန္ဒိယရူပီး · INR");
   assert.match(html, /language==="my"\?" မြန်မာကျပ် \(MMK\)":" MMK"/);
   assert.match(html, /language==="my"\?" အိန္ဒိယရူပီး \(INR\)":" INR"/);
 });
@@ -463,22 +467,19 @@ test("responsive styles follow reflow and preserve text sizing", () => {
   assert.ok(fontSizes.every((value) => !value.includes("px")), "Typography should use scalable units, not fixed px sizes.");
 });
 test("Myanmar copy uses short everyday wording and preserves thousand pronunciation", () => {
-  const start = html.indexOf("const I18N=") + 11;
-  const end = html.indexOf(";\nconst $=", start);
-  const dictionary = JSON.parse(html.slice(start, end));
+  const dictionary = I18N;
   assert.equal(dictionary.my.weightCalc, "အလေးချိန်နဲ့ ဈေးတွက်ရန်");
   assert.equal(dictionary.my.homeConverterSub, "ယနေ့ပေါက်ဈေးနှင့်တွက်ကြည့်ရန်");
   assert.equal(dictionary.my.homeWeightSub, "ဥပမာ-ကီလိုဘယ်လောက်မှာ ဘယ်လောက်ရှိသလဲ");
   assert.equal(dictionary.my.converterIntro, "သင်တွက်ချင်သည့် ငွေပမာဏကို ပထမအကွက်တွင်ထည့်ပါ။ ငွေပမာဏထည့်လိုက်တာနဲ့ ရလဒ်ကို အလိုအလျောက်တွက်ပေးပါမယ်။");
   assert.equal(dictionary.my.rateEnterAmount, "တွက်ဖို့ ငွေပမာဏ ထည့်ပါ။");
+  assert.equal(I18N.my.weightUnitName_viss, "ပိဿာ");
   assert.match(html, /thousand:"သောင်ဇန်"/);
   assert.doesNotMatch(html, /thousand:"သောင်ဇန့်"/);
 });
 
 test("weight calculator uses kilogram pricing, an inline flag selector and side-by-side totals", () => {
-  const dictionaryStart = html.indexOf("const I18N=") + 11;
-  const dictionaryEnd = html.indexOf(";\nconst $=", dictionaryStart);
-  const dictionary = JSON.parse(html.slice(dictionaryStart, dictionaryEnd));
+  const dictionary = I18N;
   assert.match(html, /id="weightUnitPrice"[\s\S]*?id="weightCurrency"/);
   assert.ok(html.includes('id="weightUnit"'));
   assert.match(html, /weight-totals/);
@@ -489,19 +490,17 @@ test("weight calculator uses kilogram pricing, an inline flag selector and side-
   assert.equal(calculateWeightTotal(100, ""), null);
   assert.equal(calculateWeightTotal(-1, 2), null);
   assert.equal(calculateWeightTotal(1e308, 1e308), null);
-  assert.match(html, /"unitPriceInput":"၁ ကီလိုရောင်းဈေး"/);
-  assert.match(html, /"weightOwnRateLabel":"၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ"/);
+  assert.equal(dictionary.my.unitPriceInput, "၁ ကီလိုရောင်းဈေး");
+  assert.equal(dictionary.my.weightOwnRateLabel, "၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ");
   const weightStart = html.indexOf('<section class="screen" id="screen-weight">');
   const weightEnd = html.indexOf('<section class="screen" id="screen-trade">', weightStart);
   const weightMarkup = html.slice(weightStart, weightEnd);
   assert.doesNotMatch(weightMarkup, /၁ ဂရမ်|ဂရမ်ဖြင့်|ပေါက်ဈေးမပြောင်းပါ/);
-  assert.ok(html.includes('"weightUnitName_g":"ဂရမ် (g)"'));
-  assert.ok(html.includes('"weightPriceLabel":"၁ {unit} ရောင်းဈေး"'));
-  assert.ok(html.includes('"weightAmountLabel":"သင်ချိန်ထားသော {unit} အရေအတွက်"'));
-  assert.ok(html.includes('unit:$("weightUnit").value'));
-
+  assert.equal(dictionary.my.weightUnitName_g, "ဂရမ် (g)");
+  assert.equal(dictionary.my.weightPriceLabel, "၁ {unit} ရောင်းဈေး");
+  assert.equal(dictionary.my.weightAmountLabel, "သင်ချိန်ထားသော {unit} အရေအတွက်");
+  assert.ok(html.includes('unit:$("#weightUnit").value'));
 });
-
 
 test("every visible form control has a persistent accessible name", () => {
   const labels = new Set([...html.matchAll(/<label\\b[^>]*\\bfor="([^"]+)"/gi)].map(match => match[1]));
