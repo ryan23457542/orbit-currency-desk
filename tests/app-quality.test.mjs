@@ -21,6 +21,7 @@ import { initializeCurrencyFeature, applyCurrencyAmountPrompt } from "../src/fea
 
 const markup = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const appRuntime = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
+const serviceWorkerRuntime = readFileSync(new URL("../src/platform/browser/service-worker.mjs", import.meta.url), "utf8");
 const calendarFeature = readFileSync(new URL("../src/features/calendar/ui.mjs", import.meta.url), "utf8");
 const tradeFeatureSource = readFileSync(new URL("../src/features/trade/ui.mjs", import.meta.url), "utf8");
 const weightFeatureSource = readFileSync(new URL("../src/features/weight/ui.mjs", import.meta.url), "utf8");
@@ -322,12 +323,13 @@ test("production Pages deployment waits for successful main CI and stamps the ve
 });
 
 test("open browser tabs check for updates and reload when a new worker takes control", () => {
-  assert.match(html, /navigator\.serviceWorker\.register\("\.\/sw\.js",\{updateViaCache:"none"\}\)/);
-  assert.match(html, /window\.setInterval\(\(\)=>\{/);
-  assert.match(html, /checkForUpdate\(\)/);
-  assert.match(html, /document\.addEventListener\("visibilitychange"/);
-  assert.match(html, /navigator\.serviceWorker\.addEventListener\("controllerchange"/);
-  assert.match(html, /window\.location\.reload\(\)/);
+  assert.match(appRuntime, /registerServiceWorker\(\)/);
+  assert.match(serviceWorkerRuntime, /navigatorRef\.serviceWorker\.register\("\.\/sw\.js", \{ updateViaCache: "none" \}\)/);
+  assert.match(serviceWorkerRuntime, /windowRef\.setInterval/);
+  assert.match(serviceWorkerRuntime, /checkForUpdate\(\)/);
+  assert.match(serviceWorkerRuntime, /documentRef\.addEventListener\("visibilitychange"/);
+  assert.match(serviceWorkerRuntime, /navigatorRef\.serviceWorker\.addEventListener\("controllerchange"/);
+  assert.match(serviceWorkerRuntime, /windowRef\.location\.reload\(\)/);
 });
 
 
@@ -595,7 +597,7 @@ test("production site staging includes only runtime files and stamps the verifie
     });
     for (const path of [
       "index.html", "styles.css", "manifest.webmanifest", "sw.js", ".nojekyll",
-      "icons/icon.svg", "src/onboarding.js", "src/app.js",
+      "icons/icon.svg", "src/onboarding.js", "src/app.js", "src/platform/browser/service-worker.mjs",
       "src/features/currency/calculation.mjs", "src/features/currency/ui.mjs", "src/features/weight/calculation.mjs",
       "src/features/trade/calculation.mjs", "src/features/age/calculation.mjs",
       "src/features/calendar/date-math.mjs", "src/features/calendar/ui.mjs", "src/features/age/ui.mjs", "src/features/datetime/ui.mjs", "src/features/trade/ui.mjs", "src/features/weight/ui.mjs", "src/features/history/ui.mjs", "src/core/local-date.mjs", "src/core/format.mjs", "src/core/storage.mjs", "src/i18n/catalog.mjs"
