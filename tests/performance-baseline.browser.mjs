@@ -73,6 +73,14 @@ test("collects repeatable app-only browser performance samples", async () => {
         reusedContext: "One browser context is shared within each batch. Service-worker registration and Cache Storage state can persist between samples; app language/onboarding storage keys are cleared. Three batches, each with five warm-ups and ten measured samples."
       },
       startupContextLimitations: "These profiles compare browser-context lifecycle and retained origin state, not HTTP-cache hit versus miss. The production service worker fetches online requests with cache: no-store. Both profiles run in the same browser process and do not represent full browser-process, OS, device, or network cold starts.",
+      measurementSemantics: {
+        startup: "Node-runner wall-clock from before page.goto() until #appShell.ready is observed; includes navigation, onboarding language selection, Playwright command/transport overhead, and selector waiting.",
+        navigation: "Node-runner wall-clock around the Playwright click command and active-screen selector wait; includes automation/transport overhead.",
+        calculations: "Node-runner wall-clock around Playwright fill/selectOption commands and result-text wait conditions; includes automation/transport overhead.",
+        localeSwitch: "Node-runner wall-clock around Settings toggle/select commands and document-language/settings-screen wait; includes automation/transport overhead.",
+        offlineReload: "Node-runner wall-clock around page.reload() and #appShell.ready wait while the browser context is offline; includes automation/transport overhead.",
+        interpretation: "These are repeatable Playwright-observed end-to-end lab timings, not isolated browser-main-thread execution times, physical touch-to-paint latency, Event Timing/INP, or real-device measurements."
+      },
       note: "CI lab measurements; not field Core Web Vitals or real-device Android measurements."
     },
     metrics: {},
