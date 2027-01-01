@@ -8,6 +8,7 @@ import { formatAmountWords, englishNumberWords } from "../src/core/format.mjs";
 import { initializeTradeFeature } from "../src/features/trade/ui.mjs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
+const tradeUi = readFileSync(new URL("../src/features/trade/ui.mjs", import.meta.url), "utf8");
 
 function extractFunction(name, nextMarker, parameters, returnName) {
   const start = html.indexOf("function " + name + "(");
@@ -342,7 +343,7 @@ test("foreign currency amount words are wired to converter, weight and profit/lo
   assert.ok(html.includes('id="weightINRWords"'));
   assert.ok(html.includes('$("weightINRWords").textContent=inr===null?"":amountWords(inr,"INR")'));
   assert.ok(html.includes('id="plWords"'));
-  assert.ok(html.includes('$("plWords").textContent=amountWords(result.profit,to)'));
+  assert.match(tradeUi, /\$\("plWords"\)\.textContent\s*=\s*amountWords\(result\.profit,\s*to\)/);
 });
 
 test("weight total is calculated from a per-kilogram price and kilogram quantity", () => {
