@@ -11,7 +11,7 @@ export function initializeDateTimeFeature({
 
   function updateLocalDateTime() {
     const now = new Date();
-    const locale = getLanguage() === "my" ? "my-MM" : "en-IN";
+    const locale = getLanguage() === "my" ? "my-MM" : getLanguage() === "hi" ? "hi-IN" : "en-IN";
     $("localClock").textContent = new Intl.DateTimeFormat(locale, {
       hour: "2-digit",
       minute: "2-digit",
