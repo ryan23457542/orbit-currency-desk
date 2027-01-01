@@ -64,17 +64,12 @@ input:focus,select:focus{border-color:#138777;outline:3px solid rgba(8,127,112,.
 .home-hero{display:flex;align-items:center;gap:12px;margin-bottom:13px;padding:17px;border:1px solid #d7ebe3;border-radius:20px;background:linear-gradient(125deg,#e7f5ef,#f5faf7)}
 .home-hero>div:first-child{flex:1;min-width:0}
 .home-hero h2{margin:0 0 4px;color:#164a47;font-size:1.25rem;line-height:1.3}
-  .home-character{flex:0 0 3.25rem;width:3.25rem;height:3.25rem}
-.home-character img{display:block;width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(25,70,60,.16))}
 .home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .home-action{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;min-height:91px;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);text-align:left;box-shadow:0 4px 14px rgba(23,56,55,.035);transition:transform .14s,border-color .14s}
 .home-action>span{display:grid;place-items:center;width:32px;height:32px;margin-bottom:7px;border-radius:11px;background:var(--accent-soft);font-size:1.1875rem}
 .home-action strong{font-size:0.875rem;line-height:1.3}
 .home-action small{margin-top:3px;font-size:0.75rem;line-height:1.4}
 .settings-card{margin-top:11px;padding:13px;border:1px solid var(--line);border-radius:15px;background:#fbfcfc}
-.character-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px}
-.character-gallery-item{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:#536970;text-align:center;font-size:.75rem;font-weight:650}
-.character-gallery-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eaf5f0 75%);box-shadow:0 5px 12px rgba(25,90,76,.10),inset 0 1px 2px rgba(255,255,255,.95);overflow:visible}.character-gallery-image{display:block;width:49px;height:49px;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(25,70,60,.16))}
 .currency-pair{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"from swap to";gap:8px;align-items:end;margin-top:10px}.currency-pair>.currency-field:first-child{grid-area:from}.currency-pair>.swap-button{grid-area:swap}.currency-pair>.currency-field:last-child{grid-area:to}
 .currency-field{min-width:0}
 .currency-field label{margin:5px 0 6px}
@@ -228,9 +223,6 @@ label{font-size:.875rem;line-height:1.45}
   overflow-wrap:anywhere;
   word-break:normal;
 }
-.character-gallery{
-  grid-template-columns:repeat(auto-fit,minmax(5rem,1fr));
-}
 .currency-name{
   white-space:normal;
   overflow:visible;
@@ -318,7 +310,6 @@ table{min-width:32rem}
 }
 @media(max-width:24rem){
   .home-hero{align-items:flex-start}
-.home-character{display:grid;place-items:center;flex:0 0 70px;width:70px;height:70px;border-radius:23px;background:radial-gradient(circle at 35% 25%,#fff 0%,#eef8f3 78%);box-shadow:0 5px 15px rgba(8,127,112,.1)}.home-character img{width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(25,70,60,.16))}
   .app-nav{width:calc(100% - 1rem);padding:.3rem;gap:.1rem}
   .nav-item{padding:.35rem .1rem}
 }
@@ -345,45 +336,6 @@ table{min-width:32rem}
 .weight-unit-picker{margin:10px 0;text-align:left}
 .weight-unit-picker label{display:block;margin-bottom:6px;font-weight:650}
 .weight-unit-picker select{width:100%;min-height:44px}
-/* Legacy in-flow character dock is hidden; keep its artwork static if exposed. */
-.character-dock{margin:0 0 14px;min-width:0;position:relative;z-index:2}
-.character-message{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 13px;border:1px solid #d9eae3;border-radius:19px;background:linear-gradient(135deg,rgba(255,255,255,.98) 0%,rgba(239,249,244,.98) 100%);box-shadow:0 11px 25px rgba(22,66,57,.09),inset 0 1px 0 rgba(255,255,255,.95);overflow:visible}
-.character-avatar-wrap{display:grid;place-items:center;position:relative;isolation:isolate;flex:0 0 72px;width:72px;height:100px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
-.character-avatar-wrap::before{content:"";position:absolute;z-index:-1;left:22%;right:22%;bottom:2px;height:9px;border-radius:50%;background:rgba(23,83,69,.25);filter:blur(7px);transform:translateY(7px) rotateX(65deg)}
-.character-avatar{display:block;width:72px;height:100px;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(25,70,60,.22));transform:translateZ(0)}
-.character-copy{flex:1;min-width:0}
-.character-copy strong{display:block;color:#1b514a;font-size:.8125rem;line-height:1.35}
-.character-copy p{margin:3px 0 0;color:#405d58;font-size:.8125rem;line-height:1.5;overflow-wrap:anywhere}
-.character-close{align-self:flex-start;flex:0 0 36px;width:36px;height:36px;border:0;border-radius:11px;background:#eaf3ef;color:#42635b;font-size:1.25rem}
-.character-reopen{min-height:40px;padding:7px 12px;border:1px solid #cfe5dc;border-radius:13px;background:#eff7f3;color:#17685d;font-size:.8125rem;font-weight:750}
-@media(max-width:360px){.character-message{gap:7px;padding:8px}.character-avatar-wrap{flex-basis:58px;width:58px;height:84px}.character-avatar{width:58px;height:84px}}
-/* Keep a visible, lightweight placeholder when a character asset cannot be loaded. */
-/* Separate, frameless floating companion: full body remains visible and tappable. */
-.virtual-companion{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
-.virtual-companion-trigger{pointer-events:auto;position:absolute;left:calc(100% - 112px);top:calc(100% - 238px);display:grid;place-items:center;width:104px;height:138px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:grab;perspective:700px;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;transition:left 1.15s ease-in-out,top 1.15s ease-in-out}
-.virtual-companion-trigger:not([data-position-ready="true"]){visibility:hidden;transition:none!important}
-.virtual-companion-trigger:active{cursor:grabbing}
-.virtual-companion-trigger[data-dragging="true"]{transition:none;cursor:grabbing}
-.virtual-companion-trigger img{pointer-events:none;position:relative;z-index:2;display:block;width:100px;height:132px;max-width:none;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(22,67,56,.24));transform:translateZ(0);transform-origin:50% 94%;backface-visibility:hidden}
-.virtual-companion-trigger[data-action="listening"] img{animation:orbit-companion-attend .72s cubic-bezier(.2,.75,.25,1) both}
-.virtual-companion-trigger[data-action="thinking"] img{animation:orbit-companion-think 1.05s ease-in-out 1 both}
-.virtual-companion-trigger[data-action="explaining"] img{animation:orbit-companion-explain .9s ease-in-out 1 both}
-.virtual-companion-trigger[data-dragging="true"] img{animation-play-state:paused}
-@keyframes orbit-companion-attend{0%{transform:translate3d(0,0,0) rotate(0) scale(1)}42%{transform:translate3d(0,-5px,0) rotate(-1.4deg) scale(1.025)}100%{transform:translate3d(0,0,0) rotate(0) scale(1)}}
-@keyframes orbit-companion-think{0%,100%{transform:translate3d(0,0,0) rotate(0)}35%{transform:translate3d(1px,-2px,0) rotate(1.1deg)}68%{transform:translate3d(-1px,-1px,0) rotate(-.8deg)}}
-@keyframes orbit-companion-explain{0%,100%{transform:translate3d(0,0,0) rotate(0)}30%{transform:translate3d(0,-3px,0) rotate(-.8deg)}65%{transform:translate3d(0,0,0) rotate(.7deg)}}
-.virtual-companion-card{pointer-events:none}
-.virtual-companion-card-head button{pointer-events:auto}
-.virtual-companion-aura{position:absolute;left:24%;right:24%;bottom:4%;height:9%;border-radius:50%;background:rgba(28,117,92,.22);filter:blur(8px);transform:translateZ(-5px)}
-.virtual-companion-pulse{display:none}
-.virtual-companion-card{pointer-events:none;position:absolute;width:min(270px,calc(100vw - 36px));padding:13px 14px;border:1px solid #cfe6da;border-radius:18px;background:rgba(250,255,252,.98);box-shadow:0 12px 30px rgba(22,66,57,.18);transform-origin:bottom right;animation:virtual-companion-pop .2s ease-out both}
-.virtual-companion-card.hidden{display:none}
-.virtual-companion-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#174f43}
-.virtual-companion-card-head button{width:30px;height:30px;border:0;border-radius:50%;background:#e8f4ee;color:#174f43}
-.virtual-companion-card p{margin:5px 0 0;color:#52655e;line-height:1.55}
-@keyframes virtual-companion-pop{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:420px){.virtual-companion-trigger{width:92px;height:122px}.virtual-companion-trigger img{width:88px;height:116px}}
-@media(prefers-reduced-motion:reduce){.virtual-companion-trigger,.virtual-companion-trigger img{animation:none!important;transition:none!important;will-change:auto}.virtual-companion-card{animation:none}}
 /* Optional, plain-language explanation for the live currency calculation. */
 .calculation-explanation{margin-top:12px;padding:10px 12px;border:1px solid #d9e9e1;border-radius:12px;background:#f7fbf8;color:#294b40}
 .calculation-explanation[hidden]{display:none}
@@ -426,7 +378,6 @@ table{min-width:32rem}
 @media(prefers-reduced-motion:reduce){.home-action{transition:none}}
 /* Myanmar-script reading comfort: give stacked glyphs and wrapped labels more room. */
 html[lang="my"] body{line-height:1.75}
-html[lang="my"] :is(h1,h2,h3,h4,.brand,.home-action strong,.character-copy,.virtual-companion-card){line-height:1.55}
 html[lang="my"] :is(label,.muted,small,.status,.foot,.home-action small,.amount-words,.source-rate,.compare-note,.weight-intro){line-height:1.75}
 html[lang="my"] :is(button,.btn,input,select,.currency-trigger){line-height:1.55}
 html[lang="my"] .home-action{min-height:98px}
@@ -436,19 +387,6 @@ html[lang="my"] :is(.datetime-label,.datetime-zone-label,.datetime-date,.datetim
 html[lang="my"] .calendar-weekday{display:grid;place-items:center;min-height:44px;padding:6px 2px;overflow-wrap:anywhere}
 html[lang="my"] .calendar-month-button{min-height:44px;padding-block:10px;line-height:1.55}
 /* Keep the one-time entrance as a short override, then restore the restrained idle and interaction states above. */
-.virtual-companion-trigger img{
- transform:translateZ(0);
-}
-.virtual-companion-trigger img.companion-enter{
- animation:companion-enter-once .38s cubic-bezier(.2,.75,.25,1) both!important;
-}
-@keyframes companion-enter-once{
- from{opacity:0;transform:translate3d(22px,0,0) scale(.96)}
- to{opacity:1;transform:translate3d(0,0,0) scale(1)}
-}
-@media(max-width:420px){.virtual-companion-card{width:min(220px,calc(100vw - 24px));padding:11px 12px}.virtual-companion-card p{font-size:.9rem;line-height:1.65}}
-@media(max-height:620px){.virtual-companion-trigger{transform:scale(.86);transform-origin:bottom right}.virtual-companion-card{max-height:34vh;overflow:auto}}
-@media(prefers-reduced-motion:reduce){.virtual-companion[data-role] .virtual-companion-trigger img{animation:none!important;transform:none!important}}
 
 /* Essential worked calculations stay visible; extended explanations remain optional. */
 .calculation-summary{margin:10px 0 0;padding:9px 11px;border-left:3px solid #8ab6a3;border-radius:0 8px 8px 0;background:#f4faf7;color:#294b40;font-size:.92rem;line-height:1.6;overflow-wrap:anywhere}

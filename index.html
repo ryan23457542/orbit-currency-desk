@@ -1,26 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f5f8f7"><meta name="description" content="An offline-first everyday utility app for currency, weight, trade, age, calendar and local time."><title>ORBIT Currency Desk</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"></head><body><div class="onboarding" id="onboarding"><div class="welcome-card"><div class="welcome-illustration">👋</div><div class="brand">◈ ORBIT</div><h2 id="welcomeTitle">Welcome to ORBIT · ORBIT မှ ကြိုဆိုပါတယ် · ORBIT में आपका स्वागत है</h2><p id="welcomePrompt">Choose a language · ဘာသာစကားရွေးပါ · भाषा चुनें</p><button type="button" class="language-choice" data-language="en">🇬🇧　English</button><button type="button" class="language-choice" data-language="my">🇲🇲　မြန်မာ</button></div></div><div class="app-shell" id="appShell"><main>
 <header class="top"><div><div class="brand">◈ ORBIT Currency Desk</div><div class="muted" data-i18n="tagline">Public offline-first currency service</div></div><div class="top-tools"><button class="btn" id="languageToggle" type="button" aria-label="Change language">မြန်မာ</button><span class="tag" title="Web release 2.1">ORBIT · v2.1</span></div></header>
-<div class="character-dock" id="characterDock" data-screen="home" data-role="welcome" aria-label="ORBIT character helper">
- <section class="character-message" id="characterMessage" aria-live="polite" aria-atomic="true">
-  <div class="character-avatar-wrap"><img class="character-avatar" id="characterAvatar" src="assets/characters/Orbi/Orbi.webp" alt="" aria-hidden="true" decoding="async"></div>
-  <div class="character-copy"><strong id="characterName">Welcome</strong><p id="characterText">Welcome! What would you like to work on today?</p></div>
-  <button class="character-close" id="characterClose" type="button" aria-label="Close helper">×</button>
- </section>
- <button class="character-reopen hidden" id="characterReopen" type="button">Need help?</button>
-</div>
-<div class="virtual-companion" id="virtualCompanion" data-role="welcome">
- <section class="virtual-companion-card hidden" id="virtualCompanionCard" role="region" aria-labelledby="virtualCompanionName">
-  <div class="virtual-companion-card-head"><strong id="virtualCompanionName">Welcome</strong><button type="button" id="virtualCompanionClose" aria-label="Close" data-i18n-aria="close">×</button></div>
-  <p id="virtualCompanionText">Welcome! What would you like to work on today?</p>
- </section>
- <button class="virtual-companion-trigger" id="virtualCompanionTrigger" type="button" aria-expanded="false" aria-controls="virtualCompanionCard" aria-label="Open ORBIT virtual assistant" data-i18n-aria="virtualAssistantOpen">
-  <span class="virtual-companion-aura" aria-hidden="true"></span>
-  <img id="virtualCompanionAvatar" src="assets/characters/Orbi/Orbi.webp" alt="" aria-hidden="true" decoding="async">
-  <span class="virtual-companion-pulse" aria-hidden="true"></span>
- </button>
-</div>
-<section class="screen active" id="screen-home"><div class="home-hero"><div><h2 id="homeGreeting" data-i18n="homeGreeting">Your everyday money tools</h2><div class="muted" id="homeSubtitle" data-i18n="homeSubtitle">Simple, clear and ready whenever you need.</div></div><div class="home-character"><img src="assets/characters/Orbi/Orbi.webp" alt="Orbi" aria-hidden="true" decoding="async"></div></div><div class="home-tool-groups">
+<section class="screen active" id="screen-home"><div class="home-hero"><div><h2 id="homeGreeting" data-i18n="homeGreeting">Your everyday money tools</h2><div class="muted" id="homeSubtitle" data-i18n="homeSubtitle">Simple, clear and ready whenever you need.</div></div></div><div class="home-tool-groups">
 <section class="home-tool-group" data-tool-group="money" aria-labelledby="homeGroupMoneyHeading"><h3 id="homeGroupMoneyHeading" data-i18n="homeGroupMoney">Money &amp; trade</h3><div class="home-actions">
 <button class="home-action" data-go="converter"><span>💱</span><strong id="homeConverter" data-i18n="homeConverter">Currency converter</strong><small id="homeConverterSub" data-i18n="homeConverterSub">Convert with your own rate</small></button>
 <button class="home-action" data-go="weight"><span>⚖️</span><strong id="homeWeight" data-i18n="homeWeight">Weight calculator</strong><small id="homeWeightSub" data-i18n="homeWeightSub">Calculate a price by grams</small></button>
@@ -37,7 +18,7 @@
 <button class="home-action" data-go="history"><span>🕘</span><strong id="homeHistory" data-i18n="homeHistory">Rate history</strong><small id="homeHistorySub" data-i18n="homeHistorySub">Your saved rates</small></button>
 <button class="home-action" data-go="market"><span>📊</span><strong id="homeMarket" data-i18n="homeMarket">Market references</strong><small id="homeMarketSub" data-i18n="homeMarketSub">Check external sources</small></button>
 </div></section>
-</div><div class="settings-card"><strong>Meet the ORBIT characters</strong><div class="character-gallery"><div class="character-gallery-item"><span class="character-gallery-avatar"><img class="character-gallery-image" src="assets/characters/Orbi/Orbi.webp" alt="Orbi" loading="lazy" decoding="async"></span><span>Orbi</span></div><div class="character-gallery-item"><span class="character-gallery-avatar"><img class="character-gallery-image" src="assets/characters/Milo/Milo.webp" alt="Milo" loading="lazy" decoding="async"></span><span>Milo</span></div><div class="character-gallery-item"><span class="character-gallery-avatar"><img class="character-gallery-image" src="assets/characters/Nora/Nora.webp" alt="Nora" loading="lazy" decoding="async"></span><span>Nora</span></div><div class="character-gallery-item"><span class="character-gallery-avatar"><img class="character-gallery-image" src="assets/characters/Tiko/Tiko.webp" alt="Tiko" loading="lazy" decoding="async"></span><span>Tiko</span></div></div></div></section><div class="grid">
+</div></section><div class="grid">
 <section class="screen" id="screen-converter"><section class="card"><h2 data-i18n="converter">ငွေလဲပေါက်ဈေး သတ်မှတ်ရန်</h2><div class="muted converter-intro" data-i18n="converterIntro">Enter the rate you use. ORBIT will calculate the result for you.</div><div class="currency-pair"><div class="currency-field"><label data-i18n="from">From</label><button type="button" class="currency-trigger" id="fromPicker" aria-haspopup="dialog" aria-expanded="false" aria-label="Choose source currency" data-i18n-aria="chooseFrom"><span class="currency-code">INR</span><span class="currency-name">🇮🇳 Indian Rupee</span><span class="chevron">⌄</span></button><select id="from" aria-hidden="true" tabindex="-1"></select></div><button type="button" class="swap-button" id="swapCurrencies" aria-label="Swap currencies" data-i18n-aria="swapCurrencies" title="Swap From and To"><svg class="swap-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg></button><div class="currency-field"><label data-i18n="to">To</label><button type="button" class="currency-trigger" id="toPicker" aria-haspopup="dialog" aria-expanded="false" aria-label="Choose target currency" data-i18n-aria="chooseTo"><span class="currency-code">MMK</span><span class="currency-name">🇲🇲 Myanmar Kyat</span><span class="chevron">⌄</span></button><select id="to" aria-hidden="true" tabindex="-1"></select></div></div><label id="amountLabel" for="amount" data-i18n="amount">Amount</label><input id="amount" type="number" min="0" step="any" placeholder="Amount to convert" data-i18n-placeholder="amountPlaceholder"><div id="manualBox"><label id="manualRateLabel" for="manualRate">1 From = ? To</label><input id="manualRate" type="number" min="0" step="any" placeholder="Enter today's rate" data-i18n-placeholder="manualRatePlaceholder"></div><div class="result"><small data-i18n="convertedAmount">Converted amount</small><div class="amount-with-words"><div class="amount" id="converted" aria-live="polite">—</div><div class="amount-words" id="convertedWords"></div></div><div class="muted" id="rateLine" data-i18n="rateEnterManual">Enter a valid manual rate to begin</div><p class="calculation-summary" id="currencyCalculationSummary" hidden></p><details class="calculation-explanation" id="currencyExplanation" hidden><summary id="currencyExplanationTitle" data-i18n="currencyWhyTitle">Why this result?</summary><p id="currencyExplanationText"></p></details></div><div class="actions"><button class="btn" id="saveRate" data-i18n="saveRate">Save manual rate</button></div><div class="status" id="rateStatus" aria-live="polite" data-i18n="rateEnterManual">Enter a valid manual rate to begin.</div></section></section>
 <section class="screen" id="screen-weight"><section class="card weight-workspace"><h2 class="weight-heading" data-i18n="weightCalc">အလေးချိန်နဲ့ ဈေးတွက်ရန်</h2><p class="weight-intro" id="weightIntro">၁ ကီလိုရောင်းဈေး၊ ချိန်ထားတဲ့ ကီလိုအရေအတွက်နဲ့ ဒီတွက်စက်အတွက် သီးသန့်ငွေလဲနှုန်းကို ထည့်ပါ။ ဥပမာ - ၁ ကီလိုကို ရူပီး ၁၀၀ နဲ့ ရောင်းတယ်ဆိုရင် ရောင်းဈေးမှာ ၁၀၀ ထည့်ပြီး အောက်မှာ ယနေ့ပေါက်ဈေးကို ထည့်ပါ။</p><div class="weight-unit-picker"><label for="weightUnit" data-i18n="weightUnitPrompt">Choose the weight type</label><select id="weightUnit"><option value="kg">kg</option><option value="g">g</option><option value="lb">lb</option><option value="oz">oz</option><option value="viss">ပိဿာ</option></select></div><div class="weight-manual-rate"><label for="weightManualRate" data-i18n="weightOwnRateLabel">၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ</label><input id="weightManualRate" type="number" min="0" step="any" inputmode="decimal" placeholder="ယနေ့ပေါက်ဈေးထည့်ပါ" data-i18n-placeholder="weightOwnRatePlaceholder"><small data-i18n="weightOwnRateHelp">ဒီငွေလဲနှုန်းကို အလေးချိန်တွက်စက်မှာပဲ သုံးပါတယ်။</small></div><div class="weight-input-group"><label class="weight-grams-label" id="weightUnitPriceLabel" for="weightUnitPrice">၁ ကီလိုရောင်းဈေး</label><div class="weight-price-control"><input id="weightUnitPrice" type="number" min="0" step="any" inputmode="decimal" placeholder="၁ ကီလိုရောင်းဈေးထည့်ပါ" data-i18n-placeholder="weightPricePlaceholder"><select id="weightCurrency" aria-label="Selling price currency" data-i18n-aria="priceCurrency"><option value="MMK">🇲🇲</option><option value="INR">🇮🇳</option></select></div></div><label class="weight-grams-label" id="weightAmountLabel" for="weightGrams">သင်ချိန်ထားသော ကီလိုအရေအတွက်</label><input id="weightGrams" type="number" min="0" step="any" inputmode="decimal" placeholder="သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ" data-i18n-placeholder="weightGramsPlaceholder"><div class="result weight-result"><small data-i18n="calculatedPrice">တွက်ချက်ပြီး စုစုပေါင်း</small><div class="weight-totals"><div class="weight-total-row"><small data-i18n="currencyINRLabel">🇮🇳 အိန္ဒိယရူပီး · INR</small><div class="amount" id="weightINR" aria-live="polite">—</div><div class="amount-words" id="weightINRWords"></div></div><div class="weight-total-row"><small data-i18n="currencyMMKLabel">🇲🇲 မြန်မာကျပ် · MMK</small><div class="amount" id="weightMMK" aria-live="polite">—</div><div class="amount-words" id="weightMMKWords"></div></div></div><div class="status" id="weightStatus" aria-live="polite">ရောင်းဈေး၊ အလေးချိန်နဲ့ ယနေ့ပေါက်ဈေးကို ထည့်ပါ။</div><p class="calculation-summary" id="weightCalculationSummary" hidden></p><details class="calculation-explanation" id="weightExplanation" hidden><summary id="weightExplanationTitle" data-i18n="weightWhyTitle">ဒီရလဒ် ဘယ်လိုရလာတာလဲ</summary><p id="weightExplanationText"></p></details></div><div class="actions"><button class="btn" id="weightReset" data-i18n="reset">ပြန်စရန်</button></div><div class="foot" id="weightHelp">၁ ကီလိုရောင်းဈေးကို ရူပီး ဒါမှမဟုတ် မြန်မာကျပ် တစ်မျိုးတည်းနဲ့ ထည့်ပါ။</div></section></section><section class="screen" id="screen-trade"><section class="card"><h2 data-i18n="plCalc">Buy and sell · Profit or loss</h2><div class="muted" id="tradePairHint"></div><label id="buyRateLabel" for="buyRate" data-i18n="buyRate">Buy price</label><input id="buyRate" type="number" min="0" step="any" placeholder="Buy price per unit" data-i18n-placeholder="tradeBuyPlaceholder"><label id="sellRateLabel" for="sellRate" data-i18n="sellRate">Sell price</label><input id="sellRate" type="number" min="0" step="any" placeholder="Sell price per unit" data-i18n-placeholder="tradeSellPlaceholder"><label id="tradeAmountLabel" for="tradeAmount" data-i18n="baseAmount">Number of units</label><input id="tradeAmount" type="number" min="0" step="any" placeholder="Number of units" data-i18n-placeholder="tradeAmountPlaceholder"><div class="result"><small data-i18n="estimatedPL">Estimated P/L</small><div class="amount" id="plAmount" aria-live="polite">—</div><div class="amount-words" id="plWords"></div><div class="muted" id="plPercent" aria-live="polite">Enter buy and sell rates</div><p class="calculation-summary" id="tradeCalculationSummary" hidden></p><details class="calculation-explanation" id="tradeExplanation" hidden><summary id="tradeExplanationTitle" data-i18n="tradeWhyTitle">Why this result?</summary><p id="tradeExplanationText"></p></details></div><div class="status" id="spreadLine" aria-live="polite">Before fees and taxes.</div></section></section>
 
@@ -71,17 +52,9 @@ document.addEventListener("click",function(event){
   window.orbitPickLanguage(button.getAttribute("data-language"));
 },true);
 </script>
-<script src="./src/characters/core/character-contract.js"></script><script src="./src/characters/orbi/profile.js"></script><script src="./src/characters/milo/profile.js"></script><script src="./src/characters/tiko/profile.js"></script><script src="./src/characters/nora/profile.js"></script><script src="./src/characters/core/character-registry.js"></script><script src="./src/characters/core/character-module-registry.js"></script><script src="./src/adapters/browser/character-screen-adapter.js"></script><script>
-const I18N={"en":{"tagline":"Personal multi-currency rate calculator","weightUnitPrompt":"Choose the weight type","weightUnitName_kg":"kilogram (kg)","weightUnitName_g":"gram (g)","weightUnitName_lb":"pound (lb)","weightUnitName_oz":"ounce (oz)","weightUnitName_viss":"viss","weightIntro":"Choose the weight type. Then enter the selling price for 1 {unit} and the measured quantity in {unit}. ORBIT does not convert between units.","weightPriceLabel":"Selling price for 1 {unit}","weightPricePlaceholder":"Enter selling price for 1 kilogram","weightAmountLabel":"Measured weight ({unit})","weightAmountPlaceholder":"Enter the measured weight in {unit}","weightHelp":"Enter the selling price for 1 kg in one currency. The other currency total is calculated using this calculator's own INR / MMK rate.","weightEnterPrice":"Enter the selling price for 1 kilogram.","weightEnterGrams":"Enter the measured weight in kilograms.","converter":"Manual exchange-rate converter","from":"From","to":"To","amount":"Amount to convert","manualRate":"Today's rate","liveRate":"Live rate (unavailable)","marketRate":"Market / live","manualPrimary":"Primary · manual","marketUnavailable":"Unavailable · verified source not connected","convertedAmount":"Converted amount","getLive":"↻ Check live rate","saveRate":"Save rate","weightCalc":"Weight-based selling price","quoteBasis":"Quote basis (grams)","marketPrice":"Market price","priceCurrency":"Currency","inrGramPrice":"INR price per 1 gram","mmkGramPrice":"MMK price per 1 gram","measuredWeight":"Weight you measured (kilograms)","calculatedPrice":"Calculated total price","reset":"Reset calculator","plCalc":"Buy / Sell & Profit / Loss","buyRate":"Buy rate","sellRate":"Sell rate","baseAmount":"Amount (base currency)","estimatedPL":"Estimated P/L","marketCompare":"Myanmar Market Rate Comparison · USD / MMK","history":"Saved rate history","localStorage":"Stored locally in this browser.","search":"Search","exportCsv":"Export CSV","clearHistory":"Clear history","basisHelp":"Enter your selling price for one gram.","unitPrice":"Selling price per 1 gram","pricePer":"per","quoteRequired":"Enter a valid 1g price and measured weight.","needFx":"Set the Manual INR / MMK rate in the Currency Converter to calculate both currencies.","weightResetDone":"Calculator reset.","manualBasis":"Current exchange-rate basis","unitPriceInput":"Selling price per 1 kilogram","weightGramsPlaceholder":"Enter the measured weight in kilograms","homeGreeting":"Money tools, made simple","homeSubtitle":"Clear answers for everyday calculations.","homeConverter":"Currency converter","homeConverterSub":"Convert with your own rate","homeWeight":"Weight calculator","homeWeightSub":"Calculate a price by grams","homeTrade":"Buy and sell","homeTradeSub":"Estimate profit or loss","homeHistory":"Rate history","homeHistorySub":"Your saved rates","homeMarket":"Market references","homeMarketSub":"Check external sources","settingsTitle":"Settings","languageLabel":"App language","offlineTitle":"Works offline","offlineCopy":"Your calculators and saved history work without internet. Live market information needs a connection.","privacyTitle":"Your information","privacyCopy":"Your rates and history stay on this device.","navHome":"Home","navConverter":"Convert","navWeight":"Weight","navHistory":"History","navSettings":"Settings","converterIntro":"Enter the rate you use. ORBIT will calculate the result for you.","manualRatePlaceholder":"Enter today's rate","amountPlaceholder":"Amount to convert","rateEnterManual":"Enter a valid manual rate to begin.","rateEnterAmount":"Enter an amount to calculate.","rateMissingPair":"A manual rate is not available for this currency pair.","rateSaved":"Your rate has been saved on this device.","rateNoValid":"Enter a valid rate before saving.","ratePairReversed":"Currency direction changed. Your original rate is kept; the calculation is reversed.","ratePairChanged":"New currency pair selected. Enter its manual rate to continue.","reverseDirection":"reverse direction","chooseFrom":"Choose source currency","chooseTo":"Choose target currency","swapCurrencies":"Swap currencies","currencySearchPlaceholder":"Search by currency name or code","noCurrencyFound":"No matching currency found","close":"Close","virtualAssistantOpen":"Open ORBIT virtual assistant","weightNeedFx":"Enter a valid manual INR / MMK rate in the Weight Calculator to show both currencies.","weightInvalid":"Check the price and weight values.","weightCalculatedStatus":"Calculated using your manual rate.","weightWhyTitle":"Why this result?","weightWhyBase":"Total = {price} {currency} per {unit} × {quantity} {unit} = {total} {currency}.","weightWhyNeedFx":"The other currency is not shown until you enter a valid INR / MMK rate.","weightWhyInrToMmk":"Using 1 INR = {rate} MMK: {inr} INR × {rate} = {mmk} MMK.","weightWhyMmkToInr":"Using 1 INR = {rate} MMK: {mmk} MMK ÷ {rate} = {inr} INR.","tradeWhyTitle":"Why this result?","tradeFormulaText":"({sell} − {buy}) × {quantity} = {profit} {currency}","tradeWhyText":"Calculation: ({sell} − {buy}) × {quantity} = {profit} {currency}. Difference per unit: {spread} {currency}. Percentage compared with the buy price: {percent}%. This estimate is before fees and taxes.","tradeBuyPlaceholder":"Purchase price for each unit","tradeSellPlaceholder":"Selling price for each unit","tradeAmountPlaceholder":"Number of units to trade","tradeEnterRates":"Enter valid buy and sell prices.","tradeEnterAmount":"Enter the number of units.","beforeFees":"before fees and taxes","spreadLabel":"Price difference","marketIntro":"View each source separately. Figures are references, not guaranteed counter prices.","sourceUnavailable":"Not connected","sourceNotConnected":"This source does not currently provide a verified public data feed.","sourceOpen":"Open source details","sourceEmbedded":"External widget","sourceHourly":"This source may refresh periodically. Check its page for the latest observation.","marketDisclaimer":"Reference information only. Cash, bank and P2P rates can differ. ORBIT does not execute trades.","sourceBuySell":"Buy / sell information","historyEmpty":"No saved rates yet.","historySearchPlaceholder":"Search currency, pair or source","clearHistoryConfirm":"Delete all saved rate history from this device?","delete":"Delete","date":"Date","pair":"Pair","rate":"Rate","source":"Source","changeLanguage":"Change language","appFooter":"Manual rates and history are stored on this device. External market information requires internet. Rates are for reference only; ORBIT does not exchange money.","currencyMMKOption":"🇲🇲 MMK · Myanmar kyat","currencyINROption":"🇮🇳 INR · Indian rupee","currencyINRLabel":"🇮🇳 India · INR","currencyMMKLabel":"🇲🇲 Myanmar · MMK","rateReady":"Your manual rate is ready. The result updates automatically.","storageUnavailable":"Could not save on this device. Check browser storage settings.","historyStorageError":"Could not update saved history. Check browser storage settings and try again.","weightOwnRateLabel":"Today's exchange rate · 1 INR = ? MMK","weightOwnRatePlaceholder":"Enter today's rate","weightOwnRateHelp":"This rate is used only in the Weight Calculator.","amountINRPrompt":"Enter the amount in Indian rupees","amountMMKPrompt":"Enter the amount in Myanmar kyat","characterHome":"Welcome! What would you like to work on today?","characterConverter":"I’m Calculator Guide. Enter the amount first; the result updates when you add a valid rate.","characterWeight":"Choose a unit, then use that same unit for both price and quantity. ORBIT does not convert units.","characterTrade":"I’m Help, covering for Calculator Guide. Enter buy price, sell price and quantity. This is an estimate before fees and taxes.","characterHistory":"I’m Help. Saved rates stay on this device. Save a rate in the converter to see it here.","characterMarket":"I’m Help. These are reference sources, not guaranteed counter prices.","characterSettings":"I’m Help. Your language choice and saved rates are kept on this device.","characterMore":"Need help?","characterClose":"Close helper","characterWelcome":"Welcome","characterGuide":"Calculator Guide","characterHelp":"Help","characterSuccess":"Done! Your result uses the amount and rate you entered.","characterSuccessName":"Success","currencyWhyTitle":"Why this result?","currencyFormulaNormal":"{amount} {from} × {rate} = {result} {to}","currencyFormulaReverse":"{amount} {from} ÷ {rate} = {result} {to}","currencyWhyNormal":"Converted amount = {amount} {from} × {rate} = {result} {to}. The entered rate means 1 {from} = {rate} {to}.","currencyWhyReverse":"Converted amount = {amount} {from} ÷ {rate} = {result} {to}. The entered rate is the opposite direction: 1 {to} = {rate} {from}.","homeAge":"Age calculator","homeAgeSub":"Your age in years, months and days","ageCalc":"Age calculator","ageBirth":"Date of birth","ageAsOf":"Calculate age on","ageResult":"Your age","ageFuture":"Please choose a date of birth that is not in the future.","ageInvalid":"Please enter both valid dates.","ageToday":"Today","ageWhy":"Age is counted from your date of birth to the selected date.","homeDateTime":"Date & time","homeDateTimeSub":"Your local clock and calendar","dateTimeTitle":"Your local date & time","localTime":"Local time","localDate":"Today","timeZone":"Time zone","dateTimeNote":"Shown using this device’s date, time and time zone. ORBIT does not change your device clock.","characterDateTime":"I’m Help. This clock follows the date, time and time zone set on your device.","homeCalendar":"Calendar & dates","homeCalendarSub":"View a month and count days","calendarTitle":"Calendar & date calculator","calendarPrev":"Previous month","calendarNext":"Next month","calendarMonthNav":"Change displayed month","calendarDifferenceTitle":"Days between dates","calendarFrom":"From date","calendarTo":"To date","calendarDifferenceResult":"Calendar days between the selected dates","calendarDifferenceHelp":"Choose two dates to count the days between them. The start date is not counted.","calendarPickBoth":"Choose both dates to see the result.","calendarInvalid":"Enter two valid calendar dates.","calendarDays":"{days} days","calendarOneDay":"1 day","calendarSystemNote":"Gregorian calendar · Dates follow this device’s local calendar.","characterCalendar":"I can show a month and count the calendar days between two dates. Your dates stay on this device.","homeGroupMoney":"Money & trade","homeGroupPersonal":"Personal & dates","homeGroupTime":"Time","homeGroupSupport":"More tools"},"my":{"tagline":"ငွေလဲနှုန်းနဲ့ ငွေတွက်စက်","weightUnitPrompt":"တွက်မယ့် အလေးချိန်အမျိုးအစားကို ရွေးပါ","weightUnitName_kg":"ကီလိုဂရမ် (kg)","weightUnitName_g":"ဂရမ် (g)","weightUnitName_lb":"ပေါင် (lb)","weightUnitName_oz":"အောင်စ (oz)","weightUnitName_viss":"ပိဿာ","weightIntro":"အလေးချိန်အမျိုးအစားကို ရွေးပါ။ ပြီးရင် ၁ {unit} ရောင်းဈေးနဲ့ ချိန်ထားတဲ့ {unit} အရေအတွက်ကို ထည့်ပါ။ ယူနစ်အချင်းချင်း ပြောင်းတွက်တာ မလုပ်ပါ။","weightPriceLabel":"၁ {unit} ရောင်းဈေး","weightPricePlaceholder":"၁ ကီလိုရောင်းဈေးထည့်ပါ","weightAmountLabel":"သင်ချိန်ထားသော {unit} အရေအတွက်","weightAmountPlaceholder":"သင်ချိန်ထားသော {unit} အရေအတွက်ကို ထည့်ပါ","weightHelp":"၁ ကီလိုရောင်းဈေးကို ရူပီး ဒါမှမဟုတ် မြန်မာကျပ် တစ်မျိုးတည်းနဲ့ ထည့်ပါ။ အခြားငွေကြေးနဲ့ စုစုပေါင်းကို ဒီတွက်စက်ရဲ့ သီးသန့်ငွေလဲနှုန်းနဲ့ တွက်ပေးပါမယ်။","weightEnterPrice":"၁ ကီလိုရောင်းဈေးကို ထည့်ပါ။","weightEnterGrams":"သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ။","converter":"ငွေလဲတွက်ရန်","from":"မှ","to":"သို့","amount":"ပြောင်းလဲတွက်ချက်လိုသော ငွေပမာဏ","manualRate":"ယနေ့ပေါက်ဈေး","liveRate":"ပြင်ပငွေလဲနှုန်း","marketRate":"ပြင်ပပေါက်ဈေး","manualPrimary":"အဓိကအသုံးပြုမည့်နှုန်း","marketUnavailable":"အတည်ပြုနိုင်သော Live ရင်းမြစ် မချိတ်ဆက်ရသေးပါ","convertedAmount":"ရလာမည့် ငွေပမာဏ","getLive":"↻ ပြင်ပနှုန်းရယူရန်","saveRate":"နှုန်းထား သိမ်းရန်","weightCalc":"အလေးချိန်နဲ့ ဈေးတွက်ရန်","quoteBasis":"ဈေးသတ်မှတ်ထားတဲ့ အလေးချိန် (ဂရမ်)","marketPrice":"ပြင်ပပေါက်ဈေး","priceCurrency":"ငွေကြေး","inrGramPrice":"၁ ဂရမ်ဈေး (INR)","mmkGramPrice":"၁ ဂရမ်ဈေး (MMK)","measuredWeight":"သင်ချိန်ထားသော ကီလိုအရေအတွက်","calculatedPrice":"စုစုပေါင်းဈေး","reset":"ပြန်စရန်","plCalc":"အဝယ်၊ အရောင်းနဲ့ အမြတ်၊ အရှုံး","buyRate":"အဝယ်နှုန်း","sellRate":"အရောင်းနှုန်း","baseAmount":"အရေအတွက်","estimatedPL":"အမြတ် / အရှုံး","marketCompare":"မြန်မာငွေလဲဈေး နှိုင်းယှဉ်ရန် · USD / MMK","history":"သိမ်းထားတဲ့ နှုန်းထားများ","localStorage":"ဒီဖုန်းထဲမှာ သိမ်းထားပါတယ်။","search":"ရှာဖွေရန်","exportCsv":"CSV ထုတ်ယူရန်","clearHistory":"မှတ်တမ်းအားလုံး ဖျက်ရန်","basisHelp":"၁ ဂရမ်အတွက် ကိုယ်ပိုင်ရောင်းဈေးကို ထည့်ပါ။","unitPrice":"၁ ဂရမ် ရောင်းဈေး","pricePer":"အတွက်","quoteRequired":"အလေးချိန်၊ ပေါက်ဈေးနှင့် ချိန်ထားသော ဂရမ်ကို မှန်ကန်စွာထည့်ပါ။","needFx":"အခြားငွေကြေးနဲ့ပါ တွက်ဖို့ ငွေလဲတွက်စက်မှာ INR / MMK နှုန်းထား ထည့်ပါ။","weightResetDone":"တွက်စက်ကို ပြန်စထားပါပြီ။","manualBasis":"အသုံးပြုမည့် ငွေလဲနှုန်း","unitPriceInput":"၁ ကီလိုရောင်းဈေး","weightGramsPlaceholder":"သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ","homeGreeting":"ငွေတွက်ရတာ ပိုလွယ်ကူစေဖို့","homeSubtitle":"လိုအပ်တဲ့ ငွေကြေးတွက်ချက်မှုတွေကို ဒီနေရာမှာ လုပ်နိုင်ပါတယ်။","homeConverter":"ငွေလဲတွက်စက်","homeConverterSub":"ယနေ့ပေါက်ဈေးနှင့်တွက်ကြည့်ရန်","homeWeight":"အလေးချိန်တွက်စက်","homeWeightSub":"ဥပမာ-ကီလိုဘယ်လောက်မှာ ဘယ်လောက်ရှိသလဲ","homeTrade":"အဝယ် / အရောင်း","homeTradeSub":"အမြတ်၊ အရှုံး ခန့်မှန်းရန်","homeHistory":"နှုန်းထားမှတ်တမ်း","homeHistorySub":"သိမ်းထားသော ပေါက်ဈေးများ","homeMarket":"ပြင်ပဈေးနှုန်းများ","homeMarketSub":"ရင်းမြစ်များကို ကြည့်ရန်","settingsTitle":"ဆက်တင်များ","languageLabel":"အသုံးပြုမည့် ဘာသာစကား","offlineTitle":"အင်တာနက်မရှိလည်း သုံးနိုင်ပါတယ်","offlineCopy":"တွက်စက်တွေနဲ့ သိမ်းထားတဲ့မှတ်တမ်းတွေကို အင်တာနက်မလိုဘဲ သုံးနိုင်ပါတယ်။ ပြင်ပဈေးနှုန်းကြည့်ဖို့သာ အင်တာနက်လိုပါတယ်။","privacyTitle":"သင့်အချက်အလက်များ","privacyCopy":"သင့်နှုန်းထားနဲ့ မှတ်တမ်းတွေကို ဒီဖုန်းထဲမှာပဲ သိမ်းထားပါတယ်။","navHome":"ပင်မ","navConverter":"ငွေလဲ","navWeight":"အလေးချိန်","navHistory":"မှတ်တမ်း","navSettings":"ဆက်တင်","converterIntro":"သင်တွက်ချင်သည့် ငွေပမာဏကို ပထမအကွက်တွင်ထည့်ပါ။ ငွေပမာဏထည့်လိုက်တာနဲ့ ရလဒ်ကို အလိုအလျောက်တွက်ပေးပါမယ်။","manualRatePlaceholder":"ယနေ့ပေါက်ဈေးထည့်ပါ","amountPlaceholder":"တွက်မယ့် ငွေပမာဏကို ထည့်ပါ","rateEnterManual":"စတင်တွက်ဖို့ ငွေလဲနှုန်း ထည့်ပါ။","rateEnterAmount":"တွက်ဖို့ ငွေပမာဏ ထည့်ပါ။","rateMissingPair":"ဒီငွေကြေးအတွဲအတွက် နှုန်းထား မရှိသေးပါ။","rateSaved":"နှုန်းထားကို ဒီဖုန်းထဲမှာ သိမ်းပြီးပါပြီ။","rateNoValid":"သိမ်းဖို့ မှန်ကန်တဲ့ နှုန်းထားကို အရင်ထည့်ပါ။","ratePairReversed":"ငွေကြေးအတွဲကို ပြောင်းလိုက်ပါပြီ။ မူရင်းနှုန်းထားကို မပြောင်းဘဲ ပြောင်းပြန်တွက်ပေးပါမယ်။","ratePairChanged":"ငွေကြေးအတွဲအသစ်ကို ရွေးထားပါတယ်။ တွက်ဖို့ နှုန်းထားအသစ် ထည့်ပါ။","reverseDirection":"ပြောင်းပြန်တွက်ချက်မှု","chooseFrom":"ဘယ်ဘက်ငွေကြေးကို ရွေးပါ","chooseTo":"ညာဘက်ငွေကြေးကို ရွေးပါ","swapCurrencies":"ငွေကြေးအတွဲ ပြောင်းရန်","currencySearchPlaceholder":"ငွေကြေးအမည် ဒါမှမဟုတ် ကုဒ် ရှာပါ","noCurrencyFound":"ကိုက်ညီတဲ့ ငွေကြေး မတွေ့ပါ","close":"ပိတ်ရန်","virtualAssistantOpen":"ORBIT အကူအညီပေးသူကို ဖွင့်ရန်","weightNeedFx":"ငွေကြေးနှစ်မျိုးလုံးနဲ့ တွက်ဖို့ အလေးချိန်တွက်စက်ထဲမှာ INR / MMK နှုန်းထား ထည့်ပါ။","weightInvalid":"ရောင်းဈေးနဲ့ အလေးချိန်ကို ပြန်စစ်ပါ။","weightCalculatedStatus":"ထည့်ထားတဲ့ ဈေးနှုန်းအတိုင်း အလိုအလျောက်တွက်ပေးထားပါတယ်။","weightWhyTitle":"ဒီရလဒ် ဘယ်လိုရလာတာလဲ","weightWhyBase":"စုစုပေါင်း = {unit} တစ်ခုရောင်းဈေး {price} {currency} × ချိန်ထားတဲ့ {unit} အရေအတွက် {quantity} = {total} {currency}။","weightWhyNeedFx":"အခြားငွေကြေးနဲ့ ရလဒ်ကြည့်ဖို့ မှန်ကန်တဲ့ INR / MMK ပေါက်ဈေးကို ထည့်ပေးပါ။","weightWhyInrToMmk":"၁ INR = {rate} MMK နှုန်းအရ — {inr} INR × {rate} = {mmk} MMK။","weightWhyMmkToInr":"၁ INR = {rate} MMK နှုန်းအရ — {mmk} MMK ÷ {rate} = {inr} INR။","tradeWhyTitle":"ဒီရလဒ် ဘယ်လိုရလာတာလဲ","tradeFormulaText":"({sell} − {buy}) × {quantity} = {profit} {currency}","tradeWhyText":"တွက်နည်း — ({sell} − {buy}) × {quantity} = {profit} {currency}။ တစ်ယူနစ်ဈေးကွာခြားချက် {spread} {currency} ဖြစ်ပြီး ဝယ်ဈေးအပေါ် ရာခိုင်နှုန်း {percent}% ဖြစ်ပါတယ်။ ဒီခန့်မှန်းချက်မှာ အခွန်နဲ့ အခြားအခကြေးငွေ မပါသေးပါ။","tradeBuyPlaceholder":"တစ်ယူနစ် ဝယ်ဈေး","tradeSellPlaceholder":"တစ်ယူနစ် ရောင်းဈေး","tradeAmountPlaceholder":"ဝယ်ရောင်းမယ့် အရေအတွက်","tradeEnterRates":"ဝယ်ဈေးနဲ့ ရောင်းဈေးကို မှန်ကန်စွာ ထည့်ပါ။","tradeEnterAmount":"ဝယ်ရောင်းမယ့် အရေအတွက် ထည့်ပါ။","beforeFees":"အခွန်နဲ့ အခြားအခကြေးငွေ မပါသေးပါ။","spreadLabel":"ဈေးနှုန်းကွာခြားချက်","marketIntro":"ရင်းမြစ်တစ်ခုချင်းစီရဲ့ ဈေးနှုန်းကို သီးခြားကြည့်နိုင်ပါတယ်။ ဒီဈေးနှုန်းတွေက ကိုးကားဖို့သာ ဖြစ်ပါတယ်။","sourceUnavailable":"မချိတ်ဆက်ရသေးပါ","sourceNotConnected":"ဒီရင်းမြစ်က အတည်ပြုထားတဲ့ ဈေးနှုန်းအချက်အလက် မပေးသေးပါ။","sourceOpen":"ရင်းမြစ်အချက်အလက် ကြည့်ရန်","sourceEmbedded":"ပြင်ပဝစ်ဂျက်","sourceHourly":"ဒီရင်းမြစ်ရဲ့ အချက်အလက်တွေကို အချိန်အလိုက် ပြန်လည်ပြင်ဆင်နိုင်ပါတယ်။ နောက်ဆုံးအချိန်ကို ရင်းမြစ်မှာ စစ်ဆေးပါ။","marketDisclaimer":"ဒီဈေးနှုန်းတွေက ကိုးကားဖို့သာ ဖြစ်ပါတယ်။ ငွေသား၊ ဘဏ်နဲ့ P2P ဈေးနှုန်းတွေ ကွာနိုင်ပါတယ်။ ORBIT က ငွေလဲပေးတာ မဟုတ်ပါ။","sourceBuySell":"အဝယ် / အရောင်း အချက်အလက်","historyEmpty":"သိမ်းထားတဲ့ နှုန်းထား မရှိသေးပါ။","historySearchPlaceholder":"ငွေကြေး၊ အတွဲ ဒါမှမဟုတ် ရင်းမြစ် ရှာပါ","clearHistoryConfirm":"ဒီဖုန်းထဲမှာ သိမ်းထားတဲ့ ငွေလဲနှုန်းမှတ်တမ်းအားလုံးကို ဖျက်မှာ သေချာပါသလား။","delete":"ဖျက်ရန်","date":"ရက်စွဲ","pair":"ငွေကြေးအတွဲ","rate":"နှုန်းထား","source":"ရင်းမြစ်","changeLanguage":"ဘာသာစကားပြောင်းရန်","appFooter":"သတ်မှတ်ထားတဲ့ နှုန်းထားနဲ့ မှတ်တမ်းတွေကို ဒီဖုန်းထဲမှာ သိမ်းထားပါတယ်။ ပြင်ပဈေးနှုန်းကြည့်ဖို့ အင်တာနက်လိုပါတယ်။ ORBIT က ငွေလဲပေးတာ မဟုတ်ပါ။","currencyMMKOption":"🇲🇲 မြန်မာကျပ် (MMK)","currencyINROption":"🇮🇳 အိန္ဒိယရူပီး (INR)","currencyINRLabel":"🇮🇳 အိန္ဒိယရူပီး · INR","currencyMMKLabel":"🇲🇲 မြန်မာကျပ် · MMK","rateReady":"ပေါက်ဈေးအဆင်သင့်ဖြစ်ပါပြီ။ ရလဒ်ကို အလိုအလျောက်တွက်ပေးနေပါတယ်။","storageUnavailable":"ဒီစက်ထဲမှာ မသိမ်းနိုင်ပါ။ Browser ရဲ့ storage setting ကို စစ်ဆေးပါ။","historyStorageError":"မှတ်တမ်းကို ပြင်ဆင်မသိမ်းနိုင်ပါ။ Browser ရဲ့ storage setting ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။","weightOwnRateLabel":"၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ","weightOwnRatePlaceholder":"ယနေ့ပေါက်ဈေးထည့်ပါ","weightOwnRateHelp":"ဒီငွေလဲနှုန်းကို အလေးချိန်တွက်စက်မှာပဲ သုံးပါတယ်။","amountINRPrompt":"ရူပီးငွေပမာဏ ထည့်ပါ","amountMMKPrompt":"မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ","characterHome":"ကြိုဆိုပါတယ်။ ဒီနေ့ ဘာကိုတွက်ကြည့်မလဲ။","characterConverter":"ကျွန်တော်က Calculator Guide ပါ။ ပထမဆုံး ငွေပမာဏထည့်ပါ။ ပေါက်ဈေးမှန်ကန်တာနဲ့ ရလဒ်ကို တွက်ပေးပါမယ်။","characterWeight":"အလေးချိန်ယူနစ်ကို ရွေးပြီး ရောင်းဈေးနဲ့ အလေးချိန်ကို အဲဒီယူနစ်တစ်မျိုးတည်းနဲ့ ထည့်ပါ။ ယူနစ်အချင်းချင်း ပြောင်းတွက်တာ မလုပ်ပါ။","characterTrade":"ကျွန်တော်က Help ပါ။ Calculator Guide အစား ကူညီပေးနေပါတယ်။ ဝယ်ဈေး၊ ရောင်းဈေးနဲ့ အရေအတွက်ကို ထည့်ပါ။ ဒီရလဒ်မှာ ဝန်ဆောင်ခနဲ့ အခွန် မပါသေးပါ။","characterHistory":"ကျွန်တော်က Help ပါ။ သိမ်းထားတဲ့ ပေါက်ဈေးတွေကို ဒီစက်ထဲမှာပဲ သိမ်းထားပါတယ်။ ဒီနေရာမှာကြည့်ဖို့ ငွေလဲတွက်စက်မှာ ပေါက်ဈေးကို Save လုပ်ပါ။","characterMarket":"ကျွန်တော်က Help ပါ။ ဒီနေရာက ဈေးနှုန်းတွေဟာ ကိုးကားရန်အတွက်သာ ဖြစ်ပြီး အမှန်တကယ်ရောင်းဝယ်ဈေးကို အာမမခံပါ။","characterSettings":"ကျွန်တော်က Help ပါ။ ဘာသာစကားရွေးချယ်မှုနဲ့ သိမ်းထားတဲ့ ပေါက်ဈေးတွေကို ဒီစက်ထဲမှာပဲ ထားပါတယ်။","characterMore":"အကူအညီ ထပ်ကြည့်ရန်","characterClose":"ပိတ်ရန်","characterWelcome":"ကြိုဆိုရေး","characterGuide":"တွက်ချက်မှုလမ်းညွှန်","characterHelp":"အကူအညီ","characterSuccess":"တွက်ချက်ပြီးပါပြီ။ သင်ထည့်ထားတဲ့ ငွေပမာဏနဲ့ ပေါက်ဈေးကို အသုံးပြုထားပါတယ်။","characterSuccessName":"အောင်မြင်မှု","currencyWhyTitle":"ဒီရလဒ် ဘယ်လိုရလာတာလဲ","currencyFormulaNormal":"{amount} {from} × {rate} = {result} {to}","currencyFormulaReverse":"{amount} {from} ÷ {rate} = {result} {to}","currencyWhyNormal":"တွက်နည်း — {amount} {from} × {rate} = {result} {to}။ ထည့်ထားတဲ့ ပေါက်ဈေးက ၁ {from} = {rate} {to} လို့ ဆိုလိုပါတယ်။","currencyWhyReverse":"တွက်နည်း — {amount} {from} ÷ {rate} = {result} {to}။ ထည့်ထားတဲ့ ပေါက်ဈေးက ပြောင်းပြန်ဦးတည်ချက်ဖြစ်ပြီး ၁ {to} = {rate} {from} လို့ ဆိုလိုပါတယ်။","homeAge":"အသက်တွက်စက်","homeAgeSub":"နှစ်၊ လ၊ ရက်ဖြင့် အသက်တွက်ရန်","ageCalc":"အသက်တွက်စက်","ageBirth":"မွေးသက္ကရာဇ်","ageAsOf":"ဘယ်နေ့အထိ တွက်မလဲ","ageResult":"သင့်အသက်","ageFuture":"အနာဂတ်ရက်စွဲကို မွေးသက္ကရာဇ်အဖြစ် မရွေးပါနှင့်။","ageInvalid":"ရက်စွဲနှစ်ခုလုံးကို မှန်ကန်စွာ ဖြည့်ပါ။","ageToday":"ယနေ့","ageWhy":"မွေးသက္ကရာဇ်မှ ရွေးချယ်ထားသောရက်အထိ အသက်ကို တွက်ချက်ထားပါသည်။","homeDateTime":"ရက်စွဲနှင့် အချိန်","homeDateTimeSub":"စက်၏ ဒေသစံတော်ချိန်နှင့် ပြက္ခဒိန်","dateTimeTitle":"လက်ရှိ ဒေသစံတော်ချိန်","localTime":"လက်ရှိအချိန်","localDate":"ယနေ့ရက်စွဲ","timeZone":"အချိန်ဇုန်","dateTimeNote":"ဤအချိန်သည် သင့်စက်၏ ရက်စွဲ၊ အချိန်နှင့် အချိန်ဇုန်ကို အသုံးပြုထားပါသည်။ ORBIT က စက်နာရီကို ပြောင်းလဲမည်မဟုတ်ပါ။","characterDateTime":"ကျွန်တော်က Help ပါ။ ဒီနာရီက သင့်စက်မှာ သတ်မှတ်ထားတဲ့ ရက်စွဲ၊ အချိန်နဲ့ အချိန်ဇုန်အတိုင်း ပြသပေးပါတယ်။","homeCalendar":"ပြက္ခဒိန်နှင့် ရက်တွက်စက်","homeCalendarSub":"လစဉ်ပြက္ခဒိန်ကြည့်ပြီး ရက်တွက်ရန်","calendarTitle":"ပြက္ခဒိန်နှင့် ရက်တွက်စက်","calendarPrev":"ယခင်လ","calendarNext":"နောက်လ","calendarMonthNav":"ပြသမည့်လကို ပြောင်းရန်","calendarDifferenceTitle":"ရက်စွဲနှစ်ခုကြား ရက်တွက်ရန်","calendarFrom":"စတင်ရက်","calendarTo":"အဆုံးရက်","calendarDifferenceResult":"ရွေးထားသော ရက်စွဲနှစ်ခုကြား","calendarDifferenceHelp":"ရက်စွဲနှစ်ခု ရွေးပါ။ စတင်ရက်ကို ရေတွက်မှုထဲ မထည့်ပါ။","calendarPickBoth":"ရလဒ်ကြည့်ရန် ရက်စွဲနှစ်ခုလုံး ရွေးပါ။","calendarInvalid":"မှန်ကန်တဲ့ ရက်စွဲနှစ်ခု ထည့်ပါ။","calendarDays":"{days} ရက်","calendarOneDay":"၁ ရက်","calendarSystemNote":"ဂရီဂေါရီးယန်း ပြက္ခဒိန် · ဒီစက်ရဲ့ ဒေသစံတော်ချိန် ရက်စွဲကို အသုံးပြုပါတယ်။","characterCalendar":"လစဉ်ပြက္ခဒိန်ကို ပြပေးနိုင်ပြီး ရက်စွဲနှစ်ခုကြား ရက်အရေအတွက်ကို တွက်ပေးနိုင်ပါတယ်။ သင့်ရက်စွဲတွေကို ဒီစက်ထဲမှာပဲ အသုံးပြုပါတယ်။","homeGroupMoney":"ငွေကြေးနှင့် အရောင်းအဝယ်","homeGroupPersonal":"ကိုယ်ရေးအချက်အလက်နှင့် ရက်စွဲ","homeGroupTime":"အချိန်","homeGroupSupport":"အထောက်အကူပြု ကိရိယာများ"}};
+<script>
+const I18N={"en":{"tagline":"Personal multi-currency rate calculator","weightUnitPrompt":"Choose the weight type","weightUnitName_kg":"kilogram (kg)","weightUnitName_g":"gram (g)","weightUnitName_lb":"pound (lb)","weightUnitName_oz":"ounce (oz)","weightUnitName_viss":"viss","weightIntro":"Choose the weight type. Then enter the selling price for 1 {unit} and the measured quantity in {unit}. ORBIT does not convert between units.","weightPriceLabel":"Selling price for 1 {unit}","weightPricePlaceholder":"Enter selling price for 1 kilogram","weightAmountLabel":"Measured weight ({unit})","weightAmountPlaceholder":"Enter the measured weight in {unit}","weightHelp":"Enter the selling price for 1 kg in one currency. The other currency total is calculated using this calculator's own INR / MMK rate.","weightEnterPrice":"Enter the selling price for 1 kilogram.","weightEnterGrams":"Enter the measured weight in kilograms.","converter":"Manual exchange-rate converter","from":"From","to":"To","amount":"Amount to convert","manualRate":"Today's rate","liveRate":"Live rate (unavailable)","marketRate":"Market / live","manualPrimary":"Primary · manual","marketUnavailable":"Unavailable · verified source not connected","convertedAmount":"Converted amount","getLive":"↻ Check live rate","saveRate":"Save rate","weightCalc":"Weight-based selling price","quoteBasis":"Quote basis (grams)","marketPrice":"Market price","priceCurrency":"Currency","inrGramPrice":"INR price per 1 gram","mmkGramPrice":"MMK price per 1 gram","measuredWeight":"Weight you measured (kilograms)","calculatedPrice":"Calculated total price","reset":"Reset calculator","plCalc":"Buy / Sell & Profit / Loss","buyRate":"Buy rate","sellRate":"Sell rate","baseAmount":"Amount (base currency)","estimatedPL":"Estimated P/L","marketCompare":"Myanmar Market Rate Comparison · USD / MMK","history":"Saved rate history","localStorage":"Stored locally in this browser.","search":"Search","exportCsv":"Export CSV","clearHistory":"Clear history","basisHelp":"Enter your selling price for one gram.","unitPrice":"Selling price per 1 gram","pricePer":"per","quoteRequired":"Enter a valid 1g price and measured weight.","needFx":"Set the Manual INR / MMK rate in the Currency Converter to calculate both currencies.","weightResetDone":"Calculator reset.","manualBasis":"Current exchange-rate basis","unitPriceInput":"Selling price per 1 kilogram","weightGramsPlaceholder":"Enter the measured weight in kilograms","homeGreeting":"Money tools, made simple","homeSubtitle":"Clear answers for everyday calculations.","homeConverter":"Currency converter","homeConverterSub":"Convert with your own rate","homeWeight":"Weight calculator","homeWeightSub":"Calculate a price by grams","homeTrade":"Buy and sell","homeTradeSub":"Estimate profit or loss","homeHistory":"Rate history","homeHistorySub":"Your saved rates","homeMarket":"Market references","homeMarketSub":"Check external sources","settingsTitle":"Settings","languageLabel":"App language","offlineTitle":"Works offline","offlineCopy":"Your calculators and saved history work without internet. Live market information needs a connection.","privacyTitle":"Your information","privacyCopy":"Your rates and history stay on this device.","navHome":"Home","navConverter":"Convert","navWeight":"Weight","navHistory":"History","navSettings":"Settings","converterIntro":"Enter the rate you use. ORBIT will calculate the result for you.","manualRatePlaceholder":"Enter today's rate","amountPlaceholder":"Amount to convert","rateEnterManual":"Enter a valid manual rate to begin.","rateEnterAmount":"Enter an amount to calculate.","rateMissingPair":"A manual rate is not available for this currency pair.","rateSaved":"Your rate has been saved on this device.","rateNoValid":"Enter a valid rate before saving.","ratePairReversed":"Currency direction changed. Your original rate is kept; the calculation is reversed.","ratePairChanged":"New currency pair selected. Enter its manual rate to continue.","reverseDirection":"reverse direction","chooseFrom":"Choose source currency","chooseTo":"Choose target currency","swapCurrencies":"Swap currencies","currencySearchPlaceholder":"Search by currency name or code","noCurrencyFound":"No matching currency found","close":"Close","weightNeedFx":"Enter a valid manual INR / MMK rate in the Weight Calculator to show both currencies.","weightInvalid":"Check the price and weight values.","weightCalculatedStatus":"Calculated using your manual rate.","weightWhyTitle":"Why this result?","weightWhyBase":"Total = {price} {currency} per {unit} × {quantity} {unit} = {total} {currency}.","weightWhyNeedFx":"The other currency is not shown until you enter a valid INR / MMK rate.","weightWhyInrToMmk":"Using 1 INR = {rate} MMK: {inr} INR × {rate} = {mmk} MMK.","weightWhyMmkToInr":"Using 1 INR = {rate} MMK: {mmk} MMK ÷ {rate} = {inr} INR.","tradeWhyTitle":"Why this result?","tradeFormulaText":"({sell} − {buy}) × {quantity} = {profit} {currency}","tradeWhyText":"Calculation: ({sell} − {buy}) × {quantity} = {profit} {currency}. Difference per unit: {spread} {currency}. Percentage compared with the buy price: {percent}%. This estimate is before fees and taxes.","tradeBuyPlaceholder":"Purchase price for each unit","tradeSellPlaceholder":"Selling price for each unit","tradeAmountPlaceholder":"Number of units to trade","tradeEnterRates":"Enter valid buy and sell prices.","tradeEnterAmount":"Enter the number of units.","beforeFees":"before fees and taxes","spreadLabel":"Price difference","marketIntro":"View each source separately. Figures are references, not guaranteed counter prices.","sourceUnavailable":"Not connected","sourceNotConnected":"This source does not currently provide a verified public data feed.","sourceOpen":"Open source details","sourceEmbedded":"External widget","sourceHourly":"This source may refresh periodically. Check its page for the latest observation.","marketDisclaimer":"Reference information only. Cash, bank and P2P rates can differ. ORBIT does not execute trades.","sourceBuySell":"Buy / sell information","historyEmpty":"No saved rates yet.","historySearchPlaceholder":"Search currency, pair or source","clearHistoryConfirm":"Delete all saved rate history from this device?","delete":"Delete","date":"Date","pair":"Pair","rate":"Rate","source":"Source","changeLanguage":"Change language","appFooter":"Manual rates and history are stored on this device. External market information requires internet. Rates are for reference only; ORBIT does not exchange money.","currencyMMKOption":"🇲🇲 MMK · Myanmar kyat","currencyINROption":"🇮🇳 INR · Indian rupee","currencyINRLabel":"🇮🇳 India · INR","currencyMMKLabel":"🇲🇲 Myanmar · MMK","rateReady":"Your manual rate is ready. The result updates automatically.","storageUnavailable":"Could not save on this device. Check browser storage settings.","historyStorageError":"Could not update saved history. Check browser storage settings and try again.","weightOwnRateLabel":"Today's exchange rate · 1 INR = ? MMK","weightOwnRatePlaceholder":"Enter today's rate","weightOwnRateHelp":"This rate is used only in the Weight Calculator.","amountINRPrompt":"Enter the amount in Indian rupees","amountMMKPrompt":"Enter the amount in Myanmar kyat","currencyWhyTitle":"Why this result?","currencyFormulaNormal":"{amount} {from} × {rate} = {result} {to}","currencyFormulaReverse":"{amount} {from} ÷ {rate} = {result} {to}","currencyWhyNormal":"Converted amount = {amount} {from} × {rate} = {result} {to}. The entered rate means 1 {from} = {rate} {to}.","currencyWhyReverse":"Converted amount = {amount} {from} ÷ {rate} = {result} {to}. The entered rate is the opposite direction: 1 {to} = {rate} {from}.","homeAge":"Age calculator","homeAgeSub":"Your age in years, months and days","ageCalc":"Age calculator","ageBirth":"Date of birth","ageAsOf":"Calculate age on","ageResult":"Your age","ageFuture":"Please choose a date of birth that is not in the future.","ageInvalid":"Please enter both valid dates.","ageToday":"Today","ageWhy":"Age is counted from your date of birth to the selected date.","homeDateTime":"Date & time","homeDateTimeSub":"Your local clock and calendar","dateTimeTitle":"Your local date & time","localTime":"Local time","localDate":"Today","timeZone":"Time zone","dateTimeNote":"Shown using this device’s date, time and time zone. ORBIT does not change your device clock.","homeCalendar":"Calendar & dates","homeCalendarSub":"View a month and count days","calendarTitle":"Calendar & date calculator","calendarPrev":"Previous month","calendarNext":"Next month","calendarMonthNav":"Change displayed month","calendarDifferenceTitle":"Days between dates","calendarFrom":"From date","calendarTo":"To date","calendarDifferenceResult":"Calendar days between the selected dates","calendarDifferenceHelp":"Choose two dates to count the days between them. The start date is not counted.","calendarPickBoth":"Choose both dates to see the result.","calendarInvalid":"Enter two valid calendar dates.","calendarDays":"{days} days","calendarOneDay":"1 day","calendarSystemNote":"Gregorian calendar · Dates follow this device’s local calendar.","homeGroupMoney":"Money & trade","homeGroupPersonal":"Personal & dates","homeGroupTime":"Time","homeGroupSupport":"More tools"},"my":{"tagline":"ငွေလဲနှုန်းနဲ့ ငွေတွက်စက်","weightUnitPrompt":"တွက်မယ့် အလေးချိန်အမျိုးအစားကို ရွေးပါ","weightUnitName_kg":"ကီလိုဂရမ် (kg)","weightUnitName_g":"ဂရမ် (g)","weightUnitName_lb":"ပေါင် (lb)","weightUnitName_oz":"အောင်စ (oz)","weightUnitName_viss":"ပိဿာ","weightIntro":"အလေးချိန်အမျိုးအစားကို ရွေးပါ။ ပြီးရင် ၁ {unit} ရောင်းဈေးနဲ့ ချိန်ထားတဲ့ {unit} အရေအတွက်ကို ထည့်ပါ။ ယူနစ်အချင်းချင်း ပြောင်းတွက်တာ မလုပ်ပါ။","weightPriceLabel":"၁ {unit} ရောင်းဈေး","weightPricePlaceholder":"၁ ကီလိုရောင်းဈေးထည့်ပါ","weightAmountLabel":"သင်ချိန်ထားသော {unit} အရေအတွက်","weightAmountPlaceholder":"သင်ချိန်ထားသော {unit} အရေအတွက်ကို ထည့်ပါ","weightHelp":"၁ ကီလိုရောင်းဈေးကို ရူပီး ဒါမှမဟုတ် မြန်မာကျပ် တစ်မျိုးတည်းနဲ့ ထည့်ပါ။ အခြားငွေကြေးနဲ့ စုစုပေါင်းကို ဒီတွက်စက်ရဲ့ သီးသန့်ငွေလဲနှုန်းနဲ့ တွက်ပေးပါမယ်။","weightEnterPrice":"၁ ကီလိုရောင်းဈေးကို ထည့်ပါ။","weightEnterGrams":"သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ။","converter":"ငွေလဲတွက်ရန်","from":"မှ","to":"သို့","amount":"ပြောင်းလဲတွက်ချက်လိုသော ငွေပမာဏ","manualRate":"ယနေ့ပေါက်ဈေး","liveRate":"ပြင်ပငွေလဲနှုန်း","marketRate":"ပြင်ပပေါက်ဈေး","manualPrimary":"အဓိကအသုံးပြုမည့်နှုန်း","marketUnavailable":"အတည်ပြုနိုင်သော Live ရင်းမြစ် မချိတ်ဆက်ရသေးပါ","convertedAmount":"ရလာမည့် ငွေပမာဏ","getLive":"↻ ပြင်ပနှုန်းရယူရန်","saveRate":"နှုန်းထား သိမ်းရန်","weightCalc":"အလေးချိန်နဲ့ ဈေးတွက်ရန်","quoteBasis":"ဈေးသတ်မှတ်ထားတဲ့ အလေးချိန် (ဂရမ်)","marketPrice":"ပြင်ပပေါက်ဈေး","priceCurrency":"ငွေကြေး","inrGramPrice":"၁ ဂရမ်ဈေး (INR)","mmkGramPrice":"၁ ဂရမ်ဈေး (MMK)","measuredWeight":"သင်ချိန်ထားသော ကီလိုအရေအတွက်","calculatedPrice":"စုစုပေါင်းဈေး","reset":"ပြန်စရန်","plCalc":"အဝယ်၊ အရောင်းနဲ့ အမြတ်၊ အရှုံး","buyRate":"အဝယ်နှုန်း","sellRate":"အရောင်းနှုန်း","baseAmount":"အရေအတွက်","estimatedPL":"အမြတ် / အရှုံး","marketCompare":"မြန်မာငွေလဲဈေး နှိုင်းယှဉ်ရန် · USD / MMK","history":"သိမ်းထားတဲ့ နှုန်းထားများ","localStorage":"ဒီဖုန်းထဲမှာ သိမ်းထားပါတယ်။","search":"ရှာဖွေရန်","exportCsv":"CSV ထုတ်ယူရန်","clearHistory":"မှတ်တမ်းအားလုံး ဖျက်ရန်","basisHelp":"၁ ဂရမ်အတွက် ကိုယ်ပိုင်ရောင်းဈေးကို ထည့်ပါ။","unitPrice":"၁ ဂရမ် ရောင်းဈေး","pricePer":"အတွက်","quoteRequired":"အလေးချိန်၊ ပေါက်ဈေးနှင့် ချိန်ထားသော ဂရမ်ကို မှန်ကန်စွာထည့်ပါ။","needFx":"အခြားငွေကြေးနဲ့ပါ တွက်ဖို့ ငွေလဲတွက်စက်မှာ INR / MMK နှုန်းထား ထည့်ပါ။","weightResetDone":"တွက်စက်ကို ပြန်စထားပါပြီ။","manualBasis":"အသုံးပြုမည့် ငွေလဲနှုန်း","unitPriceInput":"၁ ကီလိုရောင်းဈေး","weightGramsPlaceholder":"သင်ချိန်ထားသော ကီလိုအရေအတွက်ကို ထည့်ပါ","homeGreeting":"ငွေတွက်ရတာ ပိုလွယ်ကူစေဖို့","homeSubtitle":"လိုအပ်တဲ့ ငွေကြေးတွက်ချက်မှုတွေကို ဒီနေရာမှာ လုပ်နိုင်ပါတယ်။","homeConverter":"ငွေလဲတွက်စက်","homeConverterSub":"ယနေ့ပေါက်ဈေးနှင့်တွက်ကြည့်ရန်","homeWeight":"အလေးချိန်တွက်စက်","homeWeightSub":"ဥပမာ-ကီလိုဘယ်လောက်မှာ ဘယ်လောက်ရှိသလဲ","homeTrade":"အဝယ် / အရောင်း","homeTradeSub":"အမြတ်၊ အရှုံး ခန့်မှန်းရန်","homeHistory":"နှုန်းထားမှတ်တမ်း","homeHistorySub":"သိမ်းထားသော ပေါက်ဈေးများ","homeMarket":"ပြင်ပဈေးနှုန်းများ","homeMarketSub":"ရင်းမြစ်များကို ကြည့်ရန်","settingsTitle":"ဆက်တင်များ","languageLabel":"အသုံးပြုမည့် ဘာသာစကား","offlineTitle":"အင်တာနက်မရှိလည်း သုံးနိုင်ပါတယ်","offlineCopy":"တွက်စက်တွေနဲ့ သိမ်းထားတဲ့မှတ်တမ်းတွေကို အင်တာနက်မလိုဘဲ သုံးနိုင်ပါတယ်။ ပြင်ပဈေးနှုန်းကြည့်ဖို့သာ အင်တာနက်လိုပါတယ်။","privacyTitle":"သင့်အချက်အလက်များ","privacyCopy":"သင့်နှုန်းထားနဲ့ မှတ်တမ်းတွေကို ဒီဖုန်းထဲမှာပဲ သိမ်းထားပါတယ်။","navHome":"ပင်မ","navConverter":"ငွေလဲ","navWeight":"အလေးချိန်","navHistory":"မှတ်တမ်း","navSettings":"ဆက်တင်","converterIntro":"သင်တွက်ချင်သည့် ငွေပမာဏကို ပထမအကွက်တွင်ထည့်ပါ။ ငွေပမာဏထည့်လိုက်တာနဲ့ ရလဒ်ကို အလိုအလျောက်တွက်ပေးပါမယ်။","manualRatePlaceholder":"ယနေ့ပေါက်ဈေးထည့်ပါ","amountPlaceholder":"တွက်မယ့် ငွေပမာဏကို ထည့်ပါ","rateEnterManual":"စတင်တွက်ဖို့ ငွေလဲနှုန်း ထည့်ပါ။","rateEnterAmount":"တွက်ဖို့ ငွေပမာဏ ထည့်ပါ။","rateMissingPair":"ဒီငွေကြေးအတွဲအတွက် နှုန်းထား မရှိသေးပါ။","rateSaved":"နှုန်းထားကို ဒီဖုန်းထဲမှာ သိမ်းပြီးပါပြီ။","rateNoValid":"သိမ်းဖို့ မှန်ကန်တဲ့ နှုန်းထားကို အရင်ထည့်ပါ။","ratePairReversed":"ငွေကြေးအတွဲကို ပြောင်းလိုက်ပါပြီ။ မူရင်းနှုန်းထားကို မပြောင်းဘဲ ပြောင်းပြန်တွက်ပေးပါမယ်။","ratePairChanged":"ငွေကြေးအတွဲအသစ်ကို ရွေးထားပါတယ်။ တွက်ဖို့ နှုန်းထားအသစ် ထည့်ပါ။","reverseDirection":"ပြောင်းပြန်တွက်ချက်မှု","chooseFrom":"ဘယ်ဘက်ငွေကြေးကို ရွေးပါ","chooseTo":"ညာဘက်ငွေကြေးကို ရွေးပါ","swapCurrencies":"ငွေကြေးအတွဲ ပြောင်းရန်","currencySearchPlaceholder":"ငွေကြေးအမည် ဒါမှမဟုတ် ကုဒ် ရှာပါ","noCurrencyFound":"ကိုက်ညီတဲ့ ငွေကြေး မတွေ့ပါ","close":"ပိတ်ရန်","weightNeedFx":"ငွေကြေးနှစ်မျိုးလုံးနဲ့ တွက်ဖို့ အလေးချိန်တွက်စက်ထဲမှာ INR / MMK နှုန်းထား ထည့်ပါ။","weightInvalid":"ရောင်းဈေးနဲ့ အလေးချိန်ကို ပြန်စစ်ပါ။","weightCalculatedStatus":"ထည့်ထားတဲ့ ဈေးနှုန်းအတိုင်း အလိုအလျောက်တွက်ပေးထားပါတယ်။","weightWhyTitle":"ဒီရလဒ် ဘယ်လိုရလာတာလဲ","weightWhyBase":"စုစုပေါင်း = {unit} တစ်ခုရောင်းဈေး {price} {currency} × ချိန်ထားတဲ့ {unit} အရေအတွက် {quantity} = {total} {currency}။","weightWhyNeedFx":"အခြားငွေကြေးနဲ့ ရလဒ်ကြည့်ဖို့ မှန်ကန်တဲ့ INR / MMK ပေါက်ဈေးကို ထည့်ပေးပါ။","weightWhyInrToMmk":"၁ INR = {rate} MMK နှုန်းအရ — {inr} INR × {rate} = {mmk} MMK။","weightWhyMmkToInr":"၁ INR = {rate} MMK နှုန်းအရ — {mmk} MMK ÷ {rate} = {inr} INR။","tradeWhyTitle":"ဒီရလဒ် ဘယ်လိုရလာတာလဲ","tradeFormulaText":"({sell} − {buy}) × {quantity} = {profit} {currency}","tradeWhyText":"တွက်နည်း — ({sell} − {buy}) × {quantity} = {profit} {currency}။ တစ်ယူနစ်ဈေးကွာခြားချက် {spread} {currency} ဖြစ်ပြီး ဝယ်ဈေးအပေါ် ရာခိုင်နှုန်း {percent}% ဖြစ်ပါတယ်။ ဒီခန့်မှန်းချက်မှာ အခွန်နဲ့ အခြားအခကြေးငွေ မပါသေးပါ။","tradeBuyPlaceholder":"တစ်ယူနစ် ဝယ်ဈေး","tradeSellPlaceholder":"တစ်ယူနစ် ရောင်းဈေး","tradeAmountPlaceholder":"ဝယ်ရောင်းမယ့် အရေအတွက်","tradeEnterRates":"ဝယ်ဈေးနဲ့ ရောင်းဈေးကို မှန်ကန်စွာ ထည့်ပါ။","tradeEnterAmount":"ဝယ်ရောင်းမယ့် အရေအတွက် ထည့်ပါ။","beforeFees":"အခွန်နဲ့ အခြားအခကြေးငွေ မပါသေးပါ။","spreadLabel":"ဈေးနှုန်းကွာခြားချက်","marketIntro":"ရင်းမြစ်တစ်ခုချင်းစီရဲ့ ဈေးနှုန်းကို သီးခြားကြည့်နိုင်ပါတယ်။ ဒီဈေးနှုန်းတွေက ကိုးကားဖို့သာ ဖြစ်ပါတယ်။","sourceUnavailable":"မချိတ်ဆက်ရသေးပါ","sourceNotConnected":"ဒီရင်းမြစ်က အတည်ပြုထားတဲ့ ဈေးနှုန်းအချက်အလက် မပေးသေးပါ။","sourceOpen":"ရင်းမြစ်အချက်အလက် ကြည့်ရန်","sourceEmbedded":"ပြင်ပဝစ်ဂျက်","sourceHourly":"ဒီရင်းမြစ်ရဲ့ အချက်အလက်တွေကို အချိန်အလိုက် ပြန်လည်ပြင်ဆင်နိုင်ပါတယ်။ နောက်ဆုံးအချိန်ကို ရင်းမြစ်မှာ စစ်ဆေးပါ။","marketDisclaimer":"ဒီဈေးနှုန်းတွေက ကိုးကားဖို့သာ ဖြစ်ပါတယ်။ ငွေသား၊ ဘဏ်နဲ့ P2P ဈေးနှုန်းတွေ ကွာနိုင်ပါတယ်။ ORBIT က ငွေလဲပေးတာ မဟုတ်ပါ။","sourceBuySell":"အဝယ် / အရောင်း အချက်အလက်","historyEmpty":"သိမ်းထားတဲ့ နှုန်းထား မရှိသေးပါ။","historySearchPlaceholder":"ငွေကြေး၊ အတွဲ ဒါမှမဟုတ် ရင်းမြစ် ရှာပါ","clearHistoryConfirm":"ဒီဖုန်းထဲမှာ သိမ်းထားတဲ့ ငွေလဲနှုန်းမှတ်တမ်းအားလုံးကို ဖျက်မှာ သေချာပါသလား။","delete":"ဖျက်ရန်","date":"ရက်စွဲ","pair":"ငွေကြေးအတွဲ","rate":"နှုန်းထား","source":"ရင်းမြစ်","changeLanguage":"ဘာသာစကားပြောင်းရန်","appFooter":"သတ်မှတ်ထားတဲ့ နှုန်းထားနဲ့ မှတ်တမ်းတွေကို ဒီဖုန်းထဲမှာ သိမ်းထားပါတယ်။ ပြင်ပဈေးနှုန်းကြည့်ဖို့ အင်တာနက်လိုပါတယ်။ ORBIT က ငွေလဲပေးတာ မဟုတ်ပါ။","currencyMMKOption":"🇲🇲 မြန်မာကျပ် (MMK)","currencyINROption":"🇮🇳 အိန္ဒိယရူပီး (INR)","currencyINRLabel":"🇮🇳 အိန္ဒိယရူပီး · INR","currencyMMKLabel":"🇲🇲 မြန်မာကျပ် · MMK","rateReady":"ပေါက်ဈေးအဆင်သင့်ဖြစ်ပါပြီ။ ရလဒ်ကို အလိုအလျောက်တွက်ပေးနေပါတယ်။","storageUnavailable":"ဒီစက်ထဲမှာ မသိမ်းနိုင်ပါ။ Browser ရဲ့ storage setting ကို စစ်ဆေးပါ။","historyStorageError":"မှတ်တမ်းကို ပြင်ဆင်မသိမ်းနိုင်ပါ။ Browser ရဲ့ storage setting ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။","weightOwnRateLabel":"၁ INR အတွက် MMK ဘယ်လောက်ရှိလဲ","weightOwnRatePlaceholder":"ယနေ့ပေါက်ဈေးထည့်ပါ","weightOwnRateHelp":"ဒီငွေလဲနှုန်းကို အလေးချိန်တွက်စက်မှာပဲ သုံးပါတယ်။","amountINRPrompt":"ရူပီးငွေပမာဏ ထည့်ပါ","amountMMKPrompt":"မြန်မာကျပ်ငွေပမာဏ ထည့်ပါ","currencyWhyTitle":"ဒီရလဒ် ဘယ်လိုရလာတာလဲ","currencyFormulaNormal":"{amount} {from} × {rate} = {result} {to}","currencyFormulaReverse":"{amount} {from} ÷ {rate} = {result} {to}","currencyWhyNormal":"တွက်နည်း — {amount} {from} × {rate} = {result} {to}။ ထည့်ထားတဲ့ ပေါက်ဈေးက ၁ {from} = {rate} {to} လို့ ဆိုလိုပါတယ်။","currencyWhyReverse":"တွက်နည်း — {amount} {from} ÷ {rate} = {result} {to}။ ထည့်ထားတဲ့ ပေါက်ဈေးက ပြောင်းပြန်ဦးတည်ချက်ဖြစ်ပြီး ၁ {to} = {rate} {from} လို့ ဆိုလိုပါတယ်။","homeAge":"အသက်တွက်စက်","homeAgeSub":"နှစ်၊ လ၊ ရက်ဖြင့် အသက်တွက်ရန်","ageCalc":"အသက်တွက်စက်","ageBirth":"မွေးသက္ကရာဇ်","ageAsOf":"ဘယ်နေ့အထိ တွက်မလဲ","ageResult":"သင့်အသက်","ageFuture":"အနာဂတ်ရက်စွဲကို မွေးသက္ကရာဇ်အဖြစ် မရွေးပါနှင့်။","ageInvalid":"ရက်စွဲနှစ်ခုလုံးကို မှန်ကန်စွာ ဖြည့်ပါ။","ageToday":"ယနေ့","ageWhy":"မွေးသက္ကရာဇ်မှ ရွေးချယ်ထားသောရက်အထိ အသက်ကို တွက်ချက်ထားပါသည်။","homeDateTime":"ရက်စွဲနှင့် အချိန်","homeDateTimeSub":"စက်၏ ဒေသစံတော်ချိန်နှင့် ပြက္ခဒိန်","dateTimeTitle":"လက်ရှိ ဒေသစံတော်ချိန်","localTime":"လက်ရှိအချိန်","localDate":"ယနေ့ရက်စွဲ","timeZone":"အချိန်ဇုန်","dateTimeNote":"ဤအချိန်သည် သင့်စက်၏ ရက်စွဲ၊ အချိန်နှင့် အချိန်ဇုန်ကို အသုံးပြုထားပါသည်။ ORBIT က စက်နာရီကို ပြောင်းလဲမည်မဟုတ်ပါ။","homeCalendar":"ပြက္ခဒိန်နှင့် ရက်တွက်စက်","homeCalendarSub":"လစဉ်ပြက္ခဒိန်ကြည့်ပြီး ရက်တွက်ရန်","calendarTitle":"ပြက္ခဒိန်နှင့် ရက်တွက်စက်","calendarPrev":"ယခင်လ","calendarNext":"နောက်လ","calendarMonthNav":"ပြသမည့်လကို ပြောင်းရန်","calendarDifferenceTitle":"ရက်စွဲနှစ်ခုကြား ရက်တွက်ရန်","calendarFrom":"စတင်ရက်","calendarTo":"အဆုံးရက်","calendarDifferenceResult":"ရွေးထားသော ရက်စွဲနှစ်ခုကြား","calendarDifferenceHelp":"ရက်စွဲနှစ်ခု ရွေးပါ။ စတင်ရက်ကို ရေတွက်မှုထဲ မထည့်ပါ။","calendarPickBoth":"ရလဒ်ကြည့်ရန် ရက်စွဲနှစ်ခုလုံး ရွေးပါ။","calendarInvalid":"မှန်ကန်တဲ့ ရက်စွဲနှစ်ခု ထည့်ပါ။","calendarDays":"{days} ရက်","calendarOneDay":"၁ ရက်","calendarSystemNote":"ဂရီဂေါရီးယန်း ပြက္ခဒိန် · ဒီစက်ရဲ့ ဒေသစံတော်ချိန် ရက်စွဲကို အသုံးပြုပါတယ်။","homeGroupMoney":"ငွေကြေးနှင့် အရောင်းအဝယ်","homeGroupPersonal":"ကိုယ်ရေးအချက်အလက်နှင့် ရက်စွဲ","homeGroupTime":"အချိန်","homeGroupSupport":"အထောက်အကူပြု ကိရိယာများ"}};
 const $=id=>document.getElementById(id);
-const characterResultShown=Object.create(null);
-function notifyCharacterResult(screen){
- const active=document.querySelector("#screen-"+screen+".active");
- if(!active||characterResultShown[screen])return;
- characterResultShown[screen]=true;
- showCharacter("success",true);
-}
-
 let language=(()=>{try{const saved=localStorage.getItem("orbit-language");return ["en","my"].includes(saved)?saved:"en"}catch(error){return "en"}})();
 function tr(key){return I18N[language][key]||I18N.en[key]||key}
 function updateAmountPrompt(){const code=$("from").value;const key=code==="INR"?"amountINRPrompt":code==="MMK"?"amountMMKPrompt":null;if(key){const prompt=tr(key);$("amountLabel").textContent=prompt;$("amount").placeholder=prompt}else{$("amountLabel").textContent=tr("amount");$("amount").placeholder=tr("amountPlaceholder")}}
@@ -161,7 +134,7 @@ function calc(){
  }
  $("converted").textContent=fmt(result)+" "+to;$("convertedWords").textContent=amountWords(result,to);const formula=$("currencyCalculationSummary");if(formula){formula.textContent=tr(manualRateReversed?"currencyFormulaReverse":"currencyFormulaNormal").replaceAll("{amount}",fmt(amount)).replaceAll("{from}",from).replaceAll("{rate}",fmt(Number($("manualRate").value))).replaceAll("{result}",fmt(result)).replaceAll("{to}",to);formula.hidden=false;}
  const explanation=$("currencyExplanation"),explanationText=$("currencyExplanationText");if(explanation&&explanationText){explanationText.textContent=tr(manualRateReversed?"currencyWhyReverse":"currencyWhyNormal").replaceAll("{amount}",fmt(amount)).replaceAll("{from}",from).replaceAll("{to}",to).replaceAll("{rate}",fmt(Number($("manualRate").value))).replaceAll("{result}",fmt(result));explanation.hidden=false;}
- $("rateLine").textContent=manualRateReversed?from+" ÷ "+fmt(Number($("manualRate").value))+" = "+to+" · "+tr("reverseDirection"):"1 "+from+" = "+fmt(Number($("manualRate").value))+" "+to;status(tr("rateReady"),"ok");notifyCharacterResult("converter");if(typeof companionReact==="function")companionReact($("converted"),"result");
+ $("rateLine").textContent=manualRateReversed?from+" ÷ "+fmt(Number($("manualRate").value))+" = "+to+" · "+tr("reverseDirection"):"1 "+from+" = "+fmt(Number($("manualRate").value))+" "+to;status(tr("rateReady"),"ok");
 }
 function setMode(){mode="manual";calc();calcWeight()}
 function render(){
@@ -319,7 +292,7 @@ function calcWeight(){
  $("weightINRWords").textContent=inr===null?"":amountWords(inr,"INR");
  $("weightMMK").textContent=mmk===null?"—":fmt(mmk)+(language==="my"?" မြန်မာကျပ် (MMK)":" MMK");
  $("weightMMKWords").textContent=mmk===null?"":amountWords(mmk,"MMK");
- $("weightStatus").textContent=fx===null?tr("weightNeedFx"):tr("weightCalculatedStatus");const formula=$("weightCalculationSummary");if(formula){let summary=tr("weightWhyBase");const values={price:fmt(price),quantity:fmt(kilograms),total:fmt(total),currency,unit:tr("weightUnitName_"+$("weightUnit").value)};for(const [key,value] of Object.entries(values))summary=summary.replaceAll("{"+key+"}",value);if(fx!==null){const template=currency==="INR"?tr("weightWhyInrToMmk"):tr("weightWhyMmkToInr");const conversion={rate:fmt(fx),inr:fmt(inr),mmk:fmt(mmk)};summary+=" "+Object.entries(conversion).reduce((text,[key,value])=>text.replaceAll("{"+key+"}",value),template);}formula.textContent=summary;formula.hidden=false;}const explanation=$("weightExplanation"),explanationText=$("weightExplanationText");if(explanation&&explanationText){const unitName=tr("weightUnitName_"+$("weightUnit").value),format=number=>fmt(number);let message=tr("weightWhyBase");const values={price:format(price),quantity:format(kilograms),total:format(total),currency,unit:unitName};for(const [key,value] of Object.entries(values))message=message.replaceAll("{"+key+"}",value);if(fx===null){message+=" "+tr("weightWhyNeedFx");}else{const template=currency==="INR"?tr("weightWhyInrToMmk"):tr("weightWhyMmkToInr");const conversion={rate:format(fx),inr:format(inr),mmk:format(mmk)};message+=" "+Object.entries(conversion).reduce((text,[key,value])=>text.replaceAll("{"+key+"}",value),template);}explanationText.textContent=message;explanation.hidden=false;}notifyCharacterResult("weight");
+ $("weightStatus").textContent=fx===null?tr("weightNeedFx"):tr("weightCalculatedStatus");const formula=$("weightCalculationSummary");if(formula){let summary=tr("weightWhyBase");const values={price:fmt(price),quantity:fmt(kilograms),total:fmt(total),currency,unit:tr("weightUnitName_"+$("weightUnit").value)};for(const [key,value] of Object.entries(values))summary=summary.replaceAll("{"+key+"}",value);if(fx!==null){const template=currency==="INR"?tr("weightWhyInrToMmk"):tr("weightWhyMmkToInr");const conversion={rate:fmt(fx),inr:fmt(inr),mmk:fmt(mmk)};summary+=" "+Object.entries(conversion).reduce((text,[key,value])=>text.replaceAll("{"+key+"}",value),template);}formula.textContent=summary;formula.hidden=false;}const explanation=$("weightExplanation"),explanationText=$("weightExplanationText");if(explanation&&explanationText){const unitName=tr("weightUnitName_"+$("weightUnit").value),format=number=>fmt(number);let message=tr("weightWhyBase");const values={price:format(price),quantity:format(kilograms),total:format(total),currency,unit:unitName};for(const [key,value] of Object.entries(values))message=message.replaceAll("{"+key+"}",value);if(fx===null){message+=" "+tr("weightWhyNeedFx");}else{const template=currency==="INR"?tr("weightWhyInrToMmk"):tr("weightWhyMmkToInr");const conversion={rate:format(fx),inr:format(inr),mmk:format(mmk)};message+=" "+Object.entries(conversion).reduce((text,[key,value])=>text.replaceAll("{"+key+"}",value),template);}explanationText.textContent=message;explanation.hidden=false;}
 }
 ["weightUnitPrice","weightGrams","weightManualRate"].forEach(id=>$(id).addEventListener("input",()=>{saveWeightSettings();calcWeight()}));
 $("weightCurrency").addEventListener("change",()=>{saveWeightSettings();calcWeight()});$("weightUnit").addEventListener("change",()=>{updateWeightUnitCopy();saveWeightSettings();calcWeight()});
@@ -333,439 +306,8 @@ function updateLocalDateTime(){
  const parts=new Intl.DateTimeFormat(locale,{timeZoneName:"long"}).formatToParts(now);
  $("localTimeZone").textContent=parts.find(part=>part.type==="timeZoneName")?.value||Intl.DateTimeFormat().resolvedOptions().timeZone||"—";
 }
-
-const characterSeen=new Set();
-let characterCurrentScreen="home";
-const characterBrowserAdapter=window.ORBITCharacterBrowserAdapter;
-if(!characterBrowserAdapter)throw new Error("ORBIT character browser adapter did not load");
-const characterConfig=Object.freeze(Object.fromEntries(Object.keys(characterBrowserAdapter.screens()).map(screen=>{
- const resolved=characterBrowserAdapter.resolve(screen);
- return [screen,{profile:resolved.profile,speaker:resolved.speaker,image:resolved.profile.assetPath,key:resolved.dialogueKey,characterId:resolved.profile.id}];
-})));
-function refreshCharacterLanguage(){
- const config=characterConfig[characterCurrentScreen]||characterConfig.home;
- $("characterName").textContent=config.profile.name;
- $("characterText").textContent=tr(config.key);
- $("characterClose").setAttribute("aria-label",tr("characterClose"));
- $("characterReopen").textContent=tr("characterMore");
-}
-function showCharacter(screen,force=false){
- const config=characterConfig[screen];
- if(!config)return;
- characterCurrentScreen=screen;
- // The floating companion is the single conversational surface. Keep the legacy
- // in-flow dock hidden so two character message cards never compete for attention.
- $("characterDock").hidden=true;
- $("characterDock").dataset.screen=screen;
- $("characterDock").dataset.role=config.speaker;
- characterSeen.add(screen);
- const avatar=$("characterAvatar");
- avatar.hidden=false;
- if(avatar.getAttribute("src")!==config.image)avatar.src=config.image;
- refreshCharacterLanguage();
- const companionAvatar=$("virtualCompanionAvatar");
- companionAvatar.hidden=false;
- if(companionAvatar.getAttribute("src")!==config.image){
-  companionAvatar.classList.remove("companion-enter");
-  companionAvatar.src=config.image;
-  companionAvatar.dataset.enterPending="true";
- }
- $("virtualCompanion").dataset.role=config.speaker;
- $("virtualCompanionName").textContent=$("characterName").textContent;
- $("virtualCompanionText").textContent=$("characterText").textContent;
- $("characterMessage").classList.remove("hidden");
- $("characterReopen").classList.add("hidden");
-}
-$("characterClose").addEventListener("click",()=>{
- $("characterMessage").classList.add("hidden");
- $("characterReopen").classList.remove("hidden");
-});
-$("characterReopen").addEventListener("click",()=>showCharacter(characterCurrentScreen,true));
-const companionLayer=$("virtualCompanion"),companionTrigger=$("virtualCompanionTrigger");
-let companionPoint=null,companionDrag=null,companionRoamTimer=null,companionSuppressClick=false;
-const companionAvatar=$("virtualCompanionAvatar");
-let companionFitObserver=null;
-function fitCompanionArtwork(){
- if(!companionAvatar.complete||!companionAvatar.naturalWidth||!companionAvatar.naturalHeight)return;
- const trigger=companionTrigger,boxWidth=trigger.clientWidth,boxHeight=trigger.clientHeight;
- // The app shell starts hidden during onboarding. Never size artwork from fallback
- // dimensions while its real responsive container has no layout box.
- if(!trigger.getClientRects().length||!boxWidth||!boxHeight){
-  companionAvatar.dataset.visualFit="waiting-for-layout";
-  return;
- }
- try{
-  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
-  if(!ctx)throw new Error("Canvas 2D context unavailable");
-  canvas.width=companionAvatar.naturalWidth;canvas.height=companionAvatar.naturalHeight;
-  ctx.drawImage(companionAvatar,0,0);
-  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-  let left=canvas.width,top=canvas.height,right=-1,bottom=-1;
-  for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
-   if(pixels[(y*canvas.width+x)*4+3]>20){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y)}
-  }
-  if(right<left||bottom<top)return;
-  const contentWidth=right-left+1,contentHeight=bottom-top+1;
-  const scale=Math.min(boxHeight*.84/contentHeight,boxWidth*.90/contentWidth);
-  const width=canvas.width*scale,height=canvas.height*scale;
-  companionAvatar.style.width=width.toFixed(2)+"px";
-  companionAvatar.style.height=height.toFixed(2)+"px";
-  companionAvatar.style.marginLeft=(((canvas.width/2-(left+right)/2)*scale)).toFixed(2)+"px";
-  companionAvatar.style.marginTop=(((canvas.height/2-(top+bottom)/2)*scale)).toFixed(2)+"px";
-  companionAvatar.dataset.visualFitSrc=companionAvatar.currentSrc||companionAvatar.src;
-  companionAvatar.dataset.visualFitBoxWidth=String(boxWidth);
-  companionAvatar.dataset.visualFitBoxHeight=String(boxHeight);
-  companionAvatar.dataset.visualFit="ready";
- }catch(error){companionAvatar.dataset.visualFit="fallback"}
-}
-companionAvatar.addEventListener("animationend",event=>{
- if(event.animationName==="companion-enter-once")companionAvatar.classList.remove("companion-enter");
-});
-companionAvatar.addEventListener("load",()=>{
- fitCompanionArtwork();
- if(companionAvatar.dataset.enterPending==="true"){
-  delete companionAvatar.dataset.enterPending;
-  companionAvatar.classList.remove("companion-enter");
-  void companionAvatar.offsetWidth;
-  companionAvatar.classList.add("companion-enter");
- }
-});
-if(companionAvatar.complete)fitCompanionArtwork();
-// Observe the component box itself. It becomes measurable when onboarding hides
-// and the app shell is revealed, even though the viewport did not resize.
-if(typeof ResizeObserver==="function"){
- companionFitObserver=new ResizeObserver(fitCompanionArtwork);
- companionFitObserver.observe(companionTrigger);
-}
-window.addEventListener("resize",fitCompanionArtwork);
-if(window.visualViewport)window.visualViewport.addEventListener("resize",fitCompanionArtwork);
-
-function companionBounds(){
- const rect=companionTrigger.getBoundingClientRect(),viewport=window.visualViewport,width=rect.width||92,height=rect.height||122;
- const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
- return {width,height,maxX:Math.max(8,viewWidth-width-8),maxY:Math.max(8,viewHeight-height-96)};
-}
-function companionObstacleRects(node){
- // Treat the complete label box as protected. Text-only ranges can leave
- // clickable/associated label space uncovered and disagree with browser QA.
- return [node.getBoundingClientRect()];
-}
-function companionSafe(x,y){
- const b=companionBounds();
- if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
- const candidate={left:x,top:y,right:x+b.width,bottom:y+b.height};
- const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active .currency-trigger,.screen.active .swap-button,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine,.home-action")]
-  .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length&&!(node.matches(".card")&&node.querySelector("input,select,textarea")));
- const obstacles=controls.flatMap(companionObstacleRects);
- if(obstacles.some(r=>candidate.left<r.right&&candidate.right>r.left&&candidate.top<r.bottom&&candidate.bottom>r.top))return false;
- return true;
-}
-function setCompanionPoint(x,y){
- const b=companionBounds();
- companionPoint={x:Math.max(8,Math.min(b.maxX,x)),y:Math.max(8,Math.min(b.maxY,y))};
- companionTrigger.style.left=companionPoint.x+"px";
- companionTrigger.style.top=companionPoint.y+"px";
- return positionCompanionCard();
-}
-function positionCompanionCard(){
- const card=$("virtualCompanionCard");
- if(card.classList.contains("hidden")||!companionPoint)return false;
- const b=companionBounds(),viewport=window.visualViewport;
- const viewLeft=viewport?.offsetLeft||0,viewTop=viewport?.offsetTop||0;
- const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
- const width=card.offsetWidth||Math.min(270,viewWidth-28),height=card.offsetHeight||112;
- const trigger={left:companionPoint.x,top:companionPoint.y,right:companionPoint.x+b.width,bottom:companionPoint.y+b.height};
- const minX=viewLeft+8,minY=viewTop+8,maxX=Math.max(minX,viewLeft+viewWidth-width-8),maxY=Math.max(minY,viewTop+viewHeight-height-8);
- const obstacles=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,.screen.active .home-action,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active .currency-trigger,.screen.active .swap-button,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine")]
-  .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length)
-  .flatMap(companionObstacleRects);
- const overlaps=(point,rect)=>point.left<rect.right&&point.left+width>rect.left&&point.top<rect.bottom&&point.top+height>rect.top;
- // Evaluate likely positions first, then use a bounded coarse scan only if
- // necessary. The former 12px full-viewport grid sorted every candidate and
- // repeatedly rescored it, making field focus and dragging expensive on phones.
- const candidates=[];
- const add=(left,top)=>{
-  const point={left:Math.max(minX,Math.min(maxX,left)),top:Math.max(minY,Math.min(maxY,top))};
-  if(!candidates.some(item=>item.left===point.left&&item.top===point.top))candidates.push(point);
- };
- add(trigger.right-width,trigger.top-height-12);
- add(trigger.right-width,trigger.bottom+12);
- add(trigger.left-width-12,trigger.top);
- add(trigger.right+12,trigger.top);
- add(minX,minY);add(maxX,minY);add(minX,maxY);add(maxX,maxY);
- const safe=point=>!overlaps(point,trigger)&&!obstacles.some(rect=>overlaps(point,rect));
- let chosen=candidates.find(safe);
- if(!chosen){
-  outer: for(let y=minY;y<=maxY;y+=24){
-   for(let x=minX;x<=maxX;x+=24){
-    const point={left:x,top:y};
-    if(safe(point)){chosen=point;break outer}
-   }
-  }
- }
- const collisionSafe=Boolean(chosen);
- card.dataset.collisionSafe=String(collisionSafe);
- card.dataset.collisionCount=String(collisionSafe?0:1);
- // Never cover calculator content: keep the dialogue closed until a clear
- // position exists. No candidate sorting or repeated layout reads are needed.
- if(!chosen){
-  card.classList.add("hidden");
-  companionTrigger.setAttribute("aria-expanded","false");
-  return false;
- }
- card.style.left=chosen.left+"px";
- card.style.top=chosen.top+"px";
- return true;
-}
-function findCompanionSpot(){
- const b=companionBounds(),current=companionPoint;
- const controls=[...document.querySelectorAll("header.top,.screen.active h2,.screen.active .result,.screen.active .status,#appNav,.screen.active input,.screen.active select,.screen.active textarea,.screen.active .currency-trigger,.screen.active .swap-button,.screen.active label,#amountLabel,#manualRateLabel,#buyRateLabel,#sellRateLabel,#tradeAmountLabel,#tradePairHint,#spreadLine,.home-action")]
-  .filter(node=>!companionLayer.contains(node)&&!node.disabled&&node.getClientRects().length&&!(node.matches(".card")&&node.querySelector("input,select,textarea")));
- const obstacles=controls.flatMap(companionObstacleRects);
- const safe=(x,y)=>{
-  if(x<8||y<8||x>b.maxX||y>b.maxY)return false;
-  const right=x+b.width,bottom=y+b.height;
-  return !obstacles.some(r=>x<r.right&&right>r.left&&y<r.bottom&&bottom>r.top);
- };
- const corners=[[b.maxX,b.maxY],[b.maxX,12],[12,b.maxY],[12,12],[Math.round(b.maxX/2),12],[Math.round(b.maxX/2),b.maxY]];
- // Check the closest corner first; avoid allocating and sorting tens of thousands
- // of points or repeatedly querying layout for every candidate on mobile.
- if(current)corners.sort((a,z)=>Math.hypot(a[0]-current.x,a[1]-current.y)-Math.hypot(z[0]-current.x,z[1]-current.y));
- for(const [x,y] of corners)if(safe(x,y))return {x,y};
- for(let y=8;y<=b.maxY;y+=24)for(let x=8;x<=b.maxX;x+=24)if(safe(x,y))return {x,y};
- return null;
-}
-function scheduleCompanionRoam(){
- // The companion stays anchored; navigation, not a timer, controls its position.
- clearTimeout(companionRoamTimer);
-}
-function startCompanionRoaming(){
- // Do not calculate a viewport position while onboarding keeps the app shell hidden.
- if(!$("appShell").classList.contains("ready"))return;
- if(!companionPoint||!companionSafe(companionPoint.x,companionPoint.y)){
-  const spot=findCompanionSpot();
-  if(!spot){companionTrigger.style.visibility="hidden";return}
-  setCompanionPoint(spot.x,spot.y);
- }else{
-  positionCompanionCard();
- }
- companionTrigger.style.visibility="visible";
- scheduleCompanionRoam();
-}
-function activateCompanionAfterLayout(){
- // Do not reveal the companion until a measured, collision-free slot exists.
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  companionTrigger.style.transition="none";
-  fitCompanionArtwork();
-  const spot=companionPoint&&companionTrigger.dataset.userPlaced&&companionSafe(companionPoint.x,companionPoint.y)
-   ?companionPoint:findCompanionSpot();
-  if(!spot){companionTrigger.style.visibility="hidden";return}
-  setCompanionPoint(spot.x,spot.y);
-  companionTrigger.dataset.positionReady="true";
-  companionTrigger.style.visibility="visible";
-  startCompanionRoaming();
-  requestAnimationFrame(()=>companionTrigger.style.removeProperty("transition"));
- }));
-}
-companionTrigger.addEventListener("pointerdown",event=>{
- if(event.button!==0&&event.pointerType==="mouse")return;
- const rect=companionTrigger.getBoundingClientRect();
- companionDrag={id:event.pointerId,startX:event.clientX,startY:event.clientY,originX:rect.left,originY:rect.top,moved:false};
- companionTrigger.setPointerCapture(event.pointerId);clearTimeout(companionRoamTimer);
-});
-companionTrigger.addEventListener("pointermove",event=>{
- if(!companionDrag||companionDrag.id!==event.pointerId)return;
- const dx=event.clientX-companionDrag.startX,dy=event.clientY-companionDrag.startY;
- if(Math.hypot(dx,dy)>7)companionDrag.moved=true;
- if(companionDrag.moved){companionSuppressClick=true;companionTrigger.dataset.dragging="true";setCompanionPoint(companionDrag.originX+dx,companionDrag.originY+dy)}
-});
-function finishCompanionDrag(event){
- if(!companionDrag||companionDrag.id!==event.pointerId)return;
- const moved=companionDrag.moved,origin={x:companionDrag.originX,y:companionDrag.originY};companionDrag=null;delete companionTrigger.dataset.dragging;
- if(moved){
-  const p=companionPoint||{x:8,y:8};
-  if(!companionSafe(p.x,p.y)){const spot=companionSafe(origin.x,origin.y)?origin:findCompanionSpot();if(spot)setCompanionPoint(spot.x,spot.y);else{companionPoint=null;companionTrigger.style.visibility="hidden";delete companionTrigger.dataset.userPlaced}}
-  companionTrigger.dataset.userPlaced="true";companionSuppressClick=true;
-  setTimeout(()=>{companionSuppressClick=false},0);
- }else scheduleCompanionRoam();
-}
-companionTrigger.addEventListener("pointerup",finishCompanionDrag);
-companionTrigger.addEventListener("pointercancel",finishCompanionDrag);
-companionTrigger.addEventListener("keydown",event=>{
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)){
-  event.preventDefault();const b=companionBounds(),p=companionPoint||{x:b.maxX,y:b.maxY},step=24;
-  const dx=event.key==="ArrowLeft"?-step:event.key==="ArrowRight"?step:0;
-  const dy=event.key==="ArrowUp"?-step:event.key==="ArrowDown"?step:0;
-  if(companionSafe(p.x+dx,p.y+dy))setCompanionPoint(p.x+dx,p.y+dy);
- }
-});
-window.addEventListener("resize",()=>{if(companionPoint)setCompanionPoint(companionPoint.x,companionPoint.y)});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleCompanionRoam();else clearTimeout(companionRoamTimer)});
-if(window.visualViewport)window.visualViewport.addEventListener("resize",()=>{if(companionPoint)setCompanionPoint(companionPoint.x,companionPoint.y)});
-startCompanionRoaming();
-// Interaction awareness is local to the active screen; no keystrokes or personal data are stored.
-const companionInteractionCopy={
- en:{
-  welcome:{focus:"Hi, I’m Orbi. What would you like to work on?",listening:"Take your time. I can help if you need me.",thinking:"Let’s take this one step at a time.",result:"That’s ready. You’re all set."},
-  guide:{focus:"I’m Milo. Enter an amount and I’ll help with the calculation.",listening:"Take your time. I can help with this step.",thinking:"Let’s check the numbers step by step.",result:"Nora has the result ready for you."},
-  success:{focus:"I’m Nora. I’ll help you check the result.",listening:"Take your time. I can help you check the result.",thinking:"Let’s check that result carefully.",result:"All done! Here’s your result."},
-  help:{focus:"I’m Tiko. I can show you where to go next.",listening:"I’m right here if you need a hand.",thinking:"Let’s make this clearer, one step at a time.",result:"There we go. You can continue whenever you’re ready."}
- },
- my:{
-  welcome:{focus:"မင်္ဂလာပါ။ ကျွန်တော် Orbi ပါ။ ဘာလုပ်ကြည့်ချင်လဲ။",listening:"အေးအေးဆေးဆေး လုပ်ပါနော်။ လိုအပ်ရင် Orbi ကူညီပေးမယ်။",thinking:"တစ်ဆင့်ချင်း အတူတူ လုပ်ကြည့်ရအောင်။",result:"အဆင်သင့်ဖြစ်ပါပြီနော်။"},
-  guide:{focus:"Milo ပါ။ ငွေပမာဏလေး ထည့်ပေးရင် တွက်ချက်ပေးမယ်နော်။",listening:"ဒီအဆင့်ကို အေးအေးဆေးဆေး ဆက်လုပ်နိုင်ပါတယ်။ လိုအပ်ရင် Milo ကူညီပေးမယ်။",thinking:"ကိန်းဂဏန်းတွေကို တစ်ဆင့်ချင်း စစ်ကြည့်ရအောင်။",result:"Nora က ရလဒ်လေးကို အသင့်ပြင်ပေးထားပါပြီ။"},
-  success:{focus:"Nora ပါ။ ရလဒ်လေးကို အတူစစ်ကြည့်ရအောင်နော်။",listening:"ရလဒ်ရဖို့ နီးလာပါပြီနော်။",thinking:"မှန်ကန်မှုရှိမရှိ သေချာစစ်ကြည့်နေပါတယ်။",result:"Nora ပါ။ တွက်ချက်ပြီးပါပြီနော်။ ဒီမှာ ရလဒ်လေးပါ။"},
-  help:{focus:"Tiko ပါ။ နောက်တစ်ဆင့် ဘယ်လိုလုပ်ရမလဲ ကူညီပြပေးမယ်နော်။",listening:"လိုအပ်ရင် Tiko ဒီနားမှာရှိပါတယ်နော်။",thinking:"နားလည်လွယ်အောင် တစ်ဆင့်ချင်း ရှင်းပြကြည့်ရအောင်။",result:"ဒီလိုပါပဲနော်။ အဆင်ပြေတဲ့အချိန် ဆက်လုပ်နိုင်ပါတယ်။"}
- }
-};
-let companionInteractionTimer=null;
-function companionReact(target,phase){
- clearTimeout(companionInteractionTimer);
- companionInteractionTimer=null;
- const screen=target.closest(".screen")||document.querySelector(".screen.active");
- if(!screen||!screen.id.startsWith("screen-"))return;
- const screenName=screen.id.slice(7),config=characterConfig[screenName];
- if(!config)return;
- const avatar=$("virtualCompanionAvatar"),language=document.documentElement.lang==="my"?"my":"en";
- const baseRole=config.profile.speaker;
- const activeProfile=phase==="result"?characterBrowserAdapter.resolve("success").profile:config.profile;
- const role=activeProfile.speaker;
- const copy=companionInteractionCopy[language][baseRole];
- const image=activeProfile.assetPath;
- $("virtualCompanion").dataset.role=role;
- $("virtualCompanion").dataset.action=phase==="input"?"thinking":phase==="result"?"result":phase==="focus"?"listening":"explaining";
- companionTrigger.dataset.action=$("virtualCompanion").dataset.action;
- $("virtualCompanionName").textContent=activeProfile.name;
- $("virtualCompanionText").textContent=phase==="input"?copy.thinking:phase==="result"?companionInteractionCopy[language].success.result:phase==="focus"?copy.listening:copy.focus;
- if(avatar.getAttribute("src")!==image)avatar.src=image;
- const card=$("virtualCompanionCard");
- if(phase==="result"){
-  // Keep the result and its worked explanation unobstructed. Leave the
-  // companion available only when a fresh collision check finds a safe slot.
-  card.classList.add("hidden");
-  companionTrigger.setAttribute("aria-expanded","false");
-  const safeSpot=findCompanionSpot();
-  if(safeSpot){
-   // setCompanionPoint also tries to place the dialogue card; that returns
-   // false while the card is intentionally closed, so use the safe spot itself.
-   setCompanionPoint(safeSpot.x,safeSpot.y);
-   companionTrigger.style.visibility="visible";
-  }else{
-   companionTrigger.style.visibility="hidden";
-  }
-  return;
- }
- const rect=target.getBoundingClientRect(),bounds=companionBounds();
- const right={x:rect.right+12,y:rect.top+(rect.height-bounds.height)/2};
- const left={x:rect.left-bounds.width-12,y:rect.top+(rect.height-bounds.height)/2};
- const spot=companionSafe(right.x,right.y)?right:companionSafe(left.x,left.y)?left:findCompanionSpot();
- if(!spot){
-  // A changing result can occupy the companion’s previous position. Hide it
-  // rather than leave the character covering a result or its explanation.
-  card.classList.add("hidden");
-  companionTrigger.setAttribute("aria-expanded","false");
-  companionTrigger.style.visibility="hidden";
-  return;
- }
- card.classList.remove("hidden");
- if(!setCompanionPoint(spot.x,spot.y)){
-  // The avatar itself has a verified safe position. Keep its entry point
-  // available even when the larger dialogue card has nowhere safe to open.
-  card.classList.add("hidden");
-  companionTrigger.setAttribute("aria-expanded","false");
-  companionTrigger.style.visibility="visible";
-  return;
- }
- companionTrigger.style.visibility="visible";
- companionTrigger.setAttribute("aria-expanded","true");
- clearTimeout(companionInteractionTimer);
- companionInteractionTimer=setTimeout(()=>{
-  if(!companionDrag&&document.activeElement!==target){
-   card.classList.add("hidden");
-   companionTrigger.setAttribute("aria-expanded","false");
-   delete $("virtualCompanion").dataset.action;
-   delete companionTrigger.dataset.action;
-   scheduleCompanionRoam();
-  }
-  companionInteractionTimer=null;
- },3600);
-}
-function handleCompanionFieldInteraction(event,phase){
- const target=event.target;
- if(!(target instanceof Element)||!target.matches("input,select,textarea"))return;
- const screen=document.querySelector(".screen.active");
- if(!screen||!screen.contains(target))return;
- if(phase==="focus"){
-  companionReact(target,"focus");
-  return;
- }
- // Once the user starts editing, get the character out of the way.
- // Do not change its dialogue or presentation state for every keystroke.
- const card=$("virtualCompanionCard");
- clearTimeout(companionInteractionTimer);
- card.classList.add("hidden");
- companionTrigger.setAttribute("aria-expanded","false");
- // Clear the transient focus state even when collision handling already hid
- // the card before the user began typing.
- delete $("virtualCompanion").dataset.action;
- delete companionTrigger.dataset.action;
- scheduleCompanionRoam();
-}
-document.addEventListener("focusin",event=>handleCompanionFieldInteraction(event,"focus"),true);
-document.addEventListener("input",event=>handleCompanionFieldInteraction(event,"input"),true);
-const companionResultIds=["converted","weightINR","weightMMK","plAmount","plPercent","ageOutput","calendarDifferenceOutput"];
-const companionResultObserver=new MutationObserver(records=>{
- const activeScreen=document.querySelector(".screen.active");
- if(!activeScreen)return;
- const changed=records.map(record=>record.target.nodeType===1?record.target:record.target.parentElement)
-  .find(node=>node&&activeScreen.contains(node)&&node.textContent.trim()&&node.textContent.trim()!=="—");
- if(changed)companionReact(changed,"result");
-});
-companionResultIds.forEach(id=>{
- const node=$(id);
- if(node)companionResultObserver.observe(node,{childList:true,characterData:true,subtree:true});
-});
-function closeVirtualCompanion(){
- const card=$("virtualCompanionCard"),trigger=$("virtualCompanionTrigger");
- if(card.classList.contains("hidden"))return;
- card.classList.add("hidden");
- trigger.setAttribute("aria-expanded","false");
- trigger.focus();
-}
-$("virtualCompanionTrigger").addEventListener("click",()=>{
- if(companionSuppressClick){companionSuppressClick=false;return}
- const card=$("virtualCompanionCard"),open=card.classList.toggle("hidden")===false;
- if(open&&!positionCompanionCard()){
-  // A safe avatar position does not guarantee room for its dialogue card.
-  // Keep help closed rather than let the card cover a result or control.
-  card.classList.add("hidden");
-  companionTrigger.setAttribute("aria-expanded","false");
-  companionTrigger.focus();
-  return;
- }
- companionTrigger.setAttribute("aria-expanded",String(open));
- if(open)$("virtualCompanionClose").focus();
- else companionTrigger.focus();
-});
-$("virtualCompanionClose").addEventListener("click",closeVirtualCompanion);
-document.addEventListener("keydown",event=>{
- if(event.key==="Escape"&&!$("virtualCompanionCard").classList.contains("hidden")){
-  event.preventDefault();
-  closeVirtualCompanion();
- }
-});
-function resetVirtualCompanionForScreen(screenName){
- if(!characterConfig[screenName])return;
- clearTimeout(companionInteractionTimer);
- companionInteractionTimer=null;
- const card=$("virtualCompanionCard");
- card.classList.add("hidden");
- companionTrigger.setAttribute("aria-expanded","false");
- delete $("virtualCompanion").dataset.action;
- delete companionTrigger.dataset.action;
-}
-function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;resetVirtualCompanionForScreen(name);if(name==="datetime")updateLocalDateTime();if(name==="calendar"){renderCalendar();refreshCalendarDifference()}showCharacter(name);companionTrigger.dataset.positionReady="false";companionTrigger.style.visibility="hidden";requestAnimationFrame(()=>{if(!companionPoint||!companionSafe(companionPoint.x,companionPoint.y)){const spot=findCompanionSpot();if(spot){setCompanionPoint(spot.x,spot.y);companionTrigger.style.visibility="visible"}else{companionPoint=null;companionTrigger.style.visibility="hidden"}}else{positionCompanionCard();companionTrigger.style.visibility="visible"}companionTrigger.dataset.positionReady="true"});if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
-function chooseLanguage(code,returnHome=true){if(!["en","my"].includes(code))return;const previous=currentScreen;language=code;try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}try{refreshCharacterLanguage()}catch(error){console.error("Character language update failed",error)}goScreen(returnHome?"home":(previous||"home"));activateCompanionAfterLayout();try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
+function goScreen(name){const next=$("screen-"+name);if(!next)return;if(currentScreen===name&&next.classList.contains("active"))return;document.querySelectorAll(".screen").forEach(x=>{x.classList.remove("active");x.removeAttribute("aria-current")});next.classList.add("active");next.setAttribute("aria-current","page");document.querySelectorAll(".nav-item").forEach(x=>{const active=x.dataset.go===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});currentScreen=name;if(name==="datetime")updateLocalDateTime();if(name==="calendar"){renderCalendar();refreshCalendarDifference()}if(name==="history")render();else if(name==="weight")calcWeight();else if(name==="converter")calc();else if(name==="trade")pl();const heading=next.querySelector("h2");if(heading){if(!heading.hasAttribute("tabindex"))heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true})}window.scrollTo({top:0,behavior:"auto"});}
+function chooseLanguage(code,returnHome=true){if(!["en","my"].includes(code))return;const previous=currentScreen;language=code;try{localStorage.setItem("orbit-language",code);localStorage.setItem("orbit-onboarded","1")}catch(error){console.warn("Could not persist language preference",error)}const onboarding=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(onboarding){onboarding.style.display="none";onboarding.setAttribute("aria-hidden","true")}if(shell)shell.classList.add("ready");if(nav)nav.classList.add("ready");try{applyLanguage()}catch(error){console.error("Language UI update failed",error)}goScreen(returnHome?"home":(previous||"home"));try{calcWeight()}catch(error){console.error("Weight refresh failed",error)}}
 window.setInterval(()=>{if(currentScreen==="datetime"&&document.visibilityState==="visible")updateLocalDateTime()},1000);
 document.addEventListener("visibilitychange",()=>{if(currentScreen==="datetime"&&document.visibilityState==="visible")updateLocalDateTime()});
 // Language buttons use the independent onboarding bridge above.
@@ -807,7 +349,7 @@ function pl(){
   explanationText.textContent=tr("tradeWhyText").replaceAll("{sell}",fmt(Number(sellRaw))).replaceAll("{buy}",fmt(Number(buyRaw))).replaceAll("{quantity}",fmt(Number(quantityRaw))).replaceAll("{profit}",(result.profit>0?"+":"")+fmt(result.profit)).replaceAll("{currency}",to).replaceAll("{spread}",fmt(result.spread)).replaceAll("{percent}",result.percent.toFixed(2));
   explanation.hidden=false;
  }
- notifyCharacterResult("trade");
+ 
 }
 ["buyRate","sellRate","tradeAmount"].forEach(id=>$(id).addEventListener("input",pl));
 $("history").onclick=e=>{const button=e.target.closest("[data-del]");if(!button)return;const index=Number(button.dataset.del);if(!Number.isInteger(index)||index<0)return;const history=read();if(index>=history.length)return;history.splice(index,1);if(!write(history)){$("historyStatus").textContent=tr("historyStorageError");return}$("historyStatus").textContent="";render()};$("historySearch").oninput=()=>{ $("historyStatus").textContent="";render()};$("clearHistory").onclick=()=>{if(confirm(tr("clearHistoryConfirm"))){if(!write([])){$("historyStatus").textContent=tr("historyStorageError");return}$("historyStatus").textContent="";render()}};

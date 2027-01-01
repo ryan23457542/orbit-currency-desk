@@ -22,16 +22,11 @@ jobs:
         run: npm install
       - name: Prepare Capacitor web assets
         run: |
-          mkdir -p www/icons www/assets
+          mkdir -p www/icons
           cp index.html styles.css manifest.webmanifest sw.js www/
           cp icons/icon.svg www/icons/
-          cp -R assets/. www/assets/
           test -s www/index.html
           test -s www/styles.css
-          test -s www/assets/characters/Orbi/Orbi.webp
-          test -s www/assets/characters/Milo/Milo.webp
-          test -s www/assets/characters/Nora/Nora.webp
-          test -s www/assets/characters/Tiko/Tiko.webp
       - name: Generate Android project
         run: npx cap add android
       - name: Sync web app
