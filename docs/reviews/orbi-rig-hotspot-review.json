@@ -195,7 +195,9 @@
       "The user is not responsible for specialist technical QA or approval.",
       "Rendered detail crops show that markers 5, 6, 8, and 9 are not centered on their intended wrist, hip, or ankle/shoe junctions; marker 3 also needs a better-focused crop.",
       "All marker coordinates remain provisional assistant-authored inspection locators and must not be used as contour, cut-line, pivot, mask, or rigging evidence.",
-      "The #755 native-source detail sheet was independently re-inspected; the same off-target conditions remain. No marker coordinates were changed because the exact junctions cannot yet be recalibrated with sufficient confidence from the current crops. Recalibration remains blocked pending a more precise native-source inspection pass."
+      "The #755 native-source detail sheet was independently re-inspected; the same off-target conditions remain. No marker coordinates were changed because the exact junctions cannot yet be recalibrated with sufficient confidence from the current crops. Recalibration remains blocked pending a more precise native-source inspection pass.",
+      "The #756 native-resolution artifact was re-inspected with wider contextual crops and a 20-source-pixel coordinate grid. Marker 3 now has enough surrounding context to identify the visible shoulder/arm-root junction as its intended neighborhood, but this is still not contour or boundary approval.",
+      "The wider crops reconfirm marker 5 is on the forearm surface, marker 6 is on the upper-leg surface rather than a proven hip junction, and markers 8 and 9 are on lower-leg surfaces above the visible shoe-collar transitions. Marker 7 is close to the lower torso/leg overlap but remains unverified. No coordinates were changed because exact junction ownership and the hip seam require more evidence."
     ]
   }
 }
