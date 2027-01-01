@@ -140,7 +140,7 @@
     "checks": [
       "source SHA matches manifest",
       "SVG source reference and native canvas dimensions",
-      "all nine hotspot coordinate pairs and labels",
+      "all nine hotspot coordinate pairs, outer radii, center radii, and labels",
       "review approval flags remain false",
       "actual SVG image element resolves to the exact source asset and covers the native canvas",
       "browser fetches and decodes the exact asset URL referenced by the SVG image element"
