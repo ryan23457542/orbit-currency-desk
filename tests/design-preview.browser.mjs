@@ -2,6 +2,7 @@ import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { I18N } from "../src/i18n/catalog.mjs";
 
 const BASE_URL = process.env.ORBIT_PREVIEW_URL || "http://127.0.0.1:4174/design-preview/";
 const VIEWPORTS = [
@@ -50,6 +51,43 @@ test("renders the complete Home concept and five-item navigation", async () => {
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
+  }
+});
+
+test("keeps Home tool and group labels aligned with the production localization catalog", async () => {
+  const toolKeys = {
+    converter: ["homeConverter", "homeConverterSub"],
+    weight: ["homeWeight", "homeWeightSub"],
+    trade: ["homeTrade", "homeTradeSub"],
+    age: ["homeAge", "homeAgeSub"],
+    calendar: ["homeCalendar", "homeCalendarSub"],
+    datetime: ["homeDateTime", "homeDateTimeSub"],
+    history: ["homeHistory", "homeHistorySub"],
+    market: ["homeMarket", "homeMarketSub"]
+  };
+  const groupKeys = [
+    ["#money-title", "homeGroupMoney"],
+    ["#personal-title", "homeGroupPersonal"],
+    ["#time-title", "homeGroupTime"],
+    ["#more-title", "homeGroupSupport"]
+  ];
+  for (const language of ["en", "my", "hi"]) {
+    const { context, page } = await openPreview({ width: 390, height: 844 }, language);
+    try {
+      const actual = await page.evaluate(({ toolKeys, groupKeys }) => ({
+        tools: Object.fromEntries(Object.entries(toolKeys).map(([tool, keys]) => {
+          const card = document.querySelector(`[data-tool="${tool}"]`);
+          return [tool, [card.querySelector(".tool-title").textContent, card.querySelector(".tool-description").textContent]];
+        })),
+        groups: groupKeys.map(([selector]) => document.querySelector(selector).textContent)
+      }), { toolKeys, groupKeys });
+      for (const [tool, keys] of Object.entries(toolKeys)) {
+        assert.deepEqual(actual.tools[tool], keys.map(key => I18N[language][key]), `${language} · ${tool}`);
+      }
+      assert.deepEqual(actual.groups, groupKeys.map(([, key]) => I18N[language][key]), `${language} · groups`);
+    } finally {
+      await context.close();
+    }
   }
 });
 
