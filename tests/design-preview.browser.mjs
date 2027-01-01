@@ -112,7 +112,7 @@ test("captures English and Myanmar review screenshots", async () => {
   for (const language of ["en", "my"]) {
     const { context, page } = await openPreview({ width: 390, height: 844 }, language);
     try {
-      await page.screenshot({ path: `artifacts/design-preview/home-${language}-390.png`, fullPage: true });
+      await page.screenshot({ path: `artifacts/design-preview/home-${language}-390.png`, fullPage: false });
     } finally {
       await context.close();
     }
