@@ -3,8 +3,8 @@
 **Audit date:** 2027-01-01  
 **Repository:** `ryan23457542/orbit-currency-desk`  
 **Default branch:** `main`  
-**Main baseline:** `0f383b4dc507dfc4bd22728187f368bb2e4105a9`  
-**Status:** PRs #174–#178 are merged. Repository-controlled hardening and repository-level merge/branch settings have been read back and verified on 2027-01-01. PR #178 post-merge `test`, `Analyze JavaScript and TypeScript`, `CodeQL`, `build`, and `deploy` checks all completed successfully. Main was verified at merge commit `0f383b4dc507dfc4bd22728187f368bb2e4105a9`. Remote branch deletion remains unavailable through the current connection.
+**Main baseline:** `702c34c9cd37f38c514fc4558a174ba0376ece6e`  
+**Status:** PRs #174–#179 are merged. Main was verified at `702c34c9cd37f38c514fc4558a174ba0376ece6e` on 2027-01-01. The post-merge Quality, CodeQL, and GitHub Pages build/deploy checks for PR #179 completed successfully. A fresh remote branch inventory confirms that only the protected `main` branch remains. The audit below distinguishes current verified state from historical observations.
 
 This document records observable repository state and separates verified facts from settings that could not be inspected. It is not a claim that every GitHub account-level or repository-level setting has been changed.
 
@@ -44,59 +44,15 @@ Repository metadata was re-read after PR #174: squash merging is enabled; merge 
 
 ## 3. Branch inventory and pull-request hygiene
 
-The original audit snapshot contained **165 branch references**. A fresh inventory after PR #178 returned **164 branch references**, including `main`; only `main` is marked protected. Of the 163 non-main branches, a comparison against the closed-PR inventory found 143 whose current branch tip exactly matches the head SHA of a merged PR with the same branch name. One branch (`feat/friendly-universal-mobile-ux`) has a different tip from its merged PR head and was preserved. The remaining 19 branches have no matching merged PR under their current branch name and were preserved for further review.
+A fresh GitHub API inventory on 2027-01-01 confirms that the repository has exactly one remote branch:
 
-Character System work is no longer in active product scope after PR #170. Draft PRs #166, #167, and #168 were closed with an explanation that the work is superseded. Their remote branch references were not deleted.
+- `main` — protected; tip `702c34c9cd37f38c514fc4558a174ba0376ece6e`.
 
-Do not delete every non-main branch blindly. First identify branches with open PRs, unmerged commits, unique useful work, or references from active automation. The repository now has automatic deletion of merged PR head branches enabled. A fresh check found no open PRs. The 143 exact merged-head matches are evidence-backed cleanup candidates, not deleted branches. The one branch whose tip changed after its merged PR, plus 19 branches without a same-name merged PR, remain preserved. Branch-name matching alone is not enough to declare those 20 branches obsolete; their content and automation references need further review. Remote deletion of historical branches still requires a supported ref-deletion action.
+The owner confirmed that all other remote branches were deleted. The API read-back independently verifies the resulting state: one branch, `main`, and no remaining feature, maintenance, test, or historical branch refs. This supersedes the historical branch inventory and branch-by-branch preservation analysis recorded in earlier audit snapshots.
 
-The repository currently reports `delete_branch_on_merge=true`. The active ruleset continues to protect `main` from deletion, so automatic deletion applies to merged PR head branches without weakening main protection.
+A fresh open-pull-request query returned no open PRs. Future work should start from the current `main`, use a short-lived branch, and return through a pull request. Do not recreate previously deleted character, mascot, rig, SAM2, mask, or cutout branches; the product remains app-only.
 
-
-### Follow-up comparison of the 20 preserved branches (2027-01-01)
-
-A further `main`-to-branch comparison was completed after PR #177 and recorded by PR #178. These branches remain preserved; ahead/behind counts are relative to the `main` baseline observed during this pass:
-
-| Branch | Ahead | Behind | Evidence / disposition |
-|---|---:|---:|---|
-| `feat/friendly-universal-mobile-ux` | — | — | Tip differs from merged PR #37 head; preserve pending ancestry review. |
-| `alpha-mask-review` | 18 | 6 | Workflow, tests, docs and tooling changes; preserve. |
-| `character-rig-source-prep` | 6 | 6 | Tip equals PR #169 merge SHA despite compare reporting divergence; investigate ancestry; preserve. |
-| `ci/android-apk-modern-assets` | 2 | 40 | Android workflow and tests; preserve pending workflow review. |
-| `ci/android-manual-build-workflow-modernization` | 6 | 43 | Android/Pages workflow and tests; preserve pending workflow review. |
-| `dependabot/npm_and_yarn/capacitor/cli-9.2.1` | 1 | 46 | `package.json` update; stale candidate, not deleted. |
-| `dependabot/npm_and_yarn/capacitor/core-9.2.1` | 1 | 46 | `package.json` update; stale candidate, not deleted. |
-| `feat/embedded-calculation-learning` | 10 | 39 | App, tests, workflow and docs; preserve. |
-| `feat/orbi-3d-multiview-pilot` | 2 | 61 | 3D pilot README and notebook; preserve. |
-| `feat/reference-character-animation-rig` | 77 | 101 | Extensive character assets, masks, tests and tools; preserve. |
-| `fix/calculator-event-isolation-on-screen-entry` | 2 | 162 | App and regression test changes; preserve pending comparison with current-main fix branch. |
-| `fix/character-image-mapping` | 3 | 62 | App, service worker and responsive browser test changes; preserve. |
-| `fix/manual-rate-reverse-direction` | 0 | 211 | Fully behind main with no unique commits in compare result; stale candidate, not deleted. |
-| `orbi-rig-boundary-review` | 85 | 7 | Rig docs, review artifacts and browser tests; preserve. |
-| `refactor/orbit-source-boundaries` | 12 | 7 | Architecture/app changes and removed character/SAM2 files; preserve for deliberate source-boundary review. |
-| `sam2-review-upload` | 19 | 7 | Character segmentation review manifest and images; preserve. |
-| `test/calculator-ui-boundary-behavior` | 3 | 165 | Calculator regression tests; preserve pending deduplication review. |
-| `test/companion-hidden-trigger-recovery` | 2 | 31 | Companion responsive recovery tests; preserve pending deduplication review. |
-| `test/ui-boundary-regressions-on-weight-rate-main` | 1 | 163 | Calculator boundary test changes; preserve pending deduplication review. |
-| `tools/free-character-cutout-workflow` | 18 | 62 | Character cutout notebook, documentation and workflow; preserve. |
-
-These are comparison observations, not deletion approvals. Ahead commits can contain valuable work even when a branch is far behind. Before any deletion, inspect PR references, workflow references, commit ancestry, and whether the change is already represented on `main`. The current GitHub connection exposes no ref-deletion operation; `update_ref` only moves a ref and is not a deletion substitute.
-
-
-### Commit-level reference review (2027-01-01)
-
-The current tips of all 20 preserved branches were inspected through GitHub commit metadata and commit-to-pull-request association lookup:
-
-- `feat/friendly-universal-mobile-ux` ends with `Raise secondary text size for better readability` (`styles.css`), whose parent is the merged PR #37 head. The tip is a one-commit continuation beyond PR #37, so it is not equivalent to the merged head and remains preserved.
-- `character-rig-source-prep` ends at the commit that merged PR #169 (`Enable quality checks for rig-source review PRs (#169)`). Its associated PR lookup identifies PR #169 with this branch as the base branch, confirming this ref was used as an integration/base branch and should not be treated as an ordinary stale feature branch.
-- `fix/manual-rate-reverse-direction` points to the commit used as the head of PR #5 (`feat/ios-native-currency-picker`); the branch name does not match the associated PR head name. This is a historical integration relationship, not proof that the ref is safe to remove.
-- `test/companion-hidden-trigger-recovery` points to a commit associated with merged PR #142 (`test/companion-trigger-recovery-safe-screen`), again with a different PR head branch name. Preserve pending ancestry/reference reconciliation.
-- The other 16 tips returned no associated pull requests through GitHub's commit-to-PR association endpoint. This does not prove that they have no historical PR, workflow, issue, or external references.
-- Recent tip commits on the remaining branches include alpha-mask review documentation, Android workflow test assertions, Dependabot package updates, embedded-learning CI changes, 3D pilot assets and workflow files, character-rig/SAM2 diagnostics, calculator and responsive regression tests, source-boundary workflow integration, SAM2 review material, and character cutout automation. Their branch tips therefore contain distinct subject matter that cannot be safely discarded based on age or ahead/behind counts alone.
-
-The two Dependabot refs each contain a `package.json` bump from Capacitor 6.2.4 to 9.2.1, with no associated PR returned for the current tip. They remain candidates for later dependency-version reconciliation, not automatic deletion. The calculator regression branches and character/SAM2 branches likewise remain preserved until their unique changes are reconciled with current `main`.
-
-The available GitHub tool inventory was searched again for a branch/ref deletion operation. No supported GitHub branch deletion action is exposed. `delete_file` deletes repository files only, and `update_ref` moves a ref; neither is a valid substitute for deleting a remote branch. No historical branch refs were deleted.
+The active main ruleset remains in force. Branch inventory and ruleset state were read independently after the branch cleanup; no main protection setting was weakened.
 
 ## 4. GitHub Actions and CI/CD
 
@@ -129,6 +85,11 @@ At the audit snapshot, the Actions artifact API returned **551 non-expired artif
 Most storage is repeated screenshot evidence. PR #174 keeps the Quality screenshot retention at 14 days. This affects newly uploaded artifacts only; it does not retroactively delete the existing artifact inventory. The repository-wide Actions retention setting and manual deletion of old artifacts require administrative access not available through the current connection.
 
 ## 6. Dependencies and security
+
+The committed `package-lock.json` is present and uses lockfile version 3. The Quality workflow runs `npm ci` for the manifest-managed dependencies, followed by `npm audit --audit-level=low`.
+
+One reproducibility gap remains: the workflow separately installs Playwright `1.56.1` using `npm install --no-save --package-lock=false`, while Playwright is not declared in `package.json` or represented in the committed lockfile. This bypasses the project's normal dependency manifest/lockfile contract for the browser-test runner. The appropriate correction is to add a deliberately selected Playwright version to `devDependencies`, regenerate the lockfile with the repository's Node 24/npm 11 toolchain, and remove the ad hoc install step. Do not hand-edit lockfile dependency metadata or claim this correction is complete until a clean `npm ci` and the full browser-test workflow pass.
+
 
 - Dependabot is configured for npm and GitHub Actions, with weekly updates and grouped minor/patch updates.
 - The Quality workflow runs `npm audit --audit-level=low`.
