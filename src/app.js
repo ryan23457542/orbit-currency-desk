@@ -1,6 +1,6 @@
 import { convertByManualRate } from "./features/currency/calculation.mjs";
 import { calculateWeightTotal } from "./features/weight/calculation.mjs";
-import { calculateProfitLoss } from "./features/trade/calculation.mjs";
+import { initializeTradeFeature } from "./features/trade/ui.mjs";
 import { calculateAgeParts } from "./features/age/calculation.mjs";
 import { initializeCalendarFeature } from "./features/calendar/ui.mjs";
 import { initializeAgeFeature } from "./features/age/ui.mjs";
@@ -216,6 +216,15 @@ function calcWeight(){
 ["weightUnitPrice","weightGrams","weightManualRate"].forEach(id=>$(id).addEventListener("input",()=>{saveWeightSettings();calcWeight()}));
 $("weightCurrency").addEventListener("change",()=>{saveWeightSettings();calcWeight()});$("weightUnit").addEventListener("change",()=>{updateWeightUnitCopy();saveWeightSettings();calcWeight()});
 $("weightReset").onclick=()=>{$("weightUnitPrice").value="";$("weightGrams").value="";$("weightManualRate").value="";saveWeightSettings();calcWeight();$("weightStatus").textContent=tr("weightResetDone")};
+const tradeFeature=initializeTradeFeature({
+ getElement:$,
+ translate:tr,
+ formatNumber:fmt,
+ amountWords,
+ getPair:()=>({from:$("from").value,to:$("to").value})
+});
+const updateTradeLabels=tradeFeature.updateTradeLabels;
+const pl=tradeFeature.calculate;
 loadWeightSettings();applyLanguage();
 let calendarFeature=null;
 let currentScreen=null;
@@ -229,35 +238,6 @@ $("languageToggle").onclick=()=>goScreen("settings");
 $("settingsLanguage").onchange=e=>chooseLanguage(e.target.value,false);
 try{if(readStoredValue("orbit-onboarded")==="1"&&["en","my"].includes(language))chooseLanguage(language);else{const ob=$("onboarding"),shell=$("appShell"),nav=$("appNav");if(ob){ob.style.display="grid";ob.removeAttribute("aria-hidden")}if(shell)shell.classList.remove("ready");if(nav)nav.classList.remove("ready")}}catch(error){console.warn("ORBIT onboarding state could not be restored",error)}
 
-function updateTradeLabels(){
- const from=$("from").value,to=$("to").value;
- $("tradePairHint").textContent="1 "+from+" → "+to;
- $("buyRateLabel").textContent=tr("buyRate")+" ("+to+" / "+from+")";
- $("sellRateLabel").textContent=tr("sellRate")+" ("+to+" / "+from+")";
- $("tradeAmountLabel").textContent=tr("baseAmount")+" ("+from+")";
-}
-function pl(){
- const buyRaw=$("buyRate").value,sellRaw=$("sellRate").value,quantityRaw=$("tradeAmount").value;
- const result=calculateProfitLoss(buyRaw,sellRaw,quantityRaw);
- const explanation=$("tradeExplanation"),explanationText=$("tradeExplanationText");
- if(!result){
-  $("plAmount").textContent="—";$("plAmount").className="amount";$("plWords").textContent="";const formula=$("tradeCalculationSummary");if(formula){formula.textContent="";formula.hidden=true;}
-  $("plPercent").textContent=buyRaw===""||sellRaw===""?tr("tradeEnterRates"):tr("tradeEnterAmount");
-  $("spreadLine").textContent=tr("beforeFees");if(explanation){explanation.hidden=true;explanation.open=false;}return;
- }
- const to=$("to").value;
- $("plAmount").textContent=(result.profit>0?"+":"")+fmt(result.profit)+" "+to;
- $("plAmount").className="amount "+(result.profit>=0?"positive":"negative");
- $("plWords").textContent=amountWords(result.profit,to);
- $("plPercent").textContent=result.percent.toFixed(2)+"% · "+tr("beforeFees");
- $("spreadLine").textContent=tr("spreadLabel")+": "+fmt(result.spread)+" "+to;const formula=$("tradeCalculationSummary");if(formula){formula.textContent=tr("tradeFormulaText").replaceAll("{sell}",fmt(Number(sellRaw))).replaceAll("{buy}",fmt(Number(buyRaw))).replaceAll("{quantity}",fmt(Number(quantityRaw))).replaceAll("{profit}",(result.profit>0?"+":"")+fmt(result.profit)).replaceAll("{currency}",to);formula.hidden=false;}
- if(explanation&&explanationText){
-  explanationText.textContent=tr("tradeWhyText").replaceAll("{sell}",fmt(Number(sellRaw))).replaceAll("{buy}",fmt(Number(buyRaw))).replaceAll("{quantity}",fmt(Number(quantityRaw))).replaceAll("{profit}",(result.profit>0?"+":"")+fmt(result.profit)).replaceAll("{currency}",to).replaceAll("{spread}",fmt(result.spread)).replaceAll("{percent}",result.percent.toFixed(2));
-  explanation.hidden=false;
- }
- 
-}
-["buyRate","sellRate","tradeAmount"].forEach(id=>$(id).addEventListener("input",pl));
 $("history").onclick=e=>{const button=e.target.closest("[data-del]");if(!button)return;const index=Number(button.dataset.del);if(!Number.isInteger(index)||index<0)return;const history=read();if(index>=history.length)return;history.splice(index,1);if(!write(history)){$("historyStatus").textContent=tr("historyStorageError");return}$("historyStatus").textContent="";render()};$("historySearch").oninput=()=>{ $("historyStatus").textContent="";render()};$("clearHistory").onclick=()=>{if(confirm(tr("clearHistoryConfirm"))){if(!write([])){$("historyStatus").textContent=tr("historyStorageError");return}$("historyStatus").textContent="";render()}};
 function csvSafeCell(value){
  const raw=String(value??"");
