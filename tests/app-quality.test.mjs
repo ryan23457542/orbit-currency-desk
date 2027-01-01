@@ -636,7 +636,7 @@ test("core calculators expose a concise worked calculation in the primary result
 test("Hindi localization covers every catalog key and all language entry points", () => {
   assert.deepEqual(Object.keys(I18N.en).sort(), Object.keys(I18N.hi).sort(), "Hindi catalog must translate every English key");
   assert.match(markup, /data-language="hi"/);
-  assert.match(markup, /<option value="hi">हिन्दी<\\/option>/);
+  assert.ok(markup.includes('<option value="hi">हिन्दी</option>'));
   assert.match(onboardingRuntime, /"hi"/);
   assert.match(appRuntime, /"hi"/);
   assert.equal(I18N.hi.navHome, "होम");
