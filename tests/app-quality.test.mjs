@@ -633,6 +633,19 @@ test("core calculators expose a concise worked calculation in the primary result
 
 
 
+test("all translations preserve English interpolation placeholders", () => {
+  const placeholders = (value) => [...value.matchAll(/\\{([^}]+)\\}/g)].map((match) => match[1]).sort();
+  for (const language of ["my", "hi"]) {
+    for (const [key, english] of Object.entries(I18N.en)) {
+      assert.deepEqual(
+        placeholders(I18N[language][key]),
+        placeholders(english),
+        language + "." + key + " must preserve every interpolation placeholder"
+      );
+    }
+  }
+});
+
 test("Hindi localization covers every catalog key and all language entry points", () => {
   assert.deepEqual(Object.keys(I18N.en).sort(), Object.keys(I18N.hi).sort(), "Hindi catalog must translate every English key");
   assert.match(markup, /data-language="hi"/);
