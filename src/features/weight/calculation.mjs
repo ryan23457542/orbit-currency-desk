@@ -1,7 +1,8 @@
 export function calculateWeightTotal(price, quantity) {
   const unitPrice = Number(price);
   const measuredQuantity = Number(quantity);
-  if (!Number.isFinite(unitPrice) || !Number.isFinite(measuredQuantity) ||
+  if (String(price).trim() === "" || String(quantity).trim() === "" ||
+      !Number.isFinite(unitPrice) || !Number.isFinite(measuredQuantity) ||
       unitPrice < 0 || measuredQuantity < 0) return null;
 
   const total = unitPrice * measuredQuantity;
