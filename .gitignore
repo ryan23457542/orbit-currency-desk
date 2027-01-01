@@ -1,0 +1,33 @@
+# Dependencies and generated package state
+node_modules/
+
+# Generated static-site and Android packaging output
+_site/
+www/
+# Generated Capacitor project while native Android work is deferred.
+# Remove this ignore if android/ becomes maintained first-party source.
+android/
+coverage/
+playwright-report/
+test-results/
+artifacts/
+
+# Local environment configuration and credentials
+.env
+.env.*
+!.env.example
+local.properties
+key.properties
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# Build products
+*.apk
+*.aab
+*.log
+
+# Operating-system/editor noise
+.DS_Store
+Thumbs.db
