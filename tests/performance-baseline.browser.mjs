@@ -157,6 +157,8 @@ test("collects repeatable app-only browser performance samples", async () => {
     report.metrics.weightCalculation = summarize(weight);
 
     const trade = [];
+    await page.locator('#appNav [data-go="home"]').click();
+    await page.locator("#screen-home.active").waitFor();
     await page.locator('#screen-home [data-go="trade"]').first().click();
     for (let index = 0; index < WARMUPS + SAMPLES; index += 1) {
       const started = performance.now();
