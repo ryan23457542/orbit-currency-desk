@@ -41,6 +41,16 @@ class CharacterAlphaExtractionTests(unittest.TestCase):
                 ])
             with Image.open(output / "Test-preview-alpha-gt-16.png") as saved:
                 self.assertEqual(saved.size, image.size)
+            with Image.open(output / "Test-preview-light.png") as saved:
+                self.assertEqual(saved.mode, "RGB")
+                self.assertEqual(saved.size, image.size)
+                self.assertEqual(saved.getpixel((2, 1)), (245, 245, 245))
+                self.assertEqual(saved.getpixel((0, 0)), (255, 0, 0))
+            with Image.open(output / "Test-preview-dark.png") as saved:
+                self.assertEqual(saved.mode, "RGB")
+                self.assertEqual(saved.size, image.size)
+                self.assertEqual(saved.getpixel((2, 1)), (32, 32, 32))
+                self.assertEqual(saved.getpixel((0, 0)), (255, 0, 0))
             self.assertEqual(record["alpha_pixels"]["transparent"], 12)
             self.assertEqual(record["alpha_pixels"]["partially_transparent"], 2)
             self.assertEqual(record["alpha_pixels"]["threshold_gt_16_support"], 2)
