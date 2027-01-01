@@ -86,7 +86,7 @@ export function initializeHistoryFeature({
       return;
     }
 
-    const locale = getLanguage() === "my" ? "my-MM" : "en-IN";
+    const locale = getLanguage() === "my" ? "my-MM" : getLanguage() === "hi" ? "hi-IN" : "en-IN";
     for (const item of items) {
       const row = documentRef.createElement("tr");
       const dateCell = documentRef.createElement("td");
