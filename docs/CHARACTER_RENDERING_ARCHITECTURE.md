@@ -1,7 +1,7 @@
 # ORBIT Adaptive Character Rendering Architecture
 
 **Status:** Architecture decision / implementation plan. No production renderer is selected until the proof-of-concept gates below pass.
-**Scope:** Existing 2.5D SVG presentation, new 2D rigged characters, experimental 3D characters, device capability selection, settings, offline behavior, and validation.
+**Scope:** Existing 2.5D raster-WebP presentation, new 2D rigged characters, experimental 3D characters, device capability selection, settings, offline behavior, and validation.
 **Product constraint:** ORBIT is a lightweight, offline-first utility PWA for a broad range of Android phones, not a game or a heavyweight super app.
 
 ## 1. Decision
@@ -20,7 +20,7 @@ This is progressive enhancement, not two independent character products.
 The current repository has three distinct layers that must not be confused:
 
 1. **Static role overview:** four small square WebP illustrations under `assets/mascots/`. These remain unchanged and static.
-2. **Current full-body 2.5D presentation:** four transparent SVGs under `assets/characters/`, animated with CSS perspective/transform and floating effects. This is a lightweight illustration treatment, not a skeletal rig and not real-time 3D.
+2. **Current full-body 2.5D presentation:** four transparent WebP images under `assets/characters/{Orbi,Milo,Tiko,Nora}/`, resolved by the registered character profiles and animated with CSS perspective/transform and floating effects. This is a lightweight illustration treatment, not a skeletal rig and not real-time 3D.
 3. **Experimental 3D workflow:** the Orbi multi-view Hunyuan3D-2mv notebook in PR #96. It generates a draft shape-only GLB in a user-launched cloud GPU runtime; it has not yet been run or accepted as a production model.
 
 The existing interaction specification in `docs/CHARACTER_INTERACTION_SYSTEM.md` contains an earlier art-direction statement that disallowed real-time 3D. This architecture decision supersedes that restriction: 3D is now permitted as an optional device-qualified mode, while the lightweight 2D presentation remains mandatory.
@@ -41,7 +41,7 @@ Character mode controller
           |       +-- 2D rigged renderer (universal)
           |       +-- 3D renderer (eligible devices only)
           |
-          +-- 2.5D SVG static fallback
+          +-- 2.5D WebP static fallback
           |
 Localized dialogue + explicit UI events
 ```
@@ -53,7 +53,7 @@ The character renderer receives only presentation state such as role, expression
 Add a Character Display setting with these choices:
 
 - **Auto (recommended):** choose the best mode that passes the device and runtime checks. Prefer 2D when evidence is uncertain.
-- **2D Rigged:** always use the 2D rigged renderer. If rig assets fail to load, use the current static 2.5D SVG presentation.
+- **2D Rigged:** always use the 2D rigged renderer. If rig assets fail to load, use the current static 2.5D WebP presentation.
 - **3D:** show this option only when the device passes the eligibility check. If the runtime later fails, explain briefly and fall back to 2D. Do not repeatedly prompt.
 
 Persist the selected preference locally. Do not require sign-in or send device characteristics to a server. The user must be able to change the setting at any time.
@@ -106,7 +106,7 @@ Candidate authoring/runtime tools:
 - Create one approved neutral pose and a small set of purposeful states: idle still, blink, listen, speak, wave/point, nod, and help/success expression.
 - Keep animation optional and respect reduced-motion settings.
 
-The current SVG full-body assets remain a fallback during rig creation and review.
+The current transparent WebP full-body assets remain a fallback during rig creation and review.
 
 ## 7. 3D pipeline
 
@@ -141,7 +141,7 @@ Use one shared behavior controller and separate render adapters. Do not duplicat
 ## 9. Offline and performance requirements
 
 - Core app calculations remain fully independent of character rendering.
-- Keep the 2D renderer and current static SVG fallback local and available offline.
+- Keep the 2D renderer and current static WebP fallback local and available offline.
 - Do not preload all character modes or all four full-resolution characters on first launch.
 - Load only the active role's required assets; cache them locally after successful load.
 - A missing 3D asset, failed WebGL initialization, or offline first launch must never block app startup.
