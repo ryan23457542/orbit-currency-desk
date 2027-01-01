@@ -63,7 +63,7 @@ The active workflow design has clear separation:
 
 The obsolete `dependency-lockfile-preview.yml` workflow was tied to the temporary `refactor/architecture-clean-main` branch. It requested `contents: write`, pushed commits to that branch, and built an APK. Its removal is proposed in PR #174.
 
-PR #174 also proposes full-SHA action pinning, a fixed Ubuntu runner, job timeout, non-cancelling Android build concurrency, `persist-credentials: false` on checkout steps that do not need to push, and a SHA-256 checksum alongside any future manually produced APK. The Android workflow is not dispatched by this audit.
+PR #174 also proposes full-SHA action pinning, a fixed Ubuntu runner, job timeout, non-cancelling Android build concurrency, `persist-credentials: false` on checkout steps that do not need to push, and a SHA-256 checksum alongside any future manually produced APK. The Quality screenshot artifact retention remains 14 days. The Android workflow is not dispatched by this audit.
 
 All current external Action references are being pinned to full commit SHAs. GitHub also documents a workflow dependency lockfile that can pin transitive Action dependencies, but its current documentation lists GitHub Enterprise Cloud as the required plan; this personal repository's entitlement was not verified, so the audit does not assume that feature is available. Full-SHA pinning remains the practical baseline. See [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles).\n\nWorkflow files inspected do not require repository secrets for the current web/PWA deployment. Pages uses GitHub's OIDC deployment flow. The repository's actual secret inventory and Actions-level restrictions are not visible through the current connection.
 
@@ -78,7 +78,7 @@ At the audit snapshot, the Actions artifact API returned **551 non-expired artif
 | Dependency audit evidence | 9 | 0.12 MiB |
 | Android APKs and other review artifacts | 7 | 16.5 MiB |
 
-Most storage is repeated screenshot evidence. PR #174 reduces the Quality screenshot retention from 14 days to 7 days. This affects newly uploaded artifacts only; it does not retroactively delete the existing artifact inventory. The repository-wide Actions retention setting and manual deletion of old artifacts require administrative access not available through the current connection.
+Most storage is repeated screenshot evidence. PR #174 keeps the Quality screenshot retention at 14 days. This affects newly uploaded artifacts only; it does not retroactively delete the existing artifact inventory. The repository-wide Actions retention setting and manual deletion of old artifacts require administrative access not available through the current connection.
 
 ## 6. Dependencies and security
 
