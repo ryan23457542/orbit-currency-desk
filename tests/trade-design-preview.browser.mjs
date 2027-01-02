@@ -14,3 +14,21 @@ test("keeps the language selector readable at narrow widths",async()=>{for(const
 test("fits narrow and wide viewports without horizontal overflow",async()=>{for(const width of[320,360,390,430,600,768,1024]){const{context,page}=await open(width);try{const dimensions=await page.evaluate(()=>({width:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth}));assert.ok(dimensions.doc<=width+1,JSON.stringify(dimensions));assert.ok(dimensions.body<=width+1,JSON.stringify(dimensions))}finally{await context.close()}}});
 test("provides keyboard focus, reduced-motion and forced-colors fallbacks",async()=>{const{context,page}=await open();try{await page.keyboard.press("Tab");assert.equal(await page.locator(".brand").evaluate(node=>node===document.activeElement),true);await page.emulateMedia({reducedMotion:"reduce"});const rules=await page.locator("body").evaluate(()=>[...document.styleSheets].flatMap(sheet=>{try{return[...sheet.cssRules].map(rule=>rule.cssText)}catch{return[]}}).join("\n"));assert.match(rules,/prefers-reduced-motion:\s*reduce/);await page.emulateMedia({forcedColors:"active"});assert.equal(await page.evaluate(()=>matchMedia("(forced-colors: active)").matches),true);assert.equal(await page.locator(".trade-panel").evaluate(node=>getComputedStyle(node).borderTopStyle),"solid")}finally{await context.close()}});
 test("captures English, Myanmar and Hindi Buy and Sell review screenshots",async()=>{for(const lang of ["en","my","hi"]){const{context,page}=await open();try{if(lang!=="en")await page.locator("#language").selectOption(lang);await page.screenshot({path:`artifacts/design-preview/trade-${lang}-390.png`,fullPage:true})}finally{await context.close()}}});
+
+test("uses script-aware line height and a custom aligned chevron for the language selector",async()=>{
+ for(const [lang,expected] of [["en",1.5],["my",1.75],["hi",1.5]]){
+  const{context,page}=await open();
+  try{
+   await page.locator("#language").selectOption(lang);
+   const style=await page.locator("#language").evaluate(node=>{
+    const s=getComputedStyle(node);
+    const wrapper=getComputedStyle(node.parentElement,"::after");
+    return{lineHeight:Number.parseFloat(s.lineHeight)/Number.parseFloat(s.fontSize),appearance:s.appearance,webkitAppearance:s.webkitAppearance,paddingRight:Number.parseFloat(s.paddingRight),arrow:wrapper.content};
+   });
+   assert.ok(Math.abs(style.lineHeight-expected)<.02,JSON.stringify({lang,...style}));
+   assert.equal(style.appearance,"none");
+   assert.ok(style.paddingRight>=30,JSON.stringify(style));
+   assert.notEqual(style.arrow,"none");
+  }finally{await context.close()}
+ }
+});
