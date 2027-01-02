@@ -54,7 +54,7 @@ test("reflows at supported widths in English, Myanmar and Hindi", async t => {
         assert.equal(metrics.tabs, 5);
         assert.equal(await page.locator(".time-card[data-tool='datetime']").count(), 1);
         assert.equal(await page.locator("#support-title").count(), 1);
-        assert.equal(await page.locator("#support-title").locator("..").locator(".list-row").count(), 2);
+        assert.equal(await page.locator("section[aria-labelledby='support-title'] .list-row").count(), 2);
         assert.deepEqual(errors, []);
       } finally { await context.close(); }
     });
