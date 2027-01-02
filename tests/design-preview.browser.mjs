@@ -126,8 +126,10 @@ test("supports keyboard focus, navigation selection and clear preview-only feedb
     await page.keyboard.press("Tab");
     assert.equal(await page.locator(".brand").evaluate(node => node === document.activeElement), true);
     await page.locator('[data-nav="history"]').click();
-    assert.equal(await page.locator('[data-nav="history"]').getAttribute("aria-current"), "page");
-    assert.equal(await page.locator('[data-nav="history"]').evaluate(node => node.classList.contains("is-active")), true);
+    assert.equal(await page.locator('[data-nav="home"]').getAttribute("aria-current"), "page");
+    assert.equal(await page.locator('[data-nav="home"]').evaluate(node => node.classList.contains("is-active")), true);
+    assert.equal(await page.locator('[data-nav="history"]').getAttribute("aria-current"), null);
+    assert.equal(await page.locator('[data-nav="history"]').evaluate(node => node.classList.contains("is-active")), false);
     assert.equal(await page.locator("#preview-toast").isVisible(), true);
     await page.locator('[data-tool="converter"]').click();
     assert.match(await page.locator("#preview-toast").textContent(), /visual preview/i);
