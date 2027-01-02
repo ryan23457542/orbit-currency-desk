@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f8f6"><meta name="description" content="An isolated ORBIT currency converter screen design study.">
+<title>ORBIT — Currency Converter Preview</title>
+<link rel="stylesheet" href="./currency.css"><script src="./currency.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+<a class="brand" href="../design-preview-next/" aria-label="ORBIT home"><span class="brand-mark" aria-hidden="true">O</span><span><strong>ORBIT</strong><small data-copy="brandNote">Currency desk</small></span></a>
+<label class="language-control"><span class="sr-only" data-copy="language">Language</span><select id="language" aria-label="Language"><option value="en">English</option><option value="my">မြန်မာ</option><option value="hi">हिन्दी</option></select></label>
+</header>
+<main>
+<header class="screen-heading"><a class="back-link" href="../design-preview-next/" aria-label="Back to Home">‹ <span data-copy="back">Home</span></a><p class="eyebrow" data-copy="eyebrow">CURRENCY</p><h1 data-copy="title">Currency converter</h1><p class="intro" data-copy="intro">Use the exchange rate you have. Your result updates as you enter the numbers.</p></header>
+<section class="converter-panel" aria-labelledby="pair-heading">
+<h2 id="pair-heading" class="section-label" data-copy="pair">Currency pair</h2>
+<div class="pair-row">
+<div class="currency-control"><label for="from" data-copy="from">You have</label><select id="from"><option value="INR" data-copy="currencyINR">INR · Indian Rupee</option><option value="MMK" data-copy="currencyMMK">MMK · Myanmar Kyat</option><option value="USD" data-copy="currencyUSD">USD · US Dollar</option><option value="THB" data-copy="currencyTHB">THB · Thai Baht</option></select></div>
+<button id="swap" class="swap-button" type="button" aria-label="Swap currencies" title="Swap currencies">⇄</button>
+<div class="currency-control"><label for="to" data-copy="to">You want</label><select id="to"><option value="MMK" data-copy="currencyMMK">MMK · Myanmar Kyat</option><option value="INR" data-copy="currencyINR">INR · Indian Rupee</option><option value="USD" data-copy="currencyUSD">USD · US Dollar</option><option value="THB" data-copy="currencyTHB">THB · Thai Baht</option></select></div>
+</div>
+<div class="field-group"><label for="amount" data-copy="amount">Amount</label><div class="input-shell"><input id="amount" type="number" min="0" step="any" inputmode="decimal" value="100" autocomplete="off"><span id="from-code" class="input-unit">INR</span></div><p class="field-hint" data-copy="amountHint">Enter the amount you want to convert.</p></div>
+<div class="field-group"><label for="rate" data-copy="rate">Exchange rate</label><div class="input-shell"><span id="rate-prefix" class="rate-prefix">1 INR</span><input id="rate" type="number" min="0" step="any" inputmode="decimal" value="55" autocomplete="off"><span id="rate-unit" class="input-unit">MMK</span></div><p class="field-hint" id="rate-hint">1 INR = 55 MMK</p></div>
+<section class="result-panel" aria-labelledby="result-label">
+<div class="result-top"><span id="result-label" data-copy="resultLabel">You receive</span><span class="result-tag" data-copy="manualTag">Your rate</span></div>
+<output id="result" class="result-value" aria-live="polite" aria-atomic="true">5,500 MMK</output>
+<p id="result-words" class="result-words" data-copy="sampleWords">A sample calculation using your entered rate.</p>
+<p id="calculation" class="calculation-line">100 × 55 = 5,500</p>
+</section>
+<details class="explanation" id="explanation">
+<summary data-copy="why">How is this calculated?</summary>
+<p id="explanation-copy" data-copy="explanation">The amount you enter is multiplied by the value of one unit of the currency you have.</p>
+</details>
+<p id="status" class="status" role="status" aria-live="polite" data-copy="status">Using a rate you enter. This is not a live market quote.</p>
+</section>
+<aside class="preview-disclaimer" role="note"><strong data-copy="previewTitle">Design preview</strong><span data-copy="previewText">This screen is isolated from the live app. Example values are editable; no rate is fetched or saved.</span></aside>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+<a class="nav-item" href="../design-preview-next/"><span aria-hidden="true">⌂</span><span data-copy="navHome">Home</span></a>
+<a class="nav-item active" href="./" aria-current="page"><span aria-hidden="true">⇄</span><span data-copy="navConvert">Convert</span></a>
+<a class="nav-item" href="../design-preview-next/"><span aria-hidden="true">◫</span><span data-copy="navTools">Tools</span></a>
+<a class="nav-item" href="../design-preview-next/"><span aria-hidden="true">◷</span><span data-copy="navHistory">History</span></a>
+<a class="nav-item" href="../design-preview-next/"><span aria-hidden="true">⚙</span><span data-copy="navSettings">Settings</span></a>
+</nav>
+</div>
+</body></html>
