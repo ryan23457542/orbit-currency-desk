@@ -717,6 +717,8 @@ test("production navigation remains keyboard operable and moves focus to the sel
 test("currency picker traps keyboard focus, closes on Escape, and restores its opener", async () => {
   const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
   try {
+    await page.locator('#appNav [data-go="converter"]').click();
+    await page.locator("#screen-converter.active").waitFor();
     const opener = page.locator("#fromPicker");
     const dialog = page.locator("#currencyPicker");
     await opener.focus();
