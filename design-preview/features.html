@@ -29,10 +29,10 @@
 <div class="panel">
 <label for="unit" data-copy="weightUnit">Weight unit</label><select id="unit"><option>kg</option><option>g</option><option>lb</option><option>oz</option><option>viss</option></select>
 <label for="quantity" data-copy="quantity">Measured quantity</label><input id="quantity" type="number" inputmode="decimal" value="2" min="0">
-<label for="price" data-copy="unitPrice">Selling price per kg</label><div class="price-input"><input id="price" type="number" inputmode="decimal" value="100" min="0"><select aria-label="Price currency" data-copy-aria="priceCurrency"><option>INR</option><option>MMK</option></select></div>
+<label for="price" data-copy="unitPrice">Selling price per selected unit</label><div class="price-input"><input id="price" type="number" inputmode="decimal" value="100" min="0"><select aria-label="Price currency" data-copy-aria="priceCurrency"><option>INR</option><option>MMK</option></select></div>
 <label for="weightRate" data-copy="weightRate">Your exchange rate · 1 INR = ? MMK</label><input id="weightRate" type="number" inputmode="decimal" value="75" min="0">
 <p class="hint" data-copy="weightHint">This rate is used only by the Weight Calculator.</p>
-<div class="result"><div class="result-label" data-copy="estimatedTotals">Illustrative totals</div><div class="total-row"><span>🇮🇳 INR</span><strong>200.00</strong></div><div class="total-row"><span>🇲🇲 MMK</span><strong>15,000.00</strong></div><p data-copy="weightFormula">100 INR/kg × 2 kg = 200 INR; × 75 = 15,000 MMK</p><details><summary data-copy="why">Why this result?</summary><p data-copy="weightExplain">The unit price is multiplied by the measured quantity. The second currency uses your entered exchange rate.</p></details></div>
+<div class="result"><div class="result-label" data-copy="estimatedTotals">Illustrative totals</div><div class="total-row"><span>🇮🇳 INR</span><strong>200.00</strong></div><div class="total-row"><span>🇲🇲 MMK</span><strong>15,000.00</strong></div><p data-copy="weightFormula">100 INR per unit × 2 units = 200 INR; × 75 = 15,000 MMK</p><details><summary data-copy="why">Why this result?</summary><p data-copy="weightExplain">The unit price is multiplied by the measured quantity. The second currency uses your entered exchange rate.</p></details></div>
 </div>
 </section>
 <p class="preview-note" role="note" data-copy="previewNote">Design preview only. Example values are illustrative and are not live calculations.</p>
