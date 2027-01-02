@@ -180,6 +180,63 @@ Every substantive PR should explain:
 
 Reviewers should check correctness, maintainability, test quality, security, accessibility, performance, compatibility, and scope. Review the behavior and evidence, not just the diff's appearance.
 
+
+## 9.1 Mandatory PR topology and merge-safety protocol
+
+This section is a hard release gate. It applies to every merge into `main`, with the deeper topology checks mandatory whenever PRs depend on one another, share a branch, are retargeted, are rebased, are consolidated, or have previously been merged in part.
+
+### A. Establish the actual branch graph before acting
+- Fetch the current remote `main` and every involved PR head/base. Record their exact commit SHAs and the time of inspection.
+- Classify every PR as independent or dependent/stacked. For a stack, write the complete ordered graph (for example, `main <- PR A <- PR B <- PR C`) and identify the lowest unmerged PR.
+- Inspect commit ancestry and merge bases, not only GitHub's `mergeable` flag or the PR title. Use commit graph/history, merge-base, and base...head comparisons to establish what each PR actually contains.
+- Compare changed-file lists and patch/content equivalence across all involved PRs and current `main`. Identify duplicate, overlapping, dependent, conflicting, and already-landed changes explicitly.
+- If any branch relationship, diff boundary, or commit ancestry is uncertain, stop. Do not guess, retarget, merge, or force-update a branch.
+
+### B. Account for the repository's merge method
+- Read the repository's enabled merge methods and active ruleset before choosing a strategy. The repository's configured method is authoritative; never assume a method is available.
+- ORBIT currently uses squash-only merging. A squash merge creates a new commit identity rather than preserving the feature branch's original commit ancestry. Therefore, do not assume a previously squashed branch is automatically clean to reuse or that changing a stacked PR's base to `main` will remove already-landed changes from its diff.
+- After a squash merge, re-fetch `main`, compare the next PR against its new base, and verify that its diff contains only changes not already delivered. If the ancestry/diff cannot be proven clean, stop and rebuild the remaining work from the latest `main` or use a verified integration PR. Never blindly retarget a dependent PR.
+- Do not merge a middle/top PR in isolation from its required lower layers. For a true stack, follow GitHub's supported bottom-up/contiguous-stack merge semantics and confirm that every lower PR is ready. If the available API or tooling cannot safely perform the supported stack operation, do not approximate it with a sequence of risky writes.
+
+### C. Mandatory pre-merge gate
+A PR is merge-ready only when all applicable items are verified:
+- It is not Draft and its scope, acceptance criteria, and remaining risks are explicit.
+- Its base is correct and current; the head SHA tested by CI is still the current head SHA.
+- All required checks have completed successfully on the latest relevant commit. No pending, skipped-required, cancelled, stale, or unexplained failing check is treated as a pass.
+- GitHub reports no merge conflict; required reviews and review-thread resolution satisfy the active ruleset.
+- The complete diff has been reviewed for unintended files, duplicated changes, generated artifacts, workflow regressions, security/accessibility/performance effects, and scope creep.
+- For dependent PRs, every lower dependency is merged or is included in the same supported atomic stack operation and independently satisfies the same requirements.
+- The intended merge method is allowed by repository settings and preserves the intended final tree/history.
+- A recovery plan exists for high-impact changes, including the known-good `main` SHA and a clear revert/rollback path.
+
+A green CI result or `mergeable: true` alone is never sufficient evidence of merge readiness.
+
+### D. Controlled merge execution and post-merge verification
+- Merge one independent change or one verified contiguous stack at a time. Do not batch unrelated PRs merely to reduce clicks.
+- Capture the pre-merge `main` SHA. After the merge, fetch the new `main` SHA and inspect the resulting commit, tree, and changed-file set.
+- Verify that the merged change appears exactly once, that dependent PR diffs have the expected new base and contain no already-landed work, and that no unrelated files were introduced or lost.
+- Wait for the required post-merge quality/security checks on the exact new `main` commit. Confirm the Pages/deployment workflow uses that verified commit before claiming the live preview is updated.
+- If a post-merge check fails or the resulting diff is unexpected, stop further merges immediately. Reproduce and diagnose the cause, then revert or recover from the known-good revision where appropriate. Do not stack more changes on a broken or unverified `main`.
+
+### E. Safe consolidation when a stack cannot be merged cleanly
+- First inventory every PR's unique intended change and its dependencies. Do not copy a stack head wholesale without proving which files/changes are unique and which are inherited.
+- If consolidation is the safest option, create a fresh integration branch from the latest verified `main`. Add only the reviewed, still-needed changes; preserve newer `main` versions of shared files such as CI workflows unless a deliberate, evidence-backed merge is performed.
+- Compare the integration branch against `main` and against every source PR. Prove that each intended change is represented once, no required change is omitted, no already-merged change is reintroduced, and no source-of-truth file is accidentally downgraded.
+- Run the full required validation on the integration PR. Keep the original PRs open until the replacement is verified and the maintainer explicitly authorizes closing or superseding them.
+- Never create a consolidation branch simply to make the PR count smaller. It must reduce real integration risk and remain reviewable.
+
+### F. No-go conditions
+Stop and report the evidence instead of merging when:
+- The PR dependency graph or merge base is unknown.
+- A PR is Draft, required checks are not green/current, or review requirements are unmet.
+- A squash/rebase/retarget operation may reintroduce already-merged changes.
+- The proposed action requires force-pushing, bypassing rules, deleting a branch with unresolved dependents, or weakening checks without explicit owner authorization and a documented recovery plan.
+- The final tree cannot be predicted and verified with reasonable confidence.
+
+Every merge decision must leave a concise audit trail in the PR or its linked engineering record: source links, inspected SHAs, dependency graph, merge method, checks, changed-file comparison, decision, post-merge SHA, and remaining risks.
+
+**Non-negotiable rule:** No evidence, no merge. When uncertain, preserve the current branches and stop; a delayed merge is safer than an irreversible, duplicated, or cascadingly broken integration.
+
 ## 10. Metrics and continuous improvement
 
 Establish a baseline before setting hard targets. Review trends rather than optimizing a single run.
@@ -244,6 +301,13 @@ This document is the umbrella engineering standard. Apply it together with:
 - GitHub, [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)
 - Node.js, [Release schedule and supported versions](https://nodejs.org/en/about/previous-releases)
 - GitHub, [Maintaining dependencies securely](https://docs.github.com/en/code-security/concepts/supply-chain-security/best-practices-for-maintaining-dependencies)
+
+- GitHub, [Stacked pull requests: branch relationships, required checks, linear history, and stack requirements](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests)
+- GitHub, [Merging stacked pull requests: bottom-up and contiguous merge order](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-stacked-pull-requests)
+- GitHub, [Merge methods: squash changes commit identity and may cause previously squashed work to reappear in later PRs](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github)
+- Git, [git-rebase: commit replay and history rewriting](https://git-scm.com/docs/git-rebase)
+- Git, [git-merge-base: finding the common ancestor used for three-way merges](https://git-scm.com/docs/git-merge-base)
+- DORA, [Continuous integration: small batches, automated checks, and stopping to fix a broken build](https://dora.dev/capabilities/continuous-integration/)
 - GitHub, [CodeQL code scanning](https://docs.github.com/en/code-security/concepts/code-scanning/codeql/codeql-code-scanning)
 - GitHub, [Dependabot configuration options](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file)
 - Playwright, [Continuous Integration](https://playwright.dev/docs/ci)
