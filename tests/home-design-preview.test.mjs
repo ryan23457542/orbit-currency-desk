@@ -19,6 +19,14 @@ test("Home preview reflects the three product areas and separates supporting cap
   assert.ok(html.includes('id="support-title"'));
   assert.ok(html.includes('data-copy="datetime">Clock'));
   assert.ok(js.includes('support:"Records & references"'));
+  for (const [key, label] of [["time", "Time"], ["support", "Records & references"], ["datetime", "Clock"]]) {
+    for (const language of ["en", "my", "hi"]) {
+      const block = js.match(new RegExp(`${language}:\\{([^}]+)\\}`))?.[1] || "";
+      assert.match(block, new RegExp(`${key}:"[^"]+"`), `${language} is missing ${key}`);
+    }
+  }
+  assert.equal((html.match(/data-tool="(?:converter|weight|trade|age|calendar|datetime)"/g) || []).length, 6);
+  assert.equal((html.match(/data-tool="(?:history|market)"/g) || []).length, 2);
 });
 
 test("Home preview keeps navigation separate from tool actions", () => {
