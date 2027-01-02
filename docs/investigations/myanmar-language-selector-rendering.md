@@ -114,3 +114,12 @@ The fresh Quality CI run #1041 passed all jobs, including the Buy and Sell brows
 ### Next controlled step
 
 Stop treating line-box height as the leading explanation. Add an equivalent visible-label comparison using a real inline DOM text node (while retaining the native select for keyboard and assistive-technology behavior), then inspect platform-font usage on that actual text node with CDP. Compare it with ordinary Myanmar body text under identical font family, size, weight, and viewport conditions. This will distinguish generated pseudo-element behavior from font/shaping and shared layout behavior. Do not add a font or further visual workaround until the comparison is captured.
+
+
+## Controlled comparison implementation (2027-01-02)
+
+A second isolated experiment replaces the CSS-generated `::before` label with a real `.language-value` inline DOM text element. The native select remains overlaid, focusable, and labelled by the existing hidden `#language-label` node. The browser diagnostic now asks Chromium DevTools Protocol for platform-font usage on the **actual visible selector text node**, and separately on a hidden body-text probe with matching wrapper font styles. This directly addresses the earlier evidence gap: the prior CDP report described only a hidden probe, not the rendered label.
+
+The browser assertion for the visible label now checks its actual text content. The accessibility assertion was also corrected to inspect the existing `aria-labelledby="language-label"` relationship and its referenced text, rather than looking for a nonexistent `aria-label` attribute.
+
+This is still a diagnostic experiment, not a visual fix. The current commit set has not yet received a new CI run; do not infer success until the browser suite, screenshot, and selector/body font reports are available. The next review should compare the two platform-font arrays and screenshot output before choosing any further change.
