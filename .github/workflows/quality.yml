@@ -46,7 +46,7 @@ jobs:
             fc-match -f 'Matched family: %{family}\\nMatched style: %{style}\\nFont file: %{file}\\nFont version: %{fontversion}\\n' "Noto Sans Myanmar"
             echo
             echo "Installed Myanmar-related font faces:"
-            fc-list -f '%{family}|%{style}|%{file}|%{fontversion}\\n' : family | grep -i myanmar || true
+            fc-list -f '%{family}|%{style}|%{file}|%{fontversion}\\n' | grep -i myanmar || true
           } > artifacts/design-preview/myanmar-ci-font-inventory.txt
       - name: Start local app server
         run: |
