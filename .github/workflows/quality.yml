@@ -58,7 +58,7 @@ jobs:
         run: |
           python3 -m http.server 4174 --bind 127.0.0.1 > /tmp/orbit-preview-http.log 2>&1 &
           for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:4174/design-preview-next/ > /dev/null; then
+            if curl --fail --silent http://127.0.0.1:4174/design-preview-next/ > /dev/null && curl --fail --silent http://127.0.0.1:4174/design-preview-weight/ > /dev/null; then
               exit 0
             fi
             sleep 1
