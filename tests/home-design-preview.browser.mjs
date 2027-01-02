@@ -134,7 +134,7 @@ test("keeps the final Home content clear of the fixed navigation at maximum scro
     await t.test(`${viewport.width}×${viewport.height} · ${language}`, async () => {
       const { context, page } = await openPreview(viewport, language);
       try {
-        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, document.documentElement.scrollHeight); });
         const clearance = await page.evaluate(() => {
           const note = document.querySelector(".preview-note").getBoundingClientRect();
           const nav = document.querySelector(".tab-bar").getBoundingClientRect();
@@ -157,7 +157,7 @@ test("keeps final content clear of navigation with enlarged Myanmar text", async
   const { context, page } = await openPreview({ width: 320, height: 640 }, "my");
   try {
     await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, document.documentElement.scrollHeight); });
     const gap = await page.evaluate(() =>
       document.querySelector(".tab-bar").getBoundingClientRect().top -
       document.querySelector(".preview-note").getBoundingClientRect().bottom
