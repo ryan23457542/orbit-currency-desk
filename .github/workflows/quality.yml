@@ -58,7 +58,7 @@ jobs:
         run: |
           python3 -m http.server 4174 --bind 127.0.0.1 > /tmp/orbit-preview-http.log 2>&1 &
           for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:4174/design-preview-next/ > /dev/null && curl --fail --silent http://127.0.0.1:4174/design-preview-weight/ > /dev/null; then
+            if curl --fail --silent http://127.0.0.1:4174/design-preview-next/ > /dev/null && curl --fail --silent http://127.0.0.1:4174/design-preview-weight/ > /dev/null && curl --fail --silent http://127.0.0.1:4174/design-preview-trade/ > /dev/null; then
               exit 0
             fi
             sleep 1
@@ -71,6 +71,8 @@ jobs:
         run: node --test tests/currency-converter-preview.browser.mjs
       - name: Run Weight Calculator design preview browser checks
         run: node --test tests/weight-calculator-preview.browser.mjs
+      - name: Run Buy & Sell design preview browser checks
+        run: node --test tests/buy-sell-preview.browser.mjs
       - name: Run populated calculation formula browser checks
         run: node --test tests/calculation-formulas.browser.mjs
       - name: Collect repeatable browser performance baseline
@@ -87,5 +89,6 @@ jobs:
             artifacts/home-preview/
             artifacts/currency-preview/
             artifacts/weight-preview/
+            artifacts/trade-preview/
           if-no-files-found: ignore
           retention-days: 14
