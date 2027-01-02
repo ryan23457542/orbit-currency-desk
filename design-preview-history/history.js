@@ -14,4 +14,16 @@ function localize(){document.documentElement.lang=language;document.querySelecto
 $("language").addEventListener("change",event=>{language=event.target.value;localize()});
 const observer=new MutationObserver(()=>{const rows=[...$("history").querySelectorAll("tr")];const isEmpty=rows.length===1&&rows[0].querySelector("td[colspan]");$("emptyNote").hidden=!isEmpty;$("history").closest(".history-panel").classList.toggle("is-empty",Boolean(isEmpty));$("history").querySelectorAll("[data-del]").forEach(button=>button.classList.add("delete-button"));if(language==="my"&&!isEmpty){const query=$("historySearch").value.trim().toLocaleLowerCase();const items=history.read().filter(item=>[item.from,item.to,item.source].some(value=>String(value??"").toLocaleLowerCase().includes(query))).reverse();const weekdays=["တနင်္ဂနွေ","တနင်္လာ","အင်္ဂါ","ဗုဒ္ဓဟူး","ကြာသပတေး","သောကြာ","စနေ"];const months=["ဇန်နဝါရီ","ဖေဖော်ဝါရီ","မတ်","ဧပြီ","မေ","ဇွန်","ဇူလိုင်","ဩဂုတ်","စက်တင်ဘာ","အောက်တိုဘာ","နိုဝင်ဘာ","ဒီဇင်ဘာ"];const number=new Intl.NumberFormat("my-MM",{useGrouping:false});rows.forEach((row,index)=>{const date=new Date(items[index]?.date);if(!Number.isNaN(date.getTime()))row.querySelector("td").textContent=`${weekdays[date.getDay()]}၊ ${number.format(date.getDate())} ${months[date.getMonth()]} ${number.format(date.getFullYear())}`})}});
 observer.observe($("history"),{childList:true});
+
+const tableRegion=document.querySelector(".table-wrap");
+tableRegion.addEventListener("keydown",event=>{
+  if(event.target!==tableRegion||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  const direction=event.key==="ArrowRight"?1:event.key==="ArrowLeft"?-1:0;
+  if(!direction)return;
+  const next=Math.max(0,Math.min(tableRegion.scrollWidth-tableRegion.clientWidth,tableRegion.scrollLeft+direction*48));
+  if(next===tableRegion.scrollLeft)return;
+  event.preventDefault();
+  tableRegion.scrollLeft=next;
+});
+
 localize();
