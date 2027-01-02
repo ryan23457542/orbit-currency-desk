@@ -123,3 +123,14 @@ A second isolated experiment replaces the CSS-generated `::before` label with a 
 The browser assertion for the visible label now checks its actual text content. The accessibility assertion was also corrected to inspect the existing `aria-labelledby="language-label"` relationship and its referenced text, rather than looking for a nonexistent `aria-label` attribute.
 
 This is still a diagnostic experiment, not a visual fix. The current commit set has not yet received a new CI run; do not infer success until the browser suite, screenshot, and selector/body font reports are available. The next review should compare the two platform-font arrays and screenshot output before choosing any further change.
+
+
+## Real-text-node comparison result (2027-01-02)
+
+Quality CI #1045 and CodeQL #513 both passed for commit `d4a52bc3678b2245a01594b51348a7fdf92b88bf`. The quality run uploaded artifact [18450417183](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53260789290/artifacts/18450417183), including the latest 390px screenshots and `myanmar-selector-font-diagnostics.json`.
+
+The new CDP report identifies the same platform font for both the actual visible `.language-value` text node and the separate hidden body-text probe: **Noto Sans Myanmar / NotoSansMyanmar-Regular**, with six glyphs reported for each. The exact string is `မြန်မာ`, with code points U+1019 U+103C U+1014 U+103A U+1019 U+102C. This closes the earlier evidence gap about which font Chromium used for the actual visible label in this CI environment. It does not establish Android WebView or iOS Safari font behavior.
+
+The screenshot still shows the selector label visually unclear/overlapped. Therefore the real-text-node replacement and matching font report are diagnostic progress, **not a visual fix**. The matching font reports make a selector-only font fallback less likely in this Linux Chromium run; they do not identify the remaining cause. Continue by inspecting native-select overlay/compositing and the exact visible label's rendered geometry. Do not add a font or claim resolution until a new screenshot demonstrates readable output.
+
+Artifact review: `trade-my-390.png` remains visibly unclear at the selector, while the main Myanmar body text is readable. CI success confirms automated checks completed, not visual acceptance.
