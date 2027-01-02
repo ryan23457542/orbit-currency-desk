@@ -69,6 +69,8 @@ jobs:
         run: ORBIT_PREVIEW_URL=http://127.0.0.1:4174/design-preview/ node --test tests/design-preview.browser.mjs
       - name: Run feature screen design preview browser checks
         run: ORBIT_PREVIEW_URL=http://127.0.0.1:4174/design-preview/ node --test tests/feature-design-preview.browser.mjs
+      - name: Run Buy and Sell design preview browser checks
+        run: ORBIT_PREVIEW_URL=http://127.0.0.1:4174/design-preview/ node --test tests/trade-design-preview.browser.mjs
       - name: Run populated calculation formula browser checks
         run: node --test tests/calculation-formulas.browser.mjs
       - name: Collect repeatable browser performance baseline
