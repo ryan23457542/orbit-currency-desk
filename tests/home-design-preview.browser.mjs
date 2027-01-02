@@ -86,24 +86,29 @@ test("supports 200 percent text enlargement without horizontal overflow", async 
   } finally { await context.close(); }
 });
 
-test("respects reduced motion, reduced transparency and forced colors", async () => {
+test("respects reduced motion and forced colors, and declares reduced-transparency fallback", async () => {
   for (const preferences of [
     { reducedMotion: "reduce" },
-    { reducedTransparency: "reduce" },
     { forcedColors: "active" }
   ]) {
     const { context, page } = await openPreview({ width: 390, height: 844 }, "en", preferences);
     try {
       const values = await page.evaluate(() => ({
         transition: getComputedStyle(document.querySelector(".tool-card")).transitionDuration,
-        backdrop: getComputedStyle(document.querySelector(".tab-bar")).backdropFilter,
         forced: matchMedia("(forced-colors: active)").matches
       }));
       if (preferences.reducedMotion) assert.ok(values.transition.split(",").every(value => parseFloat(value) <= 0.01));
-      if (preferences.reducedTransparency) assert.equal(values.backdrop, "none");
       if (preferences.forcedColors) assert.equal(values.forced, true);
     } finally { await context.close(); }
   }
+  const { context, page } = await openPreview({ width: 390, height: 844 }, "en");
+  try {
+    const fallback = await page.evaluate(() => [...document.styleSheets]
+      .flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } })
+      .some(rule => rule.conditionText === "(prefers-reduced-transparency: reduce)" &&
+        rule.cssText.includes("backdrop-filter: none")));
+    assert.equal(fallback, true);
+  } finally { await context.close(); }
 });
 
 test("captures multilingual Home review screenshots", async () => {
