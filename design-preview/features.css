@@ -5,9 +5,6 @@
 
 .language{position:relative;display:inline-flex;align-items:center;margin:0;color:var(--ink)}
 .language select{-webkit-appearance:none;appearance:none;width:160px;min-width:160px;max-width:50vw;min-height:44px;padding:0 34px 0 12px;line-height:1.2;font-size:14px;font-weight:600;font-variant-numeric:normal}
-.language select{color:transparent;-webkit-text-fill-color:transparent;text-indent:-9999px}
-.language::before{content:attr(data-value);position:absolute;left:12px;right:34px;overflow:hidden;white-space:nowrap;text-overflow:clip;pointer-events:none;font:600 14px/1.2 var(--font-body);color:var(--ink)}
-html[lang=my] .language::before{font-family:"Noto Sans Myanmar","Myanmar Text",var(--font-body);font-size:13px;line-height:1.5}
 html[lang=my] .language select{font-family:"Noto Sans Myanmar","Myanmar Text",var(--font-body);font-size:13px;line-height:1.5;padding-top:0;padding-bottom:0}
 .language::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 @media(forced-colors:active){.language::after{border-color:ButtonText}}
