@@ -100,3 +100,17 @@ Myanmar is a complex script requiring shaping. A visual defect can originate fro
 ## Decision
 
 **Do not accept the current pseudo-element/native-select separation as a rendering fix. Do not introduce another CSS workaround or bundle a font yet.** First capture actual font usage, code-point data, and controlled rendering comparisons. Keep the 158px flex sizing failure tracked separately and correct it only from measured layout evidence.
+
+
+## Result of the line-box experiment (2027-01-02)
+
+The fresh Quality CI run #1041 passed all jobs, including the Buy and Sell browser checks, and generated a new 390px Myanmar screenshot. However, visual inspection of `trade-my-390.png` shows that the selector label remains visibly unclear/overlapped after the wrapper's computed line-height changed from 16.8px to 24.5px. The body copy remains comparatively readable. Therefore:
+
+- The line-height change is **not a demonstrated fix** and should not be promoted as one.
+- The successful computed-style assertion proves only that the CSS declaration applied; it does not prove readable glyph shaping.
+- The hidden probe's Noto Sans Myanmar report still does not identify the exact font used by the generated pseudo-element.
+- The screenshot and diagnostics are from the same run: [Quality CI #1041](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53258054754), artifact [18449726253](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53258054754/artifacts/18449726253).
+
+### Next controlled step
+
+Stop treating line-box height as the leading explanation. Add an equivalent visible-label comparison using a real inline DOM text node (while retaining the native select for keyboard and assistive-technology behavior), then inspect platform-font usage on that actual text node with CDP. Compare it with ordinary Myanmar body text under identical font family, size, weight, and viewport conditions. This will distinguish generated pseudo-element behavior from font/shaping and shared layout behavior. Do not add a font or further visual workaround until the comparison is captured.
