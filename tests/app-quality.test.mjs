@@ -664,11 +664,11 @@ test("Home tool cards hide decorative emoji from assistive technology while reta
   const homeEnd = markup.indexOf('</section><div class="grid">', homeStart);
   assert.ok(homeStart >= 0 && homeEnd > homeStart, "Home screen boundaries must exist");
   const home = markup.slice(homeStart, homeEnd);
-  const cards = [...home.matchAll(/<button class="home-action"[^>]*>([\\s\\S]*?)<\\/button>/g)];
+  const cards = [...home.matchAll(/<button class="home-action"[^>]*>([\s\S]*?)<\/button>/g)];
   assert.equal(cards.length, 8, "Home should expose all eight tools");
   for (const [index, card] of cards.entries()) {
-    assert.match(card[1], /<span aria-hidden="true">[\\s\\S]*?<\\/span>/, "Tool " + (index + 1) + " decorative icon must be hidden");
-    assert.match(card[1], /<strong[\\s\\S]*?<\\/strong>/, "Tool " + (index + 1) + " must retain a visible text title");
-    assert.match(card[1], /<small[\\s\\S]*?<\\/small>/, "Tool " + (index + 1) + " must retain its supporting description");
+    assert.match(card[1], /<span aria-hidden="true">[\s\S]*?<\/span>/, "Tool " + (index + 1) + " decorative icon must be hidden");
+    assert.match(card[1], /<strong[\s\S]*?<\/strong>/, "Tool " + (index + 1) + " must retain a visible text title");
+    assert.match(card[1], /<small[\s\S]*?<\/small>/, "Tool " + (index + 1) + " must retain its supporting description");
   }
 });
