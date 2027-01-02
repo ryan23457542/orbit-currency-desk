@@ -123,3 +123,45 @@ test("captures multilingual Home review screenshots", async () => {
     } finally { await context.close(); }
   }
 });
+
+
+test("keeps the final Home content clear of the fixed navigation at maximum scroll", async t => {
+  for (const viewport of [
+    { width: 320, height: 640 },
+    { width: 390, height: 844 },
+    { width: 1024, height: 768 }
+  ]) for (const language of LANGUAGES) {
+    await t.test(`${viewport.width}×${viewport.height} · ${language}`, async () => {
+      const { context, page } = await openPreview(viewport, language);
+      try {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const clearance = await page.evaluate(() => {
+          const note = document.querySelector(".preview-note").getBoundingClientRect();
+          const nav = document.querySelector(".tab-bar").getBoundingClientRect();
+          return {
+            scrollY,
+            maxScroll: document.documentElement.scrollHeight - innerHeight,
+            noteBottom: note.bottom,
+            navTop: nav.top,
+            gap: nav.top - note.bottom
+          };
+        });
+        assert.ok(clearance.scrollY >= clearance.maxScroll - 1, JSON.stringify(clearance));
+        assert.ok(clearance.gap >= 16, JSON.stringify(clearance));
+      } finally { await context.close(); }
+    });
+  }
+});
+
+test("keeps final content clear of navigation with enlarged Myanmar text", async () => {
+  const { context, page } = await openPreview({ width: 320, height: 640 }, "my");
+  try {
+    await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const gap = await page.evaluate(() =>
+      document.querySelector(".tab-bar").getBoundingClientRect().top -
+      document.querySelector(".preview-note").getBoundingClientRect().bottom
+    );
+    assert.ok(gap >= 16, `final content/navigation clearance: ${gap}px`);
+  } finally { await context.close(); }
+});
