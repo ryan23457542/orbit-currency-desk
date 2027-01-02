@@ -85,3 +85,36 @@ test("records Myanmar glyph-font and layout diagnostics for the selector",async(
   await session.detach();
  }finally{await context.close()}
 });
+
+
+test("captures a controlled visible Myanmar text-style comparison",async()=>{
+ const {context,page}=await open(390);
+ try{
+  await page.locator("#language").selectOption("my");
+  await page.evaluate(()=>{
+   const source=document.querySelector(".language-value");
+   const sourceStyle=getComputedStyle(source);
+   const bodyStyle=getComputedStyle(document.querySelector(".intro"));
+   const panel=document.createElement("section");
+   panel.id="myanmar-visible-style-comparison";
+   Object.assign(panel.style,{position:"fixed",zIndex:"9999",left:"8px",right:"8px",bottom:"82px",padding:"12px",background:"#fff",border:"2px solid #087f70",borderRadius:"12px",boxShadow:"0 4px 20px #0003",display:"grid",gap:"8px"});
+   const add=(name,style)=>{
+    const row=document.createElement("div");
+    Object.assign(row.style,{display:"grid",gridTemplateColumns:"118px 1fr",alignItems:"center",gap:"8px",minHeight:"36px",borderBottom:"1px solid #ddd"});
+    const caption=document.createElement("small");caption.textContent=name;
+    const sample=document.createElement("span");sample.textContent="မြန်မာ";
+    for(const key of ["fontFamily","fontSize","fontWeight","fontStyle","lineHeight","letterSpacing","textRendering"])sample.style[key]=style[key];
+    row.append(caption,sample);panel.append(row);
+   };
+   add("Selector exact",{fontFamily:sourceStyle.fontFamily,fontSize:sourceStyle.fontSize,fontWeight:sourceStyle.fontWeight,fontStyle:sourceStyle.fontStyle,lineHeight:sourceStyle.lineHeight,letterSpacing:sourceStyle.letterSpacing,textRendering:sourceStyle.textRendering});
+   add("Selector 400",{fontFamily:sourceStyle.fontFamily,fontSize:sourceStyle.fontSize,fontWeight:"400",fontStyle:sourceStyle.fontStyle,lineHeight:sourceStyle.lineHeight,letterSpacing:sourceStyle.letterSpacing,textRendering:sourceStyle.textRendering});
+   add("Body intro",{fontFamily:bodyStyle.fontFamily,fontSize:bodyStyle.fontSize,fontWeight:bodyStyle.fontWeight,fontStyle:bodyStyle.fontStyle,lineHeight:bodyStyle.lineHeight,letterSpacing:bodyStyle.letterSpacing,textRendering:bodyStyle.textRendering});
+   document.body.append(panel);
+  });
+  await page.screenshot({path:"artifacts/design-preview/myanmar-visible-style-comparison-390.png",fullPage:false});
+  const metrics=await page.locator("#myanmar-visible-style-comparison").locator("span").evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect(),s=getComputedStyle(node);return{text:node.textContent,x:r.x,y:r.y,width:r.width,height:r.height,fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,lineHeight:s.lineHeight,letterSpacing:s.letterSpacing}}));
+  assert.equal(metrics.length,3);
+  assert.ok(metrics.every(item=>item.width>0&&item.height>0));
+  await writeFile("artifacts/design-preview/myanmar-visible-style-comparison.json",JSON.stringify(metrics,null,2));
+ }finally{await context.close()}
+});
