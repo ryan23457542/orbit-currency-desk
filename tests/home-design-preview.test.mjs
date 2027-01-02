@@ -14,6 +14,13 @@ test("Home preview preserves the complete eight-tool inventory", () => {
   }
 });
 
+test("Home preview reflects the three product areas and separates supporting capabilities", () => {
+  for (const key of ['money-title', 'personal-title', 'time-title']) assert.ok(html.includes(`id="${key}"`));
+  assert.ok(html.includes('id="support-title"'));
+  assert.ok(html.includes('data-copy="datetime">Clock'));
+  assert.ok(js.includes('support:"Records & references"'));
+});
+
 test("Home preview keeps navigation separate from tool actions", () => {
   assert.equal((html.match(/data-tab="/g) || []).length, 5);
   assert.ok(html.includes('<nav class="tab-bar"'));
