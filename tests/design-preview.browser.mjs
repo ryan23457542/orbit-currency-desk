@@ -230,3 +230,22 @@ test("loads one shared design-token foundation before screen-specific styles", a
   assert.doesNotMatch(home, /--accent:\s*#/);
   assert.doesNotMatch(feature, /--accent:\s*#/);
 });
+
+
+test("defines a shared readable type scale, multilingual line heights and spacing rhythm", async () => {
+  const tokens = await readFile(new URL("../design-preview/tokens.css", import.meta.url), "utf8");
+  for (const token of ["--font-body:", "--text-caption:", "--text-small:", "--text-body:", "--text-title:", "--text-display:", "--leading-tight:", "--leading-normal:", "--leading-relaxed:", "--leading-myanmar:", "--space-1:", "--space-2:", "--space-3:", "--space-4:", "--space-5:", "--space-6:"]) {
+    assert.ok(tokens.includes(token), `missing typography or spacing token ${token}`);
+  }
+  for (const [language, expected] of [["en", 1.5], ["my", 1.75], ["hi", 1.6]]) {
+    const { context, page } = await openPreview({ width: 390, height: 844 }, language);
+    try {
+      const metrics = await page.locator("body").evaluate(node => ({
+        lineHeight: Number.parseFloat(getComputedStyle(node).lineHeight) / Number.parseFloat(getComputedStyle(node).fontSize),
+        fontFamily: getComputedStyle(node).fontFamily
+      }));
+      assert.ok(Math.abs(metrics.lineHeight - expected) < 0.02, `${language} body line-height ${metrics.lineHeight}`);
+      assert.match(metrics.fontFamily, /system-ui/);
+    } finally { await context.close(); }
+  }
+});
