@@ -118,3 +118,37 @@ test("captures a controlled visible Myanmar text-style comparison",async()=>{
   await writeFile("artifacts/design-preview/myanmar-visible-style-comparison.json",JSON.stringify(metrics,null,2));
  }finally{await context.close()}
 });
+
+
+test("isolates native select overlay pixels from the visible Myanmar selector label",async()=>{
+ const {context,page}=await open(390);
+ try{
+  await page.locator("#language").selectOption("my");
+  await page.evaluate(()=>document.fonts.ready);
+  const selector=page.locator(".language");
+  const geometry=await selector.evaluate(wrapper=>{
+   const label=wrapper.querySelector(".language-value");
+   const select=wrapper.querySelector("select");
+   const lr=label.getBoundingClientRect(),sr=select.getBoundingClientRect(),wr=wrapper.getBoundingClientRect();
+   const ls=getComputedStyle(label),ss=getComputedStyle(select);
+   return{
+    wrapper:{x:wr.x,y:wr.y,width:wr.width,height:wr.height},
+    label:{x:lr.x,y:lr.y,width:lr.width,height:lr.height,color:ls.color,opacity:ls.opacity,overflow:ls.overflow,textOverflow:ls.textOverflow,whiteSpace:ls.whiteSpace},
+    select:{x:sr.x,y:sr.y,width:sr.width,height:sr.height,opacity:ss.opacity,color:ss.color,visibility:ss.visibility,backgroundColor:ss.backgroundColor,zIndex:ss.zIndex,pointerEvents:ss.pointerEvents}
+   };
+  });
+  const clip=await selector.evaluate(node=>{const r=node.getBoundingClientRect();return{x:Math.max(0,Math.floor(r.x)),y:Math.max(0,Math.floor(r.y)),width:Math.ceil(r.width),height:Math.ceil(r.height)}});
+  const withSelect=await page.screenshot({clip});
+  await page.locator("#language").evaluate(node=>{node.dataset.testVisibility=node.style.visibility;node.style.visibility="hidden"});
+  const withoutSelect=await page.screenshot({clip});
+  const pixelIdentical=withSelect.equals(withoutSelect);
+  await writeFile("artifacts/design-preview/myanmar-selector-overlay-diagnostics.json",JSON.stringify({geometry,pixelIdentical,comparison:"PNG screenshot bytes for the selector region before and after hiding the native select in test instrumentation only."},null,2));
+  await writeFile("artifacts/design-preview/myanmar-selector-overlay-with-select.png",withSelect);
+  await writeFile("artifacts/design-preview/myanmar-selector-overlay-without-select.png",withoutSelect);
+  assert.equal(geometry.label.opacity,"1");
+  assert.equal(geometry.select.opacity,"0");
+  assert.ok(geometry.label.width>0&&geometry.label.height>0,JSON.stringify(geometry));
+  assert.ok(geometry.select.width>=geometry.label.width,JSON.stringify(geometry));
+  assert.equal(pixelIdentical,true,"Hiding the transparent native select changed selector-region screenshot pixels.");
+ }finally{await context.close()}
+});
