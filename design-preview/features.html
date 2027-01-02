@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f8f7"><meta name="description" content="Isolated ORBIT feature-screen design preview.">
+<title>ORBIT — Feature Design Preview</title><link rel="stylesheet" href="./tokens.css"><link rel="stylesheet" href="./features.css"><script src="./features.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<header class="topbar"><a class="brand" href="./index.html" aria-label="Back to Home preview"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="23.5" cy="9" r="3.5" fill="currentColor"/></svg></span><span>ORBIT</span></a><label class="language"><span class="sr-only" data-copy="language">Language</span><select id="language" aria-label="Language"><option value="en">English</option><option value="my">မြန်မာ</option><option value="hi">हिन्दी</option></select></label></header>
+<div class="feature-switch" role="tablist" aria-label="Feature preview"><button class="switch active" id="tab-converter" type="button" role="tab" aria-selected="true" aria-controls="converter" tabindex="0" data-screen="converter" data-copy="converter">Currency Converter</button><button class="switch" id="tab-weight" type="button" role="tab" aria-selected="false" aria-controls="weight" tabindex="-1" data-screen="weight" data-copy="weight">Weight Calculator</button></div>
+<main>
+<section class="feature active" id="converter" role="tabpanel" aria-labelledby="tab-converter" tabindex="0">
+<p class="eyebrow" data-copy="money">MONEY &amp; TRADE</p><h1 id="converter-title" data-copy="converter">Currency Converter</h1><p class="intro" data-copy="converterIntro">Use your own exchange rate and see exactly how the result is calculated.</p>
+<div class="panel">
+<div class="pair">
+<div><span class="field-label" data-copy="from">From</span><div class="currency" id="from" role="group" aria-label="Source currency: Indian Rupee" data-copy-aria="selectFrom"><span class="flag">🇮🇳</span><span><strong>INR</strong><small data-copy="rupee">Indian Rupee</small></span><span class="chevron">⌄</span></div></div>
+<span class="swap" aria-hidden="true">⇄</span>
+<div><span class="field-label" data-copy="to">To</span><div class="currency" id="to" role="group" aria-label="Destination currency: Myanmar Kyat" data-copy-aria="selectTo"><span class="flag">🇲🇲</span><span><strong>MMK</strong><small data-copy="kyat">Myanmar Kyat</small></span><span class="chevron">⌄</span></div></div>
+</div>
+<label for="amount" data-copy="amount">Amount</label><input id="amount" type="number" inputmode="decimal" value="100" min="0">
+<label for="rate" data-copy="manualRate">Your exchange rate</label><div class="rate-input"><span>1 INR =</span><input id="rate" type="number" inputmode="decimal" value="75" min="0"><span>MMK</span></div>
+<p class="hint" data-copy="rateHint">Your rate stays under your control. This preview does not fetch live rates.</p>
+<div class="result"><div class="result-label" data-copy="estimatedResult">Illustrative result</div><strong class="result-value">7,500 <span>MMK</span></strong><p data-copy="formula">100 INR × 75 = 7,500 MMK</p><details><summary data-copy="why">Why this result?</summary><p data-copy="explain">The amount is multiplied by the exchange rate you entered.</p></details></div>
+</div>
+</section>
+<section class="feature" id="weight" role="tabpanel" aria-labelledby="tab-weight" tabindex="0" hidden>
+<p class="eyebrow" data-copy="money">MONEY &amp; TRADE</p><h1 id="weight-title" data-copy="weight">Weight Calculator</h1><p class="intro" data-copy="weightIntro">Enter a unit price, measured quantity and your own exchange rate.</p>
+<div class="panel">
+<label for="unit" data-copy="weightUnit">Weight unit</label><select id="unit"><option>kg</option><option>g</option><option>lb</option><option>oz</option><option>viss</option></select>
+<label for="quantity" data-copy="quantity">Measured quantity</label><input id="quantity" type="number" inputmode="decimal" value="2" min="0">
+<label for="price" data-copy="unitPrice">Selling price per selected unit</label><div class="price-input"><input id="price" type="number" inputmode="decimal" value="100" min="0"><select aria-label="Price currency" data-copy-aria="priceCurrency"><option>INR</option><option>MMK</option></select></div>
+<label for="weightRate" data-copy="weightRate">Your exchange rate · 1 INR = ? MMK</label><input id="weightRate" type="number" inputmode="decimal" value="75" min="0">
+<p class="hint" data-copy="weightHint">This rate is used only by the Weight Calculator.</p>
+<div class="result"><div class="result-label" data-copy="estimatedTotals">Illustrative totals</div><div class="total-row"><span>🇮🇳 INR</span><strong>200.00</strong></div><div class="total-row"><span>🇲🇲 MMK</span><strong>15,000.00</strong></div><p data-copy="weightFormula">100 INR per unit × 2 units = 200 INR; × 75 = 15,000 MMK</p><details><summary data-copy="why">Why this result?</summary><p data-copy="weightExplain">The unit price is multiplied by the measured quantity. The second currency uses your entered exchange rate.</p></details></div>
+</div>
+</section>
+<p class="preview-note" role="note" data-copy="previewNote">Design preview only. Example values are illustrative and are not live calculations.</p>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation"><a href="./index.html" data-copy="home">Home</a><span class="selected" aria-current="page" data-copy="convert">Convert</span><span data-copy="navWeight">Weight</span><span data-copy="history">History</span><span data-copy="settings">Settings</span></nav>
+</div>
+</body></html>

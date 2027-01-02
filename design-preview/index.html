@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f8f7">
+  <meta name="description" content="Isolated visual prototype for the ORBIT Currency Desk home screen.">
+  <title>ORBIT — Home Design Preview</title>
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./preview.css">
+  <script src="./preview.js" defer></script>
+</head>
+<body>
+  <div class="preview-shell">
+    <header class="app-header">
+      <a class="brand" href="./index.html" aria-label="ORBIT home preview">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="23.5" cy="9" r="3.5" fill="currentColor"/></svg></span>
+        <span class="brand-copy"><strong>ORBIT</strong><small data-i18n="tagline">Everyday tools, made clear.</small></span>
+      </a>
+      <label class="language-control"><span class="sr-only" data-i18n="languageLabel">Language</span>
+        <select id="language" aria-label="Language">
+          <option value="en">English</option><option value="my">မြန်မာ</option><option value="hi">हिन्दी</option>
+        </select>
+      </label>
+    </header>
+
+    <main>
+      <section class="welcome" aria-labelledby="welcome-title">
+        <p class="eyebrow" data-i18n="eyebrow">WELCOME TO ORBIT</p>
+        <h1 id="welcome-title" data-i18n="heading">Your everyday tools</h1>
+        <p class="welcome-copy" data-i18n="intro">Thoughtful tools for the calculations and decisions in your day.</p>
+      </section>
+
+      <section class="tool-section" aria-labelledby="money-title">
+        <div class="section-heading"><h2 id="money-title" data-i18n="money">Money &amp; Trade</h2><span class="section-count">03</span></div>
+        <div class="tool-grid">
+          <button class="tool-card" type="button" data-tool="converter">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></span>
+            <span class="tool-title" data-i18n="converter">Currency Converter</span><span class="tool-description" data-i18n="converterDesc">Convert using your exchange rate</span><span class="tool-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="tool-card" type="button" data-tool="weight">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m-6 2h12l2 12H4L6 8Zm0 0a6 6 0 0 1 12 0M12 11l2 2"/></svg></span>
+            <span class="tool-title" data-i18n="weight">Weight Calculator</span><span class="tool-description" data-i18n="weightDesc">Calculate weight and total value</span><span class="tool-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="tool-card" type="button" data-tool="trade">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2"/></svg></span>
+            <span class="tool-title" data-i18n="trade">Buy &amp; Sell</span><span class="tool-description" data-i18n="tradeDesc">Understand profit and loss</span><span class="tool-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="tool-section" aria-labelledby="personal-title">
+        <div class="section-heading"><h2 id="personal-title" data-i18n="personal">Personal &amp; Dates</h2><span class="section-count">02</span></div>
+        <div class="tool-grid">
+          <button class="tool-card" type="button" data-tool="age">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-8 3v4m-2-2h4"/></svg></span>
+            <span class="tool-title" data-i18n="age">Age Calculator</span><span class="tool-description" data-i18n="ageDesc">Calculate age on a chosen date</span><span class="tool-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="tool-card" type="button" data-tool="calendar">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m3 0h2m-7 3h2"/></svg></span>
+            <span class="tool-title" data-i18n="calendar">Calendar &amp; Dates</span><span class="tool-description" data-i18n="calendarDesc">Explore dates and duration</span><span class="tool-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="tool-section" aria-labelledby="time-title">
+        <div class="section-heading"><h2 id="time-title" data-i18n="time">Time</h2><span class="section-count">01</span></div>
+        <div class="tool-grid single">
+          <button class="tool-card" type="button" data-tool="datetime">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span class="tool-title" data-i18n="datetime">Date &amp; Time</span><span class="tool-description" data-i18n="datetimeDesc">Your local time and time zone</span><span class="tool-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="tool-section" aria-labelledby="more-title">
+        <div class="section-heading"><h2 id="more-title" data-i18n="more">More Tools</h2><span class="section-count">02</span></div>
+        <div class="tool-grid">
+          <button class="tool-card" type="button" data-tool="history">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8m0-5v5h5m4-1v5l3 2"/></svg></span>
+            <span class="tool-title" data-i18n="history">Rate History</span><span class="tool-description" data-i18n="historyDesc">Review rates saved on this device</span><span class="tool-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="tool-card" type="button" data-tool="market">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7m-4 0h4v4"/></svg></span>
+            <span class="tool-title" data-i18n="market">Market References</span><span class="tool-description" data-i18n="marketDesc">Explore external market information</span><span class="tool-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+      <p class="preview-note" role="note" data-i18n="previewNote">Design preview only. Tools are not connected to the live app.</p>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item is-active" type="button" aria-current="page" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="navHome">Home</span></button>
+      <button class="nav-item" type="button" data-nav="converter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg><span data-i18n="navConvert">Convert</span></button>
+      <button class="nav-item" type="button" data-nav="weight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m-6 2h12l2 12H4L6 8Zm0 0a6 6 0 0 1 12 0"/></svg><span data-i18n="navWeight">Weight</span></button>
+      <button class="nav-item" type="button" data-nav="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8m0-5v5h5m4-1v5l3 2"/></svg><span data-i18n="navHistory">History</span></button>
+      <button class="nav-item" type="button" data-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg><span data-i18n="navSettings">Settings</span></button>
+    </nav>
+  </div>
+  <div class="toast" id="preview-toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
