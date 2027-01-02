@@ -92,3 +92,17 @@ test("does not expose the illustrative currency displays or swap decoration as w
   assert.match(await page.locator(".preview-note").textContent(),/not live calculations/i);
  }finally{await context.close()}
 });
+
+test("keeps feature language and screen-switch controls at least 44px high",async()=>{
+ for(const width of [320,360,390,430,600,768,1024]){
+  const{context,page}=await open(width,width<500?844:900);
+  try{
+   const targets=await page.evaluate(()=>({
+    language:document.querySelector("#language").getBoundingClientRect().height,
+    tabs:[...document.querySelectorAll(".feature-switch .switch")].map(node=>node.getBoundingClientRect().height)
+   }));
+   assert.ok(targets.language>=44,`language selector at ${width}px: ${targets.language}px`);
+   assert.ok(targets.tabs.every(height=>height>=44),`feature tabs at ${width}px: ${targets.tabs.join(", ")}`);
+  }finally{await context.close()}
+ }
+});
