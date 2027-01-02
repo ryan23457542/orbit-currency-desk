@@ -12,6 +12,6 @@ const previewStorage=()=>({getItem:key=>localStorage.getItem(key==="orbit-rates"
 const history=initializeHistoryFeature({getElement:$,translate:tr,getLanguage:()=>language,formatNumber,getStorage:previewStorage,confirmAction:message=>window.confirm(message)});
 function localize(){document.documentElement.lang=language;document.querySelectorAll("[data-copy]").forEach(el=>{const key=el.dataset.copy;if(copy[language][key])el.textContent=copy[language][key]});const search=$("historySearch");search.placeholder=tr("searchPlaceholder");search.setAttribute("aria-label",tr("searchLabel"));$("exportCsv").setAttribute("aria-label",tr("export"));$("clearHistory").setAttribute("aria-label",tr("clear"));history.render();const hasRows=history.read().length>0;$("emptyNote").hidden=hasRows}
 $("language").addEventListener("change",event=>{language=event.target.value;localize()});
-const originalRender=history.render;
-history.render=()=>{originalRender();const rows=$("history").querySelectorAll("tr");const isEmpty=rows.length===1&&rows[0].querySelector("td[colspan]");$("emptyNote").hidden=!isEmpty;$("history").closest(".history-panel").classList.toggle("is-empty",Boolean(isEmpty))};
+const observer=new MutationObserver(()=>{const rows=$("history").querySelectorAll("tr");const isEmpty=rows.length===1&&rows[0].querySelector("td[colspan]");$("emptyNote").hidden=!isEmpty;$("history").closest(".history-panel").classList.toggle("is-empty",Boolean(isEmpty));$("history").querySelectorAll("[data-del]").forEach(button=>button.classList.add("delete-button"))});
+observer.observe($("history"),{childList:true});
 localize();
