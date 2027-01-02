@@ -43,3 +43,16 @@
 - Required CI/security checks:
 - Post-merge main SHA and verification:
 - Remaining risks / recovery plan:
+
+
+## Independent PR lifecycle and merge authorization (required)
+- [ ] This PR was created from the latest verified `main` and targets `main` directly; any dependency/stack is exceptional, justified, documented, and owner-approved.
+- [ ] Readiness was assessed promptly after implementation; blockers and the next reassessment trigger are explicit if not ready.
+- [ ] If ready, the owner was given the exact PR link, base/head SHAs, CI/review/conflict results, merge method, residual risks, and post-merge plan.
+- [ ] Explicit owner approval for this exact PR and current diff/head SHA was received before merge; approval was not inferred or reused.
+- [ ] Immediately before merge, `main`, PR base/head, diff, mergeability, reviews, and required checks were re-fetched and remain valid.
+- [ ] After merge, the new `main` tree, required CI, and deployment were verified before proceeding to another merge.
+
+**Readiness outcome:** READY — OWNER APPROVAL REQUIRED / NOT READY — BLOCKERS LISTED / BLOCKED — EXTERNAL EVIDENCE/ACTION REQUIRED
+**Approval record (PR-specific):**
+**Post-merge verification:**

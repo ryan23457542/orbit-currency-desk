@@ -237,6 +237,43 @@ Every merge decision must leave a concise audit trail in the PR or its linked en
 
 **Non-negotiable rule:** No evidence, no merge. When uncertain, preserve the current branches and stop; a delayed merge is safer than an irreversible, duplicated, or cascadingly broken integration.
 
+
+## 9.2 Immediate, independent PR lifecycle and owner-approval gate
+
+This is the default operating workflow for every PR. The objective is to keep changes small, independent, reviewable, and continuously integrated instead of allowing ready work to accumulate into a dependent stack.
+
+### A. Start each PR independently
+- Create each feature/fix branch from the latest verified `main` and target its PR directly at `main` by default.
+- Do not use another open PR's head branch as the base for routine work. Do not create stacked PRs as a convenience or to split work that can be delivered as independent, cohesive changes.
+- If a genuine technical dependency makes a stack unavoidable, document why it cannot be split or sequenced independently, identify the complete dependency graph, and obtain owner agreement before building the stack. Apply the stacked-PR protocol in section 9.1.
+- Keep PR scope small enough to validate and merge independently. Separate unrelated features, refactors, and fixes.
+
+### B. Assess readiness promptly, not after a backlog forms
+- When a PR is opened, inspect its scope, base/head SHAs, ancestry, dependency status, changed files, and early CI feedback. Identify topology or scope problems immediately and correct the plan before more PRs build on it.
+- As soon as implementation is complete, perform the full merge-readiness assessment in section 9.1.C. Do not wait for a batch of PRs to accumulate.
+- Record one explicit result: `READY — OWNER APPROVAL REQUIRED`, `NOT READY — BLOCKERS LISTED`, or `BLOCKED — EXTERNAL EVIDENCE/ACTION REQUIRED`. A Draft PR cannot be marked ready.
+- If not ready, state the exact blockers, evidence needed, owner/action required, and next reassessment trigger. Do not request merge approval while blockers remain.
+
+### C. Ask for explicit approval immediately when ready
+- For a PR that has passed every applicable merge gate, promptly notify the project owner with the PR link, concise scope, exact tested head SHA, base SHA, required-check results, review/conflict state, merge method, post-merge verification plan, and any residual risk.
+- Ask for explicit permission to merge that specific PR. Approval for one PR is not approval for another PR, a stack, a retarget/rebase, or a later changed head.
+- Never infer approval from silence, a general desire to keep work moving, a previous PR approval, or an earlier approval that predates a material diff/head change.
+- Keep the PR open and unchanged while awaiting approval. Do not let unrelated work depend on it unless the owner explicitly approves a documented dependency.
+
+### D. Merge promptly after approval, with a final freshness check
+- After explicit approval, re-fetch `main`, the PR base/head, mergeability, reviews, and all required checks. Confirm the approved head SHA and diff have not changed and all readiness conditions still hold.
+- If the head, base, diff, checks, reviews, or mergeability changed, invalidate the previous approval request, reassess readiness, and ask again when appropriate.
+- If all conditions remain satisfied, merge that PR promptly using the repository's configured method. Do not wait to collect unrelated PRs or combine them for convenience.
+- Never bypass protections, merge Draft PRs, or merge while a required check is pending/failed/stale. Do not convert a Draft to ready merely to clear a procedural obstacle; resolve the actual blockers first.
+
+### E. Close the loop before starting/merging the next change
+- After merge, verify the merge result, new `main` SHA/tree, post-merge required CI, and deployment outcome where applicable, as required by section 9.1.D.
+- Only after the new `main` is verified should the next independent PR be assessed for merge. Rebase/update it only when required and then rerun the checks affected by that update.
+- If post-merge verification fails, stop further merges and follow the incident/recovery process. Do not allow a broken or unverified `main` to become the base for more work.
+- Maintain a short PR status ledger (PR, base/head SHA, independent/dependent, readiness result, blockers, approval requested/received, merge SHA, post-merge verification). This prevents repeated rescanning and circular work.
+
+**Non-negotiable operating rule:** One independent PR at a time: assess immediately, request owner approval as soon as it is genuinely ready, merge promptly after that specific approval, and verify `main` before moving on. No approval, no merge. No dependency without a documented, justified exception.
+
 ## 10. Metrics and continuous improvement
 
 Establish a baseline before setting hard targets. Review trends rather than optimizing a single run.
