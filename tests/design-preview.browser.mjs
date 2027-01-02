@@ -216,3 +216,17 @@ test("keeps ORBIT brand mark consistent and reserves device safe-area space", as
   assert.ok(homeCss.includes("padding-bottom:calc(112px + env(safe-area-inset-bottom))"));
   assert.ok(featureCss.includes("padding-bottom:calc(112px + env(safe-area-inset-bottom))"));
 });
+
+
+test("loads one shared design-token foundation before screen-specific styles", async () => {
+  const tokens = await readFile(new URL("../design-preview/tokens.css", import.meta.url), "utf8");
+  const home = await readFile(new URL("../design-preview/index.html", import.meta.url), "utf8");
+  const feature = await readFile(new URL("../design-preview/features.html", import.meta.url), "utf8");
+  assert.match(home, /tokens\.css[\s\S]*preview\.css/);
+  assert.match(feature, /tokens\.css[\s\S]*features\.css/);
+  for (const token of ["--bg:", "--surface:", "--ink:", "--muted:", "--accent:", "--accent-strong:", "--accent-soft:", "--line:", "--shadow:", "--motion-fast:"]) {
+    assert.ok(tokens.includes(token), `missing shared token ${token}`);
+  }
+  assert.doesNotMatch(home, /--accent:\s*#/);
+  assert.doesNotMatch(feature, /--accent:\s*#/);
+});
