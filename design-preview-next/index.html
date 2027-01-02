@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f8f6">
+  <meta name="description" content="An isolated ORBIT home-screen design study.">
+  <title>ORBIT — Home Preview 2</title>
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./home.css">
+  <script src="./home.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="ORBIT home">
+        <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="15" cy="17" r="10.5"/><circle cx="23.5" cy="8.5" r="3.2" class="brand-dot"/></svg></span>
+        <span><strong>ORBIT</strong><small data-copy="brandNote">Everyday tools</small></span>
+      </a>
+      <label class="language-picker"><span class="visually-hidden" data-copy="languageLabel">Language</span>
+        <select id="language" aria-label="Language"><option value="en">English</option><option value="my">မြန်မာ</option><option value="hi">हिन्दी</option></select>
+      </label>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="home-title">
+        <p class="eyebrow" data-copy="eyebrow">YOUR SPACE</p>
+        <h1 id="home-title" data-copy="title">What would you like to work out?</h1>
+        <p class="intro-copy" data-copy="subtitle">A clear place for the numbers that matter in your day.</p>
+      </section>
+
+      <section class="section money-section" aria-labelledby="money-title">
+        <div class="section-heading"><h2 id="money-title" data-copy="money">Money &amp; trade</h2><span class="section-hint" data-copy="mostUsed">Everyday essentials</span></div>
+        <div class="money-grid">
+          <button class="tool-card tool-primary" type="button" data-tool="converter">
+            <span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></span>
+            <span class="tool-copy"><strong data-copy="converter">Currency converter</strong><small data-copy="converterDesc">Use your own exchange rate</small></span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="tool-card" type="button" data-tool="weight">
+            <span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m-6 2h12l2 12H4L6 8Zm0 0a6 6 0 0 1 12 0M12 11l2 2"/></svg></span>
+            <span class="tool-copy"><strong data-copy="weight">Weight calculator</strong><small data-copy="weightDesc">Price by measured weight</small></span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="tool-card" type="button" data-tool="trade">
+            <span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2"/></svg></span>
+            <span class="tool-copy"><strong data-copy="trade">Buy &amp; sell</strong><small data-copy="tradeDesc">Estimate profit or loss</small></span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="personal-title">
+        <div class="section-heading"><h2 id="personal-title" data-copy="personal">Personal &amp; dates</h2></div>
+        <div class="secondary-grid">
+          <button class="tool-card compact" type="button" data-tool="age"><span class="small-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-8 3v4m-2-2h4"/></svg></span><span class="tool-copy"><strong data-copy="age">Age calculator</strong><small data-copy="ageDesc">Years, months and days</small></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+          <button class="tool-card compact" type="button" data-tool="calendar"><span class="small-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m3 0h2m-7 3h2"/></svg></span><span class="tool-copy"><strong data-copy="calendar">Calendar &amp; dates</strong><small data-copy="calendarDesc">Explore dates and days</small></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="more-title">
+        <div class="section-heading"><h2 id="more-title" data-copy="more">More tools</h2></div>
+        <div class="list-card">
+          <button class="list-row" type="button" data-tool="datetime"><span class="list-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="tool-copy"><strong data-copy="datetime">Date &amp; time</strong><small data-copy="datetimeDesc">Your local clock and calendar</small></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+          <button class="list-row" type="button" data-tool="history"><span class="list-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8m0-5v5h5m4-1v5l3 2"/></svg></span><span class="tool-copy"><strong data-copy="history">Rate history</strong><small data-copy="historyDesc">Rates saved on this device</small></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+          <button class="list-row" type="button" data-tool="market"><span class="list-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7m-4 0h4v4"/></svg></span><span class="tool-copy"><strong data-copy="market">Market references</strong><small data-copy="marketDesc">Check external sources</small></span><span class="card-arrow" aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+      <p class="preview-note" role="note" data-copy="previewNote">Design preview only. Tools are not connected to the live app.</p>
+    </main>
+
+    <nav class="tab-bar" aria-label="Main navigation">
+      <button class="tab-item is-active" type="button" aria-current="page" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span data-copy="navHome">Home</span></button>
+      <button class="tab-item" type="button" data-tab="converter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg><span data-copy="navConvert">Convert</span></button>
+      <button class="tab-item" type="button" data-tab="weight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m-6 2h12l2 12H4L6 8Zm0 0a6 6 0 0 1 12 0"/></svg><span data-copy="navWeight">Weight</span></button>
+      <button class="tab-item" type="button" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8m0-5v5h5m4-1v5l3 2"/></svg><span data-copy="navHistory">History</span></button>
+      <button class="tab-item" type="button" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg><span data-copy="navSettings">Settings</span></button>
+    </nav>
+  </div>
+  <div id="preview-message" class="preview-message" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
