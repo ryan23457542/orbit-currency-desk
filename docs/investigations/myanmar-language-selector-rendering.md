@@ -158,3 +158,24 @@ The new test captured the selector region with the native select visible, then h
 The screenshot still shows the selector label visually unclear. The native overlay hypothesis should therefore be deprioritized. The next investigation should compare the exact same Myanmar text node in the selector and in a normal visible body context, with matched font metrics and sufficient unconstrained width, and inspect actual rendered pixels and text geometry. In particular, check whether the current top-bar selector's label box or ancestor clips/shrinks the shaped glyph run, and compare the system fallback against a verified Noto Sans Myanmar UI font file only as a controlled candidate. Do not add a font or production workaround until the comparison demonstrates a repeatable improvement.
 
 The experiment is test-only; no production or preview styling was changed. Burmese Buy & Sell navigation remains `ရောင်း၊ဝယ်`.
+
+
+## Result of direct visible-node and font inventory diagnostics (2027-01-02)
+
+Quality CI #1052 and CodeQL #520 passed for commit `36c39e3780fa6f43f0068bf870fe018345b759fd`. Artifact [18452080904](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53263321525/artifacts/18452080904) provides the following evidence:
+
+- Chromium DevTools Protocol reports **Noto Sans Myanmar / NotoSansMyanmar-Regular** for the actual visible `.language-value` node, with six glyphs. The body probe resolves to the same platform font.
+- The exact selector label code points are `U+1019 U+103C U+1014 U+103A U+1019 U+102C`.
+- The visible label's measured width, client width, scroll width, Range text width, and canvas advance width are all **35 CSS px**. The label box is 35px wide, so the current screenshot does not support a horizontal text-overflow or ellipsis explanation.
+- The label is fully opaque and the native select is transparent. Hiding the select in test instrumentation again produces a pixel-identical selector-region screenshot.
+- The corrected font inventory records the actual Regular font file at `/usr/share/fonts/truetype/noto/NotoSansMyanmar-Regular.ttf`, font version `131138`. The CI image also contains a Noto Serif Myanmar face, but the actual selector node uses Noto Sans Myanmar.
+
+The controlled style comparison screenshot shows the selector's system-font style, the same style at weight 400, and a normal body-text style. The previous screenshot does not establish a clear benefit from changing weight alone. This lowers the likelihood of a simple CSS width, native-overlay, or weight-only explanation, but does not prove the font itself is defective.
+
+## Next controlled font candidate: Noto Sans Myanmar UI
+
+The Noto project explicitly recommends script-specific **Noto Sans ... UI** families for user interfaces with limited vertical space, including Myanmar. It explains that UI variants use more compact vertical metrics than their document-text counterparts: [Noto font usage guidance](https://notofonts.github.io/noto-docs/website/use/). The official Noto Myanmar specimen also identifies Noto Sans Myanmar UI as a font designed for app and website interfaces and documents its Myanmar script shaping coverage: [Noto Sans Myanmar UI specimen](https://notofonts.github.io/noto-docs/specimen/NotoSansMyanmarUI/).
+
+A new CI-only comparison is being added using Ubuntu 24.04's `fonts-noto-ui-core=20201225-2` package. The experiment will render the same exact label at the same size and weight using the system-selected Noto Sans Myanmar face and the explicit Noto Sans Myanmar UI family, then inspect the actual platform font used for the UI sample. This is a pinned test dependency only; it does not add a production dependency, bundle a font, or change the app's current typography. The package's file list confirms it includes `NotoSansMyanmarUI-Regular.ttf` and `NotoSansMyanmarUI-Bold.ttf`: [Ubuntu Noble package file list](https://packages.ubuntu.com/noble/all/fonts-noto-ui-core/filelist).
+
+The UI font is a research-backed candidate, not a presumed fix. The comparison must be inspected visually and checked for correct glyph shaping, text dimensions, and font resolution before any implementation decision. A positive Linux Chromium result would still require Android WebView and iOS Safari validation before making platform-wide claims.
