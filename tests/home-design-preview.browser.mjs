@@ -119,7 +119,12 @@ test("captures multilingual Home review screenshots", async () => {
   for (const language of LANGUAGES) {
     const { context, page } = await openPreview({ width: 390, height: 844 }, language);
     try {
-      await page.screenshot({ path: `artifacts/home-preview/home-${language}-390.png`, fullPage: true });
+      await page.screenshot({ path: `artifacts/home-preview/home-${language}-390-viewport.png` });
+      await page.screenshot({
+        path: `artifacts/home-preview/home-${language}-390-full.png`,
+        fullPage: true,
+        style: ".tab-bar { visibility: hidden !important; }"
+      });
     } finally { await context.close(); }
   }
 });
