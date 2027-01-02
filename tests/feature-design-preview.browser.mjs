@@ -123,3 +123,19 @@ test("keeps weight price labels and example formulas unit-neutral in all support
   }finally{await context.close()}
  }
 });
+
+
+test("clearly identifies converter results as fixed illustrative preview values in all languages",async()=>{
+ const expected={
+  en:/illustrative and does not recalculate/i,
+  my:/နမူနာသာဖြစ်ပြီး ပြန်လည်တွက်ချက်မည်မဟုတ်ပါ/,
+  hi:/केवल उदाहरण है और दोबारा गणना नहीं करता/
+ };
+ for(const [lang,pattern] of Object.entries(expected)){
+  const{context,page}=await open();
+  try{
+   await page.locator("#language").selectOption(lang);
+   assert.match(await page.locator("#converter .intro").textContent(),pattern,lang);
+  }finally{await context.close()}
+ }
+});
