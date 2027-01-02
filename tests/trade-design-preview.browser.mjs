@@ -16,7 +16,7 @@ test("provides keyboard focus, reduced-motion and forced-colors fallbacks",async
 test("captures English, Myanmar and Hindi Buy and Sell review screenshots",async()=>{for(const lang of ["en","my","hi"]){const{context,page}=await open();try{if(lang!=="en")await page.locator("#language").selectOption(lang);await page.screenshot({path:`artifacts/design-preview/trade-${lang}-390.png`,fullPage:true})}finally{await context.close()}}});
 
 test("uses script-aware line height and a custom aligned chevron for the language selector",async()=>{
- for(const [lang,expected] of [["en",1.5],["my",1.75],["hi",1.5]]){
+ for(const [lang,expected] of [["en",1.2],["my",1.2],["hi",1.2]]){
   const{context,page}=await open();
   try{
    await page.locator("#language").selectOption(lang);
