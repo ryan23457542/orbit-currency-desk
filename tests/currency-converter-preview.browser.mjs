@@ -31,6 +31,23 @@ test("respects reduced motion and forced-colors preferences",async()=>{
  for(const pref of [{reducedMotion:"reduce"},{forcedColors:"active"}]){const{context,page}=await open(390,"en",pref);try{const v=await page.evaluate(()=>({transition:getComputedStyle(document.querySelector(".swap-button")).transitionDuration,forced:matchMedia("(forced-colors: active)").matches}));if(pref.reducedMotion)assert.ok(v.transition.split(",").every(x=>parseFloat(x)<=.01));if(pref.forcedColors)assert.equal(v.forced,true)}finally{await context.close()}}
 });
 
+test("localizes currency names in both selectors",async()=>{
+ const{context,page}=await open();try{
+ const expected={
+  en:{INR:"INR · Indian Rupee",MMK:"MMK · Myanmar Kyat",USD:"USD · US Dollar",THB:"THB · Thai Baht"},
+  my:{INR:"INR · အိန္ဒိယ ရူပီး",MMK:"MMK · မြန်မာကျပ်",USD:"USD · အမေရိကန် ဒေါ်လာ",THB:"THB · ထိုင်းဘတ်"},
+  hi:{INR:"INR · भारतीय रुपया",MMK:"MMK · म्यांमार क्यात",USD:"USD · अमेरिकी डॉलर",THB:"THB · थाई बाट"}
+ };
+ for(const language of ["en","my","hi"]){
+  await page.locator("#language").selectOption(language);
+  for(const [code,label] of Object.entries(expected[language])){
+   assert.equal((await page.locator(`#from option[value="${code}"]`).textContent()).trim(),label);
+   assert.equal((await page.locator(`#to option[value="${code}"]`).textContent()).trim(),label);
+  }
+ }
+ }finally{await context.close()}
+});
+ 
 test("localizes accessible names for navigation and currency swap controls",async()=>{
  const{context,page}=await open();try{
  const expected={en:{back:"Back to Home",swap:"Swap currencies"},my:{back:"ပင်မစာမျက်နှာသို့ ပြန်သွားရန်",swap:"ငွေကြေးအတွဲကို ပြောင်းရန်"},hi:{back:"होम पर वापस जाएँ",swap:"मुद्राएँ बदलें"}};
