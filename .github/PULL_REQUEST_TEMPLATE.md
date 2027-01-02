@@ -21,3 +21,25 @@
 
 ## Test results and preview
 <!-- List commands, results, screenshots, preview links, and device/browser details. -->
+
+
+## PR topology and merge safety (complete before merge; mark N/A only when genuinely independent)
+- [ ] Current `main`, PR base, and PR head SHAs were fetched and recorded.
+- [ ] This PR is classified as independent or dependent/stacked; the complete dependency order is recorded where applicable.
+- [ ] Commit ancestry/merge-base and the complete base...head diff were inspected; overlapping and already-merged changes were checked.
+- [ ] The selected merge method is enabled by the active repository ruleset; squash/rebase history effects were considered.
+- [ ] For a stack, all lower dependencies are ready and the merge follows supported bottom-up/contiguous-stack semantics.
+- [ ] Latest required checks passed on the exact current head SHA; no pending, stale, skipped-required, cancelled, or unexplained failing checks remain.
+- [ ] No Draft state, merge conflict, unresolved required review thread, or unmet repository rule remains.
+- [ ] A post-merge verification and recovery plan is defined; high-impact changes record the pre-merge `main` SHA.
+- [ ] After merge, the new `main` tree and dependent PR diffs will be checked before any further merge.
+
+## Merge evidence record
+- PR classification / dependency graph:
+- Base SHA and head SHA inspected:
+- Merge base / ancestry findings:
+- Changed-file overlap / duplicate-change findings:
+- Allowed merge method and rationale:
+- Required CI/security checks:
+- Post-merge main SHA and verification:
+- Remaining risks / recovery plan:
