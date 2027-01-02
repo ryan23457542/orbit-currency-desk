@@ -147,3 +147,14 @@ The main selector screenshot continues to show a visually unusual/unclear label.
 ### Next diagnostic step
 
 Add a controlled screenshot comparison of the real selector with the overlaid native select in its current state versus temporarily hidden in the test page only. Measure the visible `.language-value` element's bounding box, computed color/opacity, clipping, and screenshot pixel difference in the selector region. Keep the native select unchanged in production/preview source; the hidden variant is test instrumentation only. This will test whether the overlaid control contributes any visible pixels before changing layout, font, or accessibility behavior.
+
+
+## Result of the native-select pixel isolation (2027-01-02)
+
+Quality CI #1049 and CodeQL #517 both passed for commit `afe5ade182d33ee7efc27987b9f16684bd35716e`. The Quality CI browser artifact is [artifact 18451521028](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53262351422/artifacts/18451521028).
+
+The new test captured the selector region with the native select visible, then hid the native select using test-only `visibility:hidden` and captured the same region again. The recorded result is `pixelIdentical: true`. The diagnostic geometry records the visible label at 35px wide and 24.5px high, and the native select at 158px wide with opacity 0. In this Ubuntu 24.04 Chromium run, changing native-select visibility did not change the captured pixels. This rejects native-select painting as the cause of the visible closed-label appearance in this tested environment; it does not establish behavior in Android WebView or iOS Safari.
+
+The screenshot still shows the selector label visually unclear. The native overlay hypothesis should therefore be deprioritized. The next investigation should compare the exact same Myanmar text node in the selector and in a normal visible body context, with matched font metrics and sufficient unconstrained width, and inspect actual rendered pixels and text geometry. In particular, check whether the current top-bar selector's label box or ancestor clips/shrinks the shaped glyph run, and compare the system fallback against a verified Noto Sans Myanmar UI font file only as a controlled candidate. Do not add a font or production workaround until the comparison demonstrates a repeatable improvement.
+
+The experiment is test-only; no production or preview styling was changed. Burmese Buy & Sell navigation remains `ရောင်း၊ဝယ်`.
