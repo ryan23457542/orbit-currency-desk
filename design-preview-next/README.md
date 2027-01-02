@@ -4,8 +4,8 @@ An isolated, dependency-free Home-screen design study. It does not replace or im
 
 ## Design decisions
 
-- Preserve the existing tool inventory and broad grouping so the redesign does not silently remove or rename capabilities.
-- Give Currency Converter the clearest entry point because it is the central everyday currency task; keep Weight and Buy & Sell immediately available.
+- Preserve all eight existing entry points while distinguishing the six headline tools across Money & Trade, Personal & Dates, and Time from supporting records and references.
+- Give Currency Converter the clearest entry point because it is the central everyday currency task; keep Weight and Buy & Sell immediately available. Keep Rate History and Market References available without presenting them as additional headline tool categories.
 - Use a lighter information hierarchy: a single large page title, grouped tool sections, compact secondary rows, and restrained surfaces.
 - Keep the bottom bar for navigation only, with five clearly labelled destinations matching the production navigation model.
 - Use translucency only on the navigation control. Content cards remain solid and legible rather than applying Liquid Glass everywhere.
