@@ -174,3 +174,29 @@ test("keeps bottom navigation selection synchronized with the active feature scr
   assert.equal(await weight.getAttribute("aria-current"),null);
  }finally{await context.close()}
 });
+
+
+test("preserves visible keyboard focus and readable boundaries in forced-colors mode",async()=>{
+ const{context,page}=await open();
+ try{
+  await page.emulateMedia({forcedColors:"active"});
+  assert.equal(await page.evaluate(()=>matchMedia("(forced-colors: active)").matches),true);
+  await page.locator("#tab-converter").focus();
+  const focus=await page.locator("#tab-converter").evaluate(node=>({style:getComputedStyle(node).outlineStyle,width:getComputedStyle(node).outlineWidth}));
+  assert.equal(focus.style,"solid");
+  assert.equal(focus.width,"3px");
+  const border=await page.locator(".panel").evaluate(node=>getComputedStyle(node).borderTopStyle);
+  assert.equal(border,"solid");
+ }finally{await context.close()}
+});
+
+test("removes bottom-navigation transparency when reduced transparency is requested",async()=>{
+ const{context,page}=await open();
+ try{
+  await page.emulateMedia({reducedTransparency:"reduce"});
+  const style=await page.locator(".bottom-nav").evaluate(node=>({background:getComputedStyle(node).backgroundColor,backdrop:getComputedStyle(node).backdropFilter,webkitBackdrop:getComputedStyle(node).webkitBackdropFilter}));
+  assert.equal(style.backdrop,"none");
+  assert.equal(style.webkitBackdrop,"none");
+  assert.equal(style.background,"rgb(255, 255, 255)");
+ }finally{await context.close()}
+});
