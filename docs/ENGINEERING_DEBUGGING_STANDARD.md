@@ -90,3 +90,66 @@ Use this compact structure in PR descriptions or issue notes:
 ## Guiding rule
 
 **Investigate first. Search for known causes. Verify against ORBIT. Then fix and prove it.**
+
+## CI efficiency and test-selection standard
+
+### Goal
+
+Keep feedback fast without reducing confidence, hiding failures, or making required checks unreliable. Optimize repeated work first; do not optimize by blindly deleting tests or weakening assertions.
+
+### Required CI design principles
+
+1. **Run the smallest sufficient test set for each change**
+   - Keep fast, deterministic checks (format/static validation where configured, unit tests, core mission-integrity checks) as early feedback.
+   - Select targeted tests from the changed files and their actual dependency/impact map. A UI, shared component, calculation, localization, build, workflow, dependency, or test-harness change must trigger the corresponding checks.
+   - Do not rely on fragile filename-only guesses when a change can affect shared behavior. When impact cannot be determined confidently, run the broader relevant suite.
+   - Keep a complete validation path for high-risk/shared infrastructure changes, release candidates, and the default branch (including scheduled or manually dispatched full-suite runs where appropriate).
+   - Before merge, all checks required for the changed behavior must pass on the latest commit. A targeted PR run does not replace broader release/main-branch validation.
+
+2. **Do not execute the same test twice**
+   - Understand each test command's discovery rules before adding explicit test invocations.
+   - If a broad command already discovers a test file, do not separately run that same file unless there is a documented reason (for example, a distinct environment or isolated diagnostic run).
+   - Keep test ownership and command-to-test mapping clear. Report which tests ran, rather than counting duplicate invocations as extra coverage.
+
+3. **Reuse downloads safely**
+   - Cache package-manager download data using the supported setup action and a cache key derived from the lockfile, operating system, and relevant runtime/tool versions.
+   - Continue using the lockfile-enforcing clean install (for npm, `npm ci`) so cache hits never substitute for dependency integrity or reproducibility. Do not treat a cached `node_modules` directory as the source of truth.
+   - Reuse only immutable or safely reproducible downloads. Invalidate caches when lockfiles, Node versions, operating systems, or tool versions change.
+   - Do not cache secrets, credentials, mutable build outputs, or unverified artifacts.
+   - For browser automation, install only the browser actually used. Follow the browser framework's current guidance before caching browser binaries: browser caches can cost as much to restore as to download, and operating-system browser dependencies are not made reusable by caching browser files alone.
+   - Avoid repeating expensive system package installation when a supported, version-compatible runner/container image or job design can provide the same environment more efficiently. Pin versions and verify compatibility before adopting it.
+
+4. **Avoid unnecessary workflow work**
+   - Use path/impact-based job conditions only when their coverage is explicit and tested. Changes to workflow definitions, package manifests/lockfiles, shared build scripts, global styles, common runtime code, or test infrastructure must not accidentally bypass relevant checks.
+   - Prefer a lightweight no-op/summary job over skipping a workflow in a way that leaves required checks permanently pending.
+   - Keep concurrency cancellation for superseded commits where safe; do not cancel deployment, release, or other non-interchangeable jobs.
+   - Upload artifacts only when useful for review, debugging, or audit. Keep retention appropriate to their value and avoid uploading duplicate or empty output.
+   - Run independent jobs in parallel only when this reduces total feedback time without causing resource contention, flaky tests, or duplicated setup cost. Measure before adding matrix jobs or sharding.
+
+5. **Measure before and after optimization**
+   - Record total workflow duration and the duration of expensive steps (dependency install, browser/system setup, test groups, build, audit, and artifact upload).
+   - Use recent comparable runs and cache-hit/miss data to identify the actual bottleneck; do not assume downloads or tests are the slowest step.
+   - Change one meaningful factor at a time where practical, then compare several comparable runs. Keep the change only if it improves elapsed time or resource use without reducing required coverage, reliability, or security.
+   - Track test coverage by behavior/risk, not merely by the number of commands or total test count.
+
+### Safe optimization order
+
+1. Remove verified duplicate test execution.
+2. Enable lockfile-keyed package download caching while retaining clean locked installs.
+3. Install only required browsers and avoid redundant setup.
+4. Split fast targeted checks from relevant browser/integration checks using an explicit impact map.
+5. Reuse compatible runner/container environments or parallelize/shard only after measuring the trade-offs.
+6. Review path filters, concurrency, artifact upload, and scheduled full-suite coverage to ensure no important validation is lost.
+
+### CI optimization acceptance criteria
+
+An optimization is acceptable only when:
+- The exact work removed or reused is identified and proven redundant or safely cacheable.
+- Required tests and security checks still run for every relevant change.
+- Cache keys and invalidation prevent stale or incompatible dependencies/tools from being reused.
+- Required checks remain visible and report a reliable pass/fail result.
+- Before/after timing evidence is recorded across comparable runs.
+- No failure is hidden by skipped jobs, softened assertions, stale artifacts, or reduced test scope without an explicit risk decision.
+
+**Guiding rule: Reuse what is safely reusable. Run what the change actually requires. Measure the savings. Never trade away trustworthy validation for a faster green check.**
+
