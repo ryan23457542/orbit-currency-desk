@@ -49,7 +49,7 @@ test("records Myanmar glyph-font and layout diagnostics for the selector",async(
    const label=wrapper.dataset.value;
    const style=getComputedStyle(wrapper);
    const probe=document.createElement("span");
-   probe.id="orbit-myanmar-font-probe";
+   probe.id="orbit-myanmar-body-font-probe";
    probe.textContent=label;
    Object.assign(probe.style,{
     position:"fixed",left:"-10000px",top:"0",display:"inline-block",
@@ -65,18 +65,22 @@ test("records Myanmar glyph-font and layout diagnostics for the selector",async(
     wrapper:{x:rect.x,y:rect.y,width:rect.width,height:rect.height,scrollWidth:wrapper.scrollWidth,clientWidth:wrapper.clientWidth},
     wrapperStyle:{fontFamily:style.fontFamily,fontSize:style.fontSize,fontWeight:style.fontWeight,lineHeight:style.lineHeight,whiteSpace:style.whiteSpace},
     parent:{display:parentStyle.display,width:parent.getBoundingClientRect().width,flexShrink:style.flexShrink,justifyContent:parentStyle.justifyContent},
-    probeId:probe.id
+    bodyProbeId:probe.id
    };
   });
   const session=await context.newCDPSession(page);
   await session.send("DOM.enable");await session.send("CSS.enable");
   const {root}=await session.send("DOM.getDocument");
-  const node=await session.send("DOM.querySelector",{nodeId:root.nodeId,selector:"#orbit-myanmar-font-probe"});
-  const usage=await session.send("CSS.getPlatformFontsForNode",{nodeId:node.nodeId});
-  diagnostics.platformFonts=usage.fonts;
+  const selectorNode=await session.send("DOM.querySelector",{nodeId:root.nodeId,selector:".language-value"});
+  const bodyNode=await session.send("DOM.querySelector",{nodeId:root.nodeId,selector:"#orbit-myanmar-body-font-probe"});
+  const selectorUsage=await session.send("CSS.getPlatformFontsForNode",{nodeId:selectorNode.nodeId});
+  const bodyUsage=await session.send("CSS.getPlatformFontsForNode",{nodeId:bodyNode.nodeId});
+  diagnostics.selectorPlatformFonts=selectorUsage.fonts;
+  diagnostics.bodyProbePlatformFonts=bodyUsage.fonts;
   await writeFile("artifacts/design-preview/myanmar-selector-font-diagnostics.json",JSON.stringify(diagnostics,null,2));
   assert.ok(diagnostics.codePoints.length>0);
-  assert.ok(Array.isArray(diagnostics.platformFonts));
+  assert.ok(Array.isArray(diagnostics.selectorPlatformFonts));
+  assert.ok(Array.isArray(diagnostics.bodyProbePlatformFonts));
   await session.detach();
  }finally{await context.close()}
 });
