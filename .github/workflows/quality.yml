@@ -79,6 +79,8 @@ jobs:
         run: node --test tests/calendar-preview.browser.mjs
       - name: Run Clock and Local Time design preview browser checks
         run: node --test tests/clock-preview.browser.mjs
+      - name: Run Saved Rate History design preview browser checks
+        run: node --test tests/history-preview.browser.mjs
       - name: Run populated calculation formula browser checks
         run: node --test tests/calculation-formulas.browser.mjs
       - name: Collect repeatable browser performance baseline
@@ -99,5 +101,6 @@ jobs:
             artifacts/age-preview/
             artifacts/calendar-preview/
             artifacts/clock-preview/
+            artifacts/history-preview/
           if-no-files-found: ignore
           retention-days: 14
