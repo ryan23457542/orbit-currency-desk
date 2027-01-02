@@ -1,6 +1,6 @@
 # ORBIT Home Design Preview
 
-This directory contains an isolated, dependency-free visual prototype. It is not part of the production app and does not connect to production calculations, storage, market data, or navigation.
+This directory contains an isolated, dependency-free visual prototype. Both preview screens load the same `tokens.css` foundation for shared color, typography, border, shadow, and motion values. It is not part of the production app and does not connect to production calculations, storage, market data, or navigation.
 
 ## Open
 
