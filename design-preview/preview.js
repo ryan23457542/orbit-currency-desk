@@ -9,6 +9,6 @@ let toastTimer;
 function setLanguage(language){const copy=messages[language]||messages.en;document.documentElement.lang=language;document.querySelectorAll("[data-i18n]").forEach(node=>{const key=node.dataset.i18n;if(copy[key])node.textContent=copy[key]});selector.value=language;selector.setAttribute("aria-label",copy.languageLabel);document.querySelector(".bottom-nav").setAttribute("aria-label",copy.navigationLabel)}
 selector.addEventListener("change",event=>setLanguage(event.target.value));
 document.querySelectorAll(".tool-card").forEach(button=>button.addEventListener("click",()=>showToast(messages[document.documentElement.lang].previewAction)));
-document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current")});button.classList.add("is-active");button.setAttribute("aria-current","page");if(button.dataset.nav!=="home")showToast(messages[document.documentElement.lang].previewAction)}));
+document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>{if(button.dataset.nav!=="home")showToast(messages[document.documentElement.lang].previewAction)}));
 function showToast(message){toast.textContent=message;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.hidden=true},2600)}
 setLanguage("en");
