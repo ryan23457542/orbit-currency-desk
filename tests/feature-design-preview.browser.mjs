@@ -27,3 +27,5 @@ test("uses shared typography tokens and language-appropriate line spacing",async
   }finally{await context.close()}
  }
 });
+
+test("keeps the language label available to assistive technology without showing it visually",async()=>{const{context,page}=await open();try{const label=page.locator(".language .sr-only");assert.equal(await label.textContent(),"Language");const style=await label.evaluate(n=>{const s=getComputedStyle(n);return{position:s.position,width:s.width,height:s.height,overflow:s.overflow,clip:s.clip}});assert.equal(style.position,"absolute");assert.equal(style.width,"1px");assert.equal(style.height,"1px");assert.equal(style.overflow,"hidden");assert.match(style.clip,/rect\(0px, 0px, 0px, 0px\)/)}finally{await context.close()}});
