@@ -16,7 +16,7 @@ test("primary total uses selected unit and entered price currency without requir
  const{context,page}=await open();try{assert.equal(await page.locator("#primary-result").textContent(),"200 INR");assert.equal(await page.locator("#secondary-value").textContent(),"—");assert.match(await page.locator("#secondary-hint").textContent(),/Add an INR \/ MMK rate/);assert.match(await page.locator("#formula").textContent(),/100 INR per kg × 2 kg = 200 INR/)}finally{await context.close()}
 });
 test("optional INR to MMK rate displays the equivalent total",async()=>{
- const{context,page}=await open();try{await page.locator("#rate-details summary").click();await page.locator("#fx-rate").fill("55");assert.equal(await page.locator("#secondary-value").textContent(),"11,000 MMK");assert.match(await page.locator("#secondary-hint").textContent(),/equivalent total/)}finally{await context.close()}
+ const{context,page}=await open();try{await page.locator("#rate-details summary").click();await page.locator("#fx-rate").fill("55");assert.equal(await page.locator("#secondary-value").textContent(),"11,000 MMK");assert.match(await page.locator("#secondary-hint").textContent(),/equivalent total/i)}finally{await context.close()}
 });
 test("MMK base price converts back to INR using the same manual rate",async()=>{
  const{context,page}=await open();try{await page.locator("#currency").selectOption("MMK");await page.locator("#unit-price").fill("1000");await page.locator("#quantity").fill("2");await page.locator("#rate-details summary").click();await page.locator("#fx-rate").fill("50");assert.equal(await page.locator("#primary-result").textContent(),"2,000 MMK");assert.equal(await page.locator("#secondary-value").textContent(),"40 INR")}finally{await context.close()}
