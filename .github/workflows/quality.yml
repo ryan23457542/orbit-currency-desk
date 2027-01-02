@@ -69,6 +69,8 @@ jobs:
         run: node --test tests/home-design-preview.browser.mjs
       - name: Run Currency Converter design preview browser checks
         run: node --test tests/currency-converter-preview.browser.mjs
+      - name: Run Weight Calculator design preview browser checks
+        run: node --test tests/weight-calculator-preview.browser.mjs
       - name: Run populated calculation formula browser checks
         run: node --test tests/calculation-formulas.browser.mjs
       - name: Collect repeatable browser performance baseline
@@ -84,5 +86,6 @@ jobs:
             artifacts/performance/
             artifacts/home-preview/
             artifacts/currency-preview/
+            artifacts/weight-preview/
           if-no-files-found: ignore
           retention-days: 14
