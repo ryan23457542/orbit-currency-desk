@@ -696,3 +696,54 @@ test("reduced-motion preference suppresses non-essential interface motion", asyn
     await context.close();
   }
 });
+
+
+test("production navigation remains keyboard operable and moves focus to the selected screen", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    const converterNav = page.locator('#appNav [data-go="converter"]');
+    await converterNav.focus();
+    await page.keyboard.press("Enter");
+    await page.locator("#screen-converter.active").waitFor();
+    assert.equal(await page.locator("#navConverter").evaluate(element => element.parentElement.getAttribute("aria-current")), "page");
+    assert.equal(await page.evaluate(() => document.activeElement?.closest(".screen")?.id), "screen-converter",
+      "Keyboard navigation should move focus into the selected screen");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("currency picker traps keyboard focus, closes on Escape, and restores its opener", async () => {
+  const { context, page, pageErrors } = await startApp({ width: 390, height: 844 }, "en");
+  try {
+    await page.locator('#appNav [data-go="converter"]').click();
+    await page.locator("#screen-converter.active").waitFor();
+    const opener = page.locator("#fromPicker");
+    const dialog = page.locator("#currencyPicker");
+    await opener.focus();
+    await page.keyboard.press("Enter");
+    await page.locator("#currencySearch").waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "currencySearch");
+    assert.equal(await dialog.getAttribute("aria-hidden"), "false");
+    assert.equal(await opener.getAttribute("aria-expanded"), "true");
+
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "closePicker");
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.currency), "KWD",
+      "Shift+Tab from the first dialog control should wrap to the last currency option");
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "closePicker",
+      "Tab from the last dialog control should wrap to the first dialog control");
+
+    await page.keyboard.press("Escape");
+    assert.equal(await dialog.getAttribute("aria-hidden"), "true");
+    assert.equal(await opener.getAttribute("aria-expanded"), "false");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "fromPicker",
+      "Closing the dialog should restore focus to the control that opened it");
+    assert.deepEqual(pageErrors, []);
+  } finally {
+    await context.close();
+  }
+});
