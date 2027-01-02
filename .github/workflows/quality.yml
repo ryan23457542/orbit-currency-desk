@@ -52,6 +52,19 @@ jobs:
           exit 1
       - name: Run responsive browser checks
         run: node --test tests/responsive-layout.browser.mjs
+      - name: Start isolated design-preview server
+        run: |
+          python3 -m http.server 4174 --bind 127.0.0.1 > /tmp/orbit-preview-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4174/design-preview-next/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/orbit-preview-http.log
+          exit 1
+      - name: Run Home design preview browser checks
+        run: node --test tests/home-design-preview.browser.mjs
       - name: Run populated calculation formula browser checks
         run: node --test tests/calculation-formulas.browser.mjs
       - name: Collect repeatable browser performance baseline
@@ -65,5 +78,6 @@ jobs:
             artifacts/responsive/
             artifacts/calculation-formulas/
             artifacts/performance/
+            artifacts/home-preview/
           if-no-files-found: ignore
           retention-days: 14
