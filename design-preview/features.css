@@ -4,7 +4,7 @@
 @media(forced-colors:active){.panel,.result,.bottom-nav,.feature-switch,input,select{border:1px solid CanvasText}.switch:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline-color:Highlight}}
 
 .language{position:relative;display:inline-flex;align-items:center;margin:0;color:var(--ink)}
-.language select{-webkit-appearance:none;appearance:none;width:160px;min-width:160px;max-width:50vw;min-height:44px;padding:0 34px 0 12px;line-height:var(--leading-normal);font-size:14px;font-weight:600;font-variant-numeric:normal}
-html[lang=my] .language select{line-height:var(--leading-myanmar);padding-top:2px;padding-bottom:2px}
+.language select{-webkit-appearance:none;appearance:none;width:160px;min-width:160px;max-width:50vw;min-height:44px;padding:0 34px 0 12px;line-height:1.2;font-size:14px;font-weight:600;font-variant-numeric:normal}
+html[lang=my] .language select{line-height:1.2;padding-top:2px;padding-bottom:2px}
 .language::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 @media(forced-colors:active){.language::after{border-color:ButtonText}}
