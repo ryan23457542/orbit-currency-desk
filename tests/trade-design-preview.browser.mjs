@@ -1,6 +1,6 @@
 import test,{before,after} from "node:test";
 import assert from "node:assert/strict";
-import {mkdir} from "node:fs/promises";
+import {mkdir,writeFile} from "node:fs/promises";
 import {chromium} from "playwright";
 const BASE_URL=process.env.ORBIT_PREVIEW_URL||"http://127.0.0.1:4174/design-preview/";
 let browser;
@@ -36,4 +36,47 @@ test("renders the selected language through a stable visible label while retaini
    assert.equal(await page.locator(".language").evaluate(node=>getComputedStyle(node).outlineStyle),"solid");
   }finally{await context.close()}
  }
+});
+
+
+test("records Myanmar glyph-font and layout diagnostics for the selector",async()=>{
+ const {context,page}=await open(390);
+ try{
+  await page.locator("#language").selectOption("my");
+  await page.evaluate(()=>document.fonts.ready);
+  const diagnostics=await page.evaluate(()=>{
+   const wrapper=document.querySelector(".language");
+   const label=wrapper.dataset.value;
+   const style=getComputedStyle(wrapper);
+   const probe=document.createElement("span");
+   probe.id="orbit-myanmar-font-probe";
+   probe.textContent=label;
+   Object.assign(probe.style,{
+    position:"fixed",left:"-10000px",top:"0",display:"inline-block",
+    visibility:"hidden",fontFamily:style.fontFamily,fontSize:style.fontSize,
+    fontWeight:style.fontWeight,fontStyle:style.fontStyle,lineHeight:style.lineHeight,
+    letterSpacing:style.letterSpacing,whiteSpace:"nowrap"
+   });
+   document.body.append(probe);
+   const rect=wrapper.getBoundingClientRect(),parent=wrapper.parentElement,parentStyle=getComputedStyle(parent);
+   return {
+    text:label,
+    codePoints:[...label].map(char=>"U+"+char.codePointAt(0).toString(16).toUpperCase().padStart(4,"0")),
+    wrapper:{x:rect.x,y:rect.y,width:rect.width,height:rect.height,scrollWidth:wrapper.scrollWidth,clientWidth:wrapper.clientWidth},
+    wrapperStyle:{fontFamily:style.fontFamily,fontSize:style.fontSize,fontWeight:style.fontWeight,lineHeight:style.lineHeight,whiteSpace:style.whiteSpace},
+    parent:{display:parentStyle.display,width:parent.getBoundingClientRect().width,flexShrink:style.flexShrink,justifyContent:parentStyle.justifyContent},
+    probeId:probe.id
+   };
+  });
+  const session=await context.newCDPSession(page);
+  await session.send("DOM.enable");await session.send("CSS.enable");
+  const {root}=await session.send("DOM.getDocument");
+  const node=await session.send("DOM.querySelector",{nodeId:root.nodeId,selector:"#orbit-myanmar-font-probe"});
+  const usage=await session.send("CSS.getPlatformFontsForNode",{nodeId:node.nodeId});
+  diagnostics.platformFonts=usage.fonts;
+  await writeFile("artifacts/design-preview/myanmar-selector-font-diagnostics.json",JSON.stringify(diagnostics,null,2));
+  assert.ok(diagnostics.codePoints.length>0);
+  assert.ok(Array.isArray(diagnostics.platformFonts));
+  await session.detach();
+ }finally{await context.close()}
 });
