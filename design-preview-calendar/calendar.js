@@ -6,7 +6,7 @@ hi:{brandNote:"मुद्रा डेस्क",language:"भाषा",back:
 };
 const $=id=>document.getElementById(id);let language="en";let view=new Date();view=new Date(view.getFullYear(),view.getMonth(),1);
 function tr(key){return copy[language][key]??copy.en[key]??key}
-function locale(){return language==="my"?"my-MM":language==="hi"?"hi-IN":"en-IN"}
+function locale(){return language==="my"?"my-MM-u-nu-mymr":language==="hi"?"hi-IN":"en-IN"}
 function formatNumber(n){return new Intl.NumberFormat(locale(),{useGrouping:false}).format(n)}
 function localDateValue(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function renderCalendar(){const y=view.getFullYear(),m=view.getMonth();$("monthLabel").textContent=new Intl.DateTimeFormat(locale(),{month:"long",year:"numeric"}).format(view);const weekdays=$("weekdays"),days=$("days");weekdays.replaceChildren();days.replaceChildren();for(let i=0;i<7;i++){const d=new Date(Date.UTC(2024,0,7+i)),el=document.createElement("span");el.textContent=new Intl.DateTimeFormat(locale(),{weekday:"short"}).format(d);weekdays.append(el)}const offset=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),today=localDateValue(new Date());for(let i=0;i<42;i++){const n=i-offset+1,cell=document.createElement("span");cell.className="day";if(n>0&&n<=count){cell.textContent=formatNumber(n);if(localDateValue(new Date(y,m,n))===today){cell.classList.add("today");cell.setAttribute("aria-current","date")}}else{cell.classList.add("outside");cell.setAttribute("aria-hidden","true")}days.append(cell)}}
