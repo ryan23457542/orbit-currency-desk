@@ -199,9 +199,13 @@ test("defines an opaque bottom-navigation fallback for reduced transparency",asy
   const rules=await page.locator("body").evaluate(()=>[...document.styleSheets].flatMap(sheet=>{
    try{return [...sheet.cssRules].map(rule=>rule.cssText)}catch{return []}
   }).join("\n"));
+  const source=await page.locator('link[rel="stylesheet"]').evaluateAll(async links=>{
+   const link=links.find(node=>node.href.includes("features.css"));
+   return link ? await (await fetch(link.href)).text() : "";
+  });
   assert.match(rules,/prefers-reduced-transparency:\s*reduce/);
   assert.match(rules,/background:\s*(?:#fff|rgb\(255,\s*255,\s*255\))/i);
   assert.match(rules,/backdrop-filter:\s*none/);
-  assert.match(rules,/-webkit-backdrop-filter:\s*none/);
+  assert.match(source,/-webkit-backdrop-filter:\s*none/);
  }finally{await context.close()}
 });
