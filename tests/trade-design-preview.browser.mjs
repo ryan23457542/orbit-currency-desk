@@ -15,25 +15,25 @@ test("fits narrow and wide viewports without horizontal overflow",async()=>{for(
 test("provides keyboard focus, reduced-motion and forced-colors fallbacks",async()=>{const{context,page}=await open();try{await page.keyboard.press("Tab");assert.equal(await page.locator(".brand").evaluate(node=>node===document.activeElement),true);await page.emulateMedia({reducedMotion:"reduce"});const rules=await page.locator("body").evaluate(()=>[...document.styleSheets].flatMap(sheet=>{try{return[...sheet.cssRules].map(rule=>rule.cssText)}catch{return[]}}).join("\n"));assert.match(rules,/prefers-reduced-motion:\s*reduce/);await page.emulateMedia({forcedColors:"active"});assert.equal(await page.evaluate(()=>matchMedia("(forced-colors: active)").matches),true);assert.equal(await page.locator(".trade-panel").evaluate(node=>getComputedStyle(node).borderTopStyle),"solid")}finally{await context.close()}});
 test("captures English, Myanmar and Hindi Buy and Sell review screenshots",async()=>{for(const lang of ["en","my","hi"]){const{context,page}=await open();try{if(lang!=="en")await page.locator("#language").selectOption(lang);await page.locator("#language").evaluate(node=>node.blur());await page.screenshot({path:`artifacts/design-preview/trade-${lang}-390.png`,fullPage:true})}finally{await context.close()}}});
 
-test("uses script-aware line height and a custom aligned chevron for the language selector",async()=>{
- for(const [lang,expected] of [["en",1.2],["my",1.5],["hi",1.2]]){
+test("renders the selected language through a stable visible label while retaining a native accessible select",async()=>{
+ for(const [lang,expected] of [["en","English"],["my","မြန်မာ"],["hi","हिन्दी"]]){
   const{context,page}=await open();
   try{
    await page.locator("#language").selectOption(lang);
-   const style=await page.locator("#language").evaluate(node=>{
-    const s=getComputedStyle(node);
-    const wrapper=getComputedStyle(node.parentElement,"::after");
-    return{lineHeight:Number.parseFloat(s.lineHeight)/Number.parseFloat(s.fontSize),fontFamily:s.fontFamily,bodyFontFamily:getComputedStyle(document.body).fontFamily,appearance:s.appearance,webkitAppearance:s.webkitAppearance,paddingRight:Number.parseFloat(s.paddingRight),textColor:s.color,textIndent:s.textIndent,selectedLabel:node.selectedOptions[0]?.textContent,overlay:getComputedStyle(node.parentElement,"::before").content,arrow:wrapper.content};
+   const state=await page.locator(".language").evaluate(wrapper=>{
+    const select=wrapper.querySelector("select"),s=getComputedStyle(select),w=getComputedStyle(wrapper);
+    return{visibleLabel:getComputedStyle(wrapper,"::before").content,selectedLabel:select.selectedOptions[0]?.textContent,opacity:s.opacity,position:s.position,width:w.width,minHeight:w.minHeight,focusable:select.tabIndex,ariaLabel:select.getAttribute("aria-label"),focusOutline:getComputedStyle(wrapper).outlineStyle};
    });
-   assert.ok(Math.abs(style.lineHeight-expected)<.02,JSON.stringify({lang,...style}));
-   assert.equal(style.fontFamily,style.bodyFontFamily,`Selector must use the shared app font stack for ${lang}`);
-   assert.equal(style.appearance,"none");
-   assert.notEqual(style.textColor,"rgba(0, 0, 0, 0)");
-   assert.equal(style.textIndent,"0px");
-   assert.equal(style.selectedLabel,lang==="my"?"မြန်မာ":lang==="hi"?"हिन्दी":"English");
-   assert.equal(style.overlay,"none");
-   assert.ok(style.paddingRight>=30,JSON.stringify(style));
-   assert.notEqual(style.arrow,"none");
+   assert.equal(state.visibleLabel,'"'+expected+'"',JSON.stringify(state));
+   assert.equal(state.selectedLabel,expected);
+   assert.equal(state.opacity,"0");
+   assert.equal(state.position,"absolute");
+   assert.ok(Number.parseFloat(state.width)>=160,JSON.stringify(state));
+   assert.equal(state.minHeight,"44px");
+   assert.ok(state.focusable>=0);
+   assert.ok(state.ariaLabel);
+   await page.locator("#language").focus();
+   assert.equal(await page.locator(".language").evaluate(node=>getComputedStyle(node).outlineStyle),"solid");
   }finally{await context.close()}
  }
 });
