@@ -14,3 +14,16 @@ test("provides keyboard focus, valid field naming and reduced-motion fallback",a
 test("captures converter and weight screen review screenshots",async()=>{const{context,page}=await open();try{await page.screenshot({path:"artifacts/design-preview/features-converter-en-390.png",fullPage:false});await page.locator('[data-screen="weight"]').click();await page.screenshot({path:"artifacts/design-preview/features-weight-en-390.png",fullPage:false})}finally{await context.close()}});
 
 test("uses the shared ORBIT brand mark and reserves device safe-area space",async()=>{const{context,page}=await open();try{const brand=await page.locator(".brand-symbol svg").count();assert.equal(brand,1);const viewport=await page.locator('meta[name="viewport"]').getAttribute("content");assert.match(viewport,/viewport-fit=cover/);const padding=await page.locator(".shell").evaluate(n=>getComputedStyle(n).paddingBottom);assert.ok(Number.parseFloat(padding)>=112, padding);const safeAreaRule=await page.locator("body").evaluate(()=>[...document.styleSheets].flatMap(sheet=>{try{return[...sheet.cssRules].map(rule=>rule.cssText)}catch{return[]}}).join("\\n"));assert.match(safeAreaRule,/safe-area-inset-bottom/)}finally{await context.close()}});
+
+
+test("uses shared typography tokens and language-appropriate line spacing",async()=>{
+ const tokens=await (await import("node:fs/promises")).readFile(new URL("../design-preview/tokens.css",import.meta.url),"utf8");
+ for(const token of ["--font-body:","--text-small:","--text-display:","--leading-tight:","--leading-normal:","--leading-myanmar:","--leading-myanmar-relaxed:"])assert.ok(tokens.includes(token),`missing ${token}`);
+ for(const [lang,expected] of [["en",1.5],["my",1.75],["hi",1.6]]){
+  const{context,page}=await open();try{
+   await page.locator("#language").selectOption(lang);
+   const ratio=await page.locator("body").evaluate(n=>Number.parseFloat(getComputedStyle(n).lineHeight)/Number.parseFloat(getComputedStyle(n).fontSize));
+   assert.ok(Math.abs(ratio-expected)<.02,`${lang} line-height ${ratio}`);
+  }finally{await context.close()}
+ }
+});
