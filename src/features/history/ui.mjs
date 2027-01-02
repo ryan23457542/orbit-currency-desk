@@ -104,6 +104,7 @@ export function initializeHistoryFeature({
       remove.className = "btn danger";
       remove.dataset.del = String(item.index);
       remove.textContent = tr("delete");
+      remove.setAttribute("aria-label", `${tr("delete")}: ${item.from} → ${item.to}`);
       actionCell.append(remove);
       row.append(dateCell, pairCell, rateCell, sourceCell, actionCell);
       body.append(row);
