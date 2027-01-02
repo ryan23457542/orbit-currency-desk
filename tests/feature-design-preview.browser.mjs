@@ -29,3 +29,66 @@ test("uses shared typography tokens and language-appropriate line spacing",async
 });
 
 test("keeps the language label available to assistive technology without showing it visually",async()=>{const{context,page}=await open();try{const label=page.locator(".language .sr-only");assert.equal(await label.textContent(),"Language");const style=await label.evaluate(n=>{const s=getComputedStyle(n);return{position:s.position,width:s.width,height:s.height,overflow:s.overflow,clip:s.clip}});assert.equal(style.position,"absolute");assert.equal(style.width,"1px");assert.equal(style.height,"1px");assert.equal(style.overflow,"hidden");assert.match(style.clip,/rect\(0px, 0px, 0px, 0px\)/)}finally{await context.close()}});
+
+test("associates every editable field with a programmatic accessible name",async()=>{
+ const {context,page}=await open();
+ try{
+  const namedFields=[
+   ["#amount","Amount"],
+   ["#rate","Your exchange rate"],
+   ["#unit","Weight unit"],
+   ["#quantity","Measured quantity"],
+   ["#price","Selling price per kg"],
+   ["#weightRate","Your exchange rate · 1 INR = ? MMK"],
+   [".price-input select","Price currency"],
+   ["#language","Language"]
+  ];
+  for(const [selector,name] of namedFields){
+   const field=page.locator(selector);
+   assert.equal(await field.count(),1,selector);
+   const accessibleName=await field.evaluate(node=>{
+    const labelledBy=node.getAttribute("aria-labelledby");
+    if(node.getAttribute("aria-label"))return node.getAttribute("aria-label");
+    if(labelledBy)return labelledBy.split(/\\s+/).map(id=>document.getElementById(id)?.textContent||"").join(" ").trim();
+    if(node.labels?.length)return [...node.labels].map(label=>label.textContent.trim()).join(" ").trim();
+    return "";
+   });
+   assert.equal(accessibleName,name,selector);
+  }
+ }finally{await context.close()}
+});
+
+test("keeps tab and panel relationships synchronized for assistive technology",async()=>{
+ const {context,page}=await open();
+ try{
+  for(const tabId of ["tab-converter","tab-weight"]){
+   const tab=page.locator("#"+tabId);
+   const panelId=await tab.getAttribute("aria-controls");
+   assert.ok(panelId,tabId+" must identify its panel");
+   const panel=page.locator("#"+panelId);
+   assert.equal(await panel.getAttribute("role"),"tabpanel");
+   assert.equal(await panel.getAttribute("aria-labelledby"),tabId);
+  }
+  assert.equal(await page.locator('[role="tab"][aria-selected="true"]').count(),1);
+  assert.equal(await page.locator('[role="tabpanel"]:not([hidden])').count(),1);
+  await page.locator("#tab-weight").click();
+  assert.equal(await page.locator("#tab-weight").getAttribute("aria-selected"),"true");
+  assert.equal(await page.locator("#weight").isVisible(),true);
+  assert.equal(await page.locator("#converter").isVisible(),false);
+  assert.equal(await page.locator('[role="tab"][aria-selected="true"]').count(),1);
+  assert.equal(await page.locator('[role="tabpanel"]:not([hidden])').count(),1);
+ }finally{await context.close()}
+});
+
+test("does not expose the illustrative currency displays or swap decoration as working controls",async()=>{
+ const {context,page}=await open();
+ try{
+  for(const selector of ["#from","#to"]){
+   assert.equal(await page.locator(selector).evaluate(node=>node.matches("button,input,select,a")),false,selector);
+   assert.equal(await page.locator(selector).getAttribute("role"),"group");
+  }
+  assert.equal(await page.locator(".swap").getAttribute("aria-hidden"),"true");
+  assert.equal(await page.locator("#converter .currency button").count(),0);
+  assert.match(await page.locator(".preview-note").textContent(),/not live calculations/i);
+ }finally{await context.close()}
+});
