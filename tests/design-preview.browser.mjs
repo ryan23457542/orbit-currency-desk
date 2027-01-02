@@ -266,3 +266,30 @@ test("keeps the Myanmar brand tagline clear of the language selector on narrow s
     });
   }
 });
+
+test("keeps Home controls comfortably operable with accessible names and touch target sizes",async()=>{
+ const{context,page}=await openPreview({width:390,height:844});
+ try{
+  const language=page.locator("#language");
+  assert.equal(await language.getAttribute("aria-label"),"Language");
+  assert.ok(await language.evaluate(node=>node.getBoundingClientRect().height>=44),"language selector should meet the 44px minimum target");
+  const cards=page.locator(".tool-card");
+  assert.equal(await cards.count(),8);
+  for(let i=0;i<await cards.count();i++){
+   const card=cards.nth(i);
+   const name=(await card.innerText()).replace(/\\s+/g," ").trim();
+   assert.ok(name.length>0,"tool card "+i+" must have an accessible name");
+   assert.equal(await card.getAttribute("type"),"button");
+   assert.ok(await card.evaluate(node=>node.getBoundingClientRect().height>=44),"tool card "+i+" target too small");
+  }
+  const nav=page.locator(".nav-item");
+  assert.equal(await nav.count(),5);
+  for(let i=0;i<await nav.count();i++){
+   const item=nav.nth(i);
+   assert.ok((await item.innerText()).trim().length>0,"navigation item "+i+" needs a text label");
+   assert.ok(await item.evaluate(node=>node.getBoundingClientRect().height>=44),"navigation item "+i+" target too small");
+  }
+  assert.equal(await page.locator("#preview-toast").getAttribute("role"),"status");
+  assert.equal(await page.locator("#preview-toast").getAttribute("aria-live"),"polite");
+ }finally{await context.close()}
+});
