@@ -657,3 +657,15 @@ test("Hindi localization covers every catalog key and all language entry points"
   assert.match(historyFeatureSource, /getLanguage\(\) === "hi" \? "hi-IN"/);
   assert.match(calendarFeature, /getLanguage\(\) === "hi" \? "hi-IN"/);
 });
+
+
+test("bottom navigation hides decorative icons while retaining accessible text labels", () => {
+  const nav = html.match(/<nav class="app-nav" id="appNav">([\\s\\S]*?)<\\/nav>/);
+  assert.ok(nav, "Bottom navigation landmark must exist");
+  const buttons = [...nav[1].matchAll(/<button class="nav-item[^"]*"[^>]*>([\\s\\S]*?)<\\/button>/g)];
+  assert.equal(buttons.length, 5, "Bottom navigation should expose five destinations");
+  for (const [index, button] of buttons.entries()) {
+    assert.match(button[1], /<span class="nav-icon" aria-hidden="true">[\\s\\S]*?<\\/span>/, "Navigation icon " + (index + 1) + " must be decorative");
+    assert.match(button[1], /<span id="nav[A-Za-z]+" data-i18n="nav[A-Za-z]+">[\\s\\S]*?<\\/span>/, "Navigation item " + (index + 1) + " must retain its translated text name");
+  }
+});
