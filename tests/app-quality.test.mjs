@@ -212,6 +212,11 @@ test("age calculator handles month boundaries and rejects future birth dates", (
   assert.deepEqual(calculateAgeParts("2024-02-29", "2025-03-01"), { years: 1, months: 0, days: 1 });
   assert.equal(calculateAgeParts("2026-12-30", "2026-12-29"), null);
   assert.equal(calculateAgeParts("", "2026-12-29"), null);
+  for (const invalidDate of ["2023-02-29", "2023-02-30", "2024-02-30", "2023-04-31", "2023-13-01", "2023-00-10", "2023-1-01", "2023-01-01junk"]) {
+    assert.equal(calculateAgeParts(invalidDate, "2024-01-01"), null, "invalid birth date: " + invalidDate);
+    assert.equal(calculateAgeParts("2000-01-01", invalidDate), null, "invalid as-of date: " + invalidDate);
+  }
+  assert.deepEqual(calculateAgeParts("2024-02-29", "2025-02-28"), { years: 1, months: 0, days: 0 });
 });
 
 test("calendar date difference counts date-only days in either direction and validates leap dates", () => {

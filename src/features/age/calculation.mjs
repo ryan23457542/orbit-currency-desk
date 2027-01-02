@@ -1,9 +1,20 @@
+function parseAgeDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day) return null;
+
+  return date;
+}
+
 export function calculateAgeParts(birthValue, asOfValue) {
   if (!birthValue || !asOfValue) return null;
 
-  const birth = new Date(birthValue + "T00:00:00Z");
-  const asOf = new Date(asOfValue + "T00:00:00Z");
-  if (!Number.isFinite(birth.getTime()) || !Number.isFinite(asOf.getTime()) || birth > asOf) return null;
+  const birth = parseAgeDate(birthValue);
+  const asOf = parseAgeDate(asOfValue);
+  if (!birth || !asOf || birth > asOf) return null;
 
   const birthYear = birth.getUTCFullYear();
   const birthMonth = birth.getUTCMonth();
