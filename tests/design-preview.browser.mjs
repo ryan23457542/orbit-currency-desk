@@ -267,6 +267,28 @@ test("keeps the Myanmar brand tagline clear of the language selector on narrow s
   }
 });
 
+test("keeps the Myanmar language selector label on one line at narrow phone widths", async t => {
+  for (const width of [320, 360, 390, 430]) {
+    await t.test(`${width}px selector label`, async () => {
+      const { context, page } = await openPreview({ width, height: 844 }, "my");
+      try {
+        const metrics = await page.locator("#language").evaluate(node => ({
+          width: node.getBoundingClientRect().width,
+          height: node.getBoundingClientRect().height,
+          whiteSpace: getComputedStyle(node).whiteSpace,
+          lineHeight: getComputedStyle(node).lineHeight
+        }));
+        assert.ok(metrics.width >= 128, JSON.stringify(metrics));
+        assert.ok(metrics.height >= 44, JSON.stringify(metrics));
+        assert.equal(metrics.whiteSpace, "nowrap");
+        assert.equal(metrics.lineHeight, "16.8px");
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});
+
 test("keeps Home controls comfortably operable with accessible names and touch target sizes",async()=>{
  const{context,page}=await openPreview({width:390,height:844});
  try{
