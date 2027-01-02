@@ -36,6 +36,20 @@ test("explanation is optional and preview boundary is explicit",async()=>{
 test("captures localized weight calculator screenshots",async()=>{
  await mkdir("artifacts/weight-preview",{recursive:true});for(const language of ["en","my","hi"]){const{context,page}=await open(390,language);try{await page.screenshot({path:`artifacts/weight-preview/weight-${language}-390.png`,fullPage:true})}finally{await context.close()}}
 });
+test("localizes accessible names for weight unit and price currency controls",async()=>{
+ const{context,page}=await open();try{
+ const expected={
+  en:{unit:"Weight unit",currency:"Price currency"},
+  my:{unit:"အလေးချိန်ယူနစ်",currency:"ဈေးနှုန်းငွေကြေး"},
+  hi:{unit:"वज़न की इकाई",currency:"मूल्य की मुद्रा"}
+ };
+ for(const language of ["en","my","hi"]){
+  await page.locator("#language").selectOption(language);
+  assert.equal(await page.locator("#unit-options").getAttribute("aria-label"),expected[language].unit);
+  assert.equal(await page.locator("#currency").getAttribute("aria-label"),expected[language].currency);
+ }
+ }finally{await context.close()}
+});
 test("supports reduced motion and forced-colors presentation",async()=>{
  for(const pref of [{reducedMotion:"reduce"},{forcedColors:"active"}]){const{context,page}=await open(390,"en",pref);try{const v=await page.evaluate(()=>({transition:getComputedStyle(document.querySelector(".unit-choice")).transitionDuration,forced:matchMedia("(forced-colors: active)").matches}));if(pref.reducedMotion)assert.ok(v.transition.split(",").every(x=>parseFloat(x)<=.01));if(pref.forcedColors)assert.equal(v.forced,true)}finally{await context.close()}}
 });
