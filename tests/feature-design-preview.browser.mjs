@@ -38,7 +38,7 @@ test("associates every editable field with a programmatic accessible name",async
    ["#rate","Your exchange rate"],
    ["#unit","Weight unit"],
    ["#quantity","Measured quantity"],
-   ["#price","Selling price per kg"],
+   ["#price","Selling price per selected unit"],
    ["#weightRate","Your exchange rate · 1 INR = ? MMK"],
    [".price-input select","Price currency"],
    ["#language","Language"]
