@@ -23,18 +23,18 @@ The document body uses only the system stack `system-ui, -apple-system, BlinkMac
 - `design-preview/trade.js` changes `data-value` to `မြန်မာ`, `हिन्दी`, or `English` when the language changes.
 - `design-preview/trade.html` retains a real native select with three options and an accessible label.
 - The wrapper is a flex item in `.topbar`; no explicit `flex-shrink: 0` is present.
-- The current browser test checks the pseudo-element's CSS content, computed width, and focus outline. It does not inspect the actual platform font used to paint glyphs or verify glyph geometry.
-- The latest screenshot review recorded in PR #197 still shows the Myanmar label unclear/overlapped. The current CI run also recorded a 158px actual select width against a 160px minimum assertion.
+- The current browser test checks the pseudo-element's CSS content and focus outline. The first width assertion incorrectly compared the inner native select width with the wrapper’s outer minimum; the wrapper and select dimensions are now recorded separately. The font diagnostic uses a hidden span with matching wrapper font styles, not direct platform-font inspection of the pseudo-element itself.
+- The latest screenshot review recorded in PR #197 still shows the Myanmar label unclear/overlapped. The current CI run recorded a 158px native-select width, while the diagnostic wrapper measurement is 160px. The two-pixel difference is consistent with the wrapper’s two one-pixel borders and its 158px content/client width; it does not demonstrate flex shrink.
 
 ## Separate defects / questions
 
 ### A. Width constraint
 
-The wrapper has `width:min(160px,50vw)` and `min-width:160px`, but is also a flex item with the default shrink behavior. The 158px measurement is consistent with flex sizing pressure from the brand and selector sharing the top bar. This is a strong, testable layout hypothesis, not proof of the Myanmar rendering cause.
+The wrapper measures 160px externally and 158px internally (`clientWidth`/`scrollWidth`), while the overlaid native select measures 158px. The failing assertion measured the select but compared it against the wrapper’s 160px outer minimum. The two-pixel difference is explained by the wrapper borders; the assertion is checking the wrong box. The diagnostic does not establish flex shrink as a defect. The test should assert the wrapper’s outer width and separately verify that the select covers the wrapper content box.
 
 ### B. Myanmar glyph rendering
 
-The page's system stack does not identify which fallback font actually supplies Myanmar glyphs. A computed `font-family` value only reports the CSS request, not the physical font selected for each glyph. Similarly, `FontFaceSet.check()` can return true when the requested font is unavailable and fallback is used. Neither result proves the selected glyph font or shaping quality.
+The page's system stack does not identify which fallback font supplies the actual pseudo-element glyphs. In this Ubuntu 24.04 Chromium CI run, `CSS.getPlatformFontsForNode` reported **Noto Sans Myanmar** (`NotoSansMyanmar-Regular`) for the hidden probe span, with six glyphs. This is evidence for that probe in this CI environment only; it is not direct evidence for the pseudo-element, nor for Android/iOS. A computed `font-family` value only reports the CSS request, not the physical font selected for each glyph.
 
 ### C. Text shaping and data integrity
 
