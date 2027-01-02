@@ -30,3 +30,10 @@ test("captures multilingual converter screens",async()=>{
 test("respects reduced motion and forced-colors preferences",async()=>{
  for(const pref of [{reducedMotion:"reduce"},{forcedColors:"active"}]){const{context,page}=await open(390,"en",pref);try{const v=await page.evaluate(()=>({transition:getComputedStyle(document.querySelector(".swap-button")).transitionDuration,forced:matchMedia("(forced-colors: active)").matches}));if(pref.reducedMotion)assert.ok(v.transition.split(",").every(x=>parseFloat(x)<=.01));if(pref.forcedColors)assert.equal(v.forced,true)}finally{await context.close()}}
 });
+
+test("localizes accessible names for navigation and currency swap controls",async()=>{
+ const{context,page}=await open();try{
+ const expected={en:{back:"Back to Home",swap:"Swap currencies"},my:{back:"ပင်မစာမျက်နှာသို့ ပြန်သွားရန်",swap:"ငွေကြေးအတွဲကို ပြောင်းရန်"},hi:{back:"होम पर वापस जाएँ",swap:"मुद्राएँ बदलें"}};
+ for(const language of ["en","my","hi"]){await page.locator("#language").selectOption(language);assert.equal(await page.locator(".back-link").getAttribute("aria-label"),expected[language].back);assert.equal(await page.locator("#swap").getAttribute("aria-label"),expected[language].swap);assert.equal(await page.locator("#swap").getAttribute("title"),expected[language].swap)}
+ }finally{await context.close()}
+});
