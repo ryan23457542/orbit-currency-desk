@@ -23,11 +23,12 @@ test("uses script-aware line height and a custom aligned chevron for the languag
    const style=await page.locator("#language").evaluate(node=>{
     const s=getComputedStyle(node);
     const wrapper=getComputedStyle(node.parentElement,"::after");
-    return{lineHeight:Number.parseFloat(s.lineHeight)/Number.parseFloat(s.fontSize),appearance:s.appearance,webkitAppearance:s.webkitAppearance,paddingRight:Number.parseFloat(s.paddingRight),textColor:s.color,visibleLabel:getComputedStyle(node.parentElement,"::before").content,arrow:wrapper.content};
+    return{lineHeight:Number.parseFloat(s.lineHeight)/Number.parseFloat(s.fontSize),appearance:s.appearance,webkitAppearance:s.webkitAppearance,paddingRight:Number.parseFloat(s.paddingRight),textColor:s.color,textIndent:s.textIndent,visibleLabel:getComputedStyle(node.parentElement,"::before").content,arrow:wrapper.content};
    });
    assert.ok(Math.abs(style.lineHeight-expected)<.02,JSON.stringify({lang,...style}));
    assert.equal(style.appearance,"none");
    assert.equal(style.textColor,"rgba(0, 0, 0, 0)");
+   assert.equal(style.textIndent,"-9999px");
    assert.equal(style.visibleLabel,lang==="my"?'"မြန်မာ"':lang==="hi"?'"हिन्दी"':'"English"');
    assert.ok(style.paddingRight>=30,JSON.stringify(style));
    assert.notEqual(style.arrow,"none");
