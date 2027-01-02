@@ -10,7 +10,7 @@ function format(value,code){return new Intl.NumberFormat(language==="my"?"my-MM"
 function applyLanguage(code){language=copy[code]?code:"en";document.documentElement.lang=language;document.querySelectorAll("[data-copy]").forEach(el=>{const value=words()[el.dataset.copy];if(value)el.textContent=value});$("language").value=language;$("language").setAttribute("aria-label",words().language);document.querySelector(".bottom-nav").setAttribute("aria-label",language==="my"?"ပင်မလမ်းညွှန်":language==="hi"?"मुख्य नेविगेशन":"Main navigation");calculate()}
 function calculate(){
  const amount=$("amount").value===""?NaN:Number($("amount").value),rate=$("rate").value===""?NaN:Number($("rate").value),from=$("from").value,to=$("to").value;
- $("from-code").textContent=from;$("rate-unit").textContent=to;
+ $("from-code").textContent=from;$("rate-prefix").textContent="1 "+from;$("rate-unit").textContent=to;
  if(from===to){$("result").textContent="—";$("calculation").textContent=words().sameCurrency;$("rate-hint").textContent=words().sameCurrency;$("status").textContent=words().sameCurrency;$("status").className="status error";return}
  if(!Number.isFinite(amount)||amount<0){$("result").textContent="—";$("calculation").textContent=words().invalidAmount;$("status").textContent=words().invalidAmount;$("status").className="status error";return}
  if(!Number.isFinite(rate)||rate<=0){$("result").textContent="—";$("calculation").textContent=words().invalidRate;$("status").textContent=words().invalidRate;$("status").className="status error";return}
