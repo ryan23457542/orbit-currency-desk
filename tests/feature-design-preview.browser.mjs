@@ -106,3 +106,20 @@ test("keeps feature language and screen-switch controls at least 44px high",asyn
   }finally{await context.close()}
  }
 });
+
+test("keeps weight price labels and example formulas unit-neutral in all supported languages",async()=>{
+ const expected={
+  en:{price:"Selling price per selected unit",formula:"100 INR per unit × 2 units = 200 INR; × 75 = 15,000 MMK"},
+  my:{price:"ရွေးထားသောယူနစ်အလိုက် ရောင်းဈေး",formula:"၁၀၀ INR/ယူနစ် × ၂ ယူနစ် = ၂၀၀ INR; × ၇၅ = ၁၅,၀၀၀ MMK"},
+  hi:{price:"चुनी गई इकाई के अनुसार बिक्री मूल्य",formula:"100 INR प्रति इकाई × 2 इकाई = 200 INR; × 75 = 15,000 MMK"}
+ };
+ for(const [lang,copy] of Object.entries(expected)){
+  const{context,page}=await open();
+  try{
+   await page.locator("#language").selectOption(lang);
+   await page.locator("#tab-weight").click();
+   assert.equal(await page.locator('label[for="price"]').textContent(),copy.price);
+   assert.equal(await page.locator("#weight .result > p").textContent(),copy.formula);
+  }finally{await context.close()}
+ }
+});
