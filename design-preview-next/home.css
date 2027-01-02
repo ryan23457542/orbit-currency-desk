@@ -2,7 +2,7 @@
 html{min-width:320px;background:var(--canvas);scroll-behavior:smooth}
 body{margin:0;background:var(--canvas);color:var(--ink);font:var(--text-md)/var(--leading) var(--font-ui);-webkit-font-smoothing:antialiased}
 button,select{font:inherit}
-.app{width:min(100% - 32px,640px);margin:0 auto;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.app{width:min(100% - 32px,640px);margin:0 auto;padding-bottom:calc(112px + 2rem + env(safe-area-inset-bottom))}
 .topbar{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
 .brand-symbol{display:grid;place-items:center;width:38px;height:38px;color:var(--accent)}
