@@ -36,8 +36,10 @@ button,select{font:inherit}
 .tool-primary .card-arrow{right:16px;top:50%;transform:translateY(-50%);font-size:20px}
 .secondary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tool-card.compact{min-height:94px;align-items:center;padding:12px 10px}
+.time-card{width:100%;min-height:76px;align-items:center;padding:12px 14px}
 .small-icon,.list-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:#f0f5f2;color:#54776b}
 .small-icon svg{width:19px;height:19px}
+.time-card .tool-copy{flex:1;padding:0;gap:3px}
 .compact .tool-copy{padding-right:11px;gap:3px}
 .compact .tool-copy strong{font-size:.875rem}
 .compact .tool-copy small{font-size:.7rem}
