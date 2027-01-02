@@ -109,12 +109,21 @@ test("captures a controlled visible Myanmar text-style comparison",async()=>{
    add("Selector exact",{fontFamily:sourceStyle.fontFamily,fontSize:sourceStyle.fontSize,fontWeight:sourceStyle.fontWeight,fontStyle:sourceStyle.fontStyle,lineHeight:sourceStyle.lineHeight,letterSpacing:sourceStyle.letterSpacing,textRendering:sourceStyle.textRendering});
    add("Selector 400",{fontFamily:sourceStyle.fontFamily,fontSize:sourceStyle.fontSize,fontWeight:"400",fontStyle:sourceStyle.fontStyle,lineHeight:sourceStyle.lineHeight,letterSpacing:sourceStyle.letterSpacing,textRendering:sourceStyle.textRendering});
    add("Body intro",{fontFamily:bodyStyle.fontFamily,fontSize:bodyStyle.fontSize,fontWeight:bodyStyle.fontWeight,fontStyle:bodyStyle.fontStyle,lineHeight:bodyStyle.lineHeight,letterSpacing:bodyStyle.letterSpacing,textRendering:bodyStyle.textRendering});
+   add("Noto Myanmar UI",{fontFamily:'"Noto Sans Myanmar UI", sans-serif',fontSize:sourceStyle.fontSize,fontWeight:"600",fontStyle:"normal",lineHeight:sourceStyle.lineHeight,letterSpacing:"normal",textRendering:sourceStyle.textRendering});
    document.body.append(panel);
   });
   await page.screenshot({path:"artifacts/design-preview/myanmar-visible-style-comparison-390.png",fullPage:false});
   const metrics=await page.locator("#myanmar-visible-style-comparison").locator("span").evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect(),s=getComputedStyle(node);return{text:node.textContent,x:r.x,y:r.y,width:r.width,height:r.height,fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,lineHeight:s.lineHeight,letterSpacing:s.letterSpacing}}));
-  assert.equal(metrics.length,3);
+  assert.equal(metrics.length,4);
   assert.ok(metrics.every(item=>item.width>0&&item.height>0));
+  const session=await context.newCDPSession(page);
+  await session.send("DOM.enable");await session.send("CSS.enable");
+  const {root}=await session.send("DOM.getDocument");
+  const uiNode=await session.send("DOM.querySelector",{nodeId:root.nodeId,selector:"#myanmar-visible-style-comparison > div:nth-child(4) span"});
+  const uiUsage=await session.send("CSS.getPlatformFontsForNode",{nodeId:uiNode.nodeId});
+  metrics[3].platformFonts=uiUsage.fonts;
+  assert.ok(uiUsage.fonts.some(font=>font.familyName==="Noto Sans Myanmar UI"),JSON.stringify(uiUsage.fonts));
+  await session.detach();
   await writeFile("artifacts/design-preview/myanmar-visible-style-comparison.json",JSON.stringify(metrics,null,2));
  }finally{await context.close()}
 });
