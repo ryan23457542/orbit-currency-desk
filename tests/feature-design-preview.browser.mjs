@@ -168,7 +168,7 @@ test("keeps bottom navigation selection synchronized with the active feature scr
   await page.locator("#tab-weight").click();
   assert.equal(await weight.getAttribute("aria-current"),"page");
   assert.equal(await convert.getAttribute("aria-current"),null);
-  assert.equal(await weight.getAttribute("class").then(value=>value.split(/\\s+/).includes("selected")),true);
+  assert.equal(await weight.getAttribute("class").then(value=>value.split(/\s+/).includes("selected")),true);
   await page.locator("#tab-converter").click();
   assert.equal(await convert.getAttribute("aria-current"),"page");
   assert.equal(await weight.getAttribute("aria-current"),null);
