@@ -139,3 +139,20 @@ test("clearly identifies converter results as fixed illustrative preview values 
   }finally{await context.close()}
  }
 });
+
+
+test("clearly identifies weight totals as fixed illustrative preview values in all languages",async()=>{
+ const expected={
+  en:/illustrative and do not recalculate/i,
+  my:/နမူနာသာဖြစ်ပြီး ပြန်လည်တွက်ချက်မည်မဟုတ်ပါ/,
+  hi:/केवल उदाहरण हैं और दोबारा गणना नहीं करते/
+ };
+ for(const [lang,pattern] of Object.entries(expected)){
+  const{context,page}=await open();
+  try{
+   await page.locator("#language").selectOption(lang);
+   await page.locator("#tab-weight").click();
+   assert.match(await page.locator("#weight .intro").textContent(),pattern,lang);
+  }finally{await context.close()}
+ }
+});
