@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f8f6"><meta name="description" content="An isolated ORBIT weight calculator screen design study.">
+<title>ORBIT — Weight Calculator Preview</title>
+<link rel="stylesheet" href="./weight.css"><script src="./weight.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+<a class="brand" href="../design-preview-next/" aria-label="ORBIT home"><span class="brand-mark" aria-hidden="true">O</span><span><strong>ORBIT</strong><small data-copy="brandNote">Currency desk</small></span></a>
+<label class="language-control"><span class="sr-only" data-copy="language">Language</span><select id="language" aria-label="Language"><option value="en">English</option><option value="my">မြန်မာ</option><option value="hi">हिन्दी</option></select></label>
+</header>
+<main>
+<header class="screen-heading"><a class="back-link" href="../design-preview-next/" aria-label="Back to Home">‹ <span data-copy="back">Home</span></a><p class="eyebrow" data-copy="eyebrow">WEIGHT &amp; PRICE</p><h1 data-copy="title">Weight calculator</h1><p class="intro" data-copy="intro">Find the total price from the price for one unit and the weight you measured.</p></header>
+<section class="calculator-panel" aria-labelledby="unit-heading">
+<div class="step-heading"><span class="step-number">1</span><div><h2 id="unit-heading" data-copy="unitTitle">Choose your unit</h2><p data-copy="unitHint">Use the same unit for the price and measured weight.</p></div></div>
+<div class="unit-options" role="group" aria-label="Weight unit" id="unit-options">
+<button type="button" class="unit-choice active" data-unit="kg" aria-pressed="true">kg</button>
+<button type="button" class="unit-choice" data-unit="g" aria-pressed="false">g</button>
+<button type="button" class="unit-choice" data-unit="lb" aria-pressed="false">lb</button>
+<button type="button" class="unit-choice" data-unit="oz" aria-pressed="false">oz</button>
+<button type="button" class="unit-choice" data-unit="viss" aria-pressed="false">viss</button>
+</div>
+<div class="step-heading field-step"><span class="step-number">2</span><div><h2 data-copy="priceTitle">Set the price for one unit</h2><p id="price-unit-hint">Price for 1 kilogram (kg)</p></div></div>
+<div class="field-group"><label for="unit-price" data-copy="priceLabel">Selling price for 1 kg</label><div class="input-shell"><input id="unit-price" type="number" min="0" step="any" inputmode="decimal" value="100" autocomplete="off"><select id="currency" aria-label="Price currency"><option value="INR">INR · ₹</option><option value="MMK">MMK · K</option></select></div><p class="field-hint" data-copy="priceHint">Enter the price you charge for one selected unit.</p></div>
+<div class="step-heading field-step"><span class="step-number">3</span><div><h2 data-copy="amountTitle">Enter the measured weight</h2><p data-copy="amountHint">Use the unit you selected above.</p></div></div>
+<div class="field-group"><label for="quantity" data-copy="quantityLabel">Measured weight (kg)</label><div class="input-shell"><input id="quantity" type="number" min="0" step="any" inputmode="decimal" value="2" autocomplete="off"><span id="quantity-unit" class="input-unit">kg</span></div></div>
+<section class="result-panel" aria-labelledby="result-heading">
+<div class="result-top"><span id="result-heading" data-copy="resultTitle">Total price</span><span class="result-tag" data-copy="instantTag">Updates as you type</span></div>
+<output id="primary-result" class="result-value" aria-live="polite" aria-atomic="true">200 INR</output>
+<p id="result-caption" class="result-caption" data-copy="primaryCaption">Based on your price and measured weight.</p>
+<p id="formula" class="formula-line">100 INR per kg × 2 kg = 200 INR</p>
+<div class="secondary-result" id="secondary-result">
+<div class="secondary-copy"><span data-copy="otherCurrency">Other currency</span><strong id="secondary-value">—</strong></div>
+<p id="secondary-hint" data-copy="rateNeeded">Add an INR / MMK rate below to also see this total in the other currency.</p>
+</div>
+<details class="rate-details" id="rate-details">
+<summary><span data-copy="rateTitle">Add an exchange rate</span><span class="optional-tag" data-copy="optional">Optional</span></summary>
+<div class="field-group rate-field"><label for="fx-rate" data-copy="rateLabel">1 INR = ? MMK</label><div class="input-shell"><span class="rate-prefix">1 INR =</span><input id="fx-rate" type="number" min="0" step="any" inputmode="decimal" placeholder="55" autocomplete="off"><span class="input-unit">MMK</span></div><p class="field-hint" data-copy="rateHint">This rate is used only to show the equivalent total in the other currency.</p></div>
+</details>
+<details class="explanation" id="explanation"><summary data-copy="why">How is this calculated?</summary><p id="explanation-copy" data-copy="explanation">Price for one unit × measured quantity = total price. The two units must match.</p></details>
+<p id="status" class="status" role="status" aria-live="polite" data-copy="status">Using the price and weight you entered.</p>
+</section>
+<button id="reset" class="reset-button" type="button" data-copy="reset">Reset calculator</button>
+</section>
+<aside class="preview-disclaimer" role="note"><strong data-copy="previewTitle">Design preview</strong><span data-copy="previewText">This screen is isolated from the live app. Example values are editable; nothing is fetched or saved.</span></aside>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+<a class="nav-item" href="../design-preview-next/"><span aria-hidden="true">⌂</span><span data-copy="navHome">Home</span></a>
+<a class="nav-item" href="../design-preview-currency/"><span aria-hidden="true">⇄</span><span data-copy="navConvert">Convert</span></a>
+<a class="nav-item active" href="./" aria-current="page"><span aria-hidden="true">⚖</span><span data-copy="navWeight">Weight</span></a>
+<a class="nav-item" href="../design-preview-next/"><span aria-hidden="true">◷</span><span data-copy="navHistory">History</span></a>
+<a class="nav-item" href="../design-preview-next/"><span aria-hidden="true">⚙</span><span data-copy="navSettings">Settings</span></a>
+</nav>
+</div>
+</body></html>
