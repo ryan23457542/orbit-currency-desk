@@ -157,11 +157,21 @@ test("keeps final content clear of navigation with enlarged Myanmar text", async
   const { context, page } = await openPreview({ width: 320, height: 640 }, "my");
   try {
     await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-    await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, document.documentElement.scrollHeight); });
-    const gap = await page.evaluate(() =>
-      document.querySelector(".tab-bar").getBoundingClientRect().top -
-      document.querySelector(".preview-note").getBoundingClientRect().bottom
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = "auto";
+      void document.documentElement.scrollHeight;
+    });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForFunction(() =>
+      Math.abs(scrollY - (document.documentElement.scrollHeight - innerHeight)) <= 1
     );
-    assert.ok(gap >= 16, `final content/navigation clearance: ${gap}px`);
+    const clearance = await page.evaluate(() => ({
+      gap: document.querySelector(".tab-bar").getBoundingClientRect().top -
+        document.querySelector(".preview-note").getBoundingClientRect().bottom,
+      scrollY,
+      maxScroll: document.documentElement.scrollHeight - innerHeight
+    }));
+    assert.ok(clearance.scrollY >= clearance.maxScroll - 1, JSON.stringify(clearance));
+    assert.ok(clearance.gap >= 16, `final content/navigation clearance: ${clearance.gap}px`);
   } finally { await context.close(); }
 });
