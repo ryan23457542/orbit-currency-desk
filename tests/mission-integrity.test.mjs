@@ -52,8 +52,17 @@ test('pull requests require explicit mission review', async () => {
   }
 });
 
-test('quality workflow explicitly runs the mission-integrity gate', async () => {
-  const workflow = await read('.github/workflows/quality.yml');
-  assert.match(workflow, /Enforce foundational mission integrity/);
-  assert.match(workflow, /node --test tests\/mission-integrity\.test\.mjs/);
+test('quality workflow includes the mission-integrity gate in the standard regression suite', async () => {
+  const [workflow, packageJson] = await Promise.all([
+    read('.github/workflows/quality.yml'),
+    read('package.json')
+  ]);
+  const pkg = JSON.parse(packageJson);
+
+  // Node's default test discovery includes this *.test.mjs file under tests/.
+  // Running npm test therefore executes this gate once without a separate invocation.
+  assert.equal(pkg.scripts.test, 'node --test');
+  assert.match(workflow, /Run regression tests \(includes the foundational mission-integrity gate\)/);
+  assert.match(workflow, /run: npm test/);
+  assert.doesNotMatch(workflow, /node --test tests\/mission-integrity\.test\.mjs/);
 });

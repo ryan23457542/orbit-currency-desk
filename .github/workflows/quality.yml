@@ -26,9 +26,7 @@ jobs:
         run: npm ci
       - name: Audit locked production and development dependencies
         run: npm audit --audit-level=low
-      - name: Enforce foundational mission integrity
-        run: node --test tests/mission-integrity.test.mjs
-      - name: Run regression tests
+      - name: Run regression tests (includes the foundational mission-integrity gate)
         run: npm test
       - name: Build production Pages staging output
         run: ORBIT_BUILD_ID="$GITHUB_SHA" bash scripts/build-site.sh _site
@@ -36,7 +34,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Install Myanmar font for localized screenshot review
         run: |
-          sudo apt-get update
+          # Playwright's --with-deps step has already refreshed apt indexes.
           sudo apt-get install -y fonts-noto-core
           sudo fc-cache -f
           fc-match "Noto Sans Myanmar" | grep -qi "Noto Sans Myanmar"
