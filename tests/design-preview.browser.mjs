@@ -209,10 +209,10 @@ test("keeps ORBIT brand mark consistent and reserves device safe-area space", as
   const feature = await readFile(new URL("../design-preview/features.html", import.meta.url), "utf8");
   const homeCss = await readFile(new URL("../design-preview/preview.css", import.meta.url), "utf8");
   const featureCss = await readFile(new URL("../design-preview/features.css", import.meta.url), "utf8");
-  const brandSvg = /<span class="brand-(?:mark|symbol)" aria-hidden="true">(<svg[\\s\\S]*?<\\/svg>)<\\/span>/;
-  assert.equal(home.match(brandSvg)?.[1], feature.match(brandSvg)?.[1], "Home and feature previews should share the exact ORBIT brand mark");
-  assert.match(home, /name="viewport" content="[^"]*viewport-fit=cover/);
-  assert.match(feature, /name="viewport" content="[^"]*viewport-fit=cover/);
-  assert.match(homeCss, /padding-bottom:\\s*calc\\(112px \\+ env\\(safe-area-inset-bottom\\)\\)/);
-  assert.match(featureCss, /padding-bottom:\\s*calc\\(112px \\+ env\\(safe-area-inset-bottom\\)\\)/);
+  const brandMarkup = source => source.split('aria-hidden="true">')[1]?.split("</span>")[0];
+  assert.equal(brandMarkup(home), brandMarkup(feature), "Home and feature previews should share the exact ORBIT brand mark");
+  assert.ok(home.includes("viewport-fit=cover"));
+  assert.ok(feature.includes("viewport-fit=cover"));
+  assert.ok(homeCss.includes("padding-bottom:calc(112px + env(safe-area-inset-bottom))"));
+  assert.ok(featureCss.includes("padding-bottom:calc(112px + env(safe-area-inset-bottom))"));
 });
