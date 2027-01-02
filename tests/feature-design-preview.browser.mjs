@@ -156,3 +156,21 @@ test("clearly identifies weight totals as fixed illustrative preview values in a
   }finally{await context.close()}
  }
 });
+
+
+test("keeps bottom navigation selection synchronized with the active feature screen",async()=>{
+ const{context,page}=await open();
+ try{
+  const convert=page.locator('.bottom-nav [data-copy="convert"]');
+  const weight=page.locator('.bottom-nav [data-copy="navWeight"]');
+  assert.equal(await convert.getAttribute("aria-current"),"page");
+  assert.equal(await weight.getAttribute("aria-current"),null);
+  await page.locator("#tab-weight").click();
+  assert.equal(await weight.getAttribute("aria-current"),"page");
+  assert.equal(await convert.getAttribute("aria-current"),null);
+  assert.equal(await weight.getAttribute("class").then(value=>value.split(/\\s+/).includes("selected")),true);
+  await page.locator("#tab-converter").click();
+  assert.equal(await convert.getAttribute("aria-current"),"page");
+  assert.equal(await weight.getAttribute("aria-current"),null);
+ }finally{await context.close()}
+});
