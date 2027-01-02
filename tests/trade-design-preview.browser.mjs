@@ -131,9 +131,14 @@ test("isolates native select overlay pixels from the visible Myanmar selector la
    const select=wrapper.querySelector("select");
    const lr=label.getBoundingClientRect(),sr=select.getBoundingClientRect(),wr=wrapper.getBoundingClientRect();
    const ls=getComputedStyle(label),ss=getComputedStyle(select);
+   const range=document.createRange();range.selectNodeContents(label);
+   const textRect=range.getBoundingClientRect();
+   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+   ctx.font=ls.font;
+   const measured=ctx.measureText(label.textContent);
    return{
     wrapper:{x:wr.x,y:wr.y,width:wr.width,height:wr.height},
-    label:{x:lr.x,y:lr.y,width:lr.width,height:lr.height,color:ls.color,opacity:ls.opacity,overflow:ls.overflow,textOverflow:ls.textOverflow,whiteSpace:ls.whiteSpace},
+    label:{text:label.textContent,x:lr.x,y:lr.y,width:lr.width,height:lr.height,clientWidth:label.clientWidth,scrollWidth:label.scrollWidth,rangeTextWidth:textRect.width,canvasAdvanceWidth:measured.width,actualBoundingBoxLeft:measured.actualBoundingBoxLeft,actualBoundingBoxRight:measured.actualBoundingBoxRight,font:ls.font,fontFamily:ls.fontFamily,fontSize:ls.fontSize,fontWeight:ls.fontWeight,lineHeight:ls.lineHeight,color:ls.color,opacity:ls.opacity,overflow:ls.overflow,textOverflow:ls.textOverflow,whiteSpace:ls.whiteSpace},
     select:{x:sr.x,y:sr.y,width:sr.width,height:sr.height,opacity:ss.opacity,color:ss.color,visibility:ss.visibility,backgroundColor:ss.backgroundColor,zIndex:ss.zIndex,pointerEvents:ss.pointerEvents}
    };
   });
