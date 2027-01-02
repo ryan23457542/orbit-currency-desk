@@ -181,7 +181,10 @@ test("preserves visible keyboard focus and readable boundaries in forced-colors 
  try{
   await page.emulateMedia({forcedColors:"active"});
   assert.equal(await page.evaluate(()=>matchMedia("(forced-colors: active)").matches),true);
-  await page.locator("#tab-converter").focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator("#tab-converter").evaluate(node=>node===document.activeElement),true);
   const focus=await page.locator("#tab-converter").evaluate(node=>({style:getComputedStyle(node).outlineStyle,width:getComputedStyle(node).outlineWidth}));
   assert.equal(focus.style,"solid");
   assert.equal(focus.width,"3px");
