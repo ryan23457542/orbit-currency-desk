@@ -60,7 +60,7 @@ Myanmar is a complex script requiring shaping. A visual defect can originate fro
 2. **Identify the actual glyph font**
    - Inspect the browser's platform-font usage for the ordinary body-text node and the selector pseudo-element/label using Chromium DevTools Protocol where available.
    - Record family name, whether it is a custom web font, and glyph count; do not treat computed CSS family or `document.fonts.check()` as sufficient evidence.
-   - Record the browser, OS/container, and installed font inventory for each test environment.
+   - Record the browser, OS/container, and installed font inventory for each test environment. In this PR's current CI, the environment is Ubuntu 24.04 and the workflow explicitly installs `fonts-noto-core`; capture the resolved file path/version and Chromium's per-node platform-font report rather than assuming the font package check proves usage.
 
 3. **Compare controlled rendering paths**
    - Render the exact same Myanmar string as ordinary text, a pseudo-element, a normal inline element, and the select's opened option where the platform permits inspection.
