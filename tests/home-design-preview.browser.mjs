@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const BASE_URL = "http://127.0.0.1:4173/design-preview-next/";
+const BASE_URL = "http://127.0.0.1:4174/design-preview-next/";
 const VIEWPORTS = [
   { width: 320, height: 640 },
   { width: 360, height: 800 },
