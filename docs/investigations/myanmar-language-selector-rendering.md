@@ -179,3 +179,17 @@ The Noto project explicitly recommends script-specific **Noto Sans ... UI** fami
 A new CI-only comparison is being added using Ubuntu 24.04's `fonts-noto-ui-core=20201225-2` package. The experiment will render the same exact label at the same size and weight using the system-selected Noto Sans Myanmar face and the explicit Noto Sans Myanmar UI family, then inspect the actual platform font used for the UI sample. This is a pinned test dependency only; it does not add a production dependency, bundle a font, or change the app's current typography. The package's file list confirms it includes `NotoSansMyanmarUI-Regular.ttf` and `NotoSansMyanmarUI-Bold.ttf`: [Ubuntu Noble package file list](https://packages.ubuntu.com/noble/all/fonts-noto-ui-core/filelist).
 
 The UI font is a research-backed candidate, not a presumed fix. The comparison must be inspected visually and checked for correct glyph shaping, text dimensions, and font resolution before any implementation decision. A positive Linux Chromium result would still require Android WebView and iOS Safari validation before making platform-wide claims.
+
+
+## Noto Sans Myanmar UI comparison result (2027-01-02)
+
+The pinned UI-font candidate experiment completed successfully in Quality CI #1055 and CodeQL #523 for commit `51d7f4df4648dfd7ecd58e858802df74ca4bfc06`. Artifact [18452196435](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53263884884/artifacts/18452196435) confirms:
+
+- The explicit `Noto Sans Myanmar UI` sample resolved to `NotoSansMyanmarUI-Bold` (six glyphs) at the requested 600 weight.
+- The ordinary selector still resolves to `NotoSansMyanmar-Regular` (six glyphs).
+- Both font files are present in the pinned CI environment. The UI Regular face is `/usr/share/fonts/truetype/noto/NotoSansMyanmarUI-Regular.ttf`, version `131072`.
+- Visual inspection of the 390px comparison screenshot does not show a clear legibility improvement in the UI-font sample. It appears heavier, but the same dense Myanmar glyph composition remains. This is not sufficient evidence to adopt the UI family as a fix.
+
+**Decision:** do not change production font-family, weight, size, line-height, or selector width based on this experiment. Do not bundle either font. The remaining issue is not explained by the native select overlay, horizontal clipping, or a clearly superior Noto Sans Myanmar UI rendering in this Chromium environment.
+
+The next useful investigation should compare the exact same string and selector component across independent shaping/rendering engines and real target platforms (Android WebView and iOS Safari), while recording actual font resolution and screenshots. Linux Chromium evidence must not be generalized to those platforms. Until those environments are available, retain the current isolated preview and report the root cause as unconfirmed.
