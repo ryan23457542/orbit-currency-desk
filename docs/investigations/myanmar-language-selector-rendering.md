@@ -26,6 +26,10 @@ The document body uses only the system stack `system-ui, -apple-system, BlinkMac
 - The current browser test checks the pseudo-element's CSS content and focus outline. The first width assertion incorrectly compared the inner native select width with the wrapper’s outer minimum; the wrapper and select dimensions are now recorded separately. The font diagnostic uses a hidden span with matching wrapper font styles, not direct platform-font inspection of the pseudo-element itself.
 - The latest screenshot review recorded in PR #197 still shows the Myanmar label unclear/overlapped. The current CI run recorded a 158px native-select width, while the diagnostic wrapper measurement is 160px. The two-pixel difference is consistent with the wrapper’s two one-pixel borders and its 158px content/client width; it does not demonstrate flex shrink.
 
+## Controlled experiment: Myanmar line-box height
+
+The wrapper explicitly set `line-height: 1.2` (16.8px at 14px), while the shared Myanmar body token is `1.75` (24.5px). This is a plausible clipping/line-box constraint because Myanmar marks can extend beyond Latin-oriented line metrics. A preview-only experiment now applies the existing Myanmar line-height token to the language wrapper and adds a computed-style assertion. This is a controlled layout hypothesis, not a confirmed root cause; the next CI screenshot must be compared against the prior artifact at the same 390px viewport. No font or production change is included.
+
 ## Separate defects / questions
 
 ### A. Width constraint
