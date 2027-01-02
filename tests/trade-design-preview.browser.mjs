@@ -22,9 +22,9 @@ test("renders the selected language through a stable visible label while retaini
    await page.locator("#language").selectOption(lang);
    const state=await page.locator(".language").evaluate(wrapper=>{
     const select=wrapper.querySelector("select"),s=getComputedStyle(select),w=getComputedStyle(wrapper);
-    return{visibleLabel:getComputedStyle(wrapper,"::before").content,selectedLabel:select.selectedOptions[0]?.textContent,opacity:s.opacity,position:s.position,width:w.width,minHeight:w.minHeight,focusable:select.tabIndex,ariaLabel:select.getAttribute("aria-label"),focusOutline:getComputedStyle(wrapper).outlineStyle};
+    return{visibleLabel:wrapper.querySelector(".language-value")?.textContent,selectedLabel:select.selectedOptions[0]?.textContent,opacity:s.opacity,position:s.position,width:w.width,minHeight:w.minHeight,focusable:select.tabIndex,ariaLabel:select.getAttribute("aria-label"),focusOutline:getComputedStyle(wrapper).outlineStyle};
    });
-   assert.equal(state.visibleLabel,'"'+expected+'"',JSON.stringify(state));
+   assert.equal(state.visibleLabel,expected,JSON.stringify(state));
    assert.equal(state.selectedLabel,expected);
    assert.equal(state.opacity,"0");
    assert.equal(state.position,"absolute");
