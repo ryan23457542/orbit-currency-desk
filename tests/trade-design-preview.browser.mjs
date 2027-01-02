@@ -23,9 +23,10 @@ test("uses script-aware line height and a custom aligned chevron for the languag
    const style=await page.locator("#language").evaluate(node=>{
     const s=getComputedStyle(node);
     const wrapper=getComputedStyle(node.parentElement,"::after");
-    return{lineHeight:Number.parseFloat(s.lineHeight)/Number.parseFloat(s.fontSize),appearance:s.appearance,webkitAppearance:s.webkitAppearance,paddingRight:Number.parseFloat(s.paddingRight),textColor:s.color,textIndent:s.textIndent,selectedLabel:node.selectedOptions[0]?.textContent,overlay:getComputedStyle(node.parentElement,"::before").content,arrow:wrapper.content};
+    return{lineHeight:Number.parseFloat(s.lineHeight)/Number.parseFloat(s.fontSize),fontFamily:s.fontFamily,bodyFontFamily:getComputedStyle(document.body).fontFamily,appearance:s.appearance,webkitAppearance:s.webkitAppearance,paddingRight:Number.parseFloat(s.paddingRight),textColor:s.color,textIndent:s.textIndent,selectedLabel:node.selectedOptions[0]?.textContent,overlay:getComputedStyle(node.parentElement,"::before").content,arrow:wrapper.content};
    });
    assert.ok(Math.abs(style.lineHeight-expected)<.02,JSON.stringify({lang,...style}));
+   assert.equal(style.fontFamily,style.bodyFontFamily,`Selector must use the shared app font stack for ${lang}`);
    assert.equal(style.appearance,"none");
    assert.notEqual(style.textColor,"rgba(0, 0, 0, 0)");
    assert.equal(style.textIndent,"0px");
