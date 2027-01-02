@@ -134,3 +134,16 @@ The new CDP report identifies the same platform font for both the actual visible
 The screenshot still shows the selector label visually unclear/overlapped. Therefore the real-text-node replacement and matching font report are diagnostic progress, **not a visual fix**. The matching font reports make a selector-only font fallback less likely in this Linux Chromium run; they do not identify the remaining cause. Continue by inspecting native-select overlay/compositing and the exact visible label's rendered geometry. Do not add a font or claim resolution until a new screenshot demonstrates readable output.
 
 Artifact review: `trade-my-390.png` remains visibly unclear at the selector, while the main Myanmar body text is readable. CI success confirms automated checks completed, not visual acceptance.
+
+
+## Visible typography comparison result (2027-01-02)
+
+Quality CI #1047 and CodeQL #515 both passed for commit `2286f84e6a78ef7c4f0a2d0b2524054fb8b8da46`. Quality artifact [18450714302](https://github.com/ryan23457542/orbit-currency-desk/actions/runs/53261457279/artifacts/18450714302) contains `myanmar-visible-style-comparison-390.png` and its metrics JSON.
+
+The diagnostic panel rendered the exact same `မြန်မာ` string in three visible rows: selector-matched styles (14px/600/24.5px), selector styles with weight 400, and body-intro styles (14px/400/25.2px). All three rows are visibly rendered and their measured boxes have non-zero dimensions. The screenshot does not show a clear legibility improvement from changing weight 600 to 400; therefore font weight is not currently supported as the root cause. The computed CSS family remains the system stack; the earlier CDP report still identifies Noto Sans Myanmar for the actual selector text node and body probe in this CI environment.
+
+The main selector screenshot continues to show a visually unusual/unclear label. However, the current screenshot alone does **not** prove that the native select is painting a second visible copy: the select is styled with `opacity:0` and transparent text, and the same Burmese glyph forms appear in the three comparison rows. Treat native-select compositing as an open hypothesis, not a confirmed cause.
+
+### Next diagnostic step
+
+Add a controlled screenshot comparison of the real selector with the overlaid native select in its current state versus temporarily hidden in the test page only. Measure the visible `.language-value` element's bounding box, computed color/opacity, clipping, and screenshot pixel difference in the selector region. Keep the native select unchanged in production/preview source; the hidden variant is test instrumentation only. This will test whether the overlaid control contributes any visible pixels before changing layout, font, or accessibility behavior.
