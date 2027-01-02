@@ -249,3 +249,20 @@ test("defines a shared readable type scale, multilingual line heights and spacin
     } finally { await context.close(); }
   }
 });
+
+
+test("keeps the Myanmar brand tagline clear of the language selector on narrow screens", async t => {
+  for (const width of [320, 360, 390, 430]) {
+    await t.test(`${width}px header separation`, async () => {
+      const { context, page } = await openPreview({ width, height: 844 }, "my");
+      try {
+        const boxes = await page.evaluate(() => {
+          const tagline = document.querySelector(".brand-copy small").getBoundingClientRect();
+          const selector = document.querySelector(".language-control").getBoundingClientRect();
+          return { tagline: { right: tagline.right, bottom: tagline.bottom }, selector: { left: selector.left, top: selector.top, bottom: selector.bottom }, gap: selector.left - tagline.right };
+        });
+        assert.ok(boxes.gap >= 8, JSON.stringify(boxes));
+      } finally { await context.close(); }
+    });
+  }
+});
