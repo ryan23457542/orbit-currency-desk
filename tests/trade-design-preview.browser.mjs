@@ -22,7 +22,7 @@ test("renders the selected language through a stable visible label while retaini
    await page.locator("#language").selectOption(lang);
    const state=await page.locator(".language").evaluate(wrapper=>{
     const select=wrapper.querySelector("select"),s=getComputedStyle(select),w=getComputedStyle(wrapper);
-    return{visibleLabel:wrapper.querySelector(".language-value")?.textContent,selectedLabel:select.selectedOptions[0]?.textContent,opacity:s.opacity,position:s.position,width:w.width,minHeight:w.minHeight,focusable:select.tabIndex,ariaLabel:select.getAttribute("aria-label"),focusOutline:getComputedStyle(wrapper).outlineStyle};
+    return{visibleLabel:wrapper.querySelector(".language-value")?.textContent,selectedLabel:select.selectedOptions[0]?.textContent,opacity:s.opacity,position:s.position,width:w.width,minHeight:w.minHeight,focusable:select.tabIndex,ariaLabelledBy:select.getAttribute("aria-labelledby"),accessibleName:document.getElementById(select.getAttribute("aria-labelledby"))?.textContent,focusOutline:getComputedStyle(wrapper).outlineStyle};
    });
    assert.equal(state.visibleLabel,expected,JSON.stringify(state));
    assert.equal(state.selectedLabel,expected);
@@ -31,7 +31,8 @@ test("renders the selected language through a stable visible label while retaini
    assert.ok(Number.parseFloat(state.width)>=160,JSON.stringify(state));
    assert.equal(state.minHeight,"44px");
    assert.ok(state.focusable>=0);
-   assert.ok(state.ariaLabel);
+   assert.equal(state.ariaLabelledBy,"language-label");
+   assert.equal(state.accessibleName,"Language");
    await page.locator("#language").focus();
    assert.equal(await page.locator(".language").evaluate(node=>getComputedStyle(node).outlineStyle),"solid");
   }finally{await context.close()}
