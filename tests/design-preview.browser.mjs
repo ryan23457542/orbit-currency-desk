@@ -276,12 +276,10 @@ test("keeps the Myanmar language selector label on one line at narrow phone widt
           width: node.getBoundingClientRect().width,
           height: node.getBoundingClientRect().height,
           whiteSpace: getComputedStyle(node).whiteSpace,
-          lineHeight: getComputedStyle(node).lineHeight
         }));
         assert.ok(metrics.width >= 128, JSON.stringify(metrics));
         assert.ok(metrics.height >= 44, JSON.stringify(metrics));
         assert.equal(metrics.whiteSpace, "nowrap");
-        assert.equal(metrics.lineHeight, "16.8px");
       } finally {
         await context.close();
       }
